@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
 import { addDays, addMonths, formatDate, parseDate, toDateStr, todayStr, weekStart } from '../date'
@@ -12,7 +12,10 @@ import {
 } from '../strava'
 import { clearStravaReturn, useStravaReturn } from '../stravaReturn'
 
+const ZONE_NAMES = ['Z1 Toparlanma', 'Z2 Dayanıklılık', 'Z3 Tempo', 'Z4 Eşik', 'Z5 Anaerobik']
+
 const RANGES = [
+  { key: '1A', label: '1A' },
   { key: '3A', label: '3A' },
   { key: '1Y', label: '1Y' },
   { key: 'all', label: 'Tümü' },
@@ -21,6 +24,7 @@ type RangeKey = (typeof RANGES)[number]['key']
 
 function rangeStart(key: RangeKey): string | null {
   const t = todayStr()
+  if (key === '1A') return addMonths(t, -1)
   if (key === '3A') return addMonths(t, -3)
   if (key === '1Y') return addMonths(t, -12)
   return null
@@ -94,8 +98,8 @@ export default function Spor() {
     setBusy(true)
     setInfo('')
     try {
-      const r = await callStrava<{ imported: number }>({ action: 'sync' })
-      setInfo(`${r.imported.toLocaleString('tr-TR')} aktivite güncellendi.`)
+      const r = await callStrava<{ imported: number; zones?: number }>({ action: 'sync' })
+      setInfo(`${r.imported.toLocaleString('tr-TR')} aktivite güncellendi.` + (r.zones ? ` ${r.zones.toLocaleString('tr-TR')} aktivitenin nabız bölgeleri alındı.` : ''))
       await load()
     } catch (e) {
       setError('Eşitlenemedi: ' + (e instanceof Error ? e.message : String(e)))
@@ -159,6 +163,24 @@ export default function Spor() {
     () => (points.length ? axisOf(points.map((p) => p.v), kind === 'pace' ? [0.25, 0.5, 1] : [1, 2, 5]) : null),
     [points, kind],
   )
+
+  // Nabız bölgeleri: kova sırası = bölge sırası; aktiviteler arası saniyeler toplanır. Verisi olmayanlar sayılmaz.
+  const zoneData = useMemo(() => {
+    const withZ = rows.filter((a) => a.hr_zones && a.hr_zones.length > 0)
+    const secs = [0, 0, 0, 0, 0]
+    withZ.forEach((a) => a.hr_zones!.slice(0, 5).forEach((b, i) => { secs[i] += b.time }))
+    const total = secs.reduce((s, x) => s + x, 0)
+    const latest = withZ[0]?.hr_zones ?? [] // rows en yeniden eskiye sıralı
+    const items = secs.map((t, i) => {
+      const b = latest[i]
+      const range = b ? (b.max < 0 ? `${fmt(b.min, 0)}+` : `${fmt(b.min, 0)}–${fmt(b.max, 0)}`) : ''
+      return { name: ZONE_NAMES[i], time: t, pct: total > 0 ? (t / total) * 100 : 0, range: range ? `${range} nabız` : '', color: `var(--zone-${i + 1})` }
+    })
+    return { items, total, count: withZ.length }
+  }, [rows])
+  // Bölgeler yalnızca son 3 ay için çekilir (sunucuda ZONE_DAYS); daha eskiler beklemede sayılmaz.
+  const zoneFrom = addDays(todayStr(), -90)
+  const zonePending = rows.filter((a) => a.avg_hr != null && a.hr_zones === null && activityDate(a) >= zoneFrom).length
 
   const totalDist = rows.reduce((s, a) => s + (a.distance_m ?? 0), 0)
   const totalTime = rows.reduce((s, a) => s + (a.moving_time_s ?? 0), 0)
@@ -277,6 +299,63 @@ export default function Spor() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+
+            {(zoneData.total > 0 || zonePending > 0) && (
+              <>
+                <h2 style={{ fontSize: '1rem', marginTop: '1rem' }}>Nabız bölgeleri</h2>
+                {zoneData.total > 0 && (
+                  <>
+                    <p className="muted" style={{ margin: '0 0 .5rem', fontSize: '.85rem' }}>
+                      {zoneData.count.toLocaleString('tr-TR')} aktivitenin nabız verisine göre
+                    </p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem' }}>
+                      <div style={{ width: 160, height: 160, flex: '0 0 auto', margin: '0 auto' }}>
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Pie data={zoneData.items} dataKey="time" nameKey="name" innerRadius={48} outerRadius={76} paddingAngle={1} stroke="var(--card)" isAnimationActive={false}>
+                              {zoneData.items.map((z) => <Cell key={z.name} fill={z.color} />)}
+                            </Pie>
+                            <Tooltip
+                              content={({ active, payload }) => {
+                                const p = payload?.[0]?.payload as (typeof zoneData.items)[number] | undefined
+                                if (!active || !p) return null
+                                return (
+                                  <Tip>
+                                    <div style={{ marginBottom: 2 }}>{p.name}</div>
+                                    {p.range && <div>{p.range}</div>}
+                                    <div>{fmt(p.pct, 0)}% · {fmtDuration(p.time)}</div>
+                                  </Tip>
+                                )
+                              }}
+                            />
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <ul style={{ listStyle: 'none', margin: 0, padding: 0, flex: '1 1 220px', fontSize: '.9rem' }}>
+                        {zoneData.items.map((z) => (
+                          <li key={z.name} style={{ display: 'flex', alignItems: 'baseline', gap: '.5rem', padding: '.15rem 0' }}>
+                            <span style={{ width: 10, height: 10, borderRadius: '50%', background: z.color, flex: '0 0 auto' }} />
+                            <span style={{ flex: 1 }}>
+                              {z.name}
+                              {z.range && <small className="muted" style={{ display: 'block' }}>{z.range}</small>}
+                            </span>
+                            <span style={{ textAlign: 'right' }}>
+                              {fmt(z.pct, 0)}%
+                              <small className="muted" style={{ display: 'block' }}>{fmtDuration(z.time)}</small>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </>
+                )}
+                {zonePending > 0 && (
+                  <p className="muted" style={{ margin: '.5rem 0 0', fontSize: '.85rem' }}>
+                    {zonePending.toLocaleString('tr-TR')} aktivitenin nabız bölgeleri henüz alınmadı; 'Şimdi eşitle' son 3 ayınkileri getirir. Daha eski aktivitelerin nabız bölgeleri alınmaz.
+                  </p>
+                )}
+              </>
+            )}
 
             {kind && points.length > 0 && pointAxis && (
               <>
