@@ -53,7 +53,7 @@ function axisOf(vals: number[], steps: number[]) {
   return { domain: [lo, hi] as [number, number], ticks }
 }
 
-const tipStyle = { background: 'var(--card)', border: '1px solid var(--border)', color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }
+const tipStyle = { background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }
 const Tip = ({ children }: { children: ReactNode }) => <div style={tipStyle}>{children}</div>
 
 export default function Spor() {
@@ -259,11 +259,11 @@ export default function Spor() {
             <div className="chart">
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={weekly} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
-                  <CartesianGrid vertical={false} stroke="var(--muted)" strokeOpacity={0.1} />
-                  <XAxis dataKey="w" tickFormatter={fmtW} minTickGap={28} stroke="var(--muted)" fontSize={12} />
-                  <YAxis tickFormatter={(v: number) => `${fmt(v, 0)} ${unitY}`} stroke="var(--muted)" fontSize={12} width={56} />
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <XAxis dataKey="w" tickFormatter={fmtW} minTickGap={28} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} />
+                  <YAxis tickFormatter={(v: number) => `${fmt(v, 0)} ${unitY}`} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} width={56} />
                   <Tooltip
-                    cursor={{ fill: 'var(--muted)', fillOpacity: 0.1 }}
+                    cursor={{ fill: 'var(--accent-soft)' }}
                     content={({ active, payload }) => {
                       const p = payload?.[0]?.payload as { w: string; v: number } | undefined
                       if (!active || !p) return null
@@ -286,15 +286,15 @@ export default function Spor() {
                 <div className="chart">
                   <ResponsiveContainer width="100%" height={220}>
                     <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
-                      <CartesianGrid vertical={false} stroke="var(--muted)" strokeOpacity={0.1} />
-                      <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={fmtT} stroke="var(--muted)" fontSize={12} />
+                      <CartesianGrid vertical={false} stroke="var(--border)" />
+                      <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={fmtT} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} />
                       <YAxis
                         domain={pointAxis.domain}
                         ticks={pointAxis.ticks}
                         reversed={kind === 'pace'}
                         allowDataOverflow
                         tickFormatter={(v: number) => (kind === 'pace' ? fmtPace(v) : fmt(v, 0))}
-                        stroke="var(--muted)"
+                        stroke="var(--border)" tick={{ fill: 'var(--muted)' }}
                         fontSize={12}
                         width={56}
                       />
