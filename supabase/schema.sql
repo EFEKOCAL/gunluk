@@ -347,3 +347,9 @@ create policy "book_notes_kendi_satirlari" on public.book_notes
   for all
   using (user_id = auth.uid())
   with check (user_id = auth.uid());
+
+-- study_sessions: Kendine Gel odak blokları için ek alanlar (source = 'kendine_gel'). Tekrar çalıştırılabilir.
+alter table public.study_sessions add column if not exists net_minutes integer check (net_minutes >= 0);
+alter table public.study_sessions add column if not exists focus_share numeric(3,2) check (focus_share between 0 and 1);
+alter table public.study_sessions add column if not exists distractions integer not null default 0;
+alter table public.study_sessions add column if not exists task text;

@@ -6,6 +6,7 @@ const SB_KEY = 'sb_publishable_dNPAKKKro3jO1qrsS_4QNw_hTwASc_y'; // herkese aç�
 const GAP = 30 * 60 * 1000;
 const SENT_KEY = 'gunluk.sync.sent';
 const META_KEY = 'gunluk.sync.meta';
+const OWNER_KEY = 'gunluk.sync.owner'; // bu cihazdaki oturumların son eşitlendiği kullanıcı
 const SENT_MAX = 20000;
 
 /* Saf fonksiyon: log -> kapanmış oturumlar. Son kaydı GAP'ten yeni olan oturum "açık" sayılıp atlanır. */
@@ -55,6 +56,7 @@ function init() {
   let loginBusy = false;   // giriş
   let status = '';   // panelde gösterilen kısa durum / hata
   let panelOpen = false;
+  let pendingSync = false; // eşitleme sürerken gelen istek, bitince çalışır
   const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* yok say */ } };
 
@@ -85,15 +87,22 @@ function init() {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const hhmm = (t) => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
+  /* Yerel oturumlar başka bir kullanıcıya eşitlenmişse, bu kullanıcıya onaysız gönderilmez. */
+  const isForeign = () => { const o = jget(OWNER_KEY, null); return Boolean(user && o && o !== user.id); };
+
   function render() {
-    badge.textContent = user ? 'Günlük ✓' : 'Günlük\'e bağlan';
-    badge.className = user ? 'ok' : '';
+    badge.textContent = user ? (isForeign() ? 'Günlük: onay gerek' : 'Günlük ✓') : 'Günlük\'e bağlan';
+    badge.className = user && !isForeign() ? 'ok' : '';
     badge.setAttribute('aria-label', user ? 'Günlük eşitleme durumu' : 'Günlük\'e bağlan');
     badge.setAttribute('aria-expanded', String(panelOpen));
     panel.hidden = !panelOpen;
     if (!panelOpen) return;
     const err = status ? `<p class="err" role="alert">${esc(status)}</p>` : '';
-    if (user) {
+    if (user && isForeign()) {
+      panel.innerHTML = `<p>Bu cihazdaki oturumlar başka bir hesaba eşitlenmiş. Bu hesaba da gönderilsin mi?</p>${err}
+        <button type="button" class="primary" data-a="confirm"${busy ? ' disabled' : ''}>Evet, gönder</button>
+        <button type="button" data-a="out">Çıkış yap</button>`;
+    } else if (user) {
       const m = jget(`${META_KEY}.${user.id}`, null);
       const line = m ? `Son eşitleme: ${hhmm(m.at)} · ${m.count} oturum gönderildi` : 'Henüz eşitleme yapılmadı';
       panel.innerHTML = `<p>${esc(line)}</p>${err}
@@ -111,6 +120,7 @@ function init() {
   panel.addEventListener('click', async (ev) => {
     const a = ev.target.closest('button')?.dataset.a;
     if (a === 'sync') sync(true);
+    if (a === 'confirm') sync(true, true);
     if (a === 'out' && sb) { await sb.auth.signOut(); status = ''; render(); }
   });
   panel.addEventListener('submit', async (ev) => {
@@ -140,12 +150,16 @@ function init() {
     } catch (e) { return {}; }
   }
 
-  async function sync(manual) {
-    if (!sb || !user || busy) return;
+  async function sync(manual, confirmed) {
+    if (!sb || !user) return;
+    if (busy) { pendingSync = true; return; }
     const uid = user.id;
+    if (isForeign() && !confirmed) { render(); return; }
     const sentKey = `${SENT_KEY}.${uid}`;
     busy = true; if (manual) status = ''; render();
+    let aborted = false; // oturum arada değişti: sonuç yazılmaz
     try {
+      if (!jget(OWNER_KEY, null) || confirmed) jset(OWNER_KEY, uid);
       const log = jget('ogrenme.v2', null)?.log || [];
       const rows = deriveSessions(log, await titles(), Date.now());
       const sent = new Set(jget(sentKey, []));
@@ -161,27 +175,34 @@ function init() {
           data.forEach((d) => remote.add(d.client_key));
           if (data.length < 1000) break;
         }
-        if (user?.id !== uid) throw new Error('hesap değişti');
+        if (user?.id !== uid) { aborted = true; throw new Error('hesap değişti'); }
         remote.forEach((k) => sent.add(k));
         fresh = fresh.filter((r) => !remote.has(r.client_key));
         for (let i = 0; i < fresh.length; i += 200) {
-          if (user?.id !== uid) throw new Error('hesap değişti');
+          if (user?.id !== uid) { aborted = true; break; }
           const chunk = fresh.slice(i, i + 200);
-          const { error: e2 } = await sb.from('study_sessions').upsert(chunk, { onConflict: 'user_id,client_key', ignoreDuplicates: true });
+          const payload = chunk.map((r) => ({ ...r, user_id: uid }));
+          const { error: e2 } = await sb.from('study_sessions').upsert(payload, { onConflict: 'user_id,client_key', ignoreDuplicates: true });
+          if (user?.id !== uid) { aborted = true; break; }
           if (e2) throw e2;
           chunk.forEach((r) => sent.add(r.client_key));
           count += chunk.length;
           save();
         }
-        save();
+        if (!aborted) save();
       }
-      if (user?.id === uid) jset(`${META_KEY}.${uid}`, { at: Date.now(), count });
-      status = '';
+      if (!aborted) {
+        jset(`${META_KEY}.${uid}`, { at: Date.now(), count });
+        status = '';
+      }
     } catch (e) {
-      const msg = String(e && e.message || e);
-      status = /fetch|network|load failed/i.test(msg) ? 'Bağlantı yok, sonra yeniden denenecek.' : 'Eşitlenemedi: ' + msg.slice(0, 80);
+      if (!aborted && user?.id === uid) {
+        const msg = String(e && e.message || e);
+        status = /fetch|network|load failed/i.test(msg) ? 'Bağlantı yok, sonra yeniden denenecek.' : 'Eşitlenemedi: ' + msg.slice(0, 80);
+      }
     }
     busy = false; render();
+    if (pendingSync) { pendingSync = false; sync(false); }
   }
 
   /* --- başlat --- */
@@ -193,7 +214,8 @@ function init() {
     sb.auth.onAuthStateChange((_ev, session) => {
       const was = user;
       user = session?.user || null;
-      if (user && !was) setTimeout(() => sync(false), 0);
+      if (user?.id !== was?.id) status = '';
+      if (user && user.id !== was?.id) setTimeout(() => sync(false), 0);
       render();
     });
     sync(false);

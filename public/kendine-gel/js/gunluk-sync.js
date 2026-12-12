@@ -1,0 +1,209 @@
+/* Kendine Gel → Günlük eşitleme: biten odak bloklarını Supabase'e (study_sessions) gönderir.
+   Diğer dosyalara dokunmaz; yalnızca localStorage'daki 'kendinegel.v1' kaydını okur. */
+
+const SB_URL = 'https://jaqqapwfmhfjdkdipijw.supabase.co';
+const SB_KEY = 'sb_publishable_dNPAKKKro3jO1qrsS_4QNw_hTwASc_y'; // herkese açık (publishable) anahtar
+const STORE_KEY = 'kendinegel.v1';
+const SENT_KEY = 'kendinegel.gunluk.sent';
+const META_KEY = 'kendinegel.gunluk.meta';
+const OWNER_KEY = 'kendinegel.gunluk.owner'; // bu cihazdaki blokların son eşitlendiği kullanıcı
+const SENT_MAX = 20000;
+const OTHER = 'diger'; // app.js'teki OTHER ile aynı
+
+/* app.js'teki tanımların aynısı */
+const courseLabel = (e) => !e.course ? '' : e.course === OTHER ? `Diğer${e.courseOther ? `: ${e.courseOther}` : ''}` : e.course;
+const validShare = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1;
+
+/* Saf fonksiyon: entries -> bitmiş bloklar (endTs dolu). Aktif blok atlanır.
+   Aynı id birden çok kez varsa sonuncusu kalır.
+   Satırın `sig` alanı yalnızca yerelde, değişiklik tespiti için kullanılır (gönderilmez). */
+export function deriveBlocks(entries, _now = Date.now()) {
+  const byKey = new Map();
+  for (const e of Array.isArray(entries) ? entries : []) {
+    if (!e || String(e.id ?? '').trim() === '' || !e.endTs || !Number.isFinite(e.ts) || !Number.isFinite(e.endTs)) continue;
+    const share = validShare(e.focusShare) ? e.focusShare : null;
+    const timer = Math.max(0, Math.round(e.actualMin || 0));
+    const row = {
+      source: 'kendine_gel',
+      client_key: 'kg:' + String(e.id).trim(),
+      course_id: e.course || null,
+      course_title: courseLabel(e) || e.task || null,
+      map: null,
+      started_at: new Date(e.ts).toISOString(),
+      ended_at: new Date(e.endTs).toISOString(),
+      minutes: timer,
+      net_minutes: share == null ? null : Math.max(0, Math.round((e.actualMin || 0) * share)),
+      focus_share: share,
+      distractions: (e.distr || []).length,
+      task: e.task || null,
+      answers: 0,
+      correct: 0,
+    };
+    const { course_id, course_title, task, started_at, ended_at, minutes, net_minutes, focus_share, distractions } = row;
+    const sig = JSON.stringify([course_id, course_title, task, started_at, ended_at, minutes, net_minutes, focus_share, distractions]);
+    byKey.delete(row.client_key); // sonuncusu kalsın (sıra da sona kayar)
+    byKey.set(row.client_key, { ...row, sig });
+  }
+  return [...byKey.values()];
+}
+
+/* ---------- tarayıcı kısmı ---------- */
+if (typeof document !== 'undefined') init();
+
+function init() {
+  let sb = null;
+  let user = null;
+  let busy = false;        // eşitleme
+  let loginBusy = false;   // giriş
+  let status = '';   // panelde gösterilen kısa durum / hata
+  let panelOpen = false;
+  let pendingSync = false; // eşitleme sürerken gelen istek, bitince çalışır
+  const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* yok say */ } };
+
+  /* --- arayüz --- */
+  const css = document.createElement('style');
+  css.textContent = `
+  #gs-root{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:50;font:12px/1.4 system-ui,sans-serif;color:var(--text)}
+  #gs-badge{font:inherit;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;opacity:.85}
+  #gs-badge.ok{color:var(--accent);border-color:var(--accent)}
+  #gs-panel{position:absolute;right:0;bottom:30px;width:230px;padding:10px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+  #gs-panel[hidden]{display:none}
+  #gs-panel input{width:100%;box-sizing:border-box;margin:0 0 6px;padding:6px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)}
+  #gs-panel button{font:inherit;margin:2px 4px 2px 0;padding:4px 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
+  #gs-panel button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  #gs-panel p{margin:0 0 6px}
+  #gs-panel .err{color:var(--warn-text)}
+  #gs-panel .note{color:var(--muted);font-size:11px}`;
+  document.head.appendChild(css);
+
+  const root = document.createElement('div');
+  root.id = 'gs-root';
+  root.innerHTML = `<button id="gs-badge" type="button" aria-haspopup="dialog" aria-expanded="false"></button>
+    <div id="gs-panel" role="dialog" aria-label="Günlük eşitleme" hidden></div>`;
+  document.body.appendChild(root);
+  const badge = root.querySelector('#gs-badge');
+  const panel = root.querySelector('#gs-panel');
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const hhmm = (t) => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+  /* Yerel bloklar başka bir kullanıcıya eşitlenmişse, bu kullanıcıya onaysız gönderilmez. */
+  const isForeign = () => { const o = jget(OWNER_KEY, null); return Boolean(user && o && o !== user.id); };
+
+  function render() {
+    badge.textContent = user ? (isForeign() ? 'Günlük: onay gerek' : 'Günlük ✓') : 'Günlük\'e bağlan';
+    badge.className = user && !isForeign() ? 'ok' : '';
+    badge.setAttribute('aria-label', user ? 'Günlük eşitleme durumu' : 'Günlük\'e bağlan');
+    badge.setAttribute('aria-expanded', String(panelOpen));
+    panel.hidden = !panelOpen;
+    if (!panelOpen) return;
+    const err = status ? `<p class="err" role="alert">${esc(status)}</p>` : '';
+    if (user && isForeign()) {
+      panel.innerHTML = `<p>Bu cihazdaki bloklar başka bir hesaba eşitlenmiş. Bu hesaba da gönderilsin mi?</p>${err}
+        <button type="button" class="primary" data-a="confirm"${busy ? ' disabled' : ''}>Evet, gönder</button>
+        <button type="button" data-a="out">Çıkış yap</button>`;
+    } else if (user) {
+      const m = jget(`${META_KEY}.${user.id}`, null);
+      const line = m ? `Son eşitleme: ${hhmm(m.at)} · ${m.count} blok gönderildi` : 'Henüz eşitleme yapılmadı';
+      panel.innerHTML = `<p>${esc(line)}</p>${err}
+        <button type="button" class="primary" data-a="sync"${busy ? ' disabled' : ''}>${busy ? 'Eşitleniyor…' : 'Şimdi eşitle'}</button>
+        <button type="button" data-a="out">Çıkış yap</button>`;
+    } else {
+      panel.innerHTML = `<form><input type="email" name="e" placeholder="E-posta" autocomplete="username" required aria-label="E-posta">
+        <input type="password" name="p" placeholder="Şifre" autocomplete="current-password" required aria-label="Şifre">${err}
+        <button type="submit" class="primary"${loginBusy ? ' disabled' : ''}>Giriş yap</button>
+        <p class="note">Aynı tarayıcıda Günlük'e giriş yaptıysan bu otomatik olur.</p></form>`;
+    }
+  }
+
+  badge.addEventListener('click', () => { panelOpen = !panelOpen; render(); });
+  panel.addEventListener('click', async (ev) => {
+    const a = ev.target.closest('button')?.dataset.a;
+    if (a === 'sync') sync(true);
+    if (a === 'confirm') sync(true, true);
+    if (a === 'out' && sb) { await sb.auth.signOut(); status = ''; render(); }
+  });
+  panel.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (!sb) { status = 'Bağlantı kurulamadı, internetini kontrol et.'; render(); return; }
+    const f = ev.target;
+    if (loginBusy) return;
+    loginBusy = true; status = ''; render();
+    try {
+      const { error } = await sb.auth.signInWithPassword({ email: f.e.value.trim(), password: f.p.value });
+      if (error) {
+        status = /invalid login/i.test(error.message) ? 'E-posta ya da şifre hatalı.'
+          : /fetch|network/i.test(error.message) ? 'Bağlantı kurulamadı.' : 'Giriş yapılamadı.';
+      }
+    } catch (e) { status = 'Bağlantı kurulamadı.'; }
+    loginBusy = false;
+    render();
+    /* başarılıysa onAuthStateChange devreye girer ve eşitler */
+  });
+
+  /* --- eşitleme --- */
+  /* Yerel liste: client_key -> son gönderilen imza. Yeni ya da imzası değişen bloklar upsert ile (güncelleyerek) gönderilir.
+     Kendine Gel'de silinen kayıt Günlük'ten silinmez. */
+  async function sync(manual, confirmed) {
+    if (!sb || !user) return;
+    if (busy) { pendingSync = true; return; }
+    const uid = user.id;
+    if (isForeign() && !confirmed) { render(); return; }
+    const sentKey = `${SENT_KEY}.${uid}`;
+    busy = true; if (manual) status = ''; render();
+    let aborted = false; // oturum arada değişti: sonuç yazılmaz
+    try {
+      if (!jget(OWNER_KEY, null) || confirmed) jset(OWNER_KEY, uid);
+      const entries = jget(STORE_KEY, null)?.entries || [];
+      const rows = deriveBlocks(entries, Date.now());
+      const stored = jget(sentKey, {});
+      const sent = (stored && typeof stored === 'object' && !Array.isArray(stored)) ? stored : {};
+      const save = () => jset(sentKey, Object.fromEntries(Object.entries(sent).slice(-SENT_MAX)));
+      const fresh = rows.filter((r) => sent[r.client_key] !== r.sig);
+      let count = 0;
+      for (let i = 0; i < fresh.length; i += 200) {
+        if (user?.id !== uid) { aborted = true; break; }
+        const chunk = fresh.slice(i, i + 200);
+        const payload = chunk.map(({ sig, ...r }) => ({ ...r, user_id: uid }));
+        const { error } = await sb.from('study_sessions').upsert(payload, { onConflict: 'user_id,client_key' });
+        if (user?.id !== uid) { aborted = true; break; }
+        if (error) throw error;
+        chunk.forEach((r) => { sent[r.client_key] = r.sig; });
+        count += chunk.length;
+        save();
+      }
+      if (!aborted) {
+        jset(`${META_KEY}.${uid}`, { at: Date.now(), count });
+        status = '';
+      }
+    } catch (e) {
+      if (user?.id === uid) {
+        const msg = String(e && e.message || e);
+        status = /fetch|network|load failed/i.test(msg) ? 'Bağlantı yok, sonra yeniden denenecek.' : 'Eşitlenemedi: ' + msg.slice(0, 80);
+      }
+    }
+    busy = false; render();
+    if (pendingSync) { pendingSync = false; sync(false); }
+  }
+
+  /* --- başlat --- */
+  import('https://esm.sh/@supabase/supabase-js@2').then(async ({ createClient }) => {
+    sb = createClient(SB_URL, SB_KEY);
+    const { data } = await sb.auth.getSession();
+    user = data.session?.user || null;
+    render();
+    sb.auth.onAuthStateChange((_ev, session) => {
+      const was = user;
+      user = session?.user || null;
+      if (user?.id !== was?.id) status = '';
+      if (user && user.id !== was?.id) setTimeout(() => sync(false), 0);
+      render();
+    });
+    sync(false);
+    setInterval(() => sync(false), 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(false); });
+  }).catch(() => { status = 'Günlük bağlantısı yüklenemedi.'; render(); });
+
+  render();
+}
