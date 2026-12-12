@@ -1,21 +1,31 @@
 import { useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { fmt } from '../../format'
 
-const hue = (s: string) => {
+const hue = (s: string | null | undefined) => {
   let h = 0
-  for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360
+  for (const c of s ?? '') h = (h * 31 + c.charCodeAt(0)) % 360
   return h
 }
-const initials = (t: string) =>
-  t.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr-TR')
+const initials = (t: string | null | undefined) =>
+  (t ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr-TR')
 
-// Kapak görseli; yoksa ya da yüklenemezse başlık harfleriyle renkli yer tutucu.
+// Kapak görseli; yoksa ya da yüklenemezse (ya da 1x1 boş görselse) başlık harfleriyle renkli yer tutucu.
 export function Cover({ url, title, size = 'md' }: { url: string | null; title: string; size?: 'sm' | 'md' | 'lg' }) {
   const [badUrl, setBadUrl] = useState<string | null>(null)
   const ok = url && url !== badUrl
   return (
     <div className={`cover ${size}`} style={ok ? undefined : { background: `hsl(${hue(title)} 45% 40%)` }}>
-      {ok ? <img src={url} alt={title} loading="lazy" onError={() => setBadUrl(url)} /> : <span aria-label={title}>{initials(title)}</span>}
+      {ok ? (
+        <img
+          src={url}
+          alt={title}
+          loading="lazy"
+          onError={() => setBadUrl(url)}
+          onLoad={(e) => { if (e.currentTarget.naturalWidth <= 1) setBadUrl(url) }}
+        />
+      ) : (
+        <span role="img" aria-label={title}>{initials(title)}</span>
+      )}
     </div>
   )
 }
@@ -44,14 +54,16 @@ export function StarInput({ value, onChange }: { value: number | null; onChange:
     onChange(v === value ? null : v)
   }
   function key(e: KeyboardEvent<HTMLSpanElement>) {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-      e.preventDefault()
-      onChange(Math.min(5, (value ?? 0) + 0.5))
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-      e.preventDefault()
-      const v = (value ?? 0) - 0.5
-      onChange(v < 0.5 ? null : v)
-    }
+    let v: number | null
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') v = Math.min(5, (value ?? 0) + 0.5)
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      const d = (value ?? 0) - 0.5
+      v = d < 0.5 ? null : d
+    } else if (e.key === 'Home' || e.key === 'Delete' || e.key === 'Backspace') v = null
+    else if (e.key === 'End') v = 5
+    else return
+    e.preventDefault()
+    if (v !== value) onChange(v)
   }
   return (
     <span

@@ -238,11 +238,11 @@ export default function Kitaplar() {
               </label>
               <div className="shelf">
                 {shelf.map((b) => (
-                  <Link key={b.id} to={`/calisma/kitap/${b.id}`} className="shelfitem" title={b.title}>
+                  <Link key={b.id} to={`/calisma/kitap/${b.id}`} className="shelfitem" title={b.title} aria-label={b.title}>
                     <Cover url={b.cover_url} title={b.title} />
                     <span className="shelfmeta">
                       <Stars value={b.rating} />
-                      {b.liked && <span className="heart" aria-label="Beğenildi">♥</span>}
+                      {b.liked && <span className="heart" role="img" aria-label="Beğenildi">♥</span>}
                     </span>
                   </Link>
                 ))}

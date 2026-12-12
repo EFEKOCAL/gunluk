@@ -98,7 +98,7 @@ export function withDeltas(logs: ReadingLog[], startPages: Map<string, number> =
 
 export const NOTE_COLS = 'id,book_id,kind,page,text,created_at'
 
-export const coverUrl = (coverId: number) => `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`
+export const coverUrl = (coverId: number) => `https://covers.openlibrary.org/b/id/${coverId}-M.jpg?default=false`
 
 // Veritabanı satırı -> Book (sayısal alanlar Number).
 export function toBook(r: Record<string, unknown>): Book {

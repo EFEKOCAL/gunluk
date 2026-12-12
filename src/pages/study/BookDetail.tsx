@@ -79,8 +79,11 @@ export default function BookDetail() {
   const [editing, setEditing] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const reqId = useRef(0)
+  const activeId = useRef(id)
+  const saveReq = useRef(0)
 
   const load = useCallback(async () => {
+    if (activeId.current !== id) return // eski kitaptan dönen çağrı yeni kitabı ezmesin
     const rid = ++reqId.current
     const [b, n, l] = await Promise.all([
       supabase.from('books').select('*').eq('id', id).maybeSingle(),
@@ -94,13 +97,18 @@ export default function BookDetail() {
     setBook(b.data ? toBook(b.data as Record<string, unknown>) : null)
     setNotes(((n.data ?? []) as unknown as BookNote[]).map((x) => ({ ...x, page: x.page == null ? null : Number(x.page) })))
     setLogs(((l.data ?? []) as unknown as ReadingLog[]).map((x) => ({ ...x, page_to: Number(x.page_to), minutes: x.minutes == null ? null : Number(x.minutes) })))
-    setEditing(false)
-    setFinishing(false)
   }, [id])
 
   useEffect(() => {
+    activeId.current = id
+    setBook(undefined)
+    setNotes([])
+    setLogs([])
+    setError('')
+    setEditing(false)
+    setFinishing(false)
     load()
-  }, [load])
+  }, [id, load])
 
   const history = useMemo(
     () => (book ? withDeltas(logs, new Map([[book.id, book.start_page]])).sort((a, b) => (a.date < b.date ? 1 : -1)) : []),
@@ -109,9 +117,23 @@ export default function BookDetail() {
 
   async function patch(p: Record<string, unknown>) {
     if (!book) return
-    const { error } = await supabase.from('books').update(p).eq('id', book.id)
+    const bookId = book.id
+    const { error } = await supabase.from('books').update(p).eq('id', bookId)
+    if (activeId.current !== bookId) return
     if (error) return setError('Kaydedilemedi: ' + error.message)
-    load()
+    return load()
+  }
+
+  // Puan/beğeni: iyimser yerel değer, son istek kazanır.
+  async function saveFlag(p: { rating: number | null } | { liked: boolean }) {
+    if (!book) return
+    const bookId = book.id
+    const n = ++saveReq.current
+    setBook((b) => (b ? { ...b, ...p } : b))
+    const { error } = await supabase.from('books').update(p).eq('id', bookId)
+    if (activeId.current !== bookId || saveReq.current !== n) return
+    await load()
+    if (error) setError('Kaydedilemedi: ' + error.message)
   }
 
   async function removeNote(n: BookNote) {
@@ -152,7 +174,7 @@ export default function BookDetail() {
 
       <section className="card">
         {editing ? (
-          <BookForm book={book} onDone={(deleted) => (deleted ? navigate(BACK) : load())} onCancel={() => setEditing(false)} />
+          <BookForm book={book} onDone={(deleted) => { if (deleted) navigate(BACK); else { setEditing(false); load() } }} onCancel={() => setEditing(false)} />
         ) : (
           <>
             <div className="bookhead">
@@ -180,7 +202,7 @@ export default function BookDetail() {
               </label>
               <button onClick={() => setEditing(true)}>Düzenle</button>
             </div>
-            {finishing && <FinishPrompt book={book} onDone={load} onCancel={() => setFinishing(false)} />}
+            {finishing && <FinishPrompt book={book} onDone={() => { setFinishing(false); load() }} onCancel={() => setFinishing(false)} />}
           </>
         )}
       </section>
@@ -188,11 +210,11 @@ export default function BookDetail() {
       <section className="card">
         <h2>Puan ve yorum</h2>
         <div className="ratingrow">
-          <StarInput value={book.rating} onChange={(v) => patch({ rating: v })} />
-          <HeartButton on={book.liked} onChange={(v) => patch({ liked: v })} />
+          <StarInput value={book.rating} onChange={(v) => saveFlag({ rating: v })} />
+          <HeartButton on={book.liked} onChange={(v) => saveFlag({ liked: v })} />
         </div>
         <div className="form" style={{ marginTop: '.75rem' }}>
-          <ReviewBox key={book.review ?? ''} initial={book.review ?? ''} onSave={(t) => patch({ review: t.trim() || null })} />
+          <ReviewBox key={`${book.id}:${book.review ?? ''}`} initial={book.review ?? ''} onSave={(t) => patch({ review: t.trim() || null })} />
         </div>
       </section>
 
@@ -211,7 +233,7 @@ export default function BookDetail() {
           {notes.length === 0 && <li className="muted">Henüz not yok.</li>}
         </ul>
         <div style={{ marginTop: '.75rem' }}>
-          <NoteForm bookId={book.id} onAdded={load} />
+          <NoteForm key={book.id} bookId={book.id} onAdded={load} />
         </div>
       </section>
 
