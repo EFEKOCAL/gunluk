@@ -20,8 +20,7 @@ const int = (s: string): number | null => {
 const PACE_DAYS = 14
 function paceOf(logs: LogDelta[], today: string): number | null {
   if (logs.length === 0) return null
-  const span = Math.min(PACE_DAYS, daysBetween(logs[0].date, today))
-  if (span <= 0) return null
+  const span = Math.min(PACE_DAYS, daysBetween(logs[0].date, today) + 1)
   const from = addDays(today, -(PACE_DAYS - 1))
   const pages = logs.filter((l) => l.date >= from && l.date <= today).reduce((s, l) => s + l.pages, 0)
   return pages / span
@@ -56,8 +55,6 @@ export default function Kitaplar() {
     setError('')
     setBooks((b.data ?? []).map((x) => ({ ...x, total_pages: x.total_pages == null ? null : Number(x.total_pages), start_page: Number(x.start_page ?? 0) })) as Book[])
     setLogs(out)
-    setEditingId(null)
-    setAdding(false)
   }, [])
 
   useEffect(() => {
@@ -94,8 +91,14 @@ export default function Kitaplar() {
   const done = books.filter((b) => b.status === 'bitti')
   const dropped = books.filter((b) => b.status === 'birakildi')
 
+  function formDone() {
+    setEditingId(null)
+    setAdding(false)
+    load()
+  }
+
   function listItem(b: Book) {
-    if (editingId === b.id) return <li key={b.id}><BookForm book={b} onDone={load} onCancel={() => setEditingId(null)} /></li>
+    if (editingId === b.id) return <li key={b.id}><BookForm book={b} onDone={formDone} onCancel={() => setEditingId(null)} /></li>
     const days = b.started_on && b.finished_on ? daysBetween(b.started_on, b.finished_on) : null
     return (
       <li key={b.id}>
@@ -123,14 +126,14 @@ export default function Kitaplar() {
       {reading.length === 0 && !adding && <section className="card"><p className="muted">Şu an okunan kitap yok.</p></section>}
       {reading.map((b) =>
         editingId === b.id ? (
-          <section className="card" key={b.id}><BookForm book={b} onDone={load} onCancel={() => setEditingId(null)} /></section>
+          <section className="card" key={b.id}><BookForm book={b} onDone={formDone} onCancel={() => setEditingId(null)} /></section>
         ) : (
           <BookCard key={`${b.id}-${date}`} book={b} logs={logsOf(b.id)} date={date} onSaved={load} onEdit={() => { setEditingId(b.id); setAdding(false) }} />
         ),
       )}
 
       <section className="card">
-        {adding ? <BookForm onDone={load} onCancel={() => setAdding(false)} /> : <button onClick={() => { setAdding(true); setEditingId(null) }}>+ Kitap ekle</button>}
+        {adding ? <BookForm onDone={formDone} onCancel={() => setAdding(false)} /> : <button onClick={() => { setAdding(true); setEditingId(null) }}>+ Kitap ekle</button>}
       </section>
 
       {done.length > 0 && (
@@ -180,7 +183,7 @@ export default function Kitaplar() {
 function BookCard({ book, logs, date, onSaved, onEdit }: { book: Book; logs: LogDelta[]; date: string; onSaved: () => void; onEdit: () => void }) {
   const today = todayStr()
   const last = logs.length ? logs[logs.length - 1] : null
-  const current = last?.page_to ?? 0
+  const current = last?.page_to ?? book.start_page
   const total = book.total_pages
   const pct = total ? Math.min(100, (current / total) * 100) : null
   const atEnd = total != null && last != null && current >= total
@@ -192,6 +195,7 @@ function BookCard({ book, logs, date, onSaved, onEdit }: { book: Book; logs: Log
   }
   const mine = logs.find((l) => l.date === date)
   const before = [...logs].reverse().find((l) => l.date < date) // seçili günden önceki son kayıt
+  const prevPage = before?.page_to ?? book.start_page
   const [page, setPage] = useState(mine ? String(mine.page_to) : '')
   const [mins, setMins] = useState(mine?.minutes != null ? String(mine.minutes) : '')
   const [err, setErr] = useState('')
@@ -204,7 +208,7 @@ function BookCard({ book, logs, date, onSaved, onEdit }: { book: Book; logs: Log
     if (total && p > total) return setErr(`Sayfa toplam sayfadan (${total}) büyük olamaz.`)
     const m = mins.trim() === '' ? null : int(mins)
     if (mins.trim() !== '' && (m == null || m < 0)) return setErr('Dakika 0 ya da daha büyük bir tam sayı olmalı.')
-    if (before && p < before.page_to && !confirm(`Önceki kayıt sayfa ${before.page_to}. Girdiğin sayfa ${p}, daha küçük. Yine de kaydedilsin mi?`)) return
+    if (p < prevPage && !confirm(`Önceki kayıt sayfa ${prevPage}. Girdiğin sayfa ${p}, daha küçük. Yine de kaydedilsin mi?`)) return
     setBusy(true)
     const { error } = await supabase.from('reading_logs').upsert({ book_id: book.id, date, page_to: p, minutes: m }, { onConflict: 'book_id,date' })
     setBusy(false)
@@ -249,7 +253,7 @@ function BookCard({ book, logs, date, onSaved, onEdit }: { book: Book; logs: Log
       <form className="form" style={{ marginTop: '.75rem' }} onSubmit={save}>
         <div className="row2">
           <label>Bugün kaçıncı sayfadasın?
-            <input inputMode="numeric" value={page} onChange={(e) => setPage(e.target.value)} placeholder={before ? String(before.page_to) : ''} />
+            <input inputMode="numeric" value={page} onChange={(e) => setPage(e.target.value)} placeholder={String(prevPage)} />
           </label>
           <label>Dakika (isteğe bağlı)
             <input inputMode="numeric" value={mins} onChange={(e) => setMins(e.target.value)} />
@@ -283,6 +287,7 @@ function BookForm({ book, onDone, onCancel }: { book?: Book; onDone: () => void;
     if (!title.trim()) return setErr('Başlık gerekli.')
     const tp = pages.trim() === '' ? null : int(pages)
     if (pages.trim() !== '' && (tp == null || tp <= 0)) return setErr('Toplam sayfa pozitif bir tam sayı olmalı.')
+    if (status === 'bitti' && finished && started && finished < started) return setErr('Bitiş tarihi başlangıç tarihinden önce olamaz.')
     const sp = int(startPage)
     if (sp == null || sp < 0) return setErr('Başladığın sayfa 0 ya da daha büyük bir tam sayı olmalı.')
     if (tp != null && sp > tp) return setErr('Başladığın sayfa toplam sayfadan büyük olamaz.')
