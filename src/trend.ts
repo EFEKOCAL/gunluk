@@ -58,3 +58,13 @@ export function weeklyRate(points: TrendPoint[]): number | null {
   })
   return den === 0 ? null : (num / den) * 7
 }
+
+// Verilen tarihteki ya da ondan önceki en yakın trend değeri; yoksa null.
+export function trendAt(points: TrendPoint[], date: string): number | null {
+  let v: number | null = null
+  for (const p of points) {
+    if (p.date > date) break
+    v = p.trend
+  }
+  return v
+}

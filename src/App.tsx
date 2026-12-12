@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { Navigate, NavLink, Route, Routes } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { configured, supabase } from './supabase'
 import Login from './pages/Login'
 import Day from './pages/Day'
-import WeightPage from './pages/WeightPage'
+import Vucut from './pages/Vucut'
+import Profil from './pages/Profil'
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
@@ -26,17 +27,19 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <strong>Günlük</strong>
-        <button className="small" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Çıkış</button>
+        <NavLink to="/profil">Profil</NavLink>
       </header>
       <main>
         <Routes>
           <Route path="/" element={<Day />} />
-          <Route path="/kilo" element={<WeightPage />} />
+          <Route path="/vucut" element={<Vucut />} />
+          <Route path="/profil" element={<Profil />} />
+          <Route path="/kilo" element={<Navigate to="/vucut" replace />} />
         </Routes>
       </main>
       <nav className="bottomnav">
         <NavLink to="/" end>Gün</NavLink>
-        <NavLink to="/kilo">Kilo</NavLink>
+        <NavLink to="/vucut">Vücut</NavLink>
       </nav>
     </div>
   )

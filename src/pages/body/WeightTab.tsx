@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { supabase, type Weight } from '../supabase'
-import { addMonths, formatDate, formatKg, toDateStr, todayStr } from '../date'
-import { computeTrend, weeklyRate } from '../trend'
-import WeightForm from '../WeightForm'
+import { Link } from 'react-router-dom'
+import { supabase, type Weight } from '../../supabase'
+import { addDays, addMonths, formatDate, formatKg, parseDate, toDateStr, todayStr, weekStart } from '../../date'
+import { computeTrend, weeklyRate } from '../../trend'
+import { fmt, signed } from '../../format'
+import { loadProfile, type Profile } from '../../profile'
+import WeightForm from '../../WeightForm'
 
 const RANGES = [
   { key: '1A', label: '1A' },
@@ -21,10 +24,20 @@ function rangeStart(key: RangeKey): string | null {
   return null
 }
 
-export default function WeightPage() {
+export default function WeightTab() {
   const [rows, setRows] = useState<Weight[]>([]) // eskiden yeniye
   const [range, setRange] = useState<RangeKey>('all')
   const [error, setError] = useState('')
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [profileReady, setProfileReady] = useState(false)
+  const [showAllWeeks, setShowAllWeeks] = useState(false)
+
+  useEffect(() => {
+    loadProfile().then((r) => {
+      setProfile(r.profile)
+      setProfileReady(true)
+    })
+  }, [])
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('weights').select('id,date,kg,note').order('date', { ascending: true })
@@ -54,9 +67,14 @@ export default function WeightPage() {
     return out
   }, [points])
 
+  const goal = profile?.goal_kg ?? null
+
   const yAxis = useMemo(() => {
     if (!points.length) return null
     const vals = points.flatMap((p) => [p.kg, p.trend])
+    // Hedef, görünür verinin min/max aralığına 3 kg'dan yakınsa eksene katılır.
+    const goalInView = goal != null && goal >= Math.min(...vals) - 3 && goal <= Math.max(...vals) + 3
+    if (goalInView) vals.push(goal)
     let lo = Math.min(...vals)
     let hi = Math.max(...vals)
     const pad = (hi - lo) * 0.12
@@ -72,8 +90,8 @@ export default function WeightPage() {
     const step = [0.5, 1, 2, 5].find((s) => (hi - lo) / s <= 6) ?? 10
     const ticks: number[] = []
     for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(v)
-    return { domain: [lo, hi] as [number, number], ticks }
-  }, [points])
+    return { domain: [lo, hi] as [number, number], ticks, goalInView }
+  }, [points, goal])
 
   async function remove(r: Weight) {
     if (!confirm(`${formatDate(r.date)} kaydı silinsin mi?`)) return
@@ -88,12 +106,56 @@ export default function WeightPage() {
   const max = points.length ? Math.max(...points.map((p) => p.kg)) : null
   const periodDiff = points.length ? points[points.length - 1].trend - points[0].trend : null
   const rate = weeklyRate(all)
-  // Trend ve değişim tek ondalık yeter; haftalık hız küçük olduğu için iki ondalık.
-  const kg1 = (n: number) => n.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-  const signed = (n: number, digits = 1) => {
-    // İşaret yuvarlanmış değere göre: −0,0 / +0,0 görünmesin
-    const r = Math.round(n * 10 ** digits) / 10 ** digits
-    return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toLocaleString('tr-TR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  // Ana kilo ve değişim tek ondalık yeter; haftalık hız küçük olduğu için iki ondalık.
+  const kg1 = (n: number) => fmt(n, 1)
+
+  // Hedefe kalan ve tahmini varış
+  let goalMain = ''
+  let goalSub = ''
+  if (goal != null && lastTrend) {
+    const diff = goal - lastTrend.trend
+    if (Math.abs(diff) < 0.2) {
+      goalMain = 'Hedefe ulaştın'
+    } else {
+      goalMain = `kalan ${kg1(Math.abs(diff))} kg`
+      if (rate == null) goalSub = 'tahmin için yeterli veri yok'
+      else if (rate * diff <= 0) goalSub = 'şu anki gidişle hedefe yaklaşmıyorsun'
+      else {
+        const weeks = Math.abs(diff) / Math.abs(rate)
+        goalSub = weeks > 104
+          ? '2 yıldan uzun'
+          : parseDate(addDays(todayStr(), Math.round(weeks * 7))).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })
+      }
+    }
+  }
+
+  // Haftalık ortalamalar: Pazartesi–Pazar, seçili grafik aralığından bağımsız.
+  const weeks = useMemo(() => {
+    const m = new Map<string, { sum: number; n: number }>()
+    rows.forEach((r) => {
+      const k = weekStart(r.date)
+      const e = m.get(k) ?? { sum: 0, n: 0 }
+      e.sum += r.kg
+      e.n++
+      m.set(k, e)
+    })
+    return [...m.entries()]
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([start, e]) => {
+        const avg = e.sum / e.n
+        const prev = m.get(addDays(start, -7))
+        return { start, avg, n: e.n, diff: prev ? avg - prev.sum / prev.n : null }
+      })
+  }, [rows])
+
+  function weekLabel(start: string): string {
+    const end = addDays(start, 6)
+    const a = parseDate(start)
+    const b = parseDate(end)
+    const mon = (d: Date) => d.toLocaleDateString('tr-TR', { month: 'short' })
+    if (a.getMonth() === b.getMonth()) return `${a.getDate()}–${b.getDate()} ${mon(b)} ${b.getFullYear()}`
+    const y = a.getFullYear() !== b.getFullYear() ? ` ${a.getFullYear()}` : ''
+    return `${a.getDate()} ${mon(a)}${y} – ${b.getDate()} ${mon(b)} ${b.getFullYear()}`
   }
   // Seyrek eski veride tek başına kalan ölçümler de görünsün diye noktalar çok küçülmez.
   const dotR = range === '1A' || range === '3A' ? 3.5 : 3
@@ -121,6 +183,9 @@ export default function WeightPage() {
           <p className="muted center">Bu aralıkta kayıt yok.</p>
         ) : (
           <div className="chart">
+            {goal != null && !yAxis.goalInView && lastTrend && (
+              <span className="chart-note">Hedef {goal.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} kg {lastTrend.trend > goal ? '↓' : '↑'}</span>
+            )}
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
                 <CartesianGrid vertical={false} stroke="var(--muted)" strokeOpacity={0.1} />
@@ -155,6 +220,10 @@ export default function WeightPage() {
                     )
                   }}
                 />
+                {goal != null && yAxis.goalInView && (
+                  <ReferenceLine y={goal} stroke="var(--muted)" strokeWidth={1} strokeDasharray="4 4"
+                    label={{ value: 'Hedef', position: 'insideTopRight', fontSize: 11, fill: 'var(--muted)' }} />
+                )}
                 {range === '1A' &&
                   points.map((p) => (
                     <ReferenceLine
@@ -180,7 +249,7 @@ export default function WeightPage() {
         {lastRaw && lastTrend && (
           <dl className="stats">
             <div>
-              <dt>Trend kilo</dt>
+              <dt>Ana kilo</dt>
               <dd style={{ fontSize: '1.4rem' }}>{kg1(lastTrend.trend)} kg</dd>
               <small className="muted">son ölçüm {formatKg(lastRaw.kg)} kg · {formatDate(lastRaw.date).replace(/ \d{4}$/, '')}</small>
             </div>
@@ -189,6 +258,13 @@ export default function WeightPage() {
               <dd>{rate != null ? `${signed(rate, 2)} kg/hafta` : '—'}</dd>
               {rate == null && <small className="muted">yeterli veri yok</small>}
             </div>
+            {goal != null && (
+              <div>
+                <dt>Hedef</dt>
+                <dd>{goalMain}</dd>
+                {goalSub && <small className="muted">{goalSub}</small>}
+              </div>
+            )}
             {periodDiff != null && min != null && max != null && (
               <>
                 <div><dt>Bu dönemde değişim</dt><dd>{signed(periodDiff)} kg</dd></div>
@@ -197,6 +273,24 @@ export default function WeightPage() {
             )}
           </dl>
         )}
+        {profileReady && goal == null && <p><Link to="/profil">Hedef kilo belirle</Link></p>}
+      </section>
+
+      <section className="card">
+        <h2>Haftalık ortalamalar</h2>
+        <ul className="list">
+          {(showAllWeeks ? weeks : weeks.slice(0, 8)).map((w) => (
+            <li key={w.start}>
+              <span>
+                <strong>{weekLabel(w.start)}</strong>
+                <small className="muted"> · {w.n} ölçüm</small>
+              </span>
+              <span>{kg1(w.avg)} kg <small className="muted">{w.diff != null ? signed(w.diff) : '—'}</small></span>
+            </li>
+          ))}
+          {weeks.length === 0 && <li className="muted">Henüz kayıt yok.</li>}
+        </ul>
+        {weeks.length > 8 && !showAllWeeks && <button onClick={() => setShowAllWeeks(true)}>Tümünü göster</button>}
       </section>
 
       <section className="card">
