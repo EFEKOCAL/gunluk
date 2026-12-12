@@ -45,3 +45,19 @@ export function isoWeekday(s: string): number {
 export function weekStart(s: string): string {
   return addDays(s, 1 - isoWeekday(s))
 }
+
+// b − a, tam gün (yaz saati kaymasın diye yuvarlanır)
+export function daysBetween(a: string, b: string): number {
+  return Math.round((parseDate(b).getTime() - parseDate(a).getTime()) / 86400000)
+}
+
+// Ölçümler arası gün. Kilo verirken bel ~1-1,5 kg'da ~1 cm değişir, mezura hatası ise 0,5-1 cm;
+// haftalık ölçüm gürültüyü sinyal sanmaya yol açar, iki hafta daha anlamlıdır.
+export const MEASURE_INTERVAL_DAYS = 14
+
+// Sonraki ölçüm tarihi. Hiç ölçüm yoksa: bugün ölçüm günüyse bugün, değilse o haftagününün bir sonraki tarihi.
+// Ölçüm varsa: son ölçüm + 14 gün (haftagünü kendiliğinden korunur).
+export function nextMeasureDate(lastDate: string | null, weekday: number, today: string): string {
+  if (lastDate) return addDays(lastDate, MEASURE_INTERVAL_DAYS)
+  return addDays(today, (weekday - isoWeekday(today) + 7) % 7)
+}

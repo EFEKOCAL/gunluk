@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Link } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { supabase, type Measurement } from '../../supabase'
-import { formatDate, parseDate, toDateStr, todayStr } from '../../date'
+import { daysBetween, formatDate, nextMeasureDate, parseDate, toDateStr, todayStr } from '../../date'
 import { fmt, parseNum, toInput } from '../../format'
 import { computeTrend, trendAt } from '../../trend'
 import { loadProfile, type Profile } from '../../profile'
@@ -64,6 +64,7 @@ function niceAxis(vals: number[], minSpan: number) {
 
 export default function MeasureTab({ initialDate }: { initialDate?: string }) {
   const [rows, setRows] = useState<Measurement[]>([]) // eskiden yeniye
+  const [listLoaded, setListLoaded] = useState(false)
   const [weights, setWeights] = useState<{ date: string; kg: number }[]>([])
   const [profile, setProfile] = useState<Profile | null>(null)
   const [profileReady, setProfileReady] = useState(false)
@@ -85,6 +86,7 @@ export default function MeasureTab({ initialDate }: { initialDate?: string }) {
     if (m.error) return setError('Yüklenemedi: ' + m.error.message)
     if (w.error) return setError('Yüklenemedi: ' + w.error.message)
     setError('')
+    setListLoaded(true)
     setRows((m.data ?? []).map((r) => ({
       id: r.id, date: r.date, note: r.note,
       waist_cm: num(r.waist_cm), neck_cm: num(r.neck_cm), hip_cm: num(r.hip_cm),
@@ -158,6 +160,9 @@ export default function MeasureTab({ initialDate }: { initialDate?: string }) {
 
   const trend = useMemo(() => computeTrend(weights), [weights])
   const last = rows[rows.length - 1]
+  const today = todayStr()
+  const next = nextMeasureDate(last?.date ?? null, profile?.measure_weekday ?? 1, today)
+  const untilNext = daysBetween(today, next)
   const height = profile?.height_cm ?? null
   const ana = last ? trendAt(trend, last.date) : null
   const fat = last ? valueOf(last, 'fat', profile) : null
@@ -204,6 +209,15 @@ export default function MeasureTab({ initialDate }: { initialDate?: string }) {
       </details>
 
       <section className="card">
+        {listLoaded && profileReady && (
+          <p style={untilNext < 0 ? { color: 'var(--danger)', fontWeight: 600 } : undefined} className={untilNext < 0 ? undefined : 'muted'}>
+            {!last && untilNext !== 0 && `İlk ölçümünü yap: ${formatDate(next, true)}`}
+            {!last && untilNext === 0 && 'İlk ölçümünü yap: bugün'}
+            {last && untilNext === 0 && 'Bugün ölçüm günü'}
+            {last && untilNext < 0 && `Ölçüm ${-untilNext} gün gecikti`}
+            {last && untilNext > 0 && `Sonraki ölçüm: ${formatDate(next, true).replace(/ \d{4} /, ' ')} · ${untilNext} gün sonra`}
+          </p>
+        )}
         <h2>Ölçü girişi</h2>
         <form className="form" onSubmit={submit}>
           <label>Tarih
