@@ -23,6 +23,8 @@ type Props = {
 export default function AddPanel({ meal, date, foods, freq, last, onAdded, onClose, onFoodSaved }: Props) {
   const [mode, setMode] = useState<Mode>({ kind: 'search' })
   const label = mealLabel(meal)
+  // Besin adlarının normalize hâli besin listesi değişmedikçe bir kez hesaplanır (her tuş vuruşunda değil).
+  const keyed = useMemo(() => foods.map((f) => ({ f, n: norm(f.name) })), [foods])
 
   function onKeyDown(e: KeyboardEvent) {
     if (e.key === 'Escape') onClose()
@@ -35,7 +37,7 @@ export default function AddPanel({ meal, date, foods, freq, last, onAdded, onClo
         <button type="button" className="small" onClick={onClose}>Kapat</button>
       </div>
       {mode.kind === 'search' && (
-        <SearchStep foods={foods} freq={freq} onPick={(food) => setMode({ kind: 'amount', food })} onNew={() => setMode({ kind: 'new' })} onManual={() => setMode({ kind: 'manual' })} />
+        <SearchStep keyed={keyed} empty={foods.length === 0} freq={freq} onPick={(food) => setMode({ kind: 'amount', food })} onNew={() => setMode({ kind: 'new' })} onManual={() => setMode({ kind: 'manual' })} />
       )}
       {mode.kind === 'amount' && (
         <AmountStep key={mode.food.id} food={mode.food} last={last.get(mode.food.id)} meal={meal} date={date} onBack={() => setMode({ kind: 'search' })} onAdded={onAdded} />
@@ -57,8 +59,11 @@ export default function AddPanel({ meal, date, foods, freq, last, onAdded, onClo
   )
 }
 
-function SearchStep({ foods, freq, onPick, onNew, onManual }: {
-  foods: Food[]
+type Keyed = { f: Food; n: string }
+
+function SearchStep({ keyed, empty, freq, onPick, onNew, onManual }: {
+  keyed: Keyed[]
+  empty: boolean
   freq: Map<string, number>
   onPick: (f: Food) => void
   onNew: () => void
@@ -68,16 +73,15 @@ function SearchStep({ foods, freq, onPick, onNew, onManual }: {
 
   const results = useMemo(() => {
     const nq = norm(q.trim())
-    const withKey = foods.map((f) => ({ f, n: norm(f.name) }))
-    const matched = nq ? withKey.filter((x) => x.n.includes(nq)) : withKey
+    const matched = nq ? keyed.filter((x) => x.n.includes(nq)) : keyed
     // Önce kendi besinleri; kendi içinde baştan eşleşen, sonra kullanım sıklığı, sonra ad.
-    const rank = (x: { f: Food; n: string }) => (x.n.startsWith(nq) ? 0 : 1)
-    const cmp = (a: { f: Food; n: string }, b: { f: Food; n: string }) =>
+    const rank = (x: Keyed) => (x.n.startsWith(nq) ? 0 : 1)
+    const cmp = (a: Keyed, b: Keyed) =>
       rank(a) - rank(b) || (freq.get(b.f.id) ?? 0) - (freq.get(a.f.id) ?? 0) || a.f.name.localeCompare(b.f.name, 'tr')
     const own = matched.filter((x) => x.f.user_id).sort(cmp)
     const approx = matched.filter((x) => !x.f.user_id).sort(cmp)
     return [...own, ...approx].slice(0, MAX_RESULTS).map((x) => x.f)
-  }, [q, foods, freq])
+  }, [q, keyed, freq])
 
   return (
     <>
@@ -98,7 +102,7 @@ function SearchStep({ foods, freq, onPick, onNew, onManual }: {
             </button>
           </li>
         ))}
-        {results.length === 0 && <li className="muted">{foods.length === 0 ? 'Henüz besin yok.' : 'Sonuç yok.'}</li>}
+        {results.length === 0 && <li className="muted">{empty ? 'Henüz besin yok.' : 'Sonuç yok.'}</li>}
       </ul>
       <div className="row2">
         <button type="button" onClick={onNew}>Yeni besin ekle</button>

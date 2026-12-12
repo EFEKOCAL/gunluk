@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
 import { addDays, addMonths, formatDate, parseDate, toDateStr, todayStr, weekStart } from '../date'
-import { fmt } from '../format'
+import { fmt, fmtDuration } from '../format'
+import { fetchAllPages } from '../lib/fetchAll'
+import { STRAVA_KEY } from '../data/strava'
 import {
-  ACTIVITY_COLUMNS, PACE_TYPES, SPEED_TYPES, activityDate, callStrava, connectUrl, fmtDuration, fmtKm, fmtPace, kmhOf,
+  ACTIVITY_COLUMNS, PACE_TYPES, SPEED_TYPES, activityDate, callStrava, connectUrl, fetchStravaStatus, fmtKm, fmtPace, kmhOf,
   paceOf, sportLabel, stravaClientId, toActivity, type Activity, type StravaStatus,
 } from '../strava'
 import { clearStravaReturn, useStravaReturn } from '../stravaReturn'
@@ -24,18 +27,11 @@ function rangeStart(key: RangeKey): string | null {
 }
 
 async function fetchAll(): Promise<Activity[]> {
-  const out: Activity[] = []
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase
-      .from('activities')
-      .select(ACTIVITY_COLUMNS)
-      .order('start_date_local', { ascending: false })
-      .range(from, from + 999)
-    if (error) throw new Error(error.message)
-    out.push(...(data ?? []).map(toActivity))
-    if (!data || data.length < 1000) break
-  }
-  return out
+  const { data, error } = await fetchAllPages<Record<string, unknown>>(() =>
+    supabase.from('activities').select(ACTIVITY_COLUMNS).order('start_date_local', { ascending: false }).order('id', { ascending: false }),
+  )
+  if (error) throw new Error(error.message)
+  return data.map(toActivity)
 }
 
 // Düz eksen: alt/üst sınır ve yuvarlak adımlı çentikler.
@@ -57,6 +53,7 @@ const tipStyle = { background: 'var(--card)', border: '1px solid var(--border)',
 const Tip = ({ children }: { children: ReactNode }) => <div style={tipStyle}>{children}</div>
 
 export default function Spor() {
+  const qc = useQueryClient()
   const ret = useStravaReturn()
   const [status, setStatus] = useState<StravaStatus | null>(null)
   const [acts, setActs] = useState<Activity[]>([])
@@ -71,7 +68,8 @@ export default function Spor() {
   const load = useCallback(async () => {
     const id = ++reqId.current
     try {
-      const s = await callStrava<StravaStatus>({ action: 'status' })
+      // Durum strava_status() RPC'sinden; ortak önbelleğe de yazılır (Gün sayfası aynı bilgiyi kullanır).
+      const s = await qc.fetchQuery({ queryKey: STRAVA_KEY, queryFn: fetchStravaStatus, staleTime: 0 })
       const list = s.connected ? await fetchAll() : []
       if (reqId.current !== id) return
       setStatus(s)
@@ -81,7 +79,7 @@ export default function Spor() {
       if (reqId.current !== id) return
       setError('Yüklenemedi: ' + (e instanceof Error ? e.message : String(e)))
     }
-  }, [])
+  }, [qc])
 
   useEffect(() => {
     load()

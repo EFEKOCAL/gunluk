@@ -1,12 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
 import { parseNum, toInput } from '../format'
-import { loadProfile } from '../profile'
 import { addDays, parseDate, todayStr } from '../date'
 import { computeTrend, trendAt } from '../trend'
 import { fmt } from '../format'
 import { PACE_AL, PACE_VER, measuredExpenditure, targetsFor, weeklyRateFromGoal, type Measurement } from '../nutrition'
-import { loadIntakeDays } from './food/foodData'
+import { PROFILE_KEY, useProfile } from '../data/profile'
+import { useWeightWindow } from '../data/weights'
+import { useIntake } from '../data/intake'
 import { getTema, setTema, type Tema } from '../theme'
 
 const TEMALAR: [Tema, string][] = [['koyu', 'Koyu'], ['acik', 'Açık'], ['sistem', 'Sistem']]
@@ -14,9 +16,12 @@ const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartes
 
 export default function Profil() {
   const [tema, setTemaState] = useState<Tema>(getTema)
-  const [ready, setReady] = useState(false)
-  const [loadError, setLoadError] = useState('')
-  const [nonce, setNonce] = useState(0)
+  const qc = useQueryClient()
+  const today = todayStr()
+  const profileQ = useProfile()
+  const wQ = useWeightWindow(today) // trend için son 120 gün yeter (data/weights.ts)
+  const intakeQ = useIntake(addDays(today, -28), addDays(today, -1))
+  const [initialized, setInitialized] = useState(false) // form alanları yalnızca ilk yüklemede doldurulur (arka plan yenilemesi yazdıklarını ezmesin)
   const [height, setHeight] = useState('')
   const [birth, setBirth] = useState('')
   const [sex, setSex] = useState('')
@@ -25,44 +30,31 @@ export default function Profil() {
   const [pace, setPace] = useState('') // '' = önerilen
   const [kcalT, setKcalT] = useState('')
   const [proteinT, setProteinT] = useState('')
-  const [ana, setAna] = useState<number | null>(null) // bugüne kadarki ana kilo (öneri hesabı için)
-  const [measure, setMeasure] = useState<Measurement>(() => measuredExpenditure([], [], todayStr()))
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
   const [busy, setBusy] = useState(false)
 
+  const trend = useMemo(() => computeTrend(wQ.data ?? []), [wQ.data])
+  const ana = trendAt(trend, today) // bugüne kadarki ana kilo (öneri hesabı için)
+  const measure: Measurement = useMemo(() => measuredExpenditure(intakeQ.data ?? [], trend, today), [intakeQ.data, trend, today])
+  const loadError = profileQ.error?.message ?? wQ.error?.message ?? intakeQ.error?.message ?? ''
+  const ready = initialized && !wQ.isPending && !intakeQ.isPending
+
   useEffect(() => {
-    let cancelled = false
-    setReady(false)
-    setLoadError('')
-    Promise.all([
-      loadProfile(),
-      supabase.from('weights').select('date,kg').order('date', { ascending: true }),
-      loadIntakeDays(addDays(todayStr(), -28), addDays(todayStr(), -1)),
-    ]).then(([{ profile: p, error }, w, intake]) => {
-      if (cancelled) return
-      if (error) return setLoadError(error)
-      if (w.error) return setLoadError('Kilolar yüklenemedi: ' + w.error.message)
-      if (intake.error) return setLoadError(intake.error)
-      const tr = computeTrend((w.data ?? []).map((r) => ({ date: r.date, kg: Number(r.kg) })))
-      setAna(trendAt(tr, todayStr()))
-      setMeasure(measuredExpenditure(intake.days, tr, todayStr()))
-      if (p) {
-        setHeight(toInput(p.height_cm))
-        setBirth(p.birth_date ?? '')
-        setSex(p.sex ?? '')
-        setGoal(toInput(p.goal_kg))
-        setWeekday(String(p.measure_weekday))
-        setPace(p.pace_pct == null ? '' : String(p.pace_pct))
-        setKcalT(toInput(p.kcal_target))
-        setProteinT(toInput(p.protein_target))
-      }
-      setReady(true)
-    })
-    return () => {
-      cancelled = true
+    if (initialized || profileQ.isPending || profileQ.isError) return
+    const p = profileQ.data
+    if (p) {
+      setHeight(toInput(p.height_cm))
+      setBirth(p.birth_date ?? '')
+      setSex(p.sex ?? '')
+      setGoal(toInput(p.goal_kg))
+      setWeekday(String(p.measure_weekday))
+      setPace(p.pace_pct == null ? '' : String(p.pace_pct))
+      setKcalT(toInput(p.kcal_target))
+      setProteinT(toInput(p.protein_target))
     }
-  }, [nonce])
+    setInitialized(true)
+  }, [initialized, profileQ.isPending, profileQ.isError, profileQ.data])
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -96,6 +88,7 @@ export default function Profil() {
     )
     setBusy(false)
     if (error) return setError('Kaydedilemedi: ' + error.message)
+    qc.invalidateQueries({ queryKey: PROFILE_KEY })
     setOk('Kaydedildi.')
   }
 
@@ -103,7 +96,7 @@ export default function Profil() {
     return (
       <section className="card">
         <p className="error">{loadError}</p>
-        <button onClick={() => setNonce(nonce + 1)}>Tekrar dene</button>
+        <button onClick={() => { profileQ.refetch(); wQ.refetch(); intakeQ.refetch() }}>Tekrar dene</button>
       </section>
     )
   if (!ready) return <p className="muted center">Yükleniyor…</p>

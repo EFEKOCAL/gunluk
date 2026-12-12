@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../supabase'
 import { formatDate } from '../../date'
+import { DAY_KEY } from '../../data/day'
 import { LOG_COLS, NOTE_COLS, STATUS_LABEL, statusPatch, toBook, withDeltas, type Book, type BookNote, type BookStatus, type ReadingLog } from '../../study'
 import { BookForm, FinishPrompt, int } from './bookforms'
 import { Cover, HeartButton, StarInput } from './bookui'
@@ -72,6 +74,7 @@ function NoteForm({ bookId, onAdded }: { bookId: string; onAdded: () => void }) 
 export default function BookDetail() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const qc = useQueryClient()
   const [book, setBook] = useState<Book | null | undefined>(undefined) // undefined: yükleniyor, null: bulunamadı
   const [notes, setNotes] = useState<BookNote[]>([])
   const [logs, setLogs] = useState<ReadingLog[]>([])
@@ -140,6 +143,14 @@ export default function BookDetail() {
     if (!confirm('Bu not silinsin mi?')) return
     const { error } = await supabase.from('book_notes').delete().eq('id', n.id)
     if (error) return setError('Silinemedi: ' + error.message)
+    load()
+  }
+
+  async function removeLog(l: ReadingLog) {
+    if (!confirm(`${formatDate(l.date)} okuma kaydı silinsin mi?`)) return
+    const { error } = await supabase.from('reading_logs').delete().eq('id', l.id)
+    if (error) return setError('Silinemedi: ' + error.message)
+    qc.invalidateQueries({ queryKey: DAY_KEY }) // Gün özeti
     load()
   }
 
@@ -248,6 +259,7 @@ export default function BookDetail() {
                   {[l.pages > 0 ? `+${l.pages.toLocaleString('tr-TR')} sayfa` : '', l.minutes != null ? `${l.minutes} dk` : ''].filter(Boolean).join(' · ')}
                 </small>
               </span>
+              <button className="small danger" onClick={() => removeLog(l)}>Sil</button>
             </li>
           ))}
           {history.length === 0 && <li className="muted">Okuma kaydı yok.</li>}

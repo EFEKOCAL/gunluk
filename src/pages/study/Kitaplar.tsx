@@ -1,14 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { supabase } from '../../supabase'
 import { addDays, daysBetween, formatDate, parseDate, todayStr, weekStart } from '../../date'
 import { fmt } from '../../format'
+import { fetchAllPages } from '../../lib/fetchAll'
+import DateBar from '../../components/DateBar'
+import { useSelectedDate } from '../../selectedDate'
+import { DAY_KEY } from '../../data/day'
 import { BOOK_COLS, LOG_COLS, statusPatch, toBook, withDeltas, type Book, type BookStatus, type LogDelta, type ReadingLog } from '../../study'
 import { BookForm, FinishPrompt, int } from './bookforms'
 import { Cover, Stars } from './bookui'
 
-const tipStyle = { background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }
+const NO_LOGS: LogDelta[] = []
+
+const tipStyle ={ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }
 const Tip = ({ children }: { children: ReactNode }) => <div style={tipStyle}>{children}</div>
 
 // Alt sekmeler (?alt=): yoksa Okuyorum.
@@ -36,7 +43,8 @@ export default function Kitaplar() {
   const [books, setBooks] = useState<Book[] | null>(null)
   const [logs, setLogs] = useState<ReadingLog[]>([])
   const [error, setError] = useState('')
-  const [date, setDate] = useState(todayStr())
+  const qc = useQueryClient()
+  const { date } = useSelectedDate()
   const [adding, setAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [year, setYear] = useState('all')
@@ -45,24 +53,21 @@ export default function Kitaplar() {
 
   const load = useCallback(async () => {
     const id = ++reqId.current
-    const out: ReadingLog[] = []
-    let logErr = ''
-    for (let from = 0; ; from += 1000) {
-      const r = await supabase.from('reading_logs').select(LOG_COLS).order('date', { ascending: true }).range(from, from + 999)
-      if (r.error) { logErr = r.error.message; break }
-      out.push(...(r.data ?? []).map((x) => ({ ...x, page_to: Number(x.page_to), minutes: x.minutes == null ? null : Number(x.minutes) })) as ReadingLog[])
-      if (!r.data || r.data.length < 1000) break
-    }
-    const b = await supabase.from('books').select(BOOK_COLS).order('created_at', { ascending: false })
+    const [l, b] = await Promise.all([
+      fetchAllPages<Record<string, unknown>>(() =>
+        supabase.from('reading_logs').select(LOG_COLS).order('date', { ascending: true }).order('id', { ascending: true }),
+      ),
+      supabase.from('books').select(BOOK_COLS).order('created_at', { ascending: false }),
+    ])
     if (reqId.current !== id) return
-    const err = logErr || b.error?.message
+    const err = l.error?.message || b.error?.message
     if (err) {
       setError('Yüklenemedi: ' + err)
       return
     }
     setError('')
     setBooks(((b.data ?? []) as unknown as Record<string, unknown>[]).map(toBook))
-    setLogs(out)
+    setLogs(l.data.map((x) => ({ ...x, page_to: Number(x.page_to), minutes: x.minutes == null ? null : Number(x.minutes) })) as unknown as ReadingLog[])
   }, [])
 
   useEffect(() => {
@@ -70,7 +75,14 @@ export default function Kitaplar() {
   }, [load])
 
   const deltas = useMemo(() => withDeltas(logs, new Map((books ?? []).map((b) => [b.id, b.start_page]))), [logs, books])
-  const logsOf = (bookId: string) => deltas.filter((l) => l.book_id === bookId).sort((a, b) => (a.date < b.date ? -1 : 1))
+  // Kitap başına kayıtlar (eskiden yeniye), bir kez gruplanır.
+  const logMap = useMemo(() => {
+    const m = new Map<string, LogDelta[]>()
+    deltas.forEach((l) => m.set(l.book_id, [...(m.get(l.book_id) ?? []), l]))
+    m.forEach((list) => list.sort((a, b) => (a.date < b.date ? -1 : 1)))
+    return m
+  }, [deltas])
+  const logsOf = (bookId: string) => logMap.get(bookId) ?? NO_LOGS
 
   // Son 8 haftanın haftalık sayfası. Günlük sayfa = aynı kitabın ardışık kayıtları arasındaki fark (withDeltas);
   // bir kitabın ilk kaydı için önceki sayfa kitabın başlangıç sayfasıdır (varsayılan 0).
@@ -166,19 +178,14 @@ export default function Kitaplar() {
 
       {alt.key === '' && (
         <>
-          <div className="datebar">
-            <button onClick={() => setDate(addDays(date, -1))} aria-label="Önceki gün">‹</button>
-            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
-            <button onClick={() => setDate(addDays(date, 1))} aria-label="Sonraki gün">›</button>
-          </div>
-          <p className="muted center">{formatDate(date, true)}</p>
+          <DateBar />
 
           {inTab.length === 0 && <section className="card"><p className="muted">Şu an okunan kitap yok.</p></section>}
           {inTab.map((b) =>
             editingId === b.id ? (
               <section className="card" key={b.id}><BookForm book={b} onDone={formDone} onCancel={() => setEditingId(null)} /></section>
             ) : (
-              <BookCard key={`${b.id}-${date}`} book={b} logs={logsOf(b.id)} date={date} onSaved={load} onEdit={() => { setEditingId(b.id); setAdding(false) }} />
+              <BookCard key={`${b.id}-${date}`} book={b} logs={logsOf(b.id)} date={date} onSaved={() => { qc.invalidateQueries({ queryKey: DAY_KEY }); load() }} onEdit={() => { setEditingId(b.id); setAdding(false) }} />
             ),
           )}
 

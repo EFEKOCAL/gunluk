@@ -16,3 +16,15 @@ export function parseNum(s: string): number | null {
 
 // Düzenleme kutusuna yazılacak biçim: 88.5 -> "88,5"
 export const toInput = (n: number | null | undefined) => (n == null ? '' : String(n).replace('.', ','))
+
+// Süre biçimi (tek tutarlı): 65 dk -> "1 sa 5 dk", 45 -> "45 dk", 120 -> "2 sa".
+export function fmtMin(m: number): string {
+  const r = Math.round(m)
+  if (r < 60) return `${r} dk`
+  const h = Math.floor(r / 60)
+  const mm = r % 60
+  return mm ? `${h} sa ${mm} dk` : `${h} sa`
+}
+
+// Saniyeden süre; yarım dakikanın altı "sn".
+export const fmtDuration = (s: number) => (Math.round(s / 60) < 1 ? `${Math.round(s)} sn` : fmtMin(s / 60))

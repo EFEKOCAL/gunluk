@@ -1,38 +1,46 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { supabase, type Food, type MealEntry } from '../../supabase'
-import { addDays, formatDate, parseDate, toDateStr, todayStr } from '../../date'
+import { addDays } from '../../date'
 import { computeTrend, trendAt } from '../../trend'
 import { fmt, parseNum, toInput } from '../../format'
-import { fmtAmount, measuredExpenditure, targetsFor, type Measurement } from '../../nutrition'
-import { loadProfile, type Profile } from '../../profile'
+import { fmtAmount, measuredExpenditure, targetsFor } from '../../nutrition'
 import Progress from '../../Progress'
+import DateBar from '../../components/DateBar'
+import { useSelectedDate } from '../../selectedDate'
+import { useProfile } from '../../data/profile'
+import { useWeightWindow } from '../../data/weights'
+import { INTAKE_KEY, useIntake } from '../../data/intake'
+import { FOODS_KEY, USAGE_KEY, useFoodUsage, useFoods } from '../../data/foods'
+import { DAY_KEY } from '../../data/day'
 import AddPanel from './AddPanel'
-import { ENTRY_COLS, MAX_MEAL, loadFoods, loadFreq, loadIntakeDays, mealLabel, rowToEntry, type LastAmount } from './foodData'
+import { ENTRY_COLS, MAX_MEAL, mealLabel, rowToEntry, type LastAmount } from './foodData'
 
 const k0 = (n: number) => fmt(n, 0)
 const sum = (rows: MealEntry[], key: 'kcal' | 'protein' | 'carb' | 'fat') => rows.reduce((s, r) => s + r[key], 0)
 const round2 = (n: number) => Math.round(n * 100) / 100
 
-// ?tarih=YYYY-AA-GG doğrulanmış okunur (Vucut.tsx ile aynı kural).
-function validDate(s: string | null): string | undefined {
-  return s && /^\d{4}-\d{2}-\d{2}$/.test(s) && toDateStr(parseDate(s)) === s ? s : undefined
-}
+const NO_FOODS: Food[] = []
+const NO_FREQ = new Map<string, number>()
+const NO_LAST = new Map<string, LastAmount>()
 
 export default function FoodPage() {
-  const [params] = useSearchParams()
-  const [date, setDate] = useState(() => validDate(params.get('tarih')) ?? todayStr())
-  const dateRef = useRef(date) // güncel tarih; yükleme her zaman buna göre çalışır (eski kapanışlar yanlış güne yüklemesin)
+  const qc = useQueryClient()
+  const { date } = useSelectedDate()
+  const [params, setParams] = useSearchParams()
   const [entries, setEntries] = useState<MealEntry[]>([])
   const [yesterday, setYesterday] = useState<MealEntry[]>([])
-  const [ana, setAna] = useState<number | null>(null)
-  const [measure, setMeasure] = useState<Measurement>(() => measuredExpenditure([], [], todayStr()))
-  const [profile, setProfile] = useState<Profile | null>(null)
-  const [profileReady, setProfileReady] = useState(false)
-  const [foods, setFoods] = useState<Food[]>([])
-  const [freq, setFreq] = useState<Map<string, number>>(new Map())
-  const [last, setLast] = useState<Map<string, LastAmount>>(new Map())
-  const [foodsError, setFoodsError] = useState('')
+  const profileQ = useProfile()
+  const wQ = useWeightWindow(date) // trend için seçili tarihten geriye 120 gün (data/weights.ts)
+  const intakeQ = useIntake(addDays(date, -28), addDays(date, -1))
+  const foodsQ = useFoods()
+  const usageQ = useFoodUsage()
+  const profile = profileQ.data ?? null
+  const foods = foodsQ.data ?? NO_FOODS
+  const freq = usageQ.data?.freq ?? NO_FREQ
+  const last = usageQ.data?.last ?? NO_LAST
+  const foodsError = foodsQ.error?.message || usageQ.error?.message || ''
   const [adding, setAdding] = useState<number | null>(null) // ekleme paneli açık öğün numarası (henüz kaydı olmayabilir)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -41,68 +49,61 @@ export default function FoodPage() {
   const [copying, setCopying] = useState(false)
   const copyingRef = useRef(false)
   const reqId = useRef(0) // yalnızca son yükleme isteğinin yanıtı yazılır
-
-  const load = useCallback(async () => {
-    const id = ++reqId.current
-    const d = dateRef.current
-    const [e, y, w, intake] = await Promise.all([
-      supabase.from('meal_entries').select(ENTRY_COLS).eq('date', d).order('created_at', { ascending: true }),
-      supabase.from('meal_entries').select(ENTRY_COLS).eq('date', addDays(d, -1)).order('created_at', { ascending: true }),
-      supabase.from('weights').select('date,kg').lte('date', d).order('date', { ascending: true }),
-      loadIntakeDays(addDays(d, -28), addDays(d, -1)),
-    ])
-    if (reqId.current !== id) return // daha yeni bir istek başladı, eski yanıtı at
-    const err = e.error ?? y.error ?? w.error
-    if (err) return setLoadError('Yüklenemedi: ' + err.message)
-    if (intake.error) return setLoadError(intake.error)
-    setLoadError('')
-    setEntries((e.data ?? []).map(rowToEntry))
-    setYesterday((y.data ?? []).map(rowToEntry))
-    const tr = computeTrend((w.data ?? []).map((r) => ({ date: r.date, kg: Number(r.kg) })))
-    setAna(trendAt(tr, d))
-    setMeasure(measuredExpenditure(intake.days, tr, d))
-    setEditingId(null)
-    setLoadedDate(d)
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [date, load])
-
-  useEffect(() => {
-    let cancelled = false
-    loadProfile().then((r) => {
-      if (cancelled) return
-      setProfile(r.profile)
-      setProfileReady(true)
-    })
-    // Besinler sayfa açılışında bir kez çekilir; arama istemcide yapılır.
-    Promise.all([loadFoods(), loadFreq()]).then(([f, q]) => {
-      if (cancelled) return
-      setFoods(f.foods)
-      setFreq(q.freq)
-      setLast(q.last)
-      setFoodsError(f.error || q.error)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  function changeDate(d: string) {
-    dateRef.current = d
-    setDate(d)
+  const [seenDate, setSeenDate] = useState(date)
+  if (seenDate !== date) { // gün değişince açık paneller ve hatalar sıfırlanır
+    setSeenDate(date)
     setAdding(null)
     setEditingId(null)
     setError('')
     setLoadError('')
   }
 
+  const load = useCallback(async () => {
+    const id = ++reqId.current
+    const d = date
+    const [e, y] = await Promise.all([
+      supabase.from('meal_entries').select(ENTRY_COLS).eq('date', d).order('created_at', { ascending: true }),
+      supabase.from('meal_entries').select(ENTRY_COLS).eq('date', addDays(d, -1)).order('created_at', { ascending: true }),
+    ])
+    if (reqId.current !== id) return // daha yeni bir istek başladı, eski yanıtı at
+    const err = e.error ?? y.error
+    if (err) return setLoadError('Yüklenemedi: ' + err.message)
+    setLoadError('')
+    setEntries((e.data ?? []).map(rowToEntry))
+    setYesterday((y.data ?? []).map(rowToEntry))
+    setEditingId(null)
+    setLoadedDate(d)
+  }, [date])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  // Kayıt eklendi/değişti/silindi: bu sayfayı ve ona bağlı ortak önbellekleri (günlük alım, kullanım, Gün özeti) yenile.
+  const afterWrite = useCallback(() => {
+    load()
+    qc.invalidateQueries({ queryKey: INTAKE_KEY })
+    qc.invalidateQueries({ queryKey: USAGE_KEY })
+    qc.invalidateQueries({ queryKey: DAY_KEY })
+  }, [load, qc])
+
+  // Gün sayfasından gelen ?ekle=1: boş günde 1. öğünün ekleme paneli açılır, parametre silinir.
+  const entriesEmpty = loadedDate === date && entries.length === 0
+  useEffect(() => {
+    if (!params.has('ekle') || loadedDate !== date) return
+    if (entriesEmpty) setAdding(1)
+    setParams((p) => { const n = new URLSearchParams(p); n.delete('ekle'); return n }, { replace: true })
+  }, [params, loadedDate, date, entriesEmpty, setParams])
+
+  const trend = useMemo(() => computeTrend(wQ.data ?? []), [wQ.data])
+  const ana = trendAt(trend, date)
+  const measure = useMemo(() => measuredExpenditure(intakeQ.data ?? [], trend, date), [intakeQ.data, trend, date])
+
   async function remove(en: MealEntry) {
     if (!confirm(`"${en.name}" silinsin mi?`)) return
     const { error } = await supabase.from('meal_entries').delete().eq('id', en.id)
     if (error) return setError('Silinemedi: ' + error.message)
-    load()
+    afterWrite()
   }
 
   // Dünün kalemlerini bu güne aynı öğün numaralarıyla kopyalar (değerler aynen). meal verilirse yalnızca o öğün.
@@ -122,10 +123,12 @@ export default function FoodPage() {
     if (ins.error) return setError('Kopyalanamadı: ' + ins.error.message)
     setError('')
     setAdding(null)
-    load()
+    afterWrite()
   }
 
+  const dataError = loadError || wQ.error?.message || intakeQ.error?.message || ''
   const ready = loadedDate === date && !loadError
+  const profileReady = !profileQ.isPending && !wQ.isPending && !intakeQ.isPending
   const shown = ready ? entries : [] // eski günün toplamları gösterilmesin
   const t = targetsFor(profile, ana, measure)
   const kcal = sum(shown, 'kcal')
@@ -139,21 +142,16 @@ export default function FoodPage() {
 
   return (
     <>
-      <div className="datebar">
-        <button onClick={() => changeDate(addDays(date, -1))} aria-label="Önceki gün">‹</button>
-        <input type="date" value={date} onChange={(e) => e.target.value && changeDate(e.target.value)} />
-        <button onClick={() => changeDate(addDays(date, 1))} aria-label="Sonraki gün">›</button>
-      </div>
-      <p className="muted center">{formatDate(date, true)}</p>
+      <DateBar />
       {error && <p className="error">{error}</p>}
       {foodsError && <p className="error">{foodsError}</p>}
 
       <section className="card">
         <h2>Günlük özet</h2>
-        {loadError ? (
+        {dataError ? (
           <>
-            <p className="error">{loadError}</p>
-            <button onClick={load}>Tekrar dene</button>
+            <p className="error">{dataError}</p>
+            <button onClick={() => { load(); wQ.refetch(); intakeQ.refetch() }}>Tekrar dene</button>
           </>
         ) : !ready || !profileReady ? (
           <p className="muted">Yükleniyor…</p>
@@ -191,7 +189,7 @@ export default function FoodPage() {
               {rows.map((en) => (
                 <li key={en.id}>
                   {editingId === en.id ? (
-                    <EntryEdit entry={en} onDone={(changed) => { setEditingId(null); if (changed) load() }} />
+                    <EntryEdit entry={en} onDone={(changed) => { setEditingId(null); if (changed) afterWrite() }} />
                   ) : (
                     <>
                       <button className="linkrow" aria-label={`${en.name} düzenle`} onClick={() => setEditingId(en.id)}>
@@ -220,9 +218,9 @@ export default function FoodPage() {
                 foods={foods}
                 freq={freq}
                 last={last}
-                onAdded={() => { setAdding(null); load() }}
+                onAdded={() => { setAdding(null); afterWrite() }}
                 onClose={() => setAdding(null)}
-                onFoodSaved={(f) => setFoods([...foods, f])}
+                onFoodSaved={(f) => qc.setQueryData<Food[]>(FOODS_KEY, (prev) => [...(prev ?? []), f])}
               />
             ) : (
               <button onClick={() => setAdding(n)}>+ Ekle</button>
