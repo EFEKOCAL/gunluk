@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { todayStr } from './date'
@@ -20,6 +20,7 @@ export default function WeightForm({ date, initialKg, initialNote, withNote = tr
   const qc = useQueryClient()
   const { date: selected } = useSelectedDate()
   const [d, setD] = useState(date ?? selected)
+  useEffect(() => setD(selected), [selected]) // ortak gün değişince form tarihi eşlenir
   const [kg, setKg] = useState(toInput(initialKg))
   const [note, setNote] = useState(initialNote ?? '')
   const [noteOpen, setNoteOpen] = useState(Boolean(initialNote))

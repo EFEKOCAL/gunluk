@@ -58,14 +58,17 @@ export default function FoodPage() {
     setLoadError('')
   }
 
+  const dateRef = useRef(date) // güncel gün; yazma sonrası eski kapanışlardan gelen yükleme yanlış güne yazmasın
+  dateRef.current = date
+
   const load = useCallback(async () => {
     const id = ++reqId.current
-    const d = date
+    const d = dateRef.current
     const [e, y] = await Promise.all([
       supabase.from('meal_entries').select(ENTRY_COLS).eq('date', d).order('created_at', { ascending: true }),
       supabase.from('meal_entries').select(ENTRY_COLS).eq('date', addDays(d, -1)).order('created_at', { ascending: true }),
     ])
-    if (reqId.current !== id) return // daha yeni bir istek başladı, eski yanıtı at
+    if (reqId.current !== id || dateRef.current !== d) return // daha yeni istek ya da gün değişti: eski yanıtı at
     const err = e.error ?? y.error
     if (err) return setLoadError('Yüklenemedi: ' + err.message)
     setLoadError('')
@@ -73,11 +76,11 @@ export default function FoodPage() {
     setYesterday((y.data ?? []).map(rowToEntry))
     setEditingId(null)
     setLoadedDate(d)
-  }, [date])
+  }, [])
 
   useEffect(() => {
     load()
-  }, [load])
+  }, [date, load])
 
   // Kayıt eklendi/değişti/silindi: bu sayfayı ve ona bağlı ortak önbellekleri (günlük alım, kullanım, Gün özeti) yenile.
   const afterWrite = useCallback(() => {
@@ -220,7 +223,11 @@ export default function FoodPage() {
                 last={last}
                 onAdded={() => { setAdding(null); afterWrite() }}
                 onClose={() => setAdding(null)}
-                onFoodSaved={(f) => qc.setQueryData<Food[]>(FOODS_KEY, (prev) => [...(prev ?? []), f])}
+                onFoodSaved={(f) => {
+                  // Liste varsa sıralı ekle (ad, tr); her durumda sunucudan yenile.
+                  qc.setQueryData<Food[]>(FOODS_KEY, (prev) => (prev ? [...prev, f].sort((a, b) => a.name.localeCompare(b.name, 'tr')) : prev))
+                  qc.invalidateQueries({ queryKey: FOODS_KEY })
+                }}
               />
             ) : (
               <button onClick={() => setAdding(n)}>+ Ekle</button>

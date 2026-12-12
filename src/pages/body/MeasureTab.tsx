@@ -79,6 +79,7 @@ export default function MeasureTab() {
   const profile: Profile | null = profileQ.data ?? null
   const profileReady = !profileQ.isPending
   const [date, setDate] = useState(selected)
+  useEffect(() => setDate(selected), [selected]) // ortak gün değişince (ör. ?tarih= ile gelince) form tarihi de eşlenir
   const [f, setF] = useState(EMPTY)
   const [series, setSeries] = useState<SeriesKey>('waist_cm')
   const [error, setError] = useState('')

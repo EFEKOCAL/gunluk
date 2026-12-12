@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useLocation } from 'react-router-dom'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { todayStr } from './date'
 import { validDate } from './lib/validDate'
 
@@ -9,7 +9,10 @@ const KEY = 'gunluk.tarih'
 type Ctx = { date: string; today: string; setDate: (d: string) => void }
 const SelectedDateContext = createContext<Ctx | null>(null)
 
-function readStored(today: string): string {
+// Başlangıç: önce URL'deki geçerli ?tarih= (bugüne kırpılmış), sonra sessionStorage, sonra bugün.
+function initial(search: string, today: string): string {
+  const q = validDate(new URLSearchParams(search).get('tarih'))
+  if (q) return q > today ? today : q
   try {
     const v = validDate(sessionStorage.getItem(KEY))
     if (v && v <= today) return v
@@ -18,14 +21,18 @@ function readStored(today: string): string {
 }
 
 export function SelectedDateProvider({ children }: { children: ReactNode }) {
-  const [today, setToday] = useState(todayStr)
-  const [date, setDateState] = useState(() => readStored(todayStr()))
   const loc = useLocation()
+  const navigate = useNavigate()
+  const [today, setToday] = useState(todayStr)
+  const todayRef = useRef(today)
+  const [date, setDateState] = useState(() => initial(loc.search, todayStr()))
 
   const setDate = useCallback((d: string) => {
     const v = validDate(d)
     if (!v) return
     const t = todayStr()
+    todayRef.current = t
+    setToday(t)
     const next = v > t ? t : v // gelecek gün seçilemez
     setDateState(next)
     try { sessionStorage.setItem(KEY, next) } catch { /* depolama kapalı */ }
@@ -33,13 +40,8 @@ export function SelectedDateProvider({ children }: { children: ReactNode }) {
 
   // Gece yarısı geçince (ya da uygulama arka plandan dönünce) bugüne dön.
   useEffect(() => {
-    let seen = todayStr()
     const check = () => {
-      const t = todayStr()
-      if (t === seen) return
-      seen = t
-      setToday(t)
-      setDate(t)
+      if (todayStr() !== todayRef.current) setDate(todayStr())
     }
     const id = window.setInterval(check, 30_000)
     document.addEventListener('visibilitychange', check)
@@ -49,11 +51,17 @@ export function SelectedDateProvider({ children }: { children: ReactNode }) {
     }
   }, [setDate])
 
-  // ?tarih=… ile gelinen sayfa seçili günü ayarlar (her gezinmede).
+  // ?tarih=… ile gelinen sayfa seçili günü ayarlar; sonra yalnızca `tarih` URL'den silinir (eski tarih geri sarmasın).
   useEffect(() => {
-    const v = validDate(new URLSearchParams(loc.search).get('tarih'))
-    if (v) setDate(v)
-  }, [loc.key, loc.search, setDate])
+    const q = new URLSearchParams(loc.search)
+    const v = validDate(q.get('tarih'))
+    if (q.has('tarih')) {
+      if (v) setDate(v)
+      q.delete('tarih')
+      const s = q.toString()
+      navigate({ pathname: loc.pathname, search: s ? '?' + s : '', hash: loc.hash }, { replace: true })
+    }
+  }, [loc.key, loc.search, loc.pathname, loc.hash, navigate, setDate])
 
   const value = useMemo(() => ({ date, today, setDate }), [date, today, setDate])
   return <SelectedDateContext.Provider value={value}>{children}</SelectedDateContext.Provider>

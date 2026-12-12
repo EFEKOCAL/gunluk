@@ -26,6 +26,12 @@ export function useWeightWindow(date: string) {
           .order('id', { ascending: true }),
       )
       if (error) throw new Error('Kilolar yüklenemedi: ' + error.message)
+      if (data.length === 0) {
+        // 120 günde kayıt yok: ana kilo için tarihe kadarki en son tek kayıt yedek olarak alınır.
+        const b = await supabase.from('weights').select('id,date,kg,note').lte('date', date).order('date', { ascending: false }).limit(1)
+        if (b.error) throw new Error('Kilolar yüklenemedi: ' + b.error.message)
+        return (b.data ?? []).map(toWeight)
+      }
       return data.map(toWeight)
     },
   })
