@@ -107,7 +107,7 @@ export default function Profil() {
   const goalNum = parseNum(goal)
   const goalKg = goalNum != null && goalNum > 20 && goalNum < 400 ? goalNum : null
   const pacePct = pace === '' ? null : Number(pace)
-  const t = targetsFor({ goal_kg: goalKg, pace_pct: pacePct, kcal_target: null, protein_target: null }, ana, measure)
+  const t = targetsFor({ goal_kg: goalKg, pace_pct: pacePct, kcal_target: null, protein_target: null, sex }, ana, measure)
   const dir = ana != null ? weeklyRateFromGoal(ana, goalKg, pacePct) : null
   const mode = dir?.mode ?? 'koru'
   const paceOpts = mode === 'al' ? PACE_AL : PACE_VER
@@ -204,6 +204,7 @@ export default function Profil() {
           <p className="muted">
             <small>
               {t.sugKcal != null && <>Önerilen hedef: {t.sugKcal.toLocaleString('tr-TR')} kcal</>}
+              {t.floored && <> (güvenli alt sınır; seçtiğin hız bunun altını gerektiriyor, daha yavaş bir hız seç)</>}
               {t.sugKcal != null && t.sugProtein != null && ' · '}
               {t.sugProtein != null ? `${t.sugProtein} g protein` : t.sugKcal == null ? 'Öneri için bir kilo kaydı gerekli.' : ''}
             </small>

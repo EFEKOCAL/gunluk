@@ -54,6 +54,7 @@ export type NutritionProfile = {
   pace_pct: number | null
   kcal_target: number | null
   protein_target: number | null
+  sex?: string | null
 }
 
 // Ölçülen harcama için pencere ve yeterlilik eşikleri.
@@ -97,19 +98,24 @@ export type Targets = {
   sugKcal: number | null // ölçüme dayalı öneri; ölçüm hazır değilse null
   sugProtein: number | null
   measure: Measurement
+  floored: boolean // öneri güvenli alt sınıra çekildiyse
 }
 
 export function targetsFor(p: NutritionProfile | null, anaKilo: number | null, measure: Measurement): Targets {
   const sp = anaKilo != null ? suggestedProtein(anaKilo) : null
-  const sk =
+  const raw =
     measure.ready && anaKilo != null
       ? Math.round((measure.kcal + (weeklyRateFromGoal(anaKilo, p?.goal_kg ?? null, p?.pace_pct ?? null).kgPerWeek * KCAL_PER_KG) / 7) / 10) * 10
       : null
+  // Güvenlik tabanı (harcama tahmini değil): bunun altı uzman gözetimi olmadan önerilmez.
+  const floor = p?.sex === 'kadin' ? 1200 : 1500
+  const sk = raw != null ? Math.max(raw, floor) : null
   return {
     kcal: p?.kcal_target ?? sk,
     protein: p?.protein_target ?? sp,
     sugKcal: sk,
     sugProtein: sp,
     measure,
+    floored: raw != null && raw < floor,
   }
 }
