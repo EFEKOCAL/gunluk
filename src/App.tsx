@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, NavLink, Route, Routes } from 'react-router-dom'
+import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { configured, supabase } from './supabase'
 import Login from './pages/Login'
@@ -8,9 +8,18 @@ import Vucut from './pages/Vucut'
 import Profil from './pages/Profil'
 import FoodPage from './pages/food/FoodPage'
 import MyFoods from './pages/food/MyFoods'
+import Spor from './pages/Spor'
+import { handleStravaReturn } from './stravaReturn'
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
+  const navigate = useNavigate()
+  const loggedIn = Boolean(session)
+
+  // Strava yetki sayfasından dönüş (?code=…&state=strava): oturum hazırken işle, Spor'a git.
+  useEffect(() => {
+    if (loggedIn && handleStravaReturn()) navigate('/spor', { replace: true })
+  }, [loggedIn, navigate])
 
   useEffect(() => {
     if (!configured) return
@@ -37,6 +46,7 @@ export default function App() {
           <Route path="/vucut" element={<Vucut />} />
           <Route path="/yemek" element={<FoodPage />} />
           <Route path="/yemek/besinler" element={<MyFoods />} />
+          <Route path="/spor" element={<Spor />} />
           <Route path="/profil" element={<Profil />} />
           <Route path="/kilo" element={<Navigate to="/vucut" replace />} />
         </Routes>
@@ -45,6 +55,7 @@ export default function App() {
         <NavLink to="/" end>Gün</NavLink>
         <NavLink to="/vucut">Vücut</NavLink>
         <NavLink to="/yemek">Yemek</NavLink>
+        <NavLink to="/spor">Spor</NavLink>
       </nav>
     </div>
   )

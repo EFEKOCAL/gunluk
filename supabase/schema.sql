@@ -158,8 +158,65 @@ create policy "meal_entries_kendi_satirlari" on public.meal_entries
 
 -- Beslenme hedefi alanları (profiles).
 -- activity_level: 1 Hareketsiz (1,2), 2 Hafif (1,375), 3 Orta (1,55), 4 Çok (1,725).
--- target_rate: kg/hafta, eksi = verme. kcal_target/protein_target elle; null ise önerilen kullanılır.
+-- pace_pct: haftalık hız, vücut ağırlığının yüzdesi (yön hedef kilodan belirlenir); null = önerilen.
+-- target_rate eski alan, artık kullanılmıyor. kcal_target/protein_target elle; null ise önerilen kullanılır.
 alter table public.profiles add column if not exists activity_level smallint check (activity_level between 1 and 4);
 alter table public.profiles add column if not exists target_rate numeric(3,2) check (target_rate between -1.5 and 1.0);
+alter table public.profiles add column if not exists pace_pct numeric(3,2) check (pace_pct between 0.1 and 1.0);
 alter table public.profiles add column if not exists kcal_target integer check (kcal_target between 800 and 6000);
 alter table public.profiles add column if not exists protein_target integer check (protein_target between 20 and 400);
+
+-- ---------------------------------------------------------------------------
+-- Strava
+-- ---------------------------------------------------------------------------
+
+-- strava_tokens: Strava erişim/yenileme token'ları. RLS açık, politika ve grant YOK:
+-- yalnızca service role (edge function'lar) erişir; tarayıcıdan okunamaz.
+create table if not exists public.strava_tokens (
+  user_id uuid primary key references auth.users on delete cascade,
+  athlete_id bigint not null unique,
+  access_token text not null,
+  refresh_token text not null,
+  expires_at bigint not null, -- unix saniye
+  scope text,
+  last_sync timestamptz,
+  created_at timestamptz default now()
+);
+
+alter table public.strava_tokens enable row level security;
+
+-- activities: Strava aktiviteleri. id = Strava aktivite id'si.
+-- start_date_local Strava'nın yerel saatidir; gün eşleştirmesi bununla yapılır.
+-- Yazma yalnızca service role'e açık; kullanıcı yalnızca kendi satırlarını okuyabilir.
+create table if not exists public.activities (
+  id bigint primary key,
+  user_id uuid not null references auth.users on delete cascade,
+  name text,
+  sport_type text not null,
+  start_date timestamptz not null,
+  start_date_local timestamp not null,
+  distance_m numeric,
+  moving_time_s integer,
+  elapsed_time_s integer,
+  elevation_gain_m numeric,
+  avg_speed numeric, -- m/s
+  avg_hr numeric,
+  max_hr numeric,
+  calories numeric, -- yalnızca detay uçtan gelir, null olabilir
+  kilojoules numeric,
+  raw jsonb,
+  updated_at timestamptz default now()
+);
+
+create index if not exists activities_user_date on public.activities (user_id, start_date_local desc);
+
+grant select on public.activities to authenticated;
+-- Proje "yeni tablolara otomatik API erişimi" kapalı açıldığı için edge function'ların kullandığı service role'e de açıkça izin verilir.
+grant select, insert, update, delete on public.strava_tokens, public.activities to service_role;
+
+alter table public.activities enable row level security;
+
+drop policy if exists "activities_kendi_satirlari" on public.activities;
+create policy "activities_kendi_satirlari" on public.activities
+  for select
+  using (user_id = auth.uid());

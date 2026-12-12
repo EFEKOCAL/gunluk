@@ -2,9 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../supabase'
 import { parseNum, toInput } from '../format'
 import { loadProfile } from '../profile'
-import { todayStr } from '../date'
+import { addDays, parseDate, todayStr } from '../date'
 import { computeTrend, trendAt } from '../trend'
-import { ACTIVITY, RATES, targetsFor } from '../nutrition'
+import { fmt } from '../format'
+import { ACTIVITY, PACE_AL, PACE_VER, targetsFor, weeklyRateFromGoal } from '../nutrition'
 
 const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar']
 
@@ -18,7 +19,7 @@ export default function Profil() {
   const [goal, setGoal] = useState('')
   const [weekday, setWeekday] = useState('1')
   const [activity, setActivity] = useState('')
-  const [rate, setRate] = useState('')
+  const [pace, setPace] = useState('') // '' = önerilen
   const [kcalT, setKcalT] = useState('')
   const [proteinT, setProteinT] = useState('')
   const [ana, setAna] = useState<number | null>(null) // bugüne kadarki ana kilo (öneri hesabı için)
@@ -45,7 +46,7 @@ export default function Profil() {
         setGoal(toInput(p.goal_kg))
         setWeekday(String(p.measure_weekday))
         setActivity(p.activity_level == null ? '' : String(p.activity_level))
-        setRate(p.target_rate == null ? '' : String(p.target_rate))
+        setPace(p.pace_pct == null ? '' : String(p.pace_pct))
         setKcalT(toInput(p.kcal_target))
         setProteinT(toInput(p.protein_target))
       }
@@ -67,6 +68,9 @@ export default function Profil() {
     const pt = parseNum(proteinT)
     if (kt != null && !(Number.isInteger(kt) && kt >= 800 && kt <= 6000)) return setError('Kalori hedefi 800 ile 6000 arasında tam sayı olmalı.')
     if (pt != null && !(Number.isInteger(pt) && pt >= 20 && pt <= 400)) return setError('Protein hedefi 20 ile 400 arasında tam sayı olmalı.')
+    // Hız seçimi yönle uyumlu değilse (ör. hedef değişti) önerilene dön.
+    const opts = ana != null ? (weeklyRateFromGoal(ana, g, null).mode === 'al' ? PACE_AL : PACE_VER) : PACE_VER
+    const paceSave = pace !== '' && opts.some((o) => o.pct === Number(pace)) ? Number(pace) : null
     setBusy(true)
     setError('')
     const { error } = await supabase.from('profiles').upsert(
@@ -77,7 +81,7 @@ export default function Profil() {
         goal_kg: g,
         measure_weekday: Number(weekday),
         activity_level: activity ? Number(activity) : null,
-        target_rate: rate === '' ? null : Number(rate),
+        pace_pct: paceSave,
         kcal_target: kt,
         protein_target: pt,
         updated_at: new Date().toISOString(),
@@ -97,18 +101,36 @@ export default function Profil() {
       </section>
     )
   if (!ready) return <p className="muted center">Yükleniyor…</p>
+  const goalNum = parseNum(goal)
+  const goalKg = goalNum != null && goalNum > 20 && goalNum < 400 ? goalNum : null
+  const pacePct = pace === '' ? null : Number(pace)
   const t = targetsFor(
     {
       sex: sex === 'erkek' || sex === 'kadin' ? sex : null,
       height_cm: parseNum(height),
       birth_date: birth || null,
       activity_level: activity ? Number(activity) : null,
-      target_rate: rate === '' ? null : Number(rate),
+      goal_kg: goalKg,
+      pace_pct: pacePct,
       kcal_target: null,
       protein_target: null,
     },
     ana,
   )
+  const dir = ana != null ? weeklyRateFromGoal(ana, goalKg, pacePct) : null
+  const mode = dir?.mode ?? 'koru'
+  const paceOpts = mode === 'al' ? PACE_AL : PACE_VER
+  const defaultPct = mode === 'al' ? 0.25 : 0.5
+  const pctText = (n: number) => n.toLocaleString('tr-TR')
+  // Her seçenek için canlı özet: haftalık kg, günlük açık/fazla, hedefe varış.
+  const paceInfo = (pct: number) => {
+    if (ana == null || goalKg == null) return ''
+    const kg = (pct * ana) / 100
+    const kcal = Math.round((kg * 7700) / 7 / 10) * 10
+    const weeks = Math.max(1, Math.round(Math.abs(ana - goalKg) / kg))
+    const when = parseDate(addDays(todayStr(), weeks * 7)).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })
+    return `~${fmt(kg, 1)} kg/hafta · günde ~${kcal} kcal ${mode === 'al' ? 'fazla' : 'açık'} · hedefe ~${weeks} hafta (${when})`
+  }
   return (
     <>
       <section className="card">
@@ -144,15 +166,42 @@ export default function Profil() {
               {ACTIVITY.map((a) => <option key={a.level} value={a.level}>{a.label} — {a.desc}</option>)}
             </select>
           </label>
-          <label>Hedef hız (kg/hafta)
-            <select value={rate} onChange={(e) => setRate(e.target.value)}>
-              <option value="">Seçilmedi</option>
-              {RATES.map((r) => (
-                <option key={r} value={r}>{r === 0 ? '0 (kiloyu koru)' : r.toLocaleString('tr-TR', { signDisplay: 'always' }).replace('-', '−')}</option>
-              ))}
-            </select>
-            <small>Eksi: kilo verme, artı: alma.</small>
-          </label>
+          <p className="muted"><small>Sağlıklı aralık haftada vücut ağırlığının %0,5–1'idir. Yüzde olduğu için kilo düştükçe hız da kendiliğinden yavaşlar.</small></p>
+          {mode === 'koru' ? (
+            <p className="muted">
+              <small>
+                {goalKg == null
+                  ? 'Hedef kilo girersen sağlıklı hız önerilir. Şimdilik kilo koruma (denge kalorisi) hesaplanır.'
+                  : ana == null
+                    ? 'Hız önerisi için bir kilo kaydı gerekli.'
+                    : 'Hedefine yakınsın: kilonu korumak için denge kalorisi önerilir.'}
+              </small>
+            </p>
+          ) : (
+            <fieldset className="portions">
+              <legend>{mode === 'al' ? 'Hedef kilo alma hızı' : 'Hedef kilo verme hızı'}</legend>
+              {paceOpts.map((o) => {
+                const checked = o.pct === (paceOpts.some((x) => x.pct === pacePct) ? pacePct : defaultPct)
+                return (
+                  <label key={o.pct} className="radio">
+                    <input
+                      type="radio"
+                      name="pace"
+                      checked={checked}
+                      onChange={() => setPace(o.pct === defaultPct ? '' : String(o.pct))}
+                    />
+                    <span>
+                      <strong>{o.label} %{pctText(o.pct)}</strong>
+                      <small> {paceInfo(o.pct)}</small>
+                    </span>
+                  </label>
+                )
+              })}
+              {mode === 'ver' && dir?.pct === 1 && (
+                <p className="error"><small>Kas kaybı ve yorgunluk riski artar; protein hedefini yüksek tut.</small></p>
+              )}
+            </fieldset>
+          )}
           <p className="muted">
             <small>
               {t.sugKcal != null || t.sugProtein != null ? (

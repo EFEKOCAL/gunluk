@@ -22,14 +22,46 @@ export const ACTIVITY = [
   { level: 4, label: 'Çok', factor: 1.725, desc: 'Haftada 6-7 gün ya da ağır fiziksel iş' },
 ] as const
 
-export const RATES = [-1, -0.75, -0.5, -0.25, 0, 0.25] as const
+// Haftalık hız seçenekleri: vücut ağırlığının yüzdesi. Önerilen olan pace_pct null iken kullanılır.
+export const PACE_VER = [
+  { pct: 0.25, label: 'Yavaş' },
+  { pct: 0.5, label: 'Önerilen' },
+  { pct: 0.75, label: 'Hızlı' },
+  { pct: 1, label: 'Çok hızlı' },
+] as const
+export const PACE_AL = [
+  { pct: 0.1, label: 'Yavaş' },
+  { pct: 0.25, label: 'Önerilen' },
+] as const
+export const DEFAULT_PACE = { ver: 0.5, al: 0.25 }
+
+// Hedefe bu kadar kg ya da daha yakınsa koruma sayılır.
+const KORU_KG = 1
+
+// Ana kilo ve hedef kilodan yön ve haftalık hız. kgPerWeek işaretli (eksi = verme).
+// Hedef yoksa ya da hedefe ulaşıldıysa koruma. Seçenekte olmayan pacePct yerine varsayılan kullanılır.
+export function weeklyRateFromGoal(
+  anaKilo: number,
+  goalKg: number | null,
+  pacePct: number | null,
+): { mode: 'ver' | 'al' | 'koru'; kgPerWeek: number; pct: number } {
+  if (goalKg == null) return { mode: 'koru', kgPerWeek: 0, pct: 0 }
+  const diff = anaKilo - goalKg
+  if (Math.abs(diff) <= KORU_KG) return { mode: 'koru', kgPerWeek: 0, pct: 0 }
+  const mode = diff > 0 ? 'ver' : 'al'
+  const opts = mode === 'ver' ? PACE_VER : PACE_AL
+  const pct = opts.some((o) => o.pct === pacePct) ? pacePct! : DEFAULT_PACE[mode]
+  const kg = (pct * anaKilo) / 100
+  return { mode, kgPerWeek: mode === 'ver' ? -kg : kg, pct }
+}
 
 export type NutritionProfile = {
   sex: 'erkek' | 'kadin' | null
   height_cm: number | null
   birth_date: string | null
   activity_level: number | null
-  target_rate: number | null
+  goal_kg: number | null
+  pace_pct: number | null
   kcal_target: number | null
   protein_target: number | null
 }
@@ -52,10 +84,10 @@ const MIN_KCAL = { erkek: 1500, kadin: 1200 }
 
 // Önerilen günlük kalori; eksik bilgi varsa null. clamped: alt sınıra takıldı.
 export function suggestedKcal(p: NutritionProfile | null, anaKilo: number | null): { kcal: number; clamped: boolean } | null {
-  if (!p || anaKilo == null || !p.sex || !p.height_cm || !p.birth_date || p.activity_level == null || p.target_rate == null) return null
+  if (!p || anaKilo == null || !p.sex || !p.height_cm || !p.birth_date || p.activity_level == null) return null
   const act = ACTIVITY.find((a) => a.level === p.activity_level)
   if (!act) return null
-  const raw = bmr(p.sex, anaKilo, p.height_cm, ageOf(p.birth_date)) * act.factor + (p.target_rate * 7700) / 7
+  const raw = bmr(p.sex, anaKilo, p.height_cm, ageOf(p.birth_date)) * act.factor + (weeklyRateFromGoal(anaKilo, p.goal_kg, p.pace_pct).kgPerWeek * 7700) / 7
   const rounded = Math.round(raw / 10) * 10
   const min = MIN_KCAL[p.sex]
   return rounded < min ? { kcal: min, clamped: true } : { kcal: rounded, clamped: false }
@@ -81,7 +113,6 @@ export function targetsFor(p: NutritionProfile | null, anaKilo: number | null): 
   if (!p?.birth_date) missing.push('doğum tarihi')
   if (!p?.sex) missing.push('cinsiyet')
   if (p?.activity_level == null) missing.push('aktivite düzeyi')
-  if (p?.target_rate == null) missing.push('hedef hız')
   return {
     kcal: p?.kcal_target ?? sk?.kcal ?? null,
     protein: p?.protein_target ?? sp,

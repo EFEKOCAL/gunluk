@@ -77,5 +77,7 @@ details[open] .form-inner, .form-inner { display: flex; flex-direction: column; 
 .portions { border: 1px solid var(--border); border-radius: 8px; padding: .5rem; display: flex; flex-direction: column; gap: .5rem; }
 .portions legend { color: var(--muted); font-size: .9rem; }
 .portion-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: .5rem; }
+label.radio { flex-direction: row; align-items: flex-start; gap: .5rem; color: var(--text); }
+label.radio input { margin-top: .25rem; }
 .entry-edit { width: 100%; }
 @media (max-width: 640px) { .addpanel { margin-left: -.25rem; margin-right: -.25rem; } }
