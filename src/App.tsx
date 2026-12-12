@@ -6,6 +6,7 @@ import Login from './pages/Login'
 import Day from './pages/Day'
 import { handleStravaReturn } from './stravaReturn'
 import { queryClient } from './data/client'
+import ErrorBoundary from './components/ErrorBoundary'
 
 // Gün ve Giriş dışındaki sayfalar ilk açılışta yüklenmez (özellikle grafik kütüphanesi).
 const Vucut = lazy(() => import('./pages/Vucut'))
@@ -51,6 +52,7 @@ export default function App() {
         <NavLink to="/profil">Profil</NavLink>
       </header>
       <main>
+        <ErrorBoundary>
         <Suspense fallback={<p className="muted center">Yükleniyor…</p>}>
           <Routes>
             <Route path="/" element={<Day />} />
@@ -66,6 +68,7 @@ export default function App() {
             <Route path="/kilo" element={<Navigate to="/vucut" replace />} />
           </Routes>
         </Suspense>
+        </ErrorBoundary>
       </main>
       <nav className="bottomnav">
         <NavLink to="/" end>Gün</NavLink>

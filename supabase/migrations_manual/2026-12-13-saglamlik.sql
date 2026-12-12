@@ -84,6 +84,7 @@ as $$
   group by m.date
   order by m.date;
 $$;
+revoke all on function public.daily_intake(date, date) from public, anon;
 grant execute on function public.daily_intake(date, date) to authenticated;
 
 -- Son p_days gündeki besin kullanım sayısı ve her besin için en son miktar/birim.
@@ -97,14 +98,15 @@ as $$
   select
     m.food_id,
     count(*)::integer,
-    (array_agg(m.amount order by m.date desc, m.created_at desc))[1],
-    (array_agg(m.unit_label order by m.date desc, m.created_at desc))[1],
+    (array_agg(m.amount order by m.date desc, m.created_at desc, m.id desc))[1],
+    (array_agg(m.unit_label order by m.date desc, m.created_at desc, m.id desc))[1],
     max(m.date)
   from public.meal_entries m
   where m.food_id is not null
     and m.date >= current_date - p_days
   group by m.food_id;
 $$;
+revoke all on function public.food_usage(integer) from public, anon;
 grant execute on function public.food_usage(integer) to authenticated;
 
 -- Strava bağlantı durumu. strava_tokens'a kullanıcı erişemediği için security definer;
@@ -120,5 +122,5 @@ as $$
   from (select 1) d
   left join public.strava_tokens t on t.user_id = auth.uid();
 $$;
-revoke all on function public.strava_status() from public;
+revoke all on function public.strava_status() from public, anon;
 grant execute on function public.strava_status() to authenticated;
