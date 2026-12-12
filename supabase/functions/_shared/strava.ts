@@ -144,12 +144,33 @@ export async function saveActivityDetail(db: SupabaseClient, row: TokenRow, toke
   return true
 }
 
+// Nabız bölgelerini /activities/{id}/zones ucundan çeker ve activities.hr_zones'a yazar. Yazıldıysa true.
+// Uç abonelik özelliği olabilir: 402/403/404'te [] yazılır (tekrar denenmesin). 429 ve 401 yukarı fırlatılır.
+export async function saveActivityZones(db: SupabaseClient, row: TokenRow, token: string, id: number): Promise<boolean> {
+  let zones: { min: number; max: number; time: number }[] = []
+  try {
+    const data = await stravaGet(`/activities/${id}/zones`, token)
+    const hr = Array.isArray(data) ? data.find((z: Json) => z?.type === 'heartrate') : null
+    if (Array.isArray(hr?.distribution_buckets)) {
+      zones = hr.distribution_buckets.map((b: Json) => ({ min: Number(b.min), max: Number(b.max), time: Number(b.time) || 0 }))
+    }
+  } catch (e) {
+    if (!(e instanceof StravaError) || (e.upstream !== 402 && e.upstream !== 403 && e.upstream !== 404)) throw e
+  }
+  const { error } = await db.from('activities').update({ hr_zones: zones }).eq('id', id).eq('user_id', row.user_id)
+  if (error) throw new StravaError('Nabız bölgeleri kaydedilemedi: ' + error.message)
+  return true
+}
+
 const MAX_DETAILS = 60
+const MAX_ZONES = 40
+const ZONE_DAYS = 92 // nabız bölgeleri yalnızca son 3 ay için çekilir
 const DETAIL_DAYS = 42
 
 // full: tüm geçmiş; değilse last_sync − 2 gün sonrası. Ardından son 42 günün kalorisiz aktiviteleri için detay çekilir
 // (maxDetails kadar; kalanı sonraki eşitlemelerde).
-export async function syncActivities(db: SupabaseClient, row: TokenRow, full: boolean, maxDetails = MAX_DETAILS) {
+// Ardından son 3 ayda nabzı olup bölgeleri henüz alınmamış en yeni maxZones aktivite için nabız bölgeleri çekilir.
+export async function syncActivities(db: SupabaseClient, row: TokenRow, full: boolean, maxDetails = MAX_DETAILS, maxZones = MAX_ZONES) {
   const token = await getAccessToken(db, row)
   const params: Record<string, string> = { per_page: '200' }
   if (!full && row.last_sync) params.after = String(Math.floor(new Date(row.last_sync).getTime() / 1000) - 2 * 86400)
@@ -179,15 +200,40 @@ export async function syncActivities(db: SupabaseClient, row: TokenRow, full: bo
     .gte('start_date', since)
     .order('start_date', { ascending: false })
     .limit(maxDetails)
+  let rateLimited = false
   for (const m of missing ?? []) {
     try {
       if (await saveActivityDetail(db, row, token, m.id)) details++
     } catch (e) {
       console.error('detay alınamadı', m.id, e)
-      if (e instanceof StravaError && e.upstream === 429) break
+      if (e instanceof StravaError && e.upstream === 429) {
+        rateLimited = true
+        break
+      }
+    }
+  }
+
+  let zones = 0
+  if (!rateLimited && maxZones > 0) {
+    const { data: noZones } = await db
+      .from('activities')
+      .select('id')
+      .eq('user_id', row.user_id)
+      .not('avg_hr', 'is', null)
+      .is('hr_zones', null)
+      .gte('start_date', new Date(Date.now() - ZONE_DAYS * 86400000).toISOString())
+      .order('start_date', { ascending: false })
+      .limit(maxZones)
+    for (const m of noZones ?? []) {
+      try {
+        if (await saveActivityZones(db, row, token, m.id)) zones++
+      } catch (e) {
+        console.error('nabız bölgeleri alınamadı', m.id, e)
+        if (e instanceof StravaError && e.upstream === 429) break
+      }
     }
   }
 
   await db.from('strava_tokens').update({ last_sync: new Date().toISOString() }).eq('user_id', row.user_id)
-  return { imported, details }
+  return { imported, details, zones }
 }

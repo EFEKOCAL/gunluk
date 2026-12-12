@@ -4,6 +4,7 @@ import {
   adminClient,
   getAccessToken,
   saveActivityDetail,
+  saveActivityZones,
   stravaGet,
   StravaError,
   tokenRequest,
@@ -34,7 +35,14 @@ async function handle(ev: any) {
       }
       await db.from('activities').delete().eq('id', ev.object_id).eq('user_id', row.user_id)
     } else {
-      await saveActivityDetail(db, row, token, ev.object_id)
+      const saved = await saveActivityDetail(db, row, token, ev.object_id)
+      if (saved) {
+        try {
+          await saveActivityZones(db, row, token, ev.object_id)
+        } catch (e) {
+          console.error('nabız bölgeleri alınamadı', ev.object_id, e)
+        }
+      }
     }
   } else if (ev.object_type === 'athlete' && ev.aspect_type === 'update' && String(ev.updates?.authorized) === 'false') {
     // Yetki gerçekten geri alındı mı? Token (gerekirse yenilemeyle) artık geçersizse tokenları sil.

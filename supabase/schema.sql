@@ -204,6 +204,7 @@ create table if not exists public.activities (
   max_hr numeric,
   calories numeric, -- yalnızca detay uçtan gelir, null olabilir
   kilojoules numeric,
+  hr_zones jsonb, -- null: henüz alınmadı; []: alındı, nabız bölgesi verisi yok; aksi halde heartrate distribution_buckets dizisi
   raw jsonb,
   updated_at timestamptz default now()
 );

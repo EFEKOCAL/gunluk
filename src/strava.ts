@@ -12,9 +12,10 @@ export type Activity = {
   avg_hr: number | null
   calories: number | null
   elevation_gain_m: number | null
+  hr_zones: { min: number; max: number; time: number }[] | null // null: alınmadı; []: veri yok
 }
 
-export const ACTIVITY_COLUMNS = 'id,name,sport_type,start_date_local,distance_m,moving_time_s,avg_speed,avg_hr,calories,elevation_gain_m'
+export const ACTIVITY_COLUMNS = 'id,name,sport_type,start_date_local,distance_m,moving_time_s,avg_speed,avg_hr,calories,elevation_gain_m,hr_zones'
 
 export function toActivity(r: Record<string, unknown>): Activity {
   const n = (v: unknown) => (v == null ? null : Number(v))
@@ -29,6 +30,9 @@ export function toActivity(r: Record<string, unknown>): Activity {
     avg_hr: n(r.avg_hr),
     calories: n(r.calories),
     elevation_gain_m: n(r.elevation_gain_m),
+    hr_zones: Array.isArray(r.hr_zones)
+      ? r.hr_zones.map((z: { min?: unknown; max?: unknown; time?: unknown }) => ({ min: Number(z?.min), max: Number(z?.max), time: Number(z?.time) || 0 }))
+      : null,
   }
 }
 
