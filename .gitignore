@@ -5,3 +5,4 @@ dist
 .claude
 *.tsbuildinfo
 supabase/.temp
+.private
