@@ -220,3 +220,88 @@ drop policy if exists "activities_kendi_satirlari" on public.activities;
 create policy "activities_kendi_satirlari" on public.activities
   for select
   using (user_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- Çalışma
+-- ---------------------------------------------------------------------------
+
+-- study_sessions: Kalıcı uygulamasından gelen ders oturumları (Günlük yalnızca okur).
+-- client_key kaynak uygulamanın oturum anahtarıdır; aynı oturum tekrar gönderilirse çift kayıt olmaz.
+create table if not exists public.study_sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  source text not null default 'kalici',
+  client_key text not null,
+  course_id text,
+  course_title text,
+  map text,
+  started_at timestamptz not null,
+  ended_at timestamptz not null,
+  minutes integer not null check (minutes >= 0),
+  answers integer not null default 0,
+  correct integer not null default 0,
+  created_at timestamptz default now(),
+  unique (user_id, client_key)
+);
+
+create index if not exists study_sessions_user_started on public.study_sessions (user_id, started_at desc);
+
+grant select, insert, update, delete on public.study_sessions to authenticated;
+
+alter table public.study_sessions enable row level security;
+
+drop policy if exists "study_sessions_kendi_satirlari" on public.study_sessions;
+create policy "study_sessions_kendi_satirlari" on public.study_sessions
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- books: okunan kitaplar (elle girilir).
+create table if not exists public.books (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  title text not null,
+  author text,
+  total_pages integer check (total_pages > 0),
+  start_page integer not null default 0 check (start_page >= 0), -- başladığın sayfa (yarıdan devam ediyorsan o sayfa)
+  status text not null default 'okunuyor' check (status in ('okunuyor', 'bitti', 'birakildi')),
+  started_on date,
+  finished_on date,
+  created_at timestamptz default now()
+);
+
+grant select, insert, update, delete on public.books to authenticated;
+
+alter table public.books enable row level security;
+
+drop policy if exists "books_kendi_satirlari" on public.books;
+create policy "books_kendi_satirlari" on public.books
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- reading_logs: günlük okuma kaydı. page_to = o gün gelinen sayfa; günlük sayfa sayısı
+-- aynı kitabın ardışık kayıtları arasındaki farktan çıkarılır.
+create table if not exists public.reading_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  book_id uuid not null references public.books on delete cascade,
+  date date not null,
+  page_to integer not null check (page_to >= 0),
+  minutes integer check (minutes >= 0),
+  note text,
+  created_at timestamptz default now(),
+  unique (book_id, date)
+);
+
+create index if not exists reading_logs_user_date on public.reading_logs (user_id, date);
+
+grant select, insert, update, delete on public.reading_logs to authenticated;
+
+alter table public.reading_logs enable row level security;
+
+drop policy if exists "reading_logs_kendi_satirlari" on public.reading_logs;
+create policy "reading_logs_kendi_satirlari" on public.reading_logs
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
