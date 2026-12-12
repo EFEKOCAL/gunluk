@@ -70,3 +70,96 @@ create policy "measurements_kendi_satirlari" on public.measurements
   for all
   using (user_id = auth.uid())
   with check (user_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- Yemek modülü
+-- ---------------------------------------------------------------------------
+
+-- foods: besin tablosu. Değerler 100 g (ya da 100 ml) başınadır.
+-- user_id null = herkese açık "yaklaşık" besin (SQL editöründen eklenir); dolu = kullanıcının kendi besini (lakap).
+-- portions: [{"ad":"adet","g":50}] (g, ml'lik besinlerde ml demektir).
+create table if not exists public.foods (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid default auth.uid() references auth.users on delete cascade,
+  name text not null,
+  unit text not null default 'g' check (unit in ('g','ml')),
+  kcal numeric(6,1) not null check (kcal >= 0 and kcal <= 950),
+  protein numeric(5,1) not null default 0 check (protein >= 0),
+  carb numeric(5,1) not null default 0 check (carb >= 0),
+  fat numeric(5,1) not null default 0 check (fat >= 0),
+  portions jsonb not null default '[]' check (jsonb_typeof(portions) = 'array'),
+  approx boolean not null default false,
+  source text,
+  created_at timestamptz default now()
+);
+
+-- on conflict do nothing ile seed eklenebilsin diye kısmi benzersiz indeksler.
+create unique index if not exists foods_user_name on public.foods (user_id, lower(name)) where user_id is not null;
+create unique index if not exists foods_global_name on public.foods (lower(name)) where user_id is null;
+
+grant select, insert, update, delete on public.foods to authenticated;
+
+alter table public.foods enable row level security;
+
+-- Herkes herkese açık besinleri ve kendi besinlerini görür; yazma yalnızca kendi satırlarına.
+drop policy if exists "foods_select" on public.foods;
+create policy "foods_select" on public.foods
+  for select
+  using (user_id = auth.uid() or user_id is null);
+
+drop policy if exists "foods_insert" on public.foods;
+create policy "foods_insert" on public.foods
+  for insert
+  with check (user_id = auth.uid());
+
+drop policy if exists "foods_update" on public.foods;
+create policy "foods_update" on public.foods
+  for update
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+drop policy if exists "foods_delete" on public.foods;
+create policy "foods_delete" on public.foods
+  for delete
+  using (user_id = auth.uid());
+
+-- meal_entries: yemek günlüğü. Besin değerleri kayıt anında hesaplanıp kopyalanır;
+-- besin sonradan düzenlense ya da silinse geçmiş değişmez.
+-- amount null = elle kalori girişi. grams: hesaplamada kullanılan gram/ml.
+create table if not exists public.meal_entries (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  date date not null,
+  meal smallint not null check (meal between 1 and 20), -- öğün numarası (1. öğün, 2. öğün…)
+  food_id uuid references public.foods on delete set null,
+  name text not null,
+  amount numeric(8,2) check (amount > 0),
+  unit_label text,
+  grams numeric(7,1),
+  kcal numeric(7,1) not null,
+  protein numeric(6,1) not null default 0,
+  carb numeric(6,1) not null default 0,
+  fat numeric(6,1) not null default 0,
+  approx boolean not null default false,
+  created_at timestamptz default now()
+);
+
+create index if not exists meal_entries_user_date on public.meal_entries (user_id, date);
+
+grant select, insert, update, delete on public.meal_entries to authenticated;
+
+alter table public.meal_entries enable row level security;
+
+drop policy if exists "meal_entries_kendi_satirlari" on public.meal_entries;
+create policy "meal_entries_kendi_satirlari" on public.meal_entries
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- Beslenme hedefi alanları (profiles).
+-- activity_level: 1 Hareketsiz (1,2), 2 Hafif (1,375), 3 Orta (1,55), 4 Çok (1,725).
+-- target_rate: kg/hafta, eksi = verme. kcal_target/protein_target elle; null ise önerilen kullanılır.
+alter table public.profiles add column if not exists activity_level smallint check (activity_level between 1 and 4);
+alter table public.profiles add column if not exists target_rate numeric(3,2) check (target_rate between -1.5 and 1.0);
+alter table public.profiles add column if not exists kcal_target integer check (kcal_target between 800 and 6000);
+alter table public.profiles add column if not exists protein_target integer check (protein_target between 20 and 400);
