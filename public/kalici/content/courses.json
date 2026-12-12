@@ -1,0 +1,15 @@
+{
+  "courses": [
+    {
+      "id": "isletim-sistemleri",
+      "title": "İşletim Sistemleri",
+      "code": "BLM3003",
+      "maps": ["ch01/harita-1", "ch07/harita-1", "ch07/harita-2"]
+    },
+    { "id": "algoritma-analizi", "title": "Algoritma Analizi", "maps": [] },
+    { "id": "sinyaller-ve-sistemler", "title": "Sinyaller ve Sistemler", "maps": [] },
+    { "id": "yapay-sinir-aglari", "title": "Yapay Sinir Ağları", "maps": [] },
+    { "id": "mikrodenetleyiciler", "title": "Mikrodenetleyiciler", "maps": [] },
+    { "id": "nyp-java", "title": "Nesneye Yönelik Programlama (Java)", "maps": [] }
+  ]
+}

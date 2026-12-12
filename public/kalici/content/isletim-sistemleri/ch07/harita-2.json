@@ -1,0 +1,731 @@
+{
+  "course": "isletim-sistemleri",
+  "chapter": 7,
+  "map": 2,
+  "title": "Gerçek sistemlerde senkronizasyon: Windows, Linux, POSIX, Java ve alternatifler",
+  "source": "ch07.pdf",
+  "slides": "7.17 – 7.44",
+  "nodes": [
+    {
+      "id": "tek-cok-islemci",
+      "title": "Tek ve çok işlemcili sistemde korunma: Windows ve Linux",
+      "short": "Tek/çok CPU",
+      "en": "Uniprocessor vs multiprocessor protection",
+      "slides": "7.17, 7.19",
+      "curiosity": "Tek işlemcide spinlock neden gereksiz?",
+      "prereq": [],
+      "unlock": 1,
+      "analogy": null,
+      "visual": null,
+      "teach": "<b>Windows:</b> <b>uniprocessor</b> (tek işlemcili) sistemde global kaynaklara erişimi <b>interrupt mask</b>'leriyle (kesme maskesi) korur; <b>multiprocessor</b> (çok işlemcili) sistemde <b>spinlock</b> kullanır. Spinlock'u tutan thread asla <b>preempt</b> edilmez (kesilmez).<br><b>Linux:</b> tek CPU'lu sistemde spinlock yerine <b>kernel preemption</b>'ı (çekirdek kesilebilirliği) açıp kapatır.",
+      "items": [
+        {
+          "id": "tc-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Tek işlemcili bir sistemde Windows global kaynaklara erişimi neyle korur?",
+          "opts": [
+            "Interrupt mask'lerle",
+            "Spinlock'larla",
+            "Dispatcher event'leriyle",
+            "Reader-writer lock'larla"
+          ],
+          "ans": 0,
+          "why": "Slayt 7.17: tek işlemcide interrupt mask, çok işlemcide spinlock.",
+          "src": "slide"
+        },
+        {
+          "id": "tc-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Windows çok işlemcili sistemlerde spinlock kullanır.",
+          "ans": true,
+          "why": "Slayt 7.17.",
+          "src": "slide"
+        },
+        {
+          "id": "tc-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Windows, tek işlemcili sistemlerde global kaynakları ___ ile korur.",
+          "ans": [
+            "interrupt mask",
+            "kesme maskesi",
+            "interrupt masks",
+            "kesme maskeleri"
+          ],
+          "why": "Slayt 7.17.",
+          "src": "slide"
+        },
+        {
+          "id": "tc-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "Windows ve Linux'un tek ve çok işlemcili sistemlerde kaynakları nasıl koruduğunu yaz.",
+          "keypoints": [
+            "Windows tek işlemcide interrupt mask kullanır",
+            "Windows çok işlemcide spinlock kullanır; spinlock tutan thread preempt edilmez",
+            "Linux tek CPU'da spinlock yerine kernel preemption'ı açıp kapatır"
+          ],
+          "why": "Slayt 7.17 ve 7.19.",
+          "src": "slide"
+        },
+        {
+          "id": "tc-w",
+          "level": "why",
+          "type": "mc",
+          "q": "Tek işlemcili sistemde spinlock yerine preemption'ı kapatmak neden yeter?",
+          "opts": [
+            "Aynı anda tek thread çalışır; kilidi tutan thread kesilmezse başka thread kritik bölüme girip onunla yarışamaz",
+            "Tek işlemcide hiçbir thread kritik bölüme giremez",
+            "Spinlock tek işlemcide daha yavaştır",
+            "Tek işlemcide interrupt hiç gelmez"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Girebilir; sorun girişin serbest olması değil, kesilmeden yapılmasıdır.",
+            "2": "Hız değil, spin etmenin anlamsızlığı belirleyicidir.",
+            "3": "Interrupt gelir; bu yüzden onları maskelemek gerekir."
+          },
+          "why": "Tek CPU'da kilidi tutan thread çalışmıyorsa başka thread dönerek bekleyemez; yani spin etmek boşa gider. Kesilmemek yeterlidir.",
+          "src": "book"
+        }
+      ]
+    },
+    {
+      "id": "windows-dispatcher",
+      "title": "Dispatcher object'ler (Windows)",
+      "short": "Dispatcher",
+      "en": "Windows dispatcher objects",
+      "slides": "7.17 – 7.18",
+      "curiosity": "Signaled ve non-signaled ne anlama gelir?",
+      "prereq": [
+        "tek-cok-islemci"
+      ],
+      "unlock": 2,
+      "analogy": null,
+      "visual": null,
+      "teach": "Windows user-land'de (kullanıcı alanı) <b>dispatcher object</b>'ler sunar; bunlar <b>mutex</b>, <b>semaphore</b>, <b>event</b> (olay) ve <b>timer</b> (zamanlayıcı) gibi davranabilir. Event, <b>condition variable</b> (koşul değişkeni) gibi çalışır; timer süre dolunca bir ya da daha çok thread'i haberdar eder. Her nesne <b>signaled</b> (nesne müsait) ya da <b>non-signaled</b> (thread bloke olur) durumdadır.",
+      "items": [
+        {
+          "id": "wd-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Non-signaled durumdaki bir dispatcher object'i bekleyen thread'e ne olur?",
+          "opts": [
+            "Thread bloke olur",
+            "Thread hata kodu alır",
+            "Nesne zorla signaled yapılır",
+            "Thread spinlock gibi döner"
+          ],
+          "ans": 0,
+          "why": "Slayt 7.17: non-signaled durumda thread bloke olur; signaled durumda nesne müsaittir.",
+          "src": "slide"
+        },
+        {
+          "id": "wd-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Windows dispatcher object'lerinden event, bir ___ gibi davranır.",
+          "ans": [
+            "condition variable",
+            "koşul değişkeni"
+          ],
+          "why": "Slayt 7.17.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "linux-sync",
+      "title": "Linux'ta senkronizasyon araçları",
+      "short": "Linux",
+      "en": "Linux synchronization",
+      "slides": "7.19",
+      "curiosity": "Linux çekirdeği neden bir zamanlar interrupt'ları kapatıyordu?",
+      "prereq": [
+        "tek-cok-islemci"
+      ],
+      "unlock": 1,
+      "analogy": null,
+      "visual": null,
+      "teach": "2.6 öncesinde Linux, kısa <b>critical section</b>'ları (kritik bölüm) uygulamak için <b>interrupt</b>'ları devre dışı bırakırdı; 2.6 ve sonrası <b>fully preemptive</b> (tamamen kesilebilir). Sunduğu araçlar: <b>semaphore</b>'lar, <b>atomic integer</b>'lar (atomik tamsayı), <b>spinlock</b>'lar ve bunların <b>reader-writer</b> sürümleri.",
+      "items": [
+        {
+          "id": "ls-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "2.6 öncesinde Linux kısa kritik bölümleri nasıl uygulardı?",
+          "opts": [
+            "Interrupt'ları devre dışı bırakarak",
+            "Monitor kullanarak",
+            "Atomic integer'larla",
+            "Çekirdeği tek thread ile çalıştırarak"
+          ],
+          "ans": 0,
+          "why": "Slayt 7.19.",
+          "src": "slide"
+        },
+        {
+          "id": "ls-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Aşağıdakilerden hangisi slaytta Linux'un sunduğu araçlar arasında <b>yoktur</b>?",
+          "opts": [
+            "Semaphore",
+            "Atomic integer",
+            "Spinlock",
+            "Dispatcher object"
+          ],
+          "ans": 3,
+          "why": "Dispatcher object Windows'a özgüdür. Linux semaphore, atomic integer, spinlock ve reader-writer sürümlerini sunar.",
+          "src": "slide"
+        },
+        {
+          "id": "ls-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Linux 2.6 ve sonrasında çekirdek tamamen ___ (kesilebilir).",
+          "ans": [
+            "preemptive",
+            "kesilebilir"
+          ],
+          "why": "Slayt 7.19: \"fully preemptive\".",
+          "src": "slide"
+        },
+        {
+          "id": "ls-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "Linux'un sunduğu senkronizasyon araçlarını ve sürüm 2.6 farkını yaz.",
+          "keypoints": [
+            "Semaphore'lar, atomic integer'lar, spinlock'lar",
+            "İkisinin reader-writer sürümleri",
+            "2.6 öncesi interrupt devre dışı bırakma, 2.6 ve sonrası fully preemptive"
+          ],
+          "why": "Slayt 7.19.",
+          "src": "slide"
+        },
+        {
+          "id": "ls-w",
+          "level": "why",
+          "type": "mc",
+          "q": "Çekirdeğin fully preemptive olması paylaşılan veri açısından ne gerektirir?",
+          "opts": [
+            "Kernel kodu da kesilebildiği için paylaşılan veriyi interrupt kapatmaya güvenmeden açık kilitlerle korumak gerekir",
+            "Hiçbir kilide gerek kalmaz",
+            "Yalnızca tek işlemcide kilit gerekir",
+            "Kernel veri paylaşmaz"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Tersine, kesilme her an olabildiği için kilitler önem kazanır.",
+            "2": "Çok işlemcide de gerekir; spinlock bunun için vardır.",
+            "3": "Kernel çok sayıda paylaşılan veri yapısına sahiptir."
+          },
+          "why": "Preemptive çekirdekte bir thread kritik bölümün ortasında kesilebilir, bu yüzden bölümü kilitle korumak gerekir.",
+          "src": "book"
+        }
+      ]
+    },
+    {
+      "id": "linux-atomic",
+      "title": "Linux atomic integer (atomic_t)",
+      "short": "atomic_t",
+      "en": "Linux atomic variables",
+      "slides": "7.20",
+      "curiosity": "Sayaç artırırken kilide gerek var mı?",
+      "prereq": [
+        "linux-sync"
+      ],
+      "unlock": 2,
+      "analogy": null,
+      "visual": null,
+      "teach": "<code>atomic_t</code> atomik tamsayı tipidir. <code>atomic_t counter; int value;</code> için:<br><code>atomic_set(&amp;counter, 5)</code> → counter = 5<br><code>atomic_add(10, &amp;counter)</code> → 15<br><code>atomic_sub(4, &amp;counter)</code> → 11<br><code>atomic_inc(&amp;counter)</code> → 12<br><code>value = atomic_read(&amp;counter)</code> → value = 12<br>İşlemler bölünmez (<b>atomic</b>), tek bir tamsayıyı güncellemek için ayrıca kilit gerekmez.",
+      "items": [
+        {
+          "id": "la-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Linux çekirdeğinde atomik tamsayı tipi hangisidir?",
+          "opts": [
+            "atomic_t",
+            "sem_t",
+            "pthread_mutex_t",
+            "volatile_int"
+          ],
+          "ans": 0,
+          "why": "Slayt 7.20: atomic_t.",
+          "src": "slide"
+        },
+        {
+          "id": "la-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "<code>atomic_inc(&amp;counter)</code> counter'ı 1 artırır.",
+          "ans": true,
+          "why": "Slayt 7.20.",
+          "src": "slide"
+        },
+        {
+          "id": "la-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "<code>atomic_set(&amp;counter, 5)</code> ve ardından <code>atomic_add(10, &amp;counter)</code> sonrası counter değeri ___ olur.",
+          "ans": [
+            "15",
+            "on beş"
+          ],
+          "why": "5 + 10 = 15.",
+          "src": "slide"
+        },
+        {
+          "id": "la-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "counter = 5 ile başlayıp sırayla atomic_add(10), atomic_sub(4), atomic_inc uygulanırsa her adımdan sonra değeri yaz.",
+          "keypoints": [
+            "atomic_set: 5",
+            "atomic_add(10): 15",
+            "atomic_sub(4): 11",
+            "atomic_inc: 12"
+          ],
+          "why": "Slayt 7.20.",
+          "src": "slide"
+        },
+        {
+          "id": "la-w",
+          "level": "why",
+          "type": "mc",
+          "q": "Tek bir sayacı güncellemek için atomic integer neden kilitten daha uygundur?",
+          "opts": [
+            "İşlem bölünmez yürür ve kilit alıp bırakma yükü olmaz; bu basit güncelleme için yeterlidir",
+            "Atomic integer birden çok değişkeni birlikte korur",
+            "Kilit tek tamsayıyı koruyamaz",
+            "Atomic integer interrupt'ları kapatır"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Atomic_t tek bir tamsayıyı korur.",
+            "2": "Koruyabilir; mesele gereksiz yüktür.",
+            "3": "Atomik işlemler interrupt kapatma ile değil, bölünmez donanım komutlarıyla yapılır."
+          },
+          "why": "Kilit pahalıdır ve engelleme riski taşır. Tek değişkenli basit güncellemede atomik işlem yeterlidir.",
+          "src": "book"
+        }
+      ]
+    },
+    {
+      "id": "posix-genel",
+      "title": "POSIX API ve mutex lock'lar",
+      "short": "POSIX mutex",
+      "en": "POSIX API and mutex locks",
+      "slides": "7.21 – 7.22",
+      "curiosity": "POSIX hangi üç aracı sunar?",
+      "prereq": [],
+      "unlock": 1,
+      "analogy": null,
+      "visual": null,
+      "teach": "<b>POSIX API</b> üç araç sunar: <b>mutex lock</b>, <b>semaphore</b> ve <b>condition variable</b>. UNIX, Linux ve macOS'ta yaygındır. Mutex lock <code>pthread_mutex_init(&amp;mutex, NULL)</code> ile oluşturulur, <code>pthread_mutex_lock(&amp;mutex)</code> ile alınır, <code>pthread_mutex_unlock(&amp;mutex)</code> ile bırakılır.",
+      "items": [
+        {
+          "id": "pg-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "POSIX mutex lock'ı bırakmak için hangi çağrı kullanılır?",
+          "opts": [
+            "pthread_mutex_unlock",
+            "sem_post",
+            "pthread_cond_signal",
+            "pthread_mutex_release"
+          ],
+          "ans": 0,
+          "why": "Slayt 7.22: lock ile alınır, unlock ile bırakılır. sem_post semaphore'a aittir.",
+          "src": "slide"
+        },
+        {
+          "id": "pg-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "POSIX'te mutex lock'ı almak için ___ çağrılır.",
+          "ans": [
+            "pthread_mutex_lock"
+          ],
+          "why": "Slayt 7.22.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "posix-semafor",
+      "title": "POSIX named ve unnamed semaphore",
+      "short": "POSIX sem",
+      "en": "POSIX named and unnamed semaphores",
+      "slides": "7.23 – 7.25",
+      "curiosity": "İlgisiz iki process aynı semaphore'u nasıl paylaşır?",
+      "prereq": [
+        "posix-genel"
+      ],
+      "unlock": 2,
+      "analogy": null,
+      "visual": null,
+      "teach": "POSIX iki semaphore sürümü sunar. <b>Named semaphore</b> (adlandırılmış) <b>ilgisiz process</b>'ler tarafından kullanılabilir; <b>unnamed semaphore</b> (adsız) kullanılamaz.<br>Named: <code>sem = sem_open(\"SEM\", O_CREAT, 0666, 1)</code>; başka bir process <code>SEM</code> adına başvurarak erişir.<br>Unnamed: <code>sem_init(&amp;sem, 0, 1)</code>.<br>İkisinde de <code>sem_wait</code> semaphore'u alır, <code>sem_post</code> bırakır.",
+      "items": [
+        {
+          "id": "ps-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "İlgisiz iki process aynı POSIX semaphore'unu kullanmak istiyor. Hangisi uygundur?",
+          "opts": [
+            "Named semaphore: adıyla sem_open ile açarlar",
+            "Unnamed semaphore: sem_init ile hepsi kendi kopyasını yaratır",
+            "pthread_cond_wait ile",
+            "Hiçbiri, POSIX process'ler arası semaphore sunmaz"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Her sem_init ayrı bir semaphore yaratır; paylaşım olmaz.",
+            "2": "Bu bir condition variable çağrısıdır.",
+            "3": "Named semaphore tam bunun için vardır."
+          },
+          "why": "Slayt 7.23: named semaphore ilgisiz process'lerce kullanılabilir.",
+          "src": "slide"
+        },
+        {
+          "id": "ps-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Unnamed semaphore ilgisiz process'ler tarafından kullanılabilir.",
+          "ans": false,
+          "why": "Slayt 7.23: named kullanılabilir, unnamed kullanılamaz.",
+          "src": "slide"
+        },
+        {
+          "id": "ps-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "<code>sem_open</code> ile oluşturulan semaphore'a ___ semaphore denir.",
+          "ans": [
+            "named",
+            "adlandırılmış",
+            "isimli"
+          ],
+          "why": "Slayt 7.24.",
+          "src": "slide"
+        },
+        {
+          "id": "ps-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "POSIX named ve unnamed semaphore arasındaki farkı ve kullanılan çağrıları yaz.",
+          "keypoints": [
+            "Named ilgisiz process'lerce kullanılır, unnamed kullanılamaz",
+            "Named: sem_open(\"SEM\", O_CREAT, 0666, 1)",
+            "Unnamed: sem_init(&sem, 0, 1)",
+            "sem_wait ve sem_post"
+          ],
+          "why": "Slayt 7.23 – 7.25.",
+          "src": "slide"
+        },
+        {
+          "id": "ps-w",
+          "level": "why",
+          "type": "mc",
+          "q": "İlgisiz process'ler için neden adlandırılmış semaphore gerekir?",
+          "opts": [
+            "Process'ler birbirinin belleğini göremez; ortak referans olarak ancak sistemin bildiği bir ad kullanılabilir",
+            "Ad, semaphore'un değerini belirler",
+            "Unnamed semaphore'da sem_wait çalışmaz",
+            "Named semaphore her zaman daha hızlıdır"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Ad yalnızca semaphore'a ulaşmak içindir; başlangıç değeri ayrı verilir.",
+            "2": "Çalışır; kapsamı sınırlıdır.",
+            "3": "Hız belirleyici değildir."
+          },
+          "why": "Slayt 7.24: başka bir process semaphore'a adı (\"SEM\") ile başvurur. Process adres alanlarının ayrı olması bunun gerekçesidir.",
+          "src": "book"
+        }
+      ]
+    },
+    {
+      "id": "posix-condvar",
+      "title": "POSIX condition variable",
+      "short": "Cond. variable",
+      "en": "POSIX condition variables",
+      "slides": "7.26 – 7.27",
+      "curiosity": "C'de monitor yokken condition variable nasıl çalışır?",
+      "prereq": [
+        "posix-semafor"
+      ],
+      "unlock": 3,
+      "analogy": null,
+      "visual": null,
+      "teach": "C/C++ monitor sunmadığı için POSIX <b>condition variable</b> (koşul değişkeni), karşılıklı dışlama için bir <b>mutex lock</b> ile birlikte kullanılır.<br><b>Bekleyen:</b> <code>pthread_mutex_lock(&amp;mutex); while (a != b) pthread_cond_wait(&amp;cond_var, &amp;mutex); pthread_mutex_unlock(&amp;mutex);</code><br><b>Haber veren:</b> <code>pthread_mutex_lock(&amp;mutex); a = b; pthread_cond_signal(&amp;cond_var); pthread_mutex_unlock(&amp;mutex);</code>",
+      "items": [
+        {
+          "id": "pc-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "C/C++ monitor sunmadığına göre POSIX condition variable neyle birlikte kullanılır?",
+          "opts": [
+            "Bir mutex lock'la",
+            "Bir named semaphore ile",
+            "Bir atomic_t ile",
+            "Bir spinlock ile"
+          ],
+          "ans": 0,
+          "why": "Slayt 7.26: condition variable karşılıklı dışlama için mutex ile ilişkilendirilir.",
+          "src": "slide"
+        },
+        {
+          "id": "pc-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "<code>pthread_cond_wait</code> çağrısı mutex lock'ı parametre olarak alır.",
+          "ans": true,
+          "why": "Slayt 7.27: pthread_cond_wait(&cond_var, &mutex).",
+          "src": "slide"
+        },
+        {
+          "id": "pc-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "POSIX condition variable, karşılıklı dışlama sağlayan bir ___ lock ile ilişkilendirilir.",
+          "ans": [
+            "mutex"
+          ],
+          "why": "Slayt 7.26.",
+          "src": "slide"
+        },
+        {
+          "id": "pc-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "a == b olmasını bekleyen thread'in ve haber veren thread'in POSIX kodunu yaz.",
+          "keypoints": [
+            "Bekleyen: lock, while (a != b) pthread_cond_wait(&cond_var, &mutex), unlock",
+            "Haber veren: lock, a = b, pthread_cond_signal(&cond_var), unlock"
+          ],
+          "why": "Slayt 7.27.",
+          "src": "slide"
+        },
+        {
+          "id": "pc-w",
+          "level": "why",
+          "type": "mc",
+          "q": "Bekleyen thread neden <code>if</code> yerine <code>while (a != b)</code> kullanır?",
+          "opts": [
+            "Uyandığında koşulun hâlâ doğru olduğu garanti değildir; başka thread araya girip değiştirmiş olabilir, bu yüzden yeniden kontrol edilir",
+            "while döngüsü if'ten daha hızlıdır",
+            "C'de if içinde fonksiyon çağrılamaz",
+            "Mutex'i döngü korur"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Hız belirleyici değildir.",
+            "2": "Çağrılabilir.",
+            "3": "Mutex'i lock/unlock çağrıları korur."
+          },
+          "why": "Slayt 7.27'deki desen. Uyandırılan thread, kilidi yeniden alınca koşulu tekrar yoklamalıdır.",
+          "src": "book"
+        }
+      ]
+    },
+    {
+      "id": "java-monitor",
+      "title": "Java monitor: entry set, wait set, wait/notify",
+      "short": "Java monitor",
+      "en": "Java monitors",
+      "slides": "7.28 – 7.33",
+      "curiosity": "Java'da wait() çağıran thread nereye gider?",
+      "prereq": [],
+      "unlock": 2,
+      "analogy": null,
+      "visual": null,
+      "teach": "Her Java nesnesinin <b>tek bir lock</b>'ı vardır. Metot <code>synchronized</code> ise çağıran thread kilidi tutmalıdır; başkasındaysa bekler, sahibi metottan çıkınca kilit bırakılır. Kilidi alamayan thread nesnenin <b>entry set</b>'ine (giriş kümesi) konur. <code>wait()</code>: kilidi bırakır, thread'i <b>blocked</b> yapar ve nesnenin <b>wait set</b>'ine (bekleme kümesi) koyar. <code>notify()</code>: wait set'ten <b>rastgele</b> bir T seçer, entry set'e taşır, <b>runnable</b> yapar; T kilit için yarışıp koşulu yeniden kontrol eder.",
+      "items": [
+        {
+          "id": "jm-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "<code>notify()</code> çağrısı ne yapar?",
+          "opts": [
+            "Wait set'ten rastgele bir thread seçip entry set'e taşır ve runnable yapar",
+            "Wait set'teki tüm thread'leri uyandırır",
+            "Kilidi doğrudan seçilen thread'e devreder",
+            "Çağıran thread'i bloke eder"
+          ],
+          "ans": 0,
+          "why": "Slayt 7.33: rastgele bir T seçilir, entry set'e taşınır, durumu blocked'tan runnable'a çevrilir. T hemen çalışmaz, kilit için yarışır.",
+          "src": "slide"
+        },
+        {
+          "id": "jm-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Kilidi alamayan thread nesnenin ___ set'ine konur.",
+          "ans": [
+            "entry",
+            "giriş"
+          ],
+          "why": "Slayt 7.31.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "java-bb",
+      "title": "Java ile bounded-buffer",
+      "short": "Java buffer",
+      "en": "Bounded buffer with Java monitors",
+      "slides": "7.30, 7.34 – 7.35",
+      "curiosity": "Java'da semaphore olmadan bounded-buffer nasıl yazılır?",
+      "prereq": [
+        "java-monitor"
+      ],
+      "unlock": 3,
+      "analogy": null,
+      "visual": null,
+      "teach": "Java'da <b>bounded-buffer</b>: <code>insert()</code> ve <code>remove()</code> metotları <code>synchronized</code>'dır; <code>count</code>, <code>in</code>, <code>out</code> 0 ile başlar. Producer tampon doluysa (<code>count == BUFFER_SIZE</code>) <code>while</code> içinde <code>wait()</code> eder; ekleyince <code>count++</code> ve <code>notify()</code>. Consumer tampon boşsa (<code>count == 0</code>) <code>wait()</code> eder; çıkarınca <code>count--</code> ve <code>notify()</code>. Semaphore yok; <code>count</code> ve monitor kullanılır.",
+      "items": [
+        {
+          "id": "jb-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Java insert() tampon doluyken ne yapar?",
+          "opts": [
+            "<code>while (count == BUFFER_SIZE)</code> içinde <code>wait()</code> çağırır",
+            "false döndürür",
+            "empty semaphore'unu bekler",
+            "Item'ı atar"
+          ],
+          "ans": 0,
+          "why": "Producer wait() ile bekler; consumer remove() sonunda notify() çağırınca uyanır.",
+          "src": "slide"
+        },
+        {
+          "id": "jb-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "insert() içinde tamponun dolu olması ___ == BUFFER_SIZE ile kontrol edilir.",
+          "ans": [
+            "count"
+          ],
+          "why": "count tampondaki item sayısıdır.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "java-lock-cond",
+      "title": "Java: ReentrantLock, Semaphore, Condition",
+      "short": "Java kilitleri",
+      "en": "Java reentrant lock, semaphore, condition",
+      "slides": "7.36 – 7.40",
+      "curiosity": "ReentrantLock'ta unlock neden finally içinde?",
+      "prereq": [
+        "java-monitor"
+      ],
+      "unlock": 4,
+      "analogy": null,
+      "visual": null,
+      "teach": "<b>ReentrantLock</b>: <code>key.lock()</code>; <code>try { ... } finally { key.unlock(); }</code>. <code>finally</code>, try bloğunda <b>exception</b> (istisna) çıksa da kilidin bırakılmasını sağlar. <b>Semaphore</b>: <code>new Semaphore(int value)</code>; <code>acquire()</code> alır, <code>release()</code> bırakır. <b>Condition variable</b> bir <code>ReentrantLock</code>'a bağlıdır: <code>key.newCondition()</code>; <code>await()</code> bekler, <code>signal()</code> haber verir. Örnek (7.39 – 7.40): 0–4 numaralı beş thread <code>turn</code>'ü paylaşır; sırası gelmeyen <code>await()</code> eder, işi bitince sıradakini <code>signal()</code> eder.",
+      "items": [
+        {
+          "id": "jl-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "ReentrantLock kullanırken <code>unlock()</code> neden <code>finally</code> bloğuna yazılır?",
+          "opts": [
+            "try bloğunda exception çıksa da kilit bırakılsın diye",
+            "unlock yalnızca finally içinde derlenir",
+            "Kilidi iki kez almak için",
+            "Thread'i sonlandırmak için"
+          ],
+          "ans": 0,
+          "why": "Slayt 7.36.",
+          "src": "slide"
+        },
+        {
+          "id": "jl-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Java condition variable, ReentrantLock'un ___() metoduyla oluşturulur.",
+          "ans": [
+            "newCondition"
+          ],
+          "why": "Slayt 7.38.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "alternatifler",
+      "title": "Alternatif yaklaşımlar: transactional memory, OpenMP, functional languages",
+      "short": "Alternatifler",
+      "en": "Alternative approaches",
+      "slides": "7.41 – 7.44",
+      "curiosity": "Kilitsiz senkronizasyon mümkün mü?",
+      "prereq": [
+        "java-lock-cond"
+      ],
+      "unlock": 4,
+      "analogy": null,
+      "visual": null,
+      "teach": "<b>Transactional memory</b> (işlemsel bellek): <b>memory transaction</b>, atomik yapılan okuma-yazma dizisidir; <code>atomic{S}</code>, S'teki ifadelerin atomik çalışmasını sağlar, kilit yönetimi gerekmez. <b>OpenMP</b>: paralel programlama için compiler directive (derleyici yönergesi) ve API; <code>#pragma omp critical</code> içindeki kod critical section sayılır ve atomik yürütülür. <b>Functional programming languages</b> (fonksiyonel diller): durum tutmaz, değişkenler atandıktan sonra değişmez; Erlang ve Scala, data race'lere yaklaşımları nedeniyle ilgi görür.",
+      "items": [
+        {
+          "id": "al-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Aşağıdakilerden hangisi fonksiyonel dillerin özelliğidir?",
+          "opts": [
+            "Değişkenler atandıktan sonra değişmez, durum tutulmaz",
+            "Her değişken kilitle korunur",
+            "Thread'ler memory transaction ile çalışır",
+            "Kritik bölümler #pragma ile işaretlenir"
+          ],
+          "ans": 0,
+          "why": "Slayt 7.44. Memory transaction transactional memory, #pragma omp critical ise OpenMP'ye aittir.",
+          "src": "slide"
+        },
+        {
+          "id": "al-r2",
+          "level": "recognize",
+          "type": "mc",
+          "q": "<code>#pragma omp critical</code> içindeki kod nasıl ele alınır?",
+          "opts": [
+            "Farklı thread'lerde paralel çalıştırılır",
+            "Critical section sayılır ve atomik yürütülür",
+            "Yalnızca derleme zamanında denetlenir",
+            "Otomatik olarak bir semaphore'a dönüşür"
+          ],
+          "ans": 1,
+          "miss": {
+            "0": "Paralel çalışmaz; kritik bölüm bir seferde bir thread içindir.",
+            "2": "Çalışma zamanında atomik yürütülür.",
+            "3": "Slayt böyle bir şey söylemez."
+          },
+          "why": "Slayt 7.43.",
+          "src": "slide"
+        },
+        {
+          "id": "al-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "<code>atomic{S}</code> yapısı, S içindeki ifadelerin ___ yürütülmesini sağlar.",
+          "ans": [
+            "atomik",
+            "atomically",
+            "atomik olarak",
+            "atomic"
+          ],
+          "why": "Slayt 7.42: memory transaction.",
+          "src": "slide"
+        }
+      ]
+    }
+  ]
+}

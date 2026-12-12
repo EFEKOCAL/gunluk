@@ -8,6 +8,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Kalıcı kopyası kendi index.html'iyle açılsın; Günlük'ün sayfasına yönlendirilmesin.
+      workbox: { navigateFallbackDenylist: [/\/kalici\//] },
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Günlük',

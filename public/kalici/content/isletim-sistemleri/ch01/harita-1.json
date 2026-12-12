@@ -1,0 +1,1532 @@
+{
+  "course": "isletim-sistemleri",
+  "chapter": 1,
+  "map": 1,
+  "title": "Operating system (işletim sistemi) ve hardware ile konuşması",
+  "source": "ch01_TR.pdf",
+  "slides": "1.13 – 1.37",
+  "nodes": [
+    {
+      "id": "isletim-sistemi",
+      "title": "Operating system (işletim sistemi) ve amaçları",
+      "short": "OS nedir",
+      "en": "What is an operating system",
+      "slides": "1.13, 1.17",
+      "curiosity": "OS olmasaydı ne kaybederdik?",
+      "prereq": [],
+      "unlock": 1,
+      "analogy": null,
+      "visual": null,
+      "teach": "<b>Operating system (OS, işletim sistemi)</b>, bilgisayar <b>hardware (donanım)</b> ile kullanıcı arasında <b>intermediary (aracı)</b> olarak çalışan programdır. Üç amacı vardır: <b>user program</b>'ları (kullanıcı programları) çalıştırıp problemlerin daha kolay çözülmesini sağlamak, bilgisayarın kullanımını kolaylaştırmak ve hardware'i verimli kullanmak. Hangi amacın öne çıktığı cihaza göre değişir: kişisel bilgisayarda kullanım kolaylığı, paylaşılan <b>server</b>'da (sunucu) kaynakların verimli kullanımı, kaynakları kısıtlı <b>handheld</b> (el) bilgisayarlarda <b>usability</b> (kullanılabilirlik) ve pil ömrü; arayüzü az ya da hiç olmayan <b>embedded</b> (gömülü) sistemlerde ise kendi başına çalışabilmek.",
+      "items": [
+        {
+          "id": "is-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "OS'in bilgisayardaki yeri en iyi hangisiyle anlatılır?",
+          "opts": [
+            "Hardware'in içine gömülü bir devre",
+            "Kullanıcı ile hardware arasında intermediary (aracı) bir program",
+            "Yalnızca dosyaları yöneten bir application",
+            "İnternete bağlanmayı sağlayan yazılım"
+          ],
+          "ans": 1,
+          "why": "OS bir programdır ve kullanıcı ile hardware arasında aracılık eder."
+        },
+        {
+          "id": "is-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "OS'in amaçlarından biri hardware'i verimli kullanmaktır.",
+          "ans": true,
+          "why": "Üç amaçtan biri budur. Diğerleri user program'ları çalıştırmak ve kullanımı kolaylaştırmaktır."
+        },
+        {
+          "id": "is-r2",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Aşağıdakilerden hangisi OS'in amaçlarından biri <b>değildir</b>?",
+          "opts": [
+            "User program'ları çalıştırıp problemlerin çözümünü kolaylaştırmak",
+            "Bilgisayarın kullanımını kolaylaştırmak",
+            "Hardware'i verimli kullanmak",
+            "Programların kaynak kodunu compile etmek (derlemek)"
+          ],
+          "ans": 3,
+          "why": "Derleme, bir application program'ın (compiler, derleyici) işidir."
+        },
+        {
+          "id": "is-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "OS, hardware ile kullanıcı arasında bir ___ olarak görev yapan programdır.",
+          "ans": [
+            "intermediary",
+            "aracı",
+            "aracı program",
+            "arabulucu"
+          ],
+          "why": "Slayt 1.13'teki tanım."
+        },
+        {
+          "id": "is-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "OS'in üç amacını yaz.",
+          "keypoints": [
+            "User program'ları çalıştırmak, problemlerin çözümünü kolaylaştırmak",
+            "Bilgisayarın kullanımını kolaylaştırmak",
+            "Hardware'i verimli kullanmak"
+          ],
+          "why": "Slayt 1.13."
+        },
+        {
+          "id": "is-a1",
+          "level": "apply",
+          "type": "mc",
+          "q": "Kaynakları kısıtlı bir handheld (el) bilgisayarında (ör. akıllı saat) OS'in en çok neyi gözetmesi beklenir?",
+          "opts": [
+            "Usability (kullanılabilirlik) ve pil ömrü",
+            "Çok sayıda user arasında adil paylaşım",
+            "Server throughput (sunucu iş hacmi)",
+            "Ekran kartı performansı"
+          ],
+          "ans": 0,
+          "why": "Slayt 1.17: kaynakları kısıtlı handheld bilgisayarlarda usability ve pil ömrü optimize edilir."
+        },
+        {
+          "id": "is-e",
+          "level": "explain",
+          "type": "open",
+          "q": "Bir arkadaşına OS'in ne olduğunu ve neden gerekli olduğunu 30 saniyede anlat.",
+          "keypoints": [
+            "Kullanıcı ile hardware arasında intermediary (aracı) bir programdır",
+            "Programları çalıştırır",
+            "Kullanımı kolaylaştırır",
+            "Hardware'i verimli kullanır",
+            "Olmasaydı her program hardware'i kendisi yönetmek zorunda kalırdı"
+          ],
+          "why": "Son madde kitaptan bir çıkarımdır."
+        }
+      ]
+    },
+    {
+      "id": "dort-bilesen",
+      "title": "Computer system'in dört bileşeni (bilgisayar sistemi)",
+      "short": "4 bileşen",
+      "en": "Computer system structure",
+      "slides": "1.14 – 1.16",
+      "curiosity": "Bir computer system hangi dört katmandan oluşur?",
+      "prereq": [
+        "isletim-sistemi"
+      ],
+      "unlock": 1,
+      "analogy": null,
+      "visual": {
+        "id": "layers",
+        "note": "Kitaptaki dört katman şekli (slayt 1.15). Sıralama sorusunda boş katmanlar olarak kullanılır."
+      },
+      "teach": "Bir <b>computer system (bilgisayar sistemi)</b> dört bileşene ayrılır:<br><b>Hardware (donanım):</b> temel hesaplama kaynaklarını sağlar: CPU, <b>memory</b> (bellek), <b>I/O devices</b> (G/Ç aygıtları).<br><b>Operating system (işletim sistemi):</b> hardware'in application'lar ve user'lar arasında kullanımını kontrol ve koordine eder.<br><b>Application programs (uygulama programları):</b> sistem kaynaklarını user'ların problemlerini çözmek için kullanır: word processor, compiler, web browser, database, oyun.<br><b>Users (kullanıcılar):</b> yalnızca insanlar değil; makineler ve diğer bilgisayarlar da user'dır.",
+      "items": [
+        {
+          "id": "db-p",
+          "level": "pretest",
+          "type": "order",
+          "q": "Computer system'in katmanlarını user'dan hardware'e doğru sırala.",
+          "ans": [
+            "Users",
+            "Application programs",
+            "Operating system",
+            "Hardware"
+          ],
+          "why": "OS, application'lar ile hardware arasında durur."
+        },
+        {
+          "id": "db-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Aşağıdakilerden hangisi computer system'in dört bileşeninden biri <b>değildir</b>?",
+          "opts": [
+            "Hardware",
+            "Operating system",
+            "Compiler (derleyici)",
+            "Users"
+          ],
+          "ans": 2,
+          "why": "Compiler bir application program'dır, ayrı bir bileşen değildir."
+        },
+        {
+          "id": "db-r2",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Slayta göre \"user\" yalnızca bilgisayarı kullanan insanlardır.",
+          "ans": false,
+          "why": "User'lar insan, makine ve diğer bilgisayarlar olabilir (slayt 1.14)."
+        },
+        {
+          "id": "db-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "CPU, memory ve I/O device'lar, temel hesaplama kaynaklarını sağlayan ___ bileşenine aittir.",
+          "ans": [
+            "hardware",
+            "donanım",
+            "donanim"
+          ],
+          "why": "Slayt 1.14."
+        },
+        {
+          "id": "db-a1",
+          "level": "apply",
+          "type": "classify",
+          "q": "Her öğeyi ait olduğu bileşene yerleştir.",
+          "classes": [
+            "Hardware",
+            "Application program",
+            "User"
+          ],
+          "ans": {
+            "Memory (bellek)": "Hardware",
+            "I/O device": "Hardware",
+            "Web browser": "Application program",
+            "Database system": "Application program",
+            "Video oyunu": "Application program",
+            "İnsan": "User",
+            "Ağdaki başka bir bilgisayar": "User"
+          },
+          "why": "User bileşenine başka bilgisayarların da girdiğine dikkat et."
+        },
+        {
+          "id": "db-w",
+          "level": "why",
+          "type": "open",
+          "src": "book",
+          "q": "OS neden application'lar ile hardware arasında duruyor? Application'lar hardware'i doğrudan kullansaydı ne sorun çıkardı?",
+          "keypoints": [
+            "Birden çok application ve user aynı hardware'i paylaşır",
+            "Biri kullanımı koordine etmezse çakışmalar olur",
+            "Her application hardware'in ayrıntılarını bilmek zorunda kalırdı"
+          ],
+          "why": "OS hardware kullanımını kontrol ve koordine eder (slayt 1.14). Diğer maddeler kitaptan."
+        },
+        {
+          "id": "db-e",
+          "level": "explain",
+          "type": "open",
+          "q": "Dört bileşeni ve aralarındaki ilişkiyi bir örnekle anlat (ör. bir web browser'ın internetten sayfa açması).",
+          "keypoints": [
+            "User browser'ı kullanır",
+            "Browser bir application program'dır",
+            "Browser network card'a (ağ kartı) ve memory'ye OS üzerinden erişir",
+            "Hardware (CPU, memory, network card) işi yapar"
+          ],
+          "why": "Katmanlar arasında her istek OS'ten geçer."
+        }
+      ]
+    },
+    {
+      "id": "iki-bakis",
+      "title": "Resource allocator ve control program",
+      "short": "İki bakış",
+      "en": "Resource allocator and control program",
+      "slides": "1.18 – 1.20",
+      "curiosity": "OS'e hangi iki farklı gözle bakılabilir?",
+      "prereq": [
+        "isletim-sistemi"
+      ],
+      "unlock": 1,
+      "analogy": null,
+      "visual": null,
+      "teach": "Aynı OS'e iki farklı açıdan bakılabilir.<br><b>Resource allocator (kaynak ayırıcı):</b> <b>CPU time</b> (CPU zamanı), memory ve I/O device'lar gibi kaynakların yöneticisidir. Çakışan istekler arasında, programların ve user'ların ihtiyacına göre kaynakları dağıtır.<br><b>Control program (kontrol programı):</b> I/O device'ların ve user program'ların yürütülmesini denetleyerek hataları ve uygunsuz kullanımı önler.",
+      "items": [
+        {
+          "id": "ib-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "İki program aynı anda printer'ı (yazıcı) kullanmak istiyor. Hangisinin önce kullanacağına karar veren OS hangi roldedir?",
+          "opts": [
+            "Resource allocator",
+            "Control program",
+            "Compiler",
+            "Bootstrap program"
+          ],
+          "ans": 0,
+          "why": "Çakışan istekler arasında kaynak dağıtmak resource allocator'ın işidir."
+        },
+        {
+          "id": "ib-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Control program açısından OS, I/O device'ları ve user program'ları denetleyerek hatalı ve uygunsuz kullanımı önler.",
+          "ans": true,
+          "why": "Slayt 1.19."
+        },
+        {
+          "id": "ib-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "OS, CPU time'ı, memory'yi ve I/O device'ları ihtiyaca göre dağıttığı için bir resource ___ olarak düşünülebilir.",
+          "ans": [
+            "allocator",
+            "ayırıcı",
+            "ayirici"
+          ],
+          "why": "Resource allocator: kaynak ayırıcı."
+        },
+        {
+          "id": "ib-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "OS'e bakılabilen iki açıyı adlarıyla yaz ve her birini bir cümleyle açıkla.",
+          "keypoints": [
+            "Resource allocator: CPU time, memory ve I/O gibi kaynakları ihtiyaca göre dağıtır",
+            "Control program: programları ve I/O device'ları denetleyip hatalı ve uygunsuz kullanımı önler"
+          ],
+          "why": "Slayt 1.19."
+        },
+        {
+          "id": "ib-a1",
+          "level": "apply",
+          "type": "classify",
+          "q": "Her işi, OS'in hangi rolüne uyduğuna göre sınıflandır.",
+          "classes": [
+            "Resource allocator",
+            "Control program"
+          ],
+          "ans": {
+            "İki programa memory'yi bölüştürmek": "Resource allocator",
+            "CPU'yu programlar arasında paylaştırmak": "Resource allocator",
+            "Bekleyen print job'ları (yazdırma işi) sıraya koymak": "Resource allocator",
+            "Bir programın başka bir programın memory'sine yazmasını engellemek": "Control program",
+            "Hatalı bir programın I/O device'ı yanlış kullanmasını önlemek": "Control program"
+          },
+          "why": "Dağıtmak resource allocator'ın, engellemek ve denetlemek control program'ın işidir."
+        },
+        {
+          "id": "ib-h",
+          "level": "errorhunt",
+          "type": "mc",
+          "q": "Hangi ifade <b>hatalıdır</b>?",
+          "opts": [
+            "Resource allocator çakışan istekler arasında karar verir",
+            "Control program, programların hatalı kullanımını önler",
+            "Resource allocator ve control program aynı bilgisayarda çalışan iki ayrı yazılımdır",
+            "İki bakış açısı da aynı OS'i anlatır"
+          ],
+          "ans": 2,
+          "why": "Bunlar iki ayrı yazılım değil, aynı OS'e iki farklı bakıştır."
+        }
+      ]
+    },
+    {
+      "id": "kernel",
+      "title": "Kernel (çekirdek)",
+      "short": "Kernel",
+      "en": "Kernel",
+      "slides": "1.18, 1.20",
+      "curiosity": "Bilgisayarda \"her an çalışan tek program\" hangisi?",
+      "prereq": [
+        "isletim-sistemi"
+      ],
+      "unlock": 1,
+      "analogy": null,
+      "visual": null,
+      "teach": "OS'in tek, evrensel bir tanımı yoktur, çünkü ekmek kızartma makinesinden uzay aracına kadar çok farklı cihazda bulunur. En yaygın tanım şudur: OS, bilgisayarda <b>her an çalışan tek programdır</b> ve buna <b>kernel (çekirdek)</b> denir (\"the one program running at all times on the computer\").<br>Kitaba göre geri kalan programlar iki gruptadır: OS ile birlikte gelen ama kernel'ın parçası olmayan <b>system programs (sistem programları)</b> ve <b>application programs (uygulama programları)</b>.",
+      "items": [
+        {
+          "id": "kr-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Bilgisayar açık olduğu sürece hiç kapanmadan çalışan program hangisidir?",
+          "opts": [
+            "Web browser",
+            "Kernel (çekirdek)",
+            "Bootstrap program",
+            "Task manager (görev yöneticisi)"
+          ],
+          "ans": 1,
+          "miss": {
+            "2": "Bootstrap yalnızca açılışta çalışır. Kernel'ı yükledikten sonra işi biter."
+          },
+          "why": "Kernel, sistem açık olduğu sürece çalışan tek programdır."
+        },
+        {
+          "id": "kr-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Kernel, bilgisayarda her an çalışan tek programdır.",
+          "ans": true,
+          "why": "Slayt 1.20."
+        },
+        {
+          "id": "kr-r2",
+          "level": "recognize",
+          "type": "mc",
+          "src": "book",
+          "q": "Hangisi OS ile birlikte gelir ama kernel'ın parçası <b>değildir</b>?",
+          "opts": [
+            "Interrupt'ların işlenmesi",
+            "System programs (ör. file manager, command interpreter)",
+            "Memory management (bellek yönetimi)",
+            "Process scheduling (işlem zamanlama)"
+          ],
+          "ans": 1,
+          "why": "System program'lar OS ile gelir ama kernel'ın dışında çalışır."
+        },
+        {
+          "id": "kr-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "\"The one program running at all times on the computer\" ifadesi ___ için kullanılır.",
+          "ans": [
+            "kernel",
+            "çekirdek",
+            "cekirdek"
+          ],
+          "why": "Slayt 1.20."
+        },
+        {
+          "id": "kr-w",
+          "level": "why",
+          "type": "open",
+          "q": "OS'in tek, evrensel bir tanımı neden yoktur?",
+          "keypoints": [
+            "Çok farklı cihazlarda bulunur (ekmek kızartma makinesi, gemi, uzay aracı, TV, oyun konsolu)",
+            "Tasarımları ve kullanımları çok çeşitlidir",
+            "Bu yüzden en yaygın kabul gören tanım kernel tanımıdır"
+          ],
+          "why": "Slayt 1.18."
+        },
+        {
+          "id": "kr-h",
+          "level": "errorhunt",
+          "type": "mc",
+          "q": "Hangi ifade <b>hatalıdır</b>?",
+          "opts": [
+            "Kernel, sistem açık olduğu sürece çalışır",
+            "Bootstrap program kernel'ı memory'ye yükler",
+            "Web browser da kernel'ın bir parçasıdır",
+            "Kernel dışındaki programlar system program ya da application program'dır"
+          ],
+          "ans": 2,
+          "why": "Web browser bir application program'dır."
+        }
+      ]
+    },
+    {
+      "id": "bootstrap",
+      "title": "Bootstrap program ve firmware",
+      "short": "Bootstrap",
+      "en": "Bootstrap program, firmware",
+      "slides": "1.21",
+      "curiosity": "Bilgisayar açılınca OS'i memory'ye kim yükler, o program nerede durur?",
+      "prereq": [
+        "kernel"
+      ],
+      "unlock": 2,
+      "analogy": null,
+      "visual": null,
+      "teach": "Bilgisayar açıldığında ya da yeniden başlatıldığında ilk çalışan program <b>bootstrap program</b>'dır (ön yükleme programı). <b>ROM veya EEPROM</b> içinde saklanır ve bu tür yazılıma <b>firmware (üretici yazılımı)</b> denir. Sistemin tüm bileşenlerini (CPU <b>register</b>'ları, device controller'lar, memory) başlangıç durumuna getirir, sonra <b>kernel'ı memory'ye yükleyip çalıştırır</b>. Bundan sonra kernel sürekli çalışır.<br>Kitaptan ek bilgi: Modern bilgisayarlarda bu iş iki aşamalıdır. Önce firmware (BIOS ya da UEFI) çalışır, sonra diskteki <b>bootloader</b> (önyükleyici, ör. GRUB) kernel'ı yükler.",
+      "items": [
+        {
+          "id": "bs-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Bilgisayar açıldığında OS'i memory'ye kim yükler?",
+          "opts": [
+            "User",
+            "Bootstrap program",
+            "Kernel'ın kendisi",
+            "Application program'lar"
+          ],
+          "ans": 1,
+          "why": "Kernel kendini yükleyemez: açılışta memory'de henüz yoktur."
+        },
+        {
+          "id": "bs-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Bootstrap program nerede saklanır?",
+          "opts": [
+            "Main memory'de (RAM)",
+            "ROM veya EEPROM'da",
+            "Cache'te (önbellek)",
+            "Register'larda"
+          ],
+          "ans": 1,
+          "miss": {
+            "0": "RAM volatile'dır (uçucu), açılışta boştur."
+          },
+          "why": "Slayt 1.21."
+        },
+        {
+          "id": "bs-r2",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Bootstrap program, sistem çalıştığı sürece arka planda çalışmaya devam eder.",
+          "ans": false,
+          "why": "Bootstrap, kernel'ı yükleyip başlattıktan sonra işi biter. Sürekli çalışan kernel'dır."
+        },
+        {
+          "id": "bs-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "ROM ya da EEPROM içinde saklanan bootstrap gibi yazılımlara ___ denir.",
+          "ans": [
+            "firmware",
+            "üretici yazılımı",
+            "uretici yazilimi",
+            "donanım yazılımı"
+          ],
+          "why": "Slayt 1.21."
+        },
+        {
+          "id": "bs-o",
+          "level": "recall",
+          "type": "order",
+          "q": "Açılış adımlarını sıraya koy.",
+          "ans": [
+            "Güç verilir ya da sistem yeniden başlatılır",
+            "Bootstrap program çalışır",
+            "Sistem bileşenleri başlangıç durumuna getirilir",
+            "Kernel memory'ye yüklenir",
+            "Kernel çalışmaya başlar ve event'leri (olay) bekler"
+          ],
+          "why": "Slayt 1.21 ve 1.25."
+        },
+        {
+          "id": "bs-w",
+          "level": "why",
+          "type": "open",
+          "q": "Bootstrap program neden RAM'de değil de ROM ya da EEPROM'da tutulur?",
+          "keypoints": [
+            "RAM volatile'dır (uçucu), güç kesilince içeriği silinir",
+            "Açılışta RAM boştur",
+            "ROM ve EEPROM nonvolatile'dır (kalıcı)"
+          ],
+          "why": "Açılışta çalışacak kodun güç yokken de korunması gerekir."
+        }
+      ]
+    },
+    {
+      "id": "organizasyon",
+      "title": "Common bus ve device controller",
+      "short": "Bus",
+      "en": "Computer-system operation",
+      "slides": "1.22 – 1.24",
+      "curiosity": "CPU ve device'lar aynı memory'yi nasıl paylaşır?",
+      "prereq": [],
+      "unlock": 2,
+      "analogy": null,
+      "visual": {
+        "id": "machine",
+        "note": "CPU, aygıt denetleyicileri, ortak veri yolu ve bellekten oluşan temel şema. Kesme ve DMA görselleri de bunun üstüne kurulur."
+      },
+      "teach": "Bir veya daha fazla CPU ve <b>device controller (aygıt denetleyicisi)</b>, <b>common bus (ortak veri yolu)</b> üzerinden paylaşılan memory'ye erişir. CPU'lar ve device'lar <b>concurrent</b> (eşzamanlı) çalışır ve <b>memory cycle</b>'lar (bellek döngüleri) için yarışır.<br>Her device controller belirli bir device türünden sorumludur ve bir <b>local buffer (yerel tampon)</b>'ı vardır. CPU veriyi local buffer ile <b>main memory</b> (ana bellek) arasında taşır. Bir okumada sıra şöyledir: veri device'tan controller'ın local buffer'ına gelir → controller işin bittiğini CPU'ya bir <b>interrupt (kesme)</b> ile bildirir → CPU veriyi buffer'dan main memory'ye taşır.<br>Kitaptan ek bilgi: OS'te her controller için bir <b>device driver (aygıt sürücüsü)</b> vardır. Driver controller'ı tanır ve OS'in geri kalanına tek tip bir arayüz sunar.",
+      "items": [
+        {
+          "id": "or-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "CPU ve device'lar aynı memory'yi nasıl paylaşır?",
+          "opts": [
+            "Her device'ın kendine ait ayrı bir main memory'si vardır",
+            "Common bus (ortak veri yolu) üzerinden",
+            "Device'lar memory'ye hiç erişemez",
+            "Sırayla: biri bitmeden diğeri açılmaz"
+          ],
+          "ans": 1,
+          "why": "Slayt 1.23."
+        },
+        {
+          "id": "or-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Her device controller'ın bir local buffer'ı vardır.",
+          "ans": true,
+          "why": "Slayt 1.24."
+        },
+        {
+          "id": "or-r2",
+          "level": "recognize",
+          "type": "tf",
+          "q": "CPU ve I/O device'lar aynı anda çalışamaz.",
+          "ans": false,
+          "why": "I/O device'lar ve CPU concurrent çalışabilir (slayt 1.24)."
+        },
+        {
+          "id": "or-r3",
+          "level": "recognize",
+          "type": "mc",
+          "src": "book",
+          "q": "OS'te bir device controller'ı tanıyan ve OS'in geri kalanına tek tip arayüz sunan yazılım hangisidir?",
+          "opts": [
+            "Device driver (aygıt sürücüsü)",
+            "Bootstrap program",
+            "Interrupt vector",
+            "Application program"
+          ],
+          "ans": 0,
+          "why": "Her controller'ın bir driver'ı vardır."
+        },
+        {
+          "id": "or-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "CPU'lar ve device'lar concurrent çalıştığı için memory ___ için yarışır.",
+          "ans": [
+            "cycles",
+            "cycle",
+            "döngüleri",
+            "döngüsü"
+          ],
+          "why": "Slayt 1.23: memory cycles (bellek döngüleri)."
+        },
+        {
+          "id": "or-o",
+          "level": "apply",
+          "type": "order",
+          "q": "Bir device'tan okunan verinin izlediği yolu sırala.",
+          "ans": [
+            "Veri device'tan controller'ın local buffer'ına gelir",
+            "Controller işin bittiğini interrupt ile CPU'ya bildirir",
+            "Veri local buffer'dan main memory'ye taşınır"
+          ],
+          "why": "Slayt 1.24."
+        },
+        {
+          "id": "or-e",
+          "level": "explain",
+          "type": "open",
+          "q": "Common bus, device controller ve local buffer kavramlarını kullanarak verinin bir device'tan memory'ye nasıl geldiğini anlat.",
+          "keypoints": [
+            "CPU ve controller'lar common bus ile memory'ye bağlıdır",
+            "Her controller bir device türünden sorumludur",
+            "Veri önce controller'ın local buffer'ına gelir",
+            "Controller bitişi interrupt ile bildirir",
+            "Veri buffer'dan main memory'ye taşınır"
+          ],
+          "why": "Slayt 1.23–1.24."
+        }
+      ]
+    },
+    {
+      "id": "kesme",
+      "title": "Interrupt (kesme)",
+      "short": "Interrupt",
+      "en": "Interrupt",
+      "slides": "1.25 – 1.31",
+      "curiosity": "Klavyeye bastığını CPU nasıl öğrenir?",
+      "prereq": [
+        "organizasyon"
+      ],
+      "unlock": 2,
+      "analogy": "Kapıyı sürekli kontrol etmek yerine zilin çalmasını beklemek.",
+      "visual": {
+        "id": "interrupt-steps",
+        "note": "Adım adım kesme şeması: sinyal, adresin kaydı, vektör, servis rutini, geri dönüş. Kesme vektörü ve geri dönüş düğümleriyle ortak."
+      },
+      "teach": "OS çalışmaya başladıktan sonra <b>event</b>'lerin (olay) oluşmasını bekler. Bir event'in oluştuğu sisteme <b>interrupt (kesme)</b> ile bildirilir.<br><b>Hardware</b>, istediği an <b>system bus</b> üzerinden CPU'ya interrupt sinyali gönderebilir (ör. tuşa basıldı, disk okuması bitti). <b>Software</b> ise <b>system call (sistem çağrısı)</b> ile interrupt oluşturur.<br>Interrupt gelince CPU o anki işini bırakır, kesilen işin adresini kaydeder, o interrupt'ın <b>interrupt service routine (ISR, kesme servis rutini)</b>'ini çalıştırır, sonra yarım kalan işine döner. OS bu nedenle <b>interrupt driven</b> (kesmelere dayalı) bir yapıdadır.",
+      "items": [
+        {
+          "id": "ks-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Klavyeye bastığını CPU nasıl öğrenir?",
+          "opts": [
+            "CPU klavyeyi sürekli kontrol eder",
+            "Klavye controller'ı CPU'ya bir sinyal (interrupt) gönderir",
+            "OS bunu bir sonraki açılışta öğrenir",
+            "Kullanıcı bir komut yazınca öğrenir"
+          ],
+          "ans": 1,
+          "why": "Controller, event olduğunda CPU'ya interrupt sinyali gönderir."
+        },
+        {
+          "id": "ks-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Hardware, system bus üzerinden istediği zaman CPU'ya interrupt gönderebilir.",
+          "ans": true,
+          "why": "Slayt 1.25."
+        },
+        {
+          "id": "ks-r2",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Interrupt'lar yalnızca hardware'den gelir; software interrupt oluşturamaz.",
+          "ans": false,
+          "why": "Software, system call ile interrupt oluşturur (slayt 1.25)."
+        },
+        {
+          "id": "ks-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Bir interrupt oluştuğunda yapılması gereken işlemleri içeren komutların bütününe interrupt service ___ denir.",
+          "ans": [
+            "routine",
+            "isr",
+            "rutin",
+            "rutini"
+          ],
+          "why": "Slayt 1.25: interrupt service routine (ISR, kesme servis rutini)."
+        },
+        {
+          "id": "ks-c2",
+          "level": "cued",
+          "type": "fill",
+          "q": "OS, event'leri interrupt'lar aracılığıyla öğrendiği için ___ bir yapıdadır.",
+          "ans": [
+            "interrupt driven",
+            "interrupt-driven",
+            "kesmelere dayalı",
+            "kesmelere dayali",
+            "kesmelerle yönetilen"
+          ],
+          "why": "Slayt 1.28 ve 1.57."
+        },
+        {
+          "id": "ks-o",
+          "level": "recall",
+          "type": "order",
+          "q": "Bir interrupt geldiğinde olanları sıraya koy.",
+          "ans": [
+            "CPU o anki işini bırakır",
+            "Kesilen işin adresi (ve register'lar) kaydedilir",
+            "Kontrol, interrupt vector ile ISR'ye aktarılır",
+            "ISR çalışır",
+            "Kaydedilen adres geri yüklenir ve iş kaldığı yerden devam eder"
+          ],
+          "why": "Slayt 1.26–1.28."
+        },
+        {
+          "id": "ks-w",
+          "level": "why",
+          "type": "open",
+          "src": "book",
+          "q": "Interrupt'lar olmasaydı CPU bir device'ın işinin bittiğini nasıl anlardı ve bunun bedeli ne olurdu?",
+          "keypoints": [
+            "Device'ı sürekli kontrol etmesi (polling, yoklama) gerekirdi",
+            "Bu beklemede CPU zamanı boşa harcanır (busy waiting)",
+            "Interrupt sayesinde CPU bu sırada başka iş yapabilir"
+          ],
+          "why": "Interrupt'lar, CPU'nun device'ı beklemeden başka işlere devam etmesini sağlar."
+        },
+        {
+          "id": "ks-e",
+          "level": "explain",
+          "type": "open",
+          "q": "Klavyeye bastığın andan karakterin programa ulaştığı ana kadar interrupt mekanizmasını adım adım anlat.",
+          "keypoints": [
+            "Controller karakteri buffer'ına alır ve interrupt sinyali gönderir",
+            "CPU işini bırakır, adres ve register'lar kaydedilir",
+            "Interrupt vector ile doğru ISR'ye gidilir",
+            "ISR karakteri memory'ye alır",
+            "Kayıtlı adres geri yüklenir, program devam eder"
+          ],
+          "why": "Interrupt'ın bütün adımları."
+        }
+      ]
+    },
+    {
+      "id": "vektor",
+      "title": "Interrupt vector ve ISR",
+      "short": "Vector",
+      "en": "Interrupt vector",
+      "slides": "1.26, 1.28",
+      "curiosity": "CPU, hangi interrupt için hangi kodu çalıştıracağını nereden bilir?",
+      "prereq": [
+        "kesme"
+      ],
+      "unlock": 3,
+      "analogy": null,
+      "visual": {
+        "id": "interrupt-steps",
+        "note": "Ortak kesme şemasının vektör adımı."
+      },
+      "teach": "Interrupt'ların hızlı ele alınması için her interrupt kaynağına önceden belirlenmiş bir numara verilir ve bir pointer table (işaret tablosu) kullanılır. <b>Low memory</b>'de (düşük bellek alanı, memory'nin 0 adresine yakın bölümü) tutulan bu tablo, device'ların <b>ISR'lerinin başlangıç adreslerini</b> içerir. Bu tabloya <b>interrupt vector (kesme vektörü)</b> denir.<br>Interrupt'ın numarası tabloda satır numarası gibi kullanılır: 33 numaralı interrupt gelirse 33. satırdaki adrese atlanır.<br>Kitaptan ek bilgi: Dar anlamda \"vector\" tablodaki tek bir adrestir, tablonun adı ise IVT'dir (Interrupt Vector Table). Modern işlemcilerde tablo low memory'de olmak zorunda değildir; başlangıç adresi özel bir register'da tutulur.",
+      "items": [
+        {
+          "id": "vk-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "CPU, hangi interrupt için hangi kodu çalıştıracağını nereden bilir?",
+          "opts": [
+            "Her seferinde bütün memory'yi tarar",
+            "Interrupt'ın numarasıyla bir adres tablosuna bakar",
+            "Kullanıcıya sorar",
+            "Rastgele bir routine'i dener"
+          ],
+          "ans": 1,
+          "why": "Interrupt vector bu iş içindir."
+        },
+        {
+          "id": "vk-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Interrupt vector nedir?",
+          "opts": [
+            "ISR'lerin başlangıç adreslerini tutan tablo",
+            "Interrupt'ları priority sırasına koyan hardware",
+            "Kesilen programın register'larını tutan stack",
+            "Device'ların durumunu tutan tablo"
+          ],
+          "ans": 0,
+          "miss": {
+            "2": "Register'lar ve dönüş adresi stack'te (yığın) tutulur.",
+            "3": "Bu, device-status table'dır."
+          },
+          "why": "Slayt 1.26."
+        },
+        {
+          "id": "vk-r2",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Interrupt vector, memory'nin düşük adresli bölümünde (low memory) tutulur.",
+          "ans": true,
+          "why": "Slayt 1.26: low memory."
+        },
+        {
+          "id": "vk-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Interrupt vector, her device'ın ___'sinin başlangıç adresini tutar (üç harfli kısaltma).",
+          "ans": [
+            "ISR",
+            "interrupt service routine",
+            "kesme servis rutini"
+          ],
+          "why": "Slayt 1.26 ve 1.28."
+        },
+        {
+          "id": "vk-a1",
+          "level": "apply",
+          "type": "mc",
+          "q": "Interrupt vector'ün 33. satırında 0x5000 adresi yazıyor. 33 numaralı interrupt geldiğinde ne olur?",
+          "opts": [
+            "CPU, 0x5000 adresindeki ISR'ye atlar",
+            "CPU 33. device'ı sorgular",
+            "0x5000 numaralı bir interrupt üretilir",
+            "Interrupt yok sayılır"
+          ],
+          "ans": 0,
+          "why": "Interrupt numarası satırı, satırdaki adres de ISR'yi gösterir."
+        },
+        {
+          "id": "vk-h",
+          "level": "errorhunt",
+          "type": "mc",
+          "q": "Hangi ifade <b>hatalıdır</b>?",
+          "opts": [
+            "Interrupt vector low memory'de tutulur",
+            "Interrupt'ın numarası, tabloda hangi satıra bakılacağını gösterir",
+            "Interrupt vector, kesilen programın dönüş adresini saklar",
+            "Vector sayesinde interrupt'lar hızlı ele alınır"
+          ],
+          "ans": 2,
+          "why": "Dönüş adresi stack'te saklanır. Vector'de ISR'lerin adresleri vardır."
+        }
+      ]
+    },
+    {
+      "id": "geri-donus",
+      "title": "Kesilen işe geri dönüş (saving state)",
+      "short": "Geri dönüş",
+      "en": "Saving and restoring state",
+      "slides": "1.27, 1.30",
+      "curiosity": "Interrupt bitince CPU kaldığı yeri nasıl hatırlar?",
+      "prereq": [
+        "vektor"
+      ],
+      "unlock": 3,
+      "analogy": "Kitaba ayraç koymak: ayraç, program counter'ın kaydedilen değeridir.",
+      "visual": {
+        "id": "interrupt-steps",
+        "note": "Ortak kesme şemasının kaydetme ve geri yükleme adımları."
+      },
+      "teach": "Interrupt mimarisi <b>kesilen işin adresini kaydetmek</b> zorundadır. Yeni sistemler bu adresi <b>stack (yığın)</b>'e yazar. OS, CPU'nun durumunu korumak için <b>register</b>'ları ve <b>program counter (PC, program sayacı)</b>'ı saklar.<br>ISR bitince kaydedilen adres <b>program counter'a geri yüklenir</b> ve yarım kalan iş kaldığı yerden devam eder. Kesilen program kesildiğini fark etmez.",
+      "items": [
+        {
+          "id": "gd-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Interrupt bitince CPU kaldığı yeri nasıl hatırlar?",
+          "opts": [
+            "Programı baştan çalıştırır",
+            "Interrupt'tan önce kaydedilen adresi program counter'a geri yükler",
+            "Kullanıcı programı yeniden başlatır",
+            "Hatırlamaz; yarım kalan iş kaybolur"
+          ],
+          "ans": 1,
+          "why": "Slayt 1.27."
+        },
+        {
+          "id": "gd-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Yeni sistemler kesilen işin adresini nereye kaydeder?",
+          "opts": [
+            "Stack'e (yığın)",
+            "Interrupt vector'e",
+            "Diske",
+            "Device-status table'a"
+          ],
+          "ans": 0,
+          "why": "Slayt 1.27."
+        },
+        {
+          "id": "gd-r2",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Interrupt işlenirken yalnızca program counter saklanır; register'ların korunmasına gerek yoktur.",
+          "ans": false,
+          "why": "Register'lar da saklanır (slayt 1.30)."
+        },
+        {
+          "id": "gd-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Interrupt işlendikten sonra kurtarılan adres ___'a yüklenir.",
+          "ans": [
+            "program counter",
+            "pc",
+            "program sayacı",
+            "program sayacına"
+          ],
+          "why": "Slayt 1.27."
+        },
+        {
+          "id": "gd-a1",
+          "level": "apply",
+          "type": "mc",
+          "q": "Program counter 105'i gösterirken bir interrupt geldi; ISR 500 adresinde. ISR bitince program counter kaç olur?",
+          "opts": [
+            "500",
+            "105",
+            "0",
+            "501"
+          ],
+          "ans": 1,
+          "why": "Kaydedilen 105 geri yüklenir ve program oradan devam eder."
+        },
+        {
+          "id": "gd-w",
+          "level": "why",
+          "type": "open",
+          "q": "Dönüş adresi ve register'lar kaydedilmeseydi ne olurdu?",
+          "keypoints": [
+            "Program kaldığı yeri bilemezdi",
+            "ISR register'ları değiştirir; program yanlış değerlerle devam ederdi",
+            "Kesilen program bozulurdu"
+          ],
+          "why": "Kayıt, kesilen programın hiçbir şey olmamış gibi devam etmesini sağlar."
+        }
+      ]
+    },
+    {
+      "id": "oncelik",
+      "title": "Interrupt priority ve masking",
+      "short": "Priority",
+      "en": "Interrupt priority and masking",
+      "slides": "1.27",
+      "curiosity": "Aynı anda iki interrupt gelirse ne olur?",
+      "prereq": [
+        "kesme"
+      ],
+      "unlock": 3,
+      "analogy": null,
+      "visual": null,
+      "teach": "OS bir interrupt'ı işlerken <b>diğer interrupt'lar disable edilebilir</b> (devre dışı bırakılır); işlenen interrupt bitince tekrar enable edilir. Interrupt'ların önemlerine göre <b>priority (öncelik)</b>'leri vardır: aynı anda birden çok interrupt gelirse <b>yüksek priority'li olan önce işlenir</b>, diğerleri <b>masked</b> olur (maskelenir).<br>Kitaptan ek bilgi: Bu sayede acil bir event önemsiz bir event yüzünden bekletilmez. Hardware hatası gibi çok kritik bazı interrupt'lar maskelenemez: <b>non-maskable interrupt (NMI)</b>.",
+      "items": [
+        {
+          "id": "on-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Aynı anda bir klavye interrupt'ı ve bir hardware error interrupt'ı gelirse ne olur?",
+          "opts": [
+            "Önce gelen işlenir; priority diye bir şey yoktur",
+            "Priority'si yüksek olan önce işlenir, diğeri bekletilir",
+            "İkisi de yok sayılır",
+            "İkisi aynı anda işlenir"
+          ],
+          "ans": 1,
+          "why": "Slayt 1.27."
+        },
+        {
+          "id": "on-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Bir interrupt işlenirken diğer interrupt'lar disable edilebilir.",
+          "ans": true,
+          "why": "Slayt 1.27."
+        },
+        {
+          "id": "on-r2",
+          "level": "recognize",
+          "type": "tf",
+          "src": "book",
+          "q": "Bazı çok kritik interrupt'lar maskelenemez.",
+          "ans": true,
+          "why": "Non-maskable interrupt (NMI), örneğin bazı hardware hataları."
+        },
+        {
+          "id": "on-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Aynı anda birden çok interrupt gelirse yüksek priority'li olan önce işlenir, diğerleri ___.",
+          "ans": [
+            "masked",
+            "maskelenir",
+            "maskeleniyor"
+          ],
+          "why": "Slayt 1.27."
+        },
+        {
+          "id": "on-a1",
+          "level": "apply",
+          "type": "mc",
+          "q": "Yüksek priority'li bir disk interrupt'ı işlenirken düşük priority'li bir klavye interrupt'ı geliyor. Ne olur?",
+          "opts": [
+            "Disk ISR'si yarıda kesilir, önce klavye işlenir",
+            "Klavye interrupt'ı masked olur; disk ISR'si bitince ele alınır",
+            "Klavye interrupt'ı kalıcı olarak kaybolur",
+            "Sistem yeniden başlar"
+          ],
+          "ans": 1,
+          "why": "Düşük priority'li interrupt masked olur, kaybolmaz; sonra işlenir."
+        },
+        {
+          "id": "on-w",
+          "level": "why",
+          "type": "open",
+          "q": "Interrupt'lara neden priority verilir?",
+          "keypoints": [
+            "Interrupt'ların önemi farklıdır",
+            "Acil event'ler önemsiz event'ler yüzünden beklememelidir",
+            "Düşük priority'liler masked olur ve sonra işlenir"
+          ],
+          "why": "Slayt 1.27."
+        }
+      ]
+    },
+    {
+      "id": "trap",
+      "title": "Trap / exception (tuzak / istisna)",
+      "short": "Trap",
+      "en": "Trap, exception",
+      "slides": "1.27, 1.28, 1.57",
+      "curiosity": "Division by zero (sıfıra bölme) hatası da bir interrupt mıdır?",
+      "prereq": [
+        "kesme"
+      ],
+      "unlock": 3,
+      "analogy": null,
+      "visual": null,
+      "teach": "<b>Trap (tuzak)</b> ya da <b>exception (istisna)</b>, <b>software'in oluşturduğu bir interrupt</b>'tır. İki nedenle oluşur:<br>1. Bir <b>error</b> (hata): <b>division by zero</b> (sıfıra bölme), <b>invalid memory access</b> (geçersiz bellek erişimi).<br>2. Bir <b>user request</b> (kullanıcı isteği): programın OS'ten hizmet istemesi, yani <b>system call</b>.<br>Hardware interrupt dışarıdan, bir device'tan gelir. Trap ise çalışan programın kendisinden doğar.",
+      "items": [
+        {
+          "id": "tr-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Bir program division by zero (sıfıra bölme) yaptığında ne olur?",
+          "opts": [
+            "Hiçbir şey olmaz",
+            "Software bir interrupt (trap) oluşturur ve kontrol OS'e geçer",
+            "Hardware kendini kapatır",
+            "Sonuç 0 kabul edilir"
+          ],
+          "ans": 1,
+          "why": "Sıfıra bölme bir trap örneğidir (slayt 1.27)."
+        },
+        {
+          "id": "tr-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Trap (exception) nedir?",
+          "opts": [
+            "Bir device'tan gelen hardware interrupt",
+            "Bir error ya da user request yüzünden software'in oluşturduğu interrupt",
+            "Masked bir interrupt",
+            "Interrupt vector tablosu"
+          ],
+          "ans": 1,
+          "why": "Slayt 1.28."
+        },
+        {
+          "id": "tr-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Bir error ya da user request yüzünden software tarafından oluşturulan interrupt'a ___ ya da exception denir.",
+          "ans": [
+            "trap",
+            "tuzak"
+          ],
+          "why": "Slayt 1.28."
+        },
+        {
+          "id": "tr-a1",
+          "level": "apply",
+          "type": "classify",
+          "q": "Her event'i interrupt türüne göre sınıflandır.",
+          "classes": [
+            "Hardware interrupt",
+            "Trap (software interrupt)"
+          ],
+          "ans": {
+            "Klavyeye basılması": "Hardware interrupt",
+            "Disk okumasının bitmesi": "Hardware interrupt",
+            "Division by zero": "Trap (software interrupt)",
+            "Invalid memory access": "Trap (software interrupt)",
+            "Programın dosya açmak için system call yapması": "Trap (software interrupt)"
+          },
+          "why": "Dışarıdan, bir device'tan gelen hardware interrupt'tır. Programın kendi davranışından doğan trap'tir."
+        },
+        {
+          "id": "tr-w",
+          "level": "why",
+          "type": "open",
+          "src": "book",
+          "q": "System call'ların bir trap ile yapılmasının amacı nedir?",
+          "keypoints": [
+            "Program OS'in koduna doğrudan atlayamaz",
+            "Trap, kontrolü belirli ve güvenli bir giriş noktasından OS'e verir"
+          ],
+          "why": "Konu dual-mode operation'da (çift modlu çalışma, Harita 3) devam eder."
+        },
+        {
+          "id": "tr-h",
+          "level": "errorhunt",
+          "type": "mc",
+          "q": "Hangi ifade <b>hatalıdır</b>?",
+          "opts": [
+            "System call trap ile yapılır",
+            "Division by zero bir trap oluşturur",
+            "Trap yalnızca hardware arızalarında oluşur",
+            "Trap da interrupt mekanizmasıyla OS'e ulaşır"
+          ],
+          "ans": 2,
+          "why": "Trap software'den doğar: program error'ı ya da user request."
+        }
+      ]
+    },
+    {
+      "id": "polling-vectored",
+      "title": "Polling ve vectored interrupt",
+      "short": "Polling",
+      "en": "Polling vs vectored interrupt",
+      "slides": "1.30",
+      "curiosity": "Interrupt'ı hangi device'ın gönderdiğini bulmanın iki yolu nedir?",
+      "prereq": [
+        "vektor"
+      ],
+      "unlock": 4,
+      "analogy": "Herkese tek tek \"sen mi çağırdın?\" diye sormak ya da arayanın numarasını ekranda görmek.",
+      "visual": null,
+      "teach": "Interrupt gelince önce hangi tür interrupt olduğu belirlenmelidir. Slayt iki yol sayar; ayrıntılar kitaptandır.<br><b>Polling (yoklama):</b> OS device'ları <b>tek tek sorgulayarak</b> interrupt'ı kimin ürettiğini bulur. Basittir ama device sayısı arttıkça yavaşlar.<br><b>Vectored interrupt (vektörlü kesme):</b> Interrupt'la birlikte bir <b>numara</b> gelir. Numara interrupt vector'de doğru ISR'nin adresini gösterir, sorgulama gerekmez. Hızlıdır.<br>Bunlar <b>iki alternatif yoldur</b>, art arda yapılan iki adım değildir.<br>Dikkat: Buradaki polling, interrupt geldikten sonra göndereni bulmak içindir. Interrupt kullanılmayan I/O'da CPU'nun device'ı sürekli kontrol etmesi (<b>busy waiting</b>) başka bir şeydir.",
+      "items": [
+        {
+          "id": "pv-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Interrupt'ı hangi device'ın gönderdiğini bulmanın bir yolu hangisidir?",
+          "opts": [
+            "Device'ları tek tek sorgulamak",
+            "Bilgisayarı yeniden başlatmak",
+            "Kullanıcıya sormak",
+            "Memory'yi temizlemek"
+          ],
+          "ans": 0,
+          "why": "Bu yöntemin adı polling'dir."
+        },
+        {
+          "id": "pv-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Interrupt'la birlikte gelen numaranın tablodaki doğru ISR'yi doğrudan gösterdiği yöntem hangisidir?",
+          "opts": [
+            "Polling",
+            "Vectored interrupt",
+            "DMA",
+            "Bootstrap"
+          ],
+          "ans": 1,
+          "why": "Slayt 1.30."
+        },
+        {
+          "id": "pv-r2",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Polling ve vectored interrupt, bir interrupt'ın işlenmesinde art arda yapılan iki adımdır.",
+          "ans": false,
+          "why": "İkisi aynı soruyu (interrupt kimden geldi?) cevaplayan iki alternatif yöntemdir."
+        },
+        {
+          "id": "pv-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "OS'in device'ları tek tek sorgulayarak interrupt'ı kimin ürettiğini bulduğu yönteme ___ denir.",
+          "ans": [
+            "polling",
+            "yoklama"
+          ],
+          "why": "Slayt 1.30."
+        },
+        {
+          "id": "pv-a1",
+          "level": "apply",
+          "type": "mc",
+          "src": "book",
+          "q": "Sistemde 200 device var ve interrupt'lar çok sık geliyor. Hangi yöntem daha uygundur?",
+          "opts": [
+            "Polling, çünkü daha basittir",
+            "Vectored interrupt, çünkü sorgulama yapmadan doğrudan ISR'ye gider",
+            "İkisi aynı hızdadır",
+            "Hiçbiri; interrupt'lar kapatılmalıdır"
+          ],
+          "ans": 1,
+          "why": "Polling'de süre device sayısıyla artar."
+        },
+        {
+          "id": "pv-w",
+          "level": "why",
+          "type": "open",
+          "src": "book",
+          "q": "Vectored interrupt neden polling'den hızlıdır?",
+          "keypoints": [
+            "Polling'de device'lar sırayla sorgulanır; süre device sayısıyla artar",
+            "Vectored'da interrupt numarası doğrudan tablodaki satırı gösterir",
+            "Sorgulama adımı tamamen atlanır"
+          ],
+          "why": "Kitap 1.2.1."
+        }
+      ]
+    },
+    {
+      "id": "senkron-asenkron",
+      "title": "Synchronous ve asynchronous I/O",
+      "short": "Sync I/O",
+      "en": "Synchronous and asynchronous I/O",
+      "slides": "1.32 – 1.34",
+      "curiosity": "Bir program dosya okurken beklemek zorunda mı?",
+      "prereq": [
+        "kesme"
+      ],
+      "unlock": 4,
+      "analogy": "Kasada sıranı beklemek ya da sıra numarası alıp alışverişe devam etmek.",
+      "visual": {
+        "id": "io-timelines",
+        "note": "İki zaman çizelgesi yan yana: program bekliyor mu, devam mı ediyor?"
+      },
+      "teach": "Application'lar <b>I/O</b>'yu (G/Ç) doğrudan değil, <b>OS üzerinden</b> yapar: application → <b>system call</b> → <b>device driver</b> → device controller → device.<br>I/O başladıktan sonra iki yol vardır:<br><b>Synchronous / blocking I/O</b> (senkron, bloklayıcı): Kontrol user program'a ancak <b>I/O tamamlanınca</b> döner. <b>Wait</b> komutu CPU'yu bir sonraki interrupt'a kadar <b>idle</b> (boşta) bırakır ya da bir <b>wait loop</b> (bekleme döngüsü) memory erişimi için çekişme yaratır. Aynı anda en fazla <b>bir</b> I/O isteği karşılanır.<br><b>Asynchronous / non-blocking I/O</b> (asenkron, bloklamayan): Kontrol, I/O'nun bitmesini <b>beklemeden</b> programa döner. Program isterse bir system call ile bitmesini bekleyebilir.",
+      "items": [
+        {
+          "id": "sa-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Bir program dosya okurken beklemek zorunda mıdır?",
+          "opts": [
+            "Evet, her zaman bekler",
+            "Hayır; I/O türüne göre ya bekler ya da işine devam eder",
+            "Hayır, okuma anında biter",
+            "Yalnızca ağdan okurken bekler"
+          ],
+          "ans": 1,
+          "why": "Synchronous I/O'da bekler, asynchronous I/O'da beklemez."
+        },
+        {
+          "id": "sa-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Synchronous (blocking) I/O'da kontrol user program'a ne zaman döner?",
+          "opts": [
+            "I/O başlar başlamaz",
+            "I/O tamamlandıktan sonra",
+            "Bir sonraki açılışta",
+            "Kullanıcı bir tuşa basınca"
+          ],
+          "ans": 1,
+          "why": "Slayt 1.32."
+        },
+        {
+          "id": "sa-r2",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Asynchronous I/O'da program, I/O'nun tamamlanmasını beklemeden çalışmaya devam eder.",
+          "ans": true,
+          "why": "Slayt 1.32."
+        },
+        {
+          "id": "sa-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Synchronous I/O'da ___ komutu CPU'yu bir sonraki interrupt'a kadar idle (boşta) bırakır.",
+          "ans": [
+            "wait",
+            "bekle"
+          ],
+          "why": "Slayt 1.34."
+        },
+        {
+          "id": "sa-o",
+          "level": "recall",
+          "type": "order",
+          "q": "Bir application'ın I/O isteği device'a hangi sırayla ulaşır?",
+          "ans": [
+            "Application",
+            "System call routine",
+            "Device driver",
+            "Device controller",
+            "Device"
+          ],
+          "why": "Slayt 1.33."
+        },
+        {
+          "id": "sa-a1",
+          "level": "apply",
+          "type": "classify",
+          "q": "Her özelliği I/O türüne göre sınıflandır.",
+          "classes": [
+            "Synchronous",
+            "Asynchronous"
+          ],
+          "ans": {
+            "Kontrol I/O bitince programa döner": "Synchronous",
+            "Aynı anda en fazla bir I/O isteği karşılanır": "Synchronous",
+            "Program I/O sürerken başka işler yapabilir": "Asynchronous",
+            "Birden çok isteği izlemek için device-status table gerekir": "Asynchronous"
+          },
+          "why": "Slayt 1.32–1.34."
+        },
+        {
+          "id": "sa-w",
+          "level": "why",
+          "type": "open",
+          "q": "Synchronous I/O'nun dezavantajı nedir?",
+          "keypoints": [
+            "Program I/O bitene kadar bekler",
+            "CPU idle kalır ya da wait loop memory erişimi için çekişme yaratır",
+            "Aynı anda tek I/O yapılabilir, verim düşer"
+          ],
+          "why": "Slayt 1.34."
+        }
+      ]
+    },
+    {
+      "id": "aygit-tablosu",
+      "title": "Device-status table (aygıt durum tablosu)",
+      "short": "Device table",
+      "en": "Device-status table",
+      "slides": "1.34",
+      "curiosity": "OS onlarca device'ın durumunu nerede tutar?",
+      "prereq": [
+        "senkron-asenkron"
+      ],
+      "unlock": 4,
+      "analogy": null,
+      "visual": null,
+      "teach": "Asynchronous I/O'da aynı anda birçok istek sürebilir. OS bunları izlemek için <b>device-status table (aygıt durum tablosu)</b> kullanır: her I/O device için bir <b>entry</b> (girdi) vardır ve bu entry device'ın <b>type, address ve state</b> bilgisini (tip, adres, durum: idle, busy…) gösterir.<br>Bir interrupt gelince OS tabloda ilgili device'ın entry'sine gider ve entry'yi interrupt'ı yansıtacak şekilde günceller.<br>Kitaptan ek bilgi: <b>Busy</b> (meşgul) bir device için bekleyen istekler, o device'ın entry'sine bağlı bir <b>wait queue</b>'da (bekleme kuyruğu) tutulur.",
+      "items": [
+        {
+          "id": "at-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "OS onlarca device'ın o anki durumunu nerede izler?",
+          "opts": [
+            "Device-status table'da",
+            "Interrupt vector'de",
+            "Bootstrap program'da",
+            "Stack'te"
+          ],
+          "ans": 0,
+          "why": "Slayt 1.34."
+        },
+        {
+          "id": "at-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Device-status table'ın bir entry'sinde hangisi <b>bulunmaz</b>?",
+          "opts": [
+            "Device'ın type'ı",
+            "Device'ın address'i",
+            "Device'ın state'i",
+            "Device'ın ISR'sinin kodu"
+          ],
+          "ans": 3,
+          "why": "Entry type, address ve state'i tutar. ISR adresleri interrupt vector'dedir."
+        },
+        {
+          "id": "at-r2",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Device-status table, ISR'lerin adreslerini tutar.",
+          "ans": false,
+          "why": "ISR adreslerini interrupt vector tutar."
+        },
+        {
+          "id": "at-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Her I/O device'ın type, address ve state bilgisini tutan tabloya device-___ table denir.",
+          "ans": [
+            "status",
+            "durum"
+          ],
+          "why": "Slayt 1.34."
+        },
+        {
+          "id": "at-a1",
+          "level": "apply",
+          "type": "mc",
+          "src": "book",
+          "q": "Printer busy iken iki program daha yazdırmak istiyor. Bu istekler nerede tutulur?",
+          "opts": [
+            "Printer'ın device-status table entry'sine bağlı wait queue'da",
+            "Interrupt vector'de",
+            "Bootstrap program'da",
+            "Hiçbir yerde; istekler reddedilir"
+          ],
+          "ans": 0,
+          "why": "Kitap 1.2.3: her entry'nin bir istek kuyruğu olabilir."
+        },
+        {
+          "id": "at-w",
+          "level": "why",
+          "type": "open",
+          "q": "Synchronous I/O'da device-status table'a neden gerek yokken asynchronous I/O'da gerekir?",
+          "keypoints": [
+            "Synchronous'ta aynı anda tek I/O isteği vardır",
+            "Asynchronous'ta birçok istek aynı anda sürer",
+            "Hangi device'ın busy olduğunu ve hangi işin bittiğini izlemek gerekir"
+          ],
+          "why": "Slayt 1.34."
+        }
+      ]
+    },
+    {
+      "id": "dma",
+      "title": "Direct Memory Access (DMA, doğrudan bellek erişimi)",
+      "short": "DMA",
+      "en": "Direct Memory Access",
+      "slides": "1.35 – 1.37",
+      "curiosity": "1 MB veri okunurken CPU neden 1 milyon kez rahatsız edilmez?",
+      "prereq": [
+        "organizasyon",
+        "senkron-asenkron"
+      ],
+      "unlock": 4,
+      "analogy": "Kolileri tek tek elle taşımak ya da hepsini bir kamyonla göndermek.",
+      "visual": {
+        "id": "dma-race",
+        "note": "Bayt başına kesme ile blok başına tek kesmenin sayaç karşılaştırması. Temel bilgisayar şemasını kullanır."
+      },
+      "teach": "<b>DMA (Direct Memory Access, doğrudan bellek erişimi)</b> ile device controller veri <b>block</b>'larını (blok) <b>CPU müdahalesi olmadan</b> doğrudan device buffer'ından main memory'ye aktarır. <b>Byte başına bir interrupt yerine block başına yalnızca bir interrupt</b> üretilir.<br>İşleyiş:<br>1. CPU, <b>I/O module</b>'ü memory'ye yazma ya da memory'den okuma ile <b>yetkilendirir</b>.<br>2. Transfer sırasında sorumluluğu devreder.<br>3. Bu sırada CPU <b>başka işler</b> yapabilir.<br>Kitaptan ek bilgi: DMA, disk ve network card gibi memory hızına yakın veri aktaran <b>high-speed device</b>'larda (yüksek hızlı aygıt) kullanılır.",
+      "items": [
+        {
+          "id": "dm-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "1 MB veri diskten okunurken CPU neden 1 milyon kez rahatsız edilmez?",
+          "opts": [
+            "Disk veriyi sıkıştırır",
+            "Controller block'u doğrudan memory'ye aktarır ve sonunda tek interrupt üretir",
+            "CPU okumayı hiç fark etmez",
+            "Veri doğrudan CPU register'larına yazılır"
+          ],
+          "ans": 1,
+          "why": "DMA'da block başına bir interrupt üretilir."
+        },
+        {
+          "id": "dm-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "DMA kullanıldığında kaç interrupt üretilir?",
+          "opts": [
+            "Byte başına bir",
+            "Block başına bir",
+            "Hiç",
+            "Word başına bir"
+          ],
+          "ans": 1,
+          "why": "Slayt 1.35."
+        },
+        {
+          "id": "dm-r2",
+          "level": "recognize",
+          "type": "tf",
+          "q": "DMA transfer'i sırasında CPU başka işler yapabilir.",
+          "ans": true,
+          "why": "Slayt 1.36."
+        },
+        {
+          "id": "dm-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "DMA ile device controller veri block'larını ___ müdahalesi olmadan doğrudan main memory'ye aktarır.",
+          "ans": [
+            "cpu",
+            "processor",
+            "işlemci",
+            "islemci",
+            "mikroişlemci"
+          ],
+          "why": "Slayt 1.35."
+        },
+        {
+          "id": "dm-a1",
+          "level": "apply",
+          "type": "mc",
+          "q": "4 KB'lık bir block aktarılıyor. DMA olmadan byte başına interrupt kullanılsaydı yaklaşık kaç interrupt olurdu, DMA ile kaç?",
+          "opts": [
+            "4096 ve 1",
+            "4 ve 1",
+            "1 ve 4096",
+            "4096 ve 4096"
+          ],
+          "ans": 0,
+          "why": "4 KB = 4096 byte. Byte başına 4096 interrupt, DMA ile block başına 1 interrupt."
+        },
+        {
+          "id": "dm-w",
+          "level": "why",
+          "type": "open",
+          "src": "book",
+          "q": "DMA neden özellikle high-speed device'lar için gereklidir?",
+          "keypoints": [
+            "Hızlı device'ta byte başına interrupt sayısı çok büyük olur",
+            "CPU zamanının çoğu interrupt işlemeye gider",
+            "Block başına tek interrupt bu yükü ortadan kaldırır"
+          ],
+          "why": "Kitap 1.2.3."
+        },
+        {
+          "id": "dm-h",
+          "level": "errorhunt",
+          "type": "mc",
+          "q": "Hangi ifade <b>hatalıdır</b>?",
+          "opts": [
+            "DMA'da CPU, I/O module'ü memory'ye erişmesi için yetkilendirir",
+            "DMA'da veri CPU register'ları üzerinden memory'ye taşınır",
+            "DMA'da block başına bir interrupt üretilir",
+            "DMA transfer'i sırasında CPU başka işler yapabilir"
+          ],
+          "ans": 1,
+          "why": "DMA'nın amacı tam olarak bu: veri CPU'dan geçmeden doğrudan memory'ye gider."
+        },
+        {
+          "id": "dm-e",
+          "level": "explain",
+          "type": "open",
+          "q": "DMA'yı, DMA'sız I/O ile karşılaştırarak anlat.",
+          "keypoints": [
+            "DMA'sız I/O'da her byte için interrupt olur ve CPU veriyi taşır",
+            "DMA'da CPU yalnızca transfer'i başlatır ve yetki verir",
+            "Controller block'u doğrudan memory'ye yazar",
+            "Sonda tek interrupt gelir",
+            "CPU arada başka işler yapar"
+          ],
+          "why": "Slayt 1.35–1.36."
+        }
+      ]
+    }
+  ]
+}
