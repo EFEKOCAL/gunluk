@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import { toDateStr } from './date'
+import { toDateStr, todayStr } from './date'
 import { fmt } from './format'
 
 // Kalıcı uygulamasından gelen ders oturumu (Günlük yalnızca okur).
@@ -14,7 +14,9 @@ export type Session = {
   correct: number
 }
 
-export type BookStatus = 'okunuyor' | 'bitti' | 'birakildi'
+export type BookStatus = 'okunacak' | 'okunuyor' | 'bitti' | 'birakildi'
+
+export const STATUS_LABEL: Record<BookStatus, string> = { okunacak: 'Okunacak', okunuyor: 'Okunuyor', bitti: 'Bitti', birakildi: 'Bırakıldı' }
 
 export type Book = {
   id: string
@@ -25,12 +27,19 @@ export type Book = {
   status: BookStatus
   started_on: string | null
   finished_on: string | null
+  rating: number | null // 0,5 - 5, yarım adım
+  liked: boolean
+  review: string | null
+  cover_url: string | null
+  isbn: string | null
 }
+
+export type BookNote = { id: string; book_id: string; kind: 'not' | 'alinti'; page: number | null; text: string; created_at: string }
 
 export type ReadingLog = { id: string; book_id: string; date: string; page_to: number; minutes: number | null }
 
 export const SESSION_COLS = 'id,course_id,course_title,map,started_at,minutes,answers,correct'
-export const BOOK_COLS = 'id,title,author,total_pages,start_page,status,started_on,finished_on'
+export const BOOK_COLS = 'id,title,author,total_pages,start_page,status,started_on,finished_on,rating,liked,review,cover_url,isbn'
 export const LOG_COLS = 'id,book_id,date,page_to,minutes'
 
 export const KALICI_URL = 'https://efekocal.github.io/kalici/'
@@ -85,4 +94,29 @@ export function withDeltas(logs: ReadingLog[], startPages: Map<string, number> =
     })
   })
   return out
+}
+
+export const NOTE_COLS = 'id,book_id,kind,page,text,created_at'
+
+export const coverUrl = (coverId: number) => `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`
+
+// Veritabanı satırı -> Book (sayısal alanlar Number).
+export function toBook(r: Record<string, unknown>): Book {
+  const num = (v: unknown) => (v == null ? null : Number(v))
+  return {
+    ...(r as unknown as Book),
+    total_pages: num(r.total_pages),
+    start_page: Number(r.start_page ?? 0),
+    rating: num(r.rating),
+    liked: Boolean(r.liked),
+  }
+}
+
+// Duruma geçerken alanlar tutarlı kalsın: okunacak tarihsiz, okunuyor başlangıçlı, bitti bitişli.
+export function statusPatch(b: Pick<Book, 'started_on'>, status: BookStatus): Record<string, unknown> {
+  const t = todayStr()
+  if (status === 'okunacak') return { status, started_on: null, finished_on: null }
+  if (status === 'okunuyor') return { status, started_on: b.started_on ?? t, finished_on: null }
+  if (status === 'bitti') return { status, finished_on: t }
+  return { status, finished_on: null }
 }

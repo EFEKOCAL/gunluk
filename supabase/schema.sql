@@ -264,9 +264,14 @@ create table if not exists public.books (
   author text,
   total_pages integer check (total_pages > 0),
   start_page integer not null default 0 check (start_page >= 0), -- başladığın sayfa (yarıdan devam ediyorsan o sayfa)
-  status text not null default 'okunuyor' check (status in ('okunuyor', 'bitti', 'birakildi')),
+  status text not null default 'okunuyor' check (status in ('okunacak', 'okunuyor', 'bitti', 'birakildi')),
   started_on date,
   finished_on date,
+  rating numeric(2,1) check (rating >= 0.5 and rating <= 5 and rating * 2 = floor(rating * 2)), -- yarım adımlı 5 yıldız
+  liked boolean not null default false,
+  review text,
+  cover_url text,
+  isbn text,
   created_at timestamptz default now()
 );
 
@@ -302,6 +307,43 @@ alter table public.reading_logs enable row level security;
 
 drop policy if exists "reading_logs_kendi_satirlari" on public.reading_logs;
 create policy "reading_logs_kendi_satirlari" on public.reading_logs
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- Kitap arşivi (kurulu books tablosunu yükseltir; tekrar çalıştırılabilir)
+-- ---------------------------------------------------------------------------
+
+alter table public.books add column if not exists start_page integer not null default 0 check (start_page >= 0);
+alter table public.books add column if not exists rating numeric(2,1) check (rating >= 0.5 and rating <= 5 and rating * 2 = floor(rating * 2));
+alter table public.books add column if not exists liked boolean not null default false;
+alter table public.books add column if not exists review text;
+alter table public.books add column if not exists cover_url text;
+alter table public.books add column if not exists isbn text;
+
+alter table public.books drop constraint if exists books_status_check;
+alter table public.books add constraint books_status_check check (status in ('okunacak', 'okunuyor', 'bitti', 'birakildi'));
+
+-- book_notes: kitaba bağlı not ve alıntılar.
+create table if not exists public.book_notes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  book_id uuid not null references public.books on delete cascade,
+  kind text not null default 'not' check (kind in ('not', 'alinti')),
+  page integer check (page >= 0),
+  text text not null,
+  created_at timestamptz default now()
+);
+
+create index if not exists book_notes_book_created on public.book_notes (book_id, created_at);
+
+grant select, insert, update, delete on public.book_notes to authenticated;
+
+alter table public.book_notes enable row level security;
+
+drop policy if exists "book_notes_kendi_satirlari" on public.book_notes;
+create policy "book_notes_kendi_satirlari" on public.book_notes
   for all
   using (user_id = auth.uid())
   with check (user_id = auth.uid());
