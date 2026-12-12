@@ -10,7 +10,7 @@ export const int = (s: string): number | null => {
   return n != null && Number.isInteger(n) ? n : null
 }
 
-type Hit = { key: string; title: string; author_name?: string[]; cover_i?: number; isbn?: string[]; number_of_pages_median?: number; first_publish_year?: number }
+type Hit = { key?: string; title?: string; author_name?: string[]; cover_i?: number; isbn?: string[]; number_of_pages_median?: number; first_publish_year?: number }
 type Pick = { cover_url: string | null; isbn: string | null; pages: number | null }
 
 // Open Library araması: sonuçlar küçük kapak ızgarası, seçilince kapak/ISBN/sayfa sayısı döner.
@@ -43,18 +43,18 @@ function CoverSearch({ title, author, onPick }: { title: string; author: string;
       {hits && hits.length === 0 && <p className="muted">Sonuç yok.</p>}
       {hits && hits.length > 0 && (
         <div className="hits">
-          {hits.map((h) => (
+          {hits.map((h, i) => (
             <button
               type="button"
               className="hit"
-              key={h.key}
+              key={h.key ?? i}
               onClick={() => {
                 onPick({ cover_url: h.cover_i ? coverUrl(h.cover_i) : null, isbn: h.isbn?.[0] ?? null, pages: h.number_of_pages_median ?? null })
                 setHits(null)
               }}
             >
-              <Cover url={h.cover_i ? coverUrl(h.cover_i) : null} title={h.title} size="sm" />
-              <small>{[h.title, h.author_name?.[0], h.first_publish_year].filter(Boolean).join(' · ')}</small>
+              <Cover url={h.cover_i ? coverUrl(h.cover_i) : null} title={h.title ?? title} size="sm" />
+              <small>{[h.title ?? title, h.author_name?.[0], h.first_publish_year].filter(Boolean).join(' · ')}</small>
             </button>
           ))}
         </div>
@@ -71,7 +71,7 @@ export function BookForm({ book, defaultStatus = 'okunuyor', onDone, onCancel }:
   const [startPage, setStartPage] = useState(String(book?.start_page ?? 0))
   const [started, setStarted] = useState(book ? book.started_on ?? '' : initStatus === 'okunuyor' ? todayStr() : '')
   const [status, setStatus] = useState<BookStatus>(initStatus)
-  const [finished, setFinished] = useState(book?.finished_on ?? (initStatus === 'bitti' ? todayStr() : ''))
+  const [finished, setFinished] = useState(book ? (book.finished_on ?? '') : (initStatus === 'bitti' ? todayStr() : ''))
   const [rating, setRating] = useState<number | null>(book?.rating ?? null)
   const [liked, setLiked] = useState(book?.liked ?? false)
   const [review, setReview] = useState(book?.review ?? '')
