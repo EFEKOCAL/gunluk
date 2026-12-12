@@ -35,3 +35,13 @@ export function formatDate(s: string, long = false): string {
 }
 
 export const formatKg = (n: number) => n.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })
+
+// ISO haftanın günü: 1 = Pazartesi … 7 = Pazar
+export function isoWeekday(s: string): number {
+  return parseDate(s).getDay() || 7
+}
+
+// Tarihin ait olduğu haftanın Pazartesi'si
+export function weekStart(s: string): string {
+  return addDays(s, 1 - isoWeekday(s))
+}

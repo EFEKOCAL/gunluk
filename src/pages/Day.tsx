@@ -1,22 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase, type Weight } from '../supabase'
-import { addDays, formatDate, formatKg, todayStr } from '../date'
+import { addDays, formatDate, formatKg, isoWeekday, todayStr } from '../date'
+import { computeTrend, trendAt } from '../trend'
+import { fmt } from '../format'
 import WeightForm from '../WeightForm'
+import { loadProfile, type Profile } from '../profile'
 
 export default function Day() {
   const [date, setDate] = useState(todayStr())
   const [weight, setWeight] = useState<Weight | null>(null)
+  const [ana, setAna] = useState<number | null>(null) // o tarihe kadarki ana kilo
+  const [hasMeasure, setHasMeasure] = useState(false)
+  const [profile, setProfile] = useState<Profile | null>(null)
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState('')
   const [loadedDate, setLoadedDate] = useState<string | null>(null)
-  const current = useRef(date)
-  current.current = date
+  const reqId = useRef(0) // her yükleme isteği için artan sayaç; yalnızca sonuncunun yanıtı yazılır
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from('weights').select('id,date,kg,note').eq('date', date).maybeSingle()
-    if (current.current !== date) return // bu arada gün değişti, eski yanıtı at
-    setError(error ? 'Yüklenemedi: ' + error.message : '')
-    setWeight(data)
+    const id = ++reqId.current
+    // O tarihe kadarki tüm kilolar: gün kaydı ve ana kilo (trend) için.
+    const [w, m] = await Promise.all([
+      supabase.from('weights').select('id,date,kg,note').lte('date', date).order('date', { ascending: true }),
+      supabase.from('measurements').select('id').eq('date', date).maybeSingle(),
+    ])
+    if (reqId.current !== id) return // daha yeni bir istek başladı, eski yanıtı at
+    const err = w.error ?? m.error
+    setError(err ? 'Yüklenemedi: ' + err.message : '')
+    const rows = (w.data ?? []).map((r) => ({ ...r, kg: Number(r.kg) }))
+    const last = rows[rows.length - 1]
+    setWeight(last && last.date === date ? last : null)
+    setAna(trendAt(computeTrend(rows), date))
+    setHasMeasure(Boolean(m.data))
     setEditing(false)
     setLoadedDate(date)
   }, [date])
@@ -25,7 +41,12 @@ export default function Day() {
     load()
   }, [load])
 
+  useEffect(() => {
+    loadProfile().then((r) => setProfile(r.profile))
+  }, [])
+
   const ready = loadedDate === date
+  const showMeasureDay = ready && !hasMeasure && isoWeekday(date) === (profile?.measure_weekday ?? 1)
 
   return (
     <>
@@ -44,6 +65,14 @@ export default function Day() {
         ) : weight && !editing ? (
           <>
             <p className="big">{formatKg(weight.kg)} kg</p>
+            {ana != null && (
+              <p className="muted">
+                <small>
+                  Ana kilo {fmt(ana)} kg
+                  {profile?.goal_kg != null && ` · Hedefe ${fmt(Math.abs(profile.goal_kg - ana))} kg`}
+                </small>
+              </p>
+            )}
             {weight.note && <p className="muted">{weight.note}</p>}
             <button onClick={() => setEditing(true)}>Düzenle</button>
           </>
@@ -51,6 +80,13 @@ export default function Day() {
           <WeightForm key={`${date}-${weight?.id ?? 'yeni'}`} date={date} initialKg={weight?.kg} initialNote={weight?.note} onSaved={load} />
         )}
       </section>
+
+      {showMeasureDay && (
+        <section className="card">
+          <h2>{date === todayStr() ? 'Bugün ölçüm günü' : 'Ölçüm günü'}</h2>
+          <Link to={`/vucut?sekme=olculer&tarih=${date}`}>Ölçüleri gir</Link>
+        </section>
+      )}
     </>
   )
 }

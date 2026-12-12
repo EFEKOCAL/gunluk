@@ -21,7 +21,7 @@ h2 { font-size: 1.1rem; }
 .login { max-width: 360px; margin: 20vh auto 0; }
 .form, .login { display: flex; flex-direction: column; gap: .75rem; }
 label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; color: var(--muted); }
-input { font: inherit; padding: .6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); min-width: 0; }
+input, select { font: inherit; padding: .6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); min-width: 0; }
 button { font: inherit; padding: .55rem .9rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); cursor: pointer; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button.small { padding: .25rem .6rem; font-size: .85rem; }
@@ -49,3 +49,15 @@ button:disabled { opacity: .6; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .5rem 0; border-top: 1px solid var(--border); }
 .list li:first-child { border-top: 0; }
+.ranges.wrap { flex-wrap: wrap; }
+.chart { position: relative; }
+.chart-note { position: absolute; top: 0; right: .5rem; font-size: .8rem; color: var(--muted); }
+.topbar a { color: var(--accent); text-decoration: none; font-weight: 500; }
+details { margin: .25rem 0; }
+summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+details > :not(summary) { margin-top: .75rem; }
+details[open] .form-inner, .form-inner { display: flex; flex-direction: column; gap: .75rem; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.stats a, .card a { color: var(--accent); }
+.ok { color: #3aa76d; margin: 0; }
+.stats small { display: block; }
