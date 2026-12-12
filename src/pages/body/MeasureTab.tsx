@@ -295,15 +295,15 @@ export default function MeasureTab({ initialDate }: { initialDate?: string }) {
           <div className="chart">
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={pts} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
-                <CartesianGrid vertical={false} stroke="var(--muted)" strokeOpacity={0.1} />
-                <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={fmtT} stroke="var(--muted)" fontSize={12} />
-                <YAxis domain={axis.domain} ticks={axis.ticks} allowDataOverflow tickFormatter={(v: number) => fmt(v, meta.digits).replace(/,0$/, '')} stroke="var(--muted)" fontSize={12} width={48} />
+                <CartesianGrid vertical={false} stroke="var(--border)" />
+                <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={fmtT} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} />
+                <YAxis domain={axis.domain} ticks={axis.ticks} allowDataOverflow tickFormatter={(v: number) => fmt(v, meta.digits).replace(/,0$/, '')} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} width={48} />
                 <Tooltip
                   content={({ active, payload }) => {
                     const p = payload?.[0]?.payload as { t: number; v: number } | undefined
                     if (!active || !p) return null
                     return (
-                      <div style={{ background: 'var(--card)', border: '1px solid var(--border)', color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }}>
+                      <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }}>
                         <div style={{ marginBottom: 2 }}>{formatDate(toDateStr(new Date(p.t)))}</div>
                         <div>{meta.label}: {fmtV(p.v)}</div>
                       </div>

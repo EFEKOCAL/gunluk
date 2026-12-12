@@ -18,5 +18,5 @@ export default function InlineFrame({ url, title }: { url: string; title: string
     return () => window.removeEventListener('resize', measure)
   }, [])
 
-  return <iframe ref={ref} src={url} title={title} style={{ width: '100%', height, border: 0, display: 'block' }} />
+  return <iframe ref={ref} src={url} title={title} style={{ width: '100%', height, border: 0, display: 'block', background: 'var(--bg)' }} />
 }

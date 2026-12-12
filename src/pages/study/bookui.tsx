@@ -14,7 +14,7 @@ export function Cover({ url, title, size = 'md' }: { url: string | null; title: 
   const [badUrl, setBadUrl] = useState<string | null>(null)
   const ok = url && url !== badUrl
   return (
-    <div className={`cover ${size}`} style={ok ? undefined : { background: `hsl(${hue(title)} 45% 40%)` }}>
+    <div className={`cover ${size}`} style={ok ? undefined : { background: `hsl(${hue(title)} 28% 36%)` }}>
       {ok ? (
         <img
           src={url}

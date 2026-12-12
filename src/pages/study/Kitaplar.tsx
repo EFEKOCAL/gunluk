@@ -8,7 +8,7 @@ import { BOOK_COLS, LOG_COLS, statusPatch, toBook, withDeltas, type Book, type B
 import { BookForm, FinishPrompt, int } from './bookforms'
 import { Cover, Stars } from './bookui'
 
-const tipStyle = { background: 'var(--card)', border: '1px solid var(--border)', color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }
+const tipStyle = { background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }
 const Tip = ({ children }: { children: ReactNode }) => <div style={tipStyle}>{children}</div>
 
 // Alt sekmeler (?alt=): yoksa Okuyorum.
@@ -188,11 +188,11 @@ export default function Kitaplar() {
               <div className="chart">
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={weekly} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
-                    <CartesianGrid vertical={false} stroke="var(--muted)" strokeOpacity={0.1} />
-                    <XAxis dataKey="w" tickFormatter={(w: string) => parseDate(w).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} stroke="var(--muted)" fontSize={12} />
-                    <YAxis allowDecimals={false} stroke="var(--muted)" fontSize={12} width={40} />
+                    <CartesianGrid vertical={false} stroke="var(--border)" />
+                    <XAxis dataKey="w" tickFormatter={(w: string) => parseDate(w).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} />
+                    <YAxis allowDecimals={false} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} width={40} />
                     <Tooltip
-                      cursor={{ fill: 'var(--muted)', fillOpacity: 0.1 }}
+                      cursor={{ fill: 'var(--accent-soft)' }}
                       content={({ active, payload }) => {
                         const p = payload?.[0]?.payload as { w: string; v: number } | undefined
                         if (!active || !p) return null

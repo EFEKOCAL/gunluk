@@ -188,14 +188,14 @@ export default function WeightTab() {
             )}
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
-                <CartesianGrid vertical={false} stroke="var(--muted)" strokeOpacity={0.1} />
+                <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis
                   dataKey="t"
                   type="number"
                   scale="time"
                   domain={['dataMin', 'dataMax']}
                   tickFormatter={fmtT}
-                  stroke="var(--muted)"
+                  stroke="var(--border)" tick={{ fill: 'var(--muted)' }}
                   fontSize={12}
                 />
                 <YAxis
@@ -203,7 +203,7 @@ export default function WeightTab() {
                   ticks={yAxis!.ticks}
                   allowDataOverflow
                   tickFormatter={(v: number) => `${formatKg(v).replace(/,0$/, '')} kg`}
-                  stroke="var(--muted)"
+                  stroke="var(--border)" tick={{ fill: 'var(--muted)' }}
                   fontSize={12}
                   width={56}
                 />
@@ -212,7 +212,7 @@ export default function WeightTab() {
                     const p = payload?.[0]?.payload as { kg: number | null; trend: number | null } | undefined
                     if (!active || !p || p.kg == null || p.trend == null) return null
                     return (
-                      <div style={{ background: 'var(--card)', border: '1px solid var(--border)', color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }}>
+                      <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }}>
                         <div style={{ marginBottom: 2 }}>{formatDate(toDateStr(new Date(Number(label))))}</div>
                         <div>Ölçüm: {formatKg(p.kg)} kg</div>
                         <div>Trend: {kg1(p.trend)} kg</div>
@@ -229,13 +229,13 @@ export default function WeightTab() {
                     <ReferenceLine
                       key={p.date}
                       segment={[{ x: p.t, y: p.kg }, { x: p.t, y: p.trend }]}
-                      stroke={p.kg > p.trend ? '#e8743b' : '#3aa76d'}
+                      stroke={p.kg > p.trend ? 'var(--terra)' : 'var(--ok)'}
                       strokeWidth={1}
-                      strokeOpacity={0.4}
+                      strokeOpacity={0.5}
                     />
                   ))}
                 <Line name="Ölçüm" dataKey="kg" stroke="none" connectNulls={false} isAnimationActive={false}
-                  dot={{ r: dotR, fill: 'var(--chart-daily)', fillOpacity: 0.7, stroke: 'none' }} activeDot={{ r: dotR + 2, fill: 'var(--chart-daily)', stroke: 'var(--card)', strokeWidth: 1.5 }} />
+                  dot={{ r: dotR, fill: 'var(--chart-daily)', fillOpacity: 1, stroke: 'none' }} activeDot={{ r: dotR + 2, fill: 'var(--chart-daily)', stroke: 'var(--card)', strokeWidth: 1.5 }} />
                 <Line name="Trend" dataKey="trend" type="monotone" stroke="var(--chart-avg)" strokeWidth={3}
                   connectNulls={false} dot={false} activeDot={false} isAnimationActive={false} />
               </LineChart>
