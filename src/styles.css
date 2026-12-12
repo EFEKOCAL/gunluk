@@ -61,3 +61,21 @@ details[open] .form-inner, .form-inner { display: flex; flex-direction: column; 
 .stats a, .card a { color: var(--accent); }
 .ok { color: #3aa76d; margin: 0; }
 .stats small { display: block; }
+.progress { height: 10px; border-radius: 5px; background: var(--border); overflow: hidden; margin: .25rem 0 .5rem; }
+.progress.thin { height: 6px; }
+.progress .fill { height: 100%; background: var(--accent); }
+.progress .fill.over { background: var(--danger); }
+.stat-line { margin: .5rem 0 0; font-weight: 500; }
+.meal-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.meal-head h2 { margin-bottom: .5rem; }
+.linkrow { flex: 1; display: flex; justify-content: space-between; gap: .5rem; text-align: left; border: 0; background: none; padding: .25rem 0; }
+.actions { display: flex; gap: .4rem; flex-shrink: 0; }
+.addpanel { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: .75rem; }
+.addpanel-head { display: flex; justify-content: space-between; align-items: center; }
+.addpanel input[type="search"], input[type="search"] { width: 100%; }
+.addpanel h3 { margin: 0; font-size: 1rem; }
+.portions { border: 1px solid var(--border); border-radius: 8px; padding: .5rem; display: flex; flex-direction: column; gap: .5rem; }
+.portions legend { color: var(--muted); font-size: .9rem; }
+.portion-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: .5rem; }
+.entry-edit { width: 100%; }
+@media (max-width: 640px) { .addpanel { margin-left: -.25rem; margin-right: -.25rem; } }

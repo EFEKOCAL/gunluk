@@ -6,6 +6,8 @@ import Login from './pages/Login'
 import Day from './pages/Day'
 import Vucut from './pages/Vucut'
 import Profil from './pages/Profil'
+import FoodPage from './pages/food/FoodPage'
+import MyFoods from './pages/food/MyFoods'
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
@@ -33,6 +35,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Day />} />
           <Route path="/vucut" element={<Vucut />} />
+          <Route path="/yemek" element={<FoodPage />} />
+          <Route path="/yemek/besinler" element={<MyFoods />} />
           <Route path="/profil" element={<Profil />} />
           <Route path="/kilo" element={<Navigate to="/vucut" replace />} />
         </Routes>
@@ -40,6 +44,7 @@ export default function App() {
       <nav className="bottomnav">
         <NavLink to="/" end>Gün</NavLink>
         <NavLink to="/vucut">Vücut</NavLink>
+        <NavLink to="/yemek">Yemek</NavLink>
       </nav>
     </div>
   )

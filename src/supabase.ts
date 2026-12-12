@@ -10,6 +10,40 @@ export const supabase = createClient(url || 'http://localhost', key || 'yok')
 
 export type Weight = { id: string; date: string; kg: number; note: string | null }
 
+export type Portion = { ad: string; g: number }
+
+// user_id null = herkese açık yaklaşık besin. Değerler 100 g (ml) başına.
+export type Food = {
+  id: string
+  user_id: string | null
+  name: string
+  unit: 'g' | 'ml'
+  kcal: number
+  protein: number
+  carb: number
+  fat: number
+  portions: Portion[]
+  approx: boolean
+  source: string | null
+}
+
+// Değerler kayıt anında kopyalanmıştır (besin sonradan değişse de değişmez).
+export type MealEntry = {
+  id: string
+  date: string
+  meal: number // öğün numarası, 1-20
+  food_id: string | null
+  name: string
+  amount: number | null
+  unit_label: string | null
+  grams: number | null
+  kcal: number
+  protein: number
+  carb: number
+  fat: number
+  approx: boolean
+}
+
 export type Measurement = {
   id: string
   date: string
