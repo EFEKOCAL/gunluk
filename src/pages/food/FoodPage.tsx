@@ -4,11 +4,11 @@ import { supabase, type Food, type MealEntry } from '../../supabase'
 import { addDays, formatDate, parseDate, toDateStr, todayStr } from '../../date'
 import { computeTrend, trendAt } from '../../trend'
 import { fmt, parseNum, toInput } from '../../format'
-import { fmtAmount, targetsFor } from '../../nutrition'
+import { fmtAmount, measuredExpenditure, targetsFor, type Measurement } from '../../nutrition'
 import { loadProfile, type Profile } from '../../profile'
 import Progress from '../../Progress'
 import AddPanel from './AddPanel'
-import { ENTRY_COLS, MAX_MEAL, loadFoods, loadFreq, mealLabel, rowToEntry, type LastAmount } from './foodData'
+import { ENTRY_COLS, MAX_MEAL, loadFoods, loadFreq, loadIntakeDays, mealLabel, rowToEntry, type LastAmount } from './foodData'
 
 const k0 = (n: number) => fmt(n, 0)
 const sum = (rows: MealEntry[], key: 'kcal' | 'protein' | 'carb' | 'fat') => rows.reduce((s, r) => s + r[key], 0)
@@ -26,6 +26,7 @@ export default function FoodPage() {
   const [entries, setEntries] = useState<MealEntry[]>([])
   const [yesterday, setYesterday] = useState<MealEntry[]>([])
   const [ana, setAna] = useState<number | null>(null)
+  const [measure, setMeasure] = useState<Measurement>(() => measuredExpenditure([], [], todayStr()))
   const [profile, setProfile] = useState<Profile | null>(null)
   const [profileReady, setProfileReady] = useState(false)
   const [foods, setFoods] = useState<Food[]>([])
@@ -44,18 +45,22 @@ export default function FoodPage() {
   const load = useCallback(async () => {
     const id = ++reqId.current
     const d = dateRef.current
-    const [e, y, w] = await Promise.all([
+    const [e, y, w, intake] = await Promise.all([
       supabase.from('meal_entries').select(ENTRY_COLS).eq('date', d).order('created_at', { ascending: true }),
       supabase.from('meal_entries').select(ENTRY_COLS).eq('date', addDays(d, -1)).order('created_at', { ascending: true }),
       supabase.from('weights').select('date,kg').lte('date', d).order('date', { ascending: true }),
+      loadIntakeDays(addDays(d, -28), addDays(d, -1)),
     ])
     if (reqId.current !== id) return // daha yeni bir istek başladı, eski yanıtı at
     const err = e.error ?? y.error ?? w.error
     if (err) return setLoadError('Yüklenemedi: ' + err.message)
+    if (intake.error) return setLoadError(intake.error)
     setLoadError('')
     setEntries((e.data ?? []).map(rowToEntry))
     setYesterday((y.data ?? []).map(rowToEntry))
-    setAna(trendAt(computeTrend((w.data ?? []).map((r) => ({ date: r.date, kg: Number(r.kg) }))), d))
+    const tr = computeTrend((w.data ?? []).map((r) => ({ date: r.date, kg: Number(r.kg) })))
+    setAna(trendAt(tr, d))
+    setMeasure(measuredExpenditure(intake.days, tr, d))
     setEditingId(null)
     setLoadedDate(d)
   }, [])
@@ -122,7 +127,7 @@ export default function FoodPage() {
 
   const ready = loadedDate === date && !loadError
   const shown = ready ? entries : [] // eski günün toplamları gösterilmesin
-  const t = targetsFor(profile, ana)
+  const t = targetsFor(profile, ana, measure)
   const kcal = sum(shown, 'kcal')
   const protein = sum(shown, 'protein')
   const approxKcal = shown.filter((e) => e.approx).reduce((s, e) => s + e.kcal, 0)
@@ -159,13 +164,16 @@ export default function FoodPage() {
               {t.kcal != null && <small className="muted"> / {k0(t.kcal)} kcal</small>}
               {t.kcal == null && <small className="muted"> kcal</small>}
             </p>
-            <Progress value={kcal} target={t.kcal} label="Kalori" />
+            {t.kcal != null ? (
+              <Progress value={kcal} target={t.kcal} label="Kalori" />
+            ) : (
+              !t.measure.ready && <p className="muted"><small>Keşif dönemi: {t.measure.logged}/{t.measure.needLogged} gün · {t.measure.weighIns}/{t.measure.needWeighIns} tartı</small></p>
+            )}
             {t.kcal != null && kcal > t.kcal && <p className="error"><small>+{k0(kcal - t.kcal)} kcal fazla</small></p>}
             <p className="stat-line">Protein {k0(protein)}{t.protein != null && ` / ${k0(t.protein)}`} g</p>
             <Progress value={protein} target={t.protein} label="Protein" />
             <p className="muted"><small>Karbonhidrat {fmt(sum(shown, 'carb'), 0)} g · Yağ {fmt(sum(shown, 'fat'), 0)} g</small></p>
             {approxKcal > 0 && <p className="muted"><small>~{k0(approxKcal)} kcal yaklaşık değerlerden</small></p>}
-            {t.kcal == null && <p><small><Link to="/profil">Profil'de hedef belirle</Link></small></p>}
           </>
         )}
       </section>

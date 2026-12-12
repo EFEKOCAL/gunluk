@@ -5,7 +5,8 @@ import { loadProfile } from '../profile'
 import { addDays, parseDate, todayStr } from '../date'
 import { computeTrend, trendAt } from '../trend'
 import { fmt } from '../format'
-import { ACTIVITY, PACE_AL, PACE_VER, targetsFor, weeklyRateFromGoal } from '../nutrition'
+import { PACE_AL, PACE_VER, measuredExpenditure, targetsFor, weeklyRateFromGoal, type Measurement } from '../nutrition'
+import { loadIntakeDays } from './food/foodData'
 
 const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar']
 
@@ -18,11 +19,11 @@ export default function Profil() {
   const [sex, setSex] = useState('')
   const [goal, setGoal] = useState('')
   const [weekday, setWeekday] = useState('1')
-  const [activity, setActivity] = useState('')
   const [pace, setPace] = useState('') // '' = önerilen
   const [kcalT, setKcalT] = useState('')
   const [proteinT, setProteinT] = useState('')
   const [ana, setAna] = useState<number | null>(null) // bugüne kadarki ana kilo (öneri hesabı için)
+  const [measure, setMeasure] = useState<Measurement>(() => measuredExpenditure([], [], todayStr()))
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
   const [busy, setBusy] = useState(false)
@@ -34,18 +35,21 @@ export default function Profil() {
     Promise.all([
       loadProfile(),
       supabase.from('weights').select('date,kg').order('date', { ascending: true }),
-    ]).then(([{ profile: p, error }, w]) => {
+      loadIntakeDays(addDays(todayStr(), -28), addDays(todayStr(), -1)),
+    ]).then(([{ profile: p, error }, w, intake]) => {
       if (cancelled) return
       if (error) return setLoadError(error)
       if (w.error) return setLoadError('Kilolar yüklenemedi: ' + w.error.message)
-      setAna(trendAt(computeTrend((w.data ?? []).map((r) => ({ date: r.date, kg: Number(r.kg) }))), todayStr()))
+      if (intake.error) return setLoadError(intake.error)
+      const tr = computeTrend((w.data ?? []).map((r) => ({ date: r.date, kg: Number(r.kg) })))
+      setAna(trendAt(tr, todayStr()))
+      setMeasure(measuredExpenditure(intake.days, tr, todayStr()))
       if (p) {
         setHeight(toInput(p.height_cm))
         setBirth(p.birth_date ?? '')
         setSex(p.sex ?? '')
         setGoal(toInput(p.goal_kg))
         setWeekday(String(p.measure_weekday))
-        setActivity(p.activity_level == null ? '' : String(p.activity_level))
         setPace(p.pace_pct == null ? '' : String(p.pace_pct))
         setKcalT(toInput(p.kcal_target))
         setProteinT(toInput(p.protein_target))
@@ -80,7 +84,6 @@ export default function Profil() {
         sex: sex || null,
         goal_kg: g,
         measure_weekday: Number(weekday),
-        activity_level: activity ? Number(activity) : null,
         pace_pct: paceSave,
         kcal_target: kt,
         protein_target: pt,
@@ -104,19 +107,7 @@ export default function Profil() {
   const goalNum = parseNum(goal)
   const goalKg = goalNum != null && goalNum > 20 && goalNum < 400 ? goalNum : null
   const pacePct = pace === '' ? null : Number(pace)
-  const t = targetsFor(
-    {
-      sex: sex === 'erkek' || sex === 'kadin' ? sex : null,
-      height_cm: parseNum(height),
-      birth_date: birth || null,
-      activity_level: activity ? Number(activity) : null,
-      goal_kg: goalKg,
-      pace_pct: pacePct,
-      kcal_target: null,
-      protein_target: null,
-    },
-    ana,
-  )
+  const t = targetsFor({ goal_kg: goalKg, pace_pct: pacePct, kcal_target: null, protein_target: null }, ana, measure)
   const dir = ana != null ? weeklyRateFromGoal(ana, goalKg, pacePct) : null
   const mode = dir?.mode ?? 'koru'
   const paceOpts = mode === 'al' ? PACE_AL : PACE_VER
@@ -160,12 +151,20 @@ export default function Profil() {
             <small>İlk ölçüm bu güne denk gelir; sonra iki haftada bir hatırlatılır.</small>
           </label>
           <h2>Beslenme hedefi</h2>
-          <label>Aktivite düzeyi
-            <select value={activity} onChange={(e) => setActivity(e.target.value)}>
-              <option value="">Seçilmedi</option>
-              {ACTIVITY.map((a) => <option key={a.level} value={a.level}>{a.label} — {a.desc}</option>)}
-            </select>
-          </label>
+          {t.measure.ready ? (
+            <p>Ölçülen harcama: <strong>{t.measure.kcal.toLocaleString('tr-TR')} kcal/gün</strong> <small className="muted">(son {t.measure.windowDays} gün · {t.measure.logged} gün kayıt)</small></p>
+          ) : (
+            <div className="muted">
+              <strong>Keşif dönemi</strong>
+              <p>
+                <small>
+                  Kalori hedefi, yediklerin ve kilondaki değişimden hesaplanacak. Bunun için en az {t.measure.needLogged} gün yemek kaydı ve {t.measure.needWeighIns} tartı gerekiyor:
+                  şu an {t.measure.logged}/{t.measure.needLogged} gün · {t.measure.weighIns}/{t.measure.needWeighIns} tartı. Bu sürede normal beslen, yediklerini eksiksiz gir, sabah tartıl.
+                </small>
+              </p>
+            </div>
+          )}
+          <p className="muted"><small>Kayıtların hep aynı şekilde eksikse bile sonuç bozulmaz: ölçülen harcama da aynı oranda düşük çıkar ve hedef buna göre ayarlanır. Önemli olan tutarlılık.</small></p>
           <p className="muted"><small>Sağlıklı aralık haftada vücut ağırlığının %0,5–1'idir. Yüzde olduğu için kilo düştükçe hız da kendiliğinden yavaşlar.</small></p>
           {mode === 'koru' ? (
             <p className="muted">
@@ -204,17 +203,11 @@ export default function Profil() {
           )}
           <p className="muted">
             <small>
-              {t.sugKcal != null || t.sugProtein != null ? (
-                <>
-                  Önerilen: {t.sugKcal != null ? `${t.sugKcal.toLocaleString('tr-TR')} kcal` : '— kcal'} · {t.sugProtein != null ? `${t.sugProtein} g protein` : '— protein'}
-                  {t.sugKcal == null && ` (kalori için eksik: ${t.missing.join(', ')})`}
-                </>
-              ) : (
-                `Öneri için eksik: ${t.missing.join(', ')}`
-              )}
+              {t.sugKcal != null && <>Önerilen hedef: {t.sugKcal.toLocaleString('tr-TR')} kcal</>}
+              {t.sugKcal != null && t.sugProtein != null && ' · '}
+              {t.sugProtein != null ? `${t.sugProtein} g protein` : t.sugKcal == null ? 'Öneri için bir kilo kaydı gerekli.' : ''}
             </small>
           </p>
-          {t.clamped && <p className="error"><small>Önerilen kalori güvenli alt sınıra ({sex === 'erkek' ? '1500' : '1200'} kcal) takıldı; hedef hızı yavaşlatmayı düşün.</small></p>}
           <label>Kalori hedefi (boş bırakılırsa önerilen kullanılır)
             <input inputMode="numeric" placeholder={t.sugKcal != null ? String(t.sugKcal) : ''} value={kcalT} onChange={(e) => setKcalT(e.target.value)} />
           </label>
