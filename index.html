@@ -4,7 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/gunluk/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#2f6fed" />
+    <meta name="theme-color" content="#181614" />
+    <script>
+      // İlk boyamadan önce temayı uygula (yanıp sönmeyi önler). Mantık src/theme.ts ile aynı.
+      (function () {
+        var t = 'koyu', r;
+        try { t = localStorage.getItem('gunluk.tema') || 'koyu'; } catch (e) {}
+        r = t === 'acik' ? 'light' : t === 'sistem' && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = r;
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', r === 'light' ? '#ecebe8' : '#181614');
+      })();
+    </script>
     <title>Günlük</title>
   </head>
   <body>

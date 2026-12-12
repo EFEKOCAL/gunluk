@@ -1,9 +1,12 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useFrameTheme } from '../../theme'
 
 // Günlük içinde kopyası duran bir uygulamayı (Kalıcı, Kendine Gel), üst çubuk ile alt gezinme arasındaki alanı dolduran iframe'de açar.
 export default function Frame({ url, title }: { url: string; title: string }) {
   const [box, setBox] = useState({ top: 0, bottom: 0 })
+  const ref = useRef<HTMLIFrameElement>(null)
+  const onLoad = useFrameTheme(ref)
 
   useLayoutEffect(() => {
     function measure() {
@@ -22,7 +25,7 @@ export default function Frame({ url, title }: { url: string; title: string }) {
         <Link to="/calisma">← Çalışma</Link>
         <a href={url} target="_blank" rel="noopener noreferrer">Yeni sekmede aç</a>
       </div>
-      <iframe src={url} title={title} />
+      <iframe ref={ref} src={url} title={title} onLoad={onLoad} />
     </div>
   )
 }

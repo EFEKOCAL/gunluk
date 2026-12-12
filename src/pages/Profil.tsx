@@ -7,10 +7,13 @@ import { computeTrend, trendAt } from '../trend'
 import { fmt } from '../format'
 import { PACE_AL, PACE_VER, measuredExpenditure, targetsFor, weeklyRateFromGoal, type Measurement } from '../nutrition'
 import { loadIntakeDays } from './food/foodData'
+import { getTema, setTema, type Tema } from '../theme'
 
+const TEMALAR: [Tema, string][] = [['koyu', 'Koyu'], ['acik', 'Açık'], ['sistem', 'Sistem']]
 const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar']
 
 export default function Profil() {
+  const [tema, setTemaState] = useState<Tema>(getTema)
   const [ready, setReady] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [nonce, setNonce] = useState(0)
@@ -124,6 +127,14 @@ export default function Profil() {
   }
   return (
     <>
+      <section className="card">
+        <h2>Görünüm</h2>
+        <div className="ranges">
+          {TEMALAR.map(([k, ad]) => (
+            <button key={k} type="button" className={tema === k ? 'active' : ''} aria-pressed={tema === k} onClick={() => { setTema(k); setTemaState(k) }}>{ad}</button>
+          ))}
+        </div>
+      </section>
       <section className="card">
         <h2>Profil</h2>
         <form className="form" onSubmit={submit}>
