@@ -98,6 +98,7 @@ export default function Profil() {
             <select value={weekday} onChange={(e) => setWeekday(e.target.value)}>
               {DAYS.map((d, i) => <option key={d} value={i + 1}>{d}</option>)}
             </select>
+            <small>İlk ölçüm bu güne denk gelir; sonra iki haftada bir hatırlatılır.</small>
           </label>
           {error && <p className="error">{error}</p>}
           {ok && <p className="ok">{ok}</p>}
