@@ -1,6 +1,4 @@
-import { supabase } from './supabase'
 import { toDateStr, todayStr } from './date'
-import { fmt } from './format'
 
 // Kendine Gel (source 'kendine_gel', odak bloğu) ya da Kalıcı'dan (source 'kalici', tekrar oturumu) gelen kayıt (Günlük yalnızca okur).
 export type Session = {
@@ -59,17 +57,6 @@ export const courseName = (s: Pick<Session, 'course_title' | 'course_id'>) => s.
 // Zaman damgasının yerel takvim günü (UTC kayması olmasın).
 export const localDate = (iso: string) => toDateStr(new Date(iso))
 
-// 85 -> "1 sa 25 dk", 25 -> "25 dk"
-export function fmtMin(m: number): string {
-  const r = Math.round(m)
-  if (r < 60) return `${r} dk`
-  const h = Math.floor(r / 60)
-  const mm = r % 60
-  return mm ? `${h} sa ${mm} dk` : `${h} sa`
-}
-
-export const fmtAccuracy = (correct: number, answers: number) => `%${fmt((correct / answers) * 100, 0)}`
-
 // Veritabanı satırı -> Session (sayısal alanlar Number, null korunur).
 export function toSession(r: Record<string, unknown>): Session {
   const num = (v: unknown) => (v == null ? null : Number(v))
@@ -82,23 +69,6 @@ export function toSession(r: Record<string, unknown>): Session {
     answers: Number(r.answers),
     correct: Number(r.correct),
   }
-}
-
-// Binlik sayfalarla tüm oturumlar (yeniden eskiye).
-export async function fetchSessions(): Promise<Session[]> {
-  const out: Session[] = []
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase
-      .from('study_sessions')
-      .select(SESSION_COLS)
-      .order('started_at', { ascending: false })
-      .range(from, from + 999)
-    if (error) throw new Error(error.message)
-    const rows = (data ?? []).map(toSession)
-    out.push(...rows)
-    if (!data || data.length < 1000) break
-  }
-  return out
 }
 
 export type LogDelta = ReadingLog & { prev: number; pages: number }

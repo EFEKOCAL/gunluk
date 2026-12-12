@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { useQueryClient } from '@tanstack/react-query'
 import { supabase, type Measurement } from '../../supabase'
 import { daysBetween, formatDate, nextMeasureDate, parseDate, toDateStr, todayStr } from '../../date'
 import { fmt, parseNum, toInput } from '../../format'
 import { computeTrend, trendAt } from '../../trend'
-import { loadProfile, type Profile } from '../../profile'
+import type { Profile } from '../../profile'
+import { fetchAllPages } from '../../lib/fetchAll'
+import { useSelectedDate } from '../../selectedDate'
+import { useProfile } from '../../data/profile'
+import { useAllWeights } from '../../data/weights'
+import { DAY_KEY } from '../../data/day'
 import { bmi, bmiClass, bodyFat, leanMass } from './bodyMath'
 
 const COLS = 'id,date,waist_cm,neck_cm,hip_cm,chest_cm,arm_cm,thigh_cm,note'
@@ -62,13 +68,17 @@ function niceAxis(vals: number[], minSpan: number) {
   return { domain: [lo, hi] as [number, number], ticks }
 }
 
-export default function MeasureTab({ initialDate }: { initialDate?: string }) {
+export default function MeasureTab() {
+  const qc = useQueryClient()
+  const { date: selected } = useSelectedDate()
   const [rows, setRows] = useState<Measurement[]>([]) // eskiden yeniye
   const [listLoaded, setListLoaded] = useState(false)
-  const [weights, setWeights] = useState<{ date: string; kg: number }[]>([])
-  const [profile, setProfile] = useState<Profile | null>(null)
-  const [profileReady, setProfileReady] = useState(false)
-  const [date, setDate] = useState(initialDate ?? todayStr())
+  const weightsQ = useAllWeights()
+  const weights = weightsQ.data
+  const profileQ = useProfile()
+  const profile: Profile | null = profileQ.data ?? null
+  const profileReady = !profileQ.isPending
+  const [date, setDate] = useState(selected)
   const [f, setF] = useState(EMPTY)
   const [series, setSeries] = useState<SeriesKey>('waist_cm')
   const [error, setError] = useState('')
@@ -79,28 +89,21 @@ export default function MeasureTab({ initialDate }: { initialDate?: string }) {
   const [nonce, setNonce] = useState(0)
 
   const loadList = useCallback(async () => {
-    const [m, w] = await Promise.all([
-      supabase.from('measurements').select(COLS).order('date', { ascending: true }),
-      supabase.from('weights').select('date,kg').order('date', { ascending: true }),
-    ])
+    const m = await fetchAllPages<Record<string, unknown>>(() =>
+      supabase.from('measurements').select(COLS).order('date', { ascending: true }).order('id', { ascending: true }),
+    )
     if (m.error) return setError('Yüklenemedi: ' + m.error.message)
-    if (w.error) return setError('Yüklenemedi: ' + w.error.message)
     setError('')
     setListLoaded(true)
-    setRows((m.data ?? []).map((r) => ({
-      id: r.id, date: r.date, note: r.note,
+    setRows(m.data.map((r) => ({
+      id: r.id as string, date: r.date as string, note: (r.note as string | null) ?? null,
       waist_cm: num(r.waist_cm), neck_cm: num(r.neck_cm), hip_cm: num(r.hip_cm),
       chest_cm: num(r.chest_cm), arm_cm: num(r.arm_cm), thigh_cm: num(r.thigh_cm),
     })))
-    setWeights((w.data ?? []).map((r) => ({ date: r.date, kg: Number(r.kg) })))
   }, [])
 
   useEffect(() => {
     loadList()
-    loadProfile().then((r) => {
-      setProfile(r.profile)
-      setProfileReady(true)
-    })
   }, [loadList])
 
   // Tarih değişince o günün kaydını forma yükle. Eski isteğin yanıtı yeni tarihe yazılmasın.
@@ -135,6 +138,7 @@ export default function MeasureTab({ initialDate }: { initialDate?: string }) {
     e.preventDefault()
     if (!formReady) return
     setSaved(false)
+    if (date > todayStr()) return setError('Gelecek bir tarihe ölçü girilemez.')
     const raw = [f.waist1, f.waist2, f.neck1, f.neck2, f.hip, f.chest, f.arm, f.thigh].map(parseNum)
     if (raw.some((v) => v != null && !(v >= 10 && v <= 250))) return setError('Ölçüler 10 ile 250 cm arasında olmalı.')
     const [w1, w2, n1, n2, hip, chest, arm, thigh] = raw
@@ -148,6 +152,7 @@ export default function MeasureTab({ initialDate }: { initialDate?: string }) {
     setBusy(false)
     if (error) return setError('Kaydedilemedi: ' + error.message)
     setSaved(true)
+    qc.invalidateQueries({ queryKey: DAY_KEY }) // Gün sayfasının "ölçüm günü" kartı
     loadList()
   }
 
@@ -155,12 +160,14 @@ export default function MeasureTab({ initialDate }: { initialDate?: string }) {
     if (!confirm(`${formatDate(m.date)} kaydı silinsin mi?`)) return
     const { error } = await supabase.from('measurements').delete().eq('id', m.id)
     if (error) return setError('Silinemedi: ' + error.message)
+    qc.invalidateQueries({ queryKey: DAY_KEY })
     loadList()
   }
 
-  const trend = useMemo(() => computeTrend(weights), [weights])
-  const last = rows[rows.length - 1]
+  const trend = useMemo(() => computeTrend(weights ?? []), [weights])
   const today = todayStr()
+  // "Son ölçüm": bugünden ileri tarihli kayıtlar sayılmaz.
+  const last = [...rows].reverse().find((r) => r.date <= today)
   const next = nextMeasureDate(last?.date ?? null, profile?.measure_weekday ?? 1, today)
   const untilNext = daysBetween(today, next)
   const height = profile?.height_cm ?? null
@@ -200,7 +207,7 @@ export default function MeasureTab({ initialDate }: { initialDate?: string }) {
       <details className="card">
         <summary>Nasıl ölçülür?</summary>
         <ul>
-          <li>Haftada bir, ölçüm gününde, sabah, tuvaletten sonra, aç karnına ölç.</li>
+          <li>İki haftada bir, ölçüm gününde, sabah, tuvaletten sonra, aç karnına ölç.</li>
           <li>Bel: göbek hizasından, nefes rahatça verilmişken.</li>
           <li>Boyun: gırtlağın hemen altından.</li>
           <li>Kalça: en geniş yerden.</li>
@@ -221,7 +228,7 @@ export default function MeasureTab({ initialDate }: { initialDate?: string }) {
         <h2>Ölçü girişi</h2>
         <form className="form" onSubmit={submit}>
           <label>Tarih
-            <input type="date" required value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+            <input type="date" required max={todayStr()} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
           </label>
           {!formReady && !formError && <p className="muted">Yükleniyor…</p>}
           {formError && (

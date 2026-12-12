@@ -1,193 +1,168 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { supabase, type Weight } from '../supabase'
-import { addDays, daysBetween, formatDate, parseDate, formatKg, nextMeasureDate, todayStr } from '../date'
+import { addDays, daysBetween, formatKg, nextMeasureDate } from '../date'
 import { computeTrend, trendAt } from '../trend'
-import { fmt } from '../format'
+import { fmt, fmtDuration, fmtMin } from '../format'
 import WeightForm from '../WeightForm'
-import { loadProfile, type Profile } from '../profile'
-import { measuredExpenditure, targetsFor, type Measurement } from '../nutrition'
+import { measuredExpenditure, targetsFor } from '../nutrition'
 import Progress from '../Progress'
-import { loadIntakeDays, mealLabel } from './food/foodData'
-import { SESSION_COLS, courseName, fmtMin, isBlock, netOf, toSession } from '../study'
-import { ACTIVITY_COLUMNS, callStrava, fmtDuration, fmtKm, sportLabel, toActivity, type Activity } from '../strava'
+import DateBar from '../components/DateBar'
+import { useSelectedDate } from '../selectedDate'
+import { mealLabel } from './food/foodData'
+import { fmtKm, sportLabel } from '../strava'
+import { useProfile } from '../data/profile'
+import { useWeightWindow } from '../data/weights'
+import { useIntake } from '../data/intake'
+import { useStravaStatus } from '../data/strava'
+import { useDayData } from '../data/day'
+
+const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+// Özet şeridi kutusu: mono etiket + serif sayı. Boş değer soluk "—".
+function Cell({ to, label, value, sub }: { to: string; label: string; value: string | null; sub?: string }) {
+  return (
+    <Link to={to}>
+      <span className="k">{label}</span>
+      <span className={`v${value == null ? ' empty' : ''}`}>{value ?? '—'}</span>
+      {sub && <span className="s">{sub}</span>}
+    </Link>
+  )
+}
 
 export default function Day() {
-  const [date, setDate] = useState(todayStr())
-  const [weight, setWeight] = useState<Weight | null>(null)
-  const [ana, setAna] = useState<number | null>(null) // o tarihe kadarki ana kilo
-  const [measure, setMeasure] = useState<Measurement>(() => measuredExpenditure([], [], todayStr()))
-  const [hasMeasure, setHasMeasure] = useState(false)
-  const [lastMeasure, setLastMeasure] = useState<string | null>(null) // genel en son ölçüm tarihi
-  const [measureLoaded, setMeasureLoaded] = useState(false)
-  const [profile, setProfile] = useState<Profile | null>(null)
-  const [meals, setMeals] = useState<{ meal: number; kcal: number; protein: number }[]>([])
-  const [mealError, setMealError] = useState('')
-  const [activities, setActivities] = useState<Activity[]>([])
-  const [sportError, setSportError] = useState('')
-  const [studies, setStudies] = useState<{ course: string; minutes: number; blocks: number }[]>([]) // Kendine Gel blokları, net dakika
-  const [review, setReview] = useState<{ count: number; answers: number; correct: number } | null>(null) // Kalıcı tekrarları
-  const [readings, setReadings] = useState<{ id: string; title: string; page_to: number; prev: number; pages: number }[]>([])
-  const [studyError, setStudyError] = useState('')
-  const [stravaConnected, setStravaConnected] = useState<boolean | null>(null)
-  const [weightFailed, setWeightFailed] = useState(false)
+  const { date, today } = useSelectedDate()
   const [editing, setEditing] = useState(false)
-  const [error, setError] = useState('')
-  const [loadedDate, setLoadedDate] = useState<string | null>(null)
-  const dateRef = useRef(date) // güncel tarih; load her zaman buna göre çalışır (eski kapanışlar yanlış güne yüklemesin)
-  const reqId = useRef(0) // her yükleme isteği için artan sayaç; yalnızca sonuncunun yanıtı yazılır
-
-  const load = useCallback(async () => {
-    const id = ++reqId.current
-    const d = dateRef.current
-    // O tarihe kadarki tüm kilolar: gün kaydı ve ana kilo (trend) için.
-    const [w, m, lm, me, ac, intake, ss, rl] = await Promise.all([
-      supabase.from('weights').select('id,date,kg,note').lte('date', d).order('date', { ascending: true }),
-      supabase.from('measurements').select('id').eq('date', d).maybeSingle(),
-      supabase.from('measurements').select('date').order('date', { ascending: false }).limit(1).maybeSingle(),
-      supabase.from('meal_entries').select('meal,kcal,protein').eq('date', d),
-      // start_date_local yerel saattir: o günün [00:00, ertesi gün 00:00) aralığı
-      supabase.from('activities').select(ACTIVITY_COLUMNS).gte('start_date_local', d).lt('start_date_local', addDays(d, 1)).order('start_date_local'),
-      loadIntakeDays(addDays(d, -28), addDays(d, -1)),
-      // started_at timestamptz: yerel günün [00:00, ertesi gün 00:00) aralığı
-      supabase.from('study_sessions').select(SESSION_COLS).gte('started_at', parseDate(d).toISOString()).lt('started_at', parseDate(addDays(d, 1)).toISOString()),
-      // O günün okuma kayıtları; önceki sayfa aşağıda kitap başına tek sorguyla alınır.
-      supabase.from('reading_logs').select('id,book_id,date,page_to,books(title,start_page)').eq('date', d),
-    ])
-    type Joined = { id: string; book_id: string; page_to: number; books: { title: string; start_page: number } | { title: string; start_page: number }[] | null }
-    const rlRows = (rl.data ?? []) as unknown as Joined[]
-    // Her kitap için o günden önceki son kayıt (yoksa başlangıç sayfası kullanılır).
-    const prevs = await Promise.all(
-      rlRows.map((r) => supabase.from('reading_logs').select('page_to').eq('book_id', r.book_id).lt('date', d).order('date', { ascending: false }).limit(1).maybeSingle()),
-    )
-    if (reqId.current !== id) return // daha yeni bir istek başladı, eski yanıtı at
-    const err = w.error ?? m.error ?? lm.error
-    setError(err ? 'Yüklenemedi: ' + err.message : '')
-    setMealError(me.error ? 'Yemek yüklenemedi: ' + me.error.message : intake.error)
-    setSportError(ac.error ? 'Spor yüklenemedi: ' + ac.error.message : '')
-    setActivities((ac.data ?? []).map(toActivity))
-    setStudyError(ss.error ?? rl.error ?? prevs.find((p) => p.error)?.error ? 'Çalışma yüklenemedi: ' + (ss.error ?? rl.error ?? prevs.find((p) => p.error)?.error)!.message : '')
-    const byCourse = new Map<string, { course: string; minutes: number; blocks: number }>()
-    const rv = { count: 0, answers: 0, correct: 0 }
-    ;(ss.data ?? []).map(toSession).forEach((r) => {
-      if (!isBlock(r)) {
-        rv.count++
-        rv.answers += r.answers
-        rv.correct += r.correct
-        return
-      }
-      const c = courseName(r)
-      const cur = byCourse.get(c) ?? { course: c, minutes: 0, blocks: 0 }
-      byCourse.set(c, { course: c, minutes: cur.minutes + netOf(r), blocks: cur.blocks + 1 })
-    })
-    setStudies([...byCourse.values()])
-    setReview(rv.count ? rv : null)
-    setReadings(
-      rlRows.map((r, i) => {
-        const b = Array.isArray(r.books) ? r.books[0] : r.books
-        const to = Number(r.page_to)
-        const prev = prevs[i].data ? Number(prevs[i].data!.page_to) : Number(b?.start_page ?? 0)
-        return { id: r.id, title: b?.title ?? 'Kitap', page_to: to, prev, pages: Math.max(0, to - prev) }
-      }),
-    )
-    setWeightFailed(Boolean(w.error))
-    const rows = (w.data ?? []).map((r) => ({ ...r, kg: Number(r.kg) }))
-    const last = rows[rows.length - 1]
-    setWeight(last && last.date === d ? last : null)
-    const tr = computeTrend(rows)
-    setAna(trendAt(tr, d))
-    setMeasure(measuredExpenditure(intake.days, tr, d))
-    setHasMeasure(Boolean(m.data))
-    setLastMeasure(lm.data?.date ?? null)
-    setMeasureLoaded(!m.error && !lm.error)
-    setMeals((me.data ?? []).map((r) => ({ meal: Number(r.meal), kcal: Number(r.kcal), protein: Number(r.protein) })))
+  const [editingDate, setEditingDate] = useState(date)
+  if (editingDate !== date) { // gün değişince düzenleme modu kapanır
+    setEditingDate(date)
     setEditing(false)
-    setLoadedDate(d)
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [date, load])
-
-  function changeDate(d: string) {
-    dateRef.current = d
-    setDate(d)
   }
 
-  useEffect(() => {
-    loadProfile().then((r) => setProfile(r.profile))
-  }, [])
+  const profileQ = useProfile()
+  const wQ = useWeightWindow(date)
+  const intakeQ = useIntake(addDays(date, -28), addDays(date, -1))
+  const dayQ = useDayData(date, today)
+  const stravaQ = useStravaStatus()
 
-  useEffect(() => {
-    callStrava<{ connected: boolean }>({ action: 'status' })
-      .then((s) => setStravaConnected(s.connected))
-      .catch(() => setStravaConnected(null)) // fonksiyon yoksa kart bağlı olmayan gibi davranmaz, yalnızca etkinlikleri gösterir
-  }, [])
+  const profile = profileQ.data ?? null
+  const stravaConnected = stravaQ.data ? stravaQ.data.connected : null // fonksiyon yoksa yalnızca etkinlikleri göster
+  const d = dayQ.data
 
-  const ready = loadedDate === date
+  // Trend yalnızca seçili tarihe kadarki 120 günlük pencereden (data/weights.ts).
+  const trend = useMemo(() => computeTrend(wQ.data ?? []), [wQ.data])
+  const ana = trendAt(trend, date)
+  const last = wQ.data?.[wQ.data.length - 1]
+  const weight = last && last.date === date ? last : null
+  const measure = useMemo(() => measuredExpenditure(intakeQ.data ?? [], trend, date), [intakeQ.data, trend, date])
   const targets = targetsFor(profile, ana, measure)
+
+  const ready = !dayQ.isPending && !wQ.isPending && !profileQ.isPending && !intakeQ.isPending
+  const meals = d?.meals ?? []
+  const activities = d?.activities ?? []
+  const studies = d?.studies ?? []
+  const readings = d?.readings ?? []
+  const review = d?.review ?? null
   const totalKcal = meals.reduce((s, r) => s + r.kcal, 0)
   const totalProtein = meals.reduce((s, r) => s + r.protein, 0)
+  const sportSec = activities.reduce((s, a) => s + (a.moving_time_s ?? 0), 0)
+  const focusMin = studies.reduce((s, r) => s + r.minutes, 0)
+  const pages = readings.reduce((s, r) => s + r.pages, 0)
+  const mealError = d?.mealError || (intakeQ.error ? msg(intakeQ.error) : '')
+
   // Sonraki ölçüm tarihi kurala bağlı (date.ts). Kart: bugün ya da tam ölçüm günü ve henüz geldiyse.
-  const today = todayStr()
-  const next = nextMeasureDate(lastMeasure, profile?.measure_weekday ?? 1, today)
-  const showMeasureDay = ready && measureLoaded && !hasMeasure && date >= next && (date === today || date === next)
+  const next = nextMeasureDate(d?.lastMeasure ?? null, profile?.measure_weekday ?? 1, today)
+  const showMeasureDay = ready && Boolean(d?.measureLoaded) && !d?.hasMeasure && date >= next && (date === today || date === next)
   const lateDays = daysBetween(next, today)
-  const measureTitle =
-    date === today ? (lateDays > 0 ? `Ölçüm ${lateDays} gün gecikti` : 'Bugün ölçüm günü') : 'Ölçüm günü'
+  const measureTitle = date === today ? (lateDays > 0 ? `Ölçüm ${lateDays} gün gecikti` : 'Bugün ölçüm günü') : 'Ölçüm günü'
+
+  const loading = <p className="muted">Yükleniyor…</p>
+  const retry = (fn: () => unknown) => <button onClick={() => fn()}>Tekrar dene</button>
 
   return (
     <>
-      <div className="datebar">
-        <button onClick={() => changeDate(addDays(date, -1))} aria-label="Önceki gün">‹</button>
-        <input type="date" value={date} onChange={(e) => e.target.value && changeDate(e.target.value)} />
-        <button onClick={() => changeDate(addDays(date, 1))} aria-label="Sonraki gün">›</button>
-      </div>
-      <p className="muted center">{formatDate(date, true)}</p>
+      <DateBar />
+      {dayQ.isError && <p className="error">{'Yüklenemedi: ' + msg(dayQ.error)}</p>}
 
-      <section className="card">
+      <section className="card summary" aria-label="Günün özeti">
+        <Cell
+          to="/vucut"
+          label="Kilo"
+          value={ready && weight ? `${formatKg(weight.kg)} kg` : null}
+          sub={ready && ana != null ? `Ana ${fmt(ana)} kg` : undefined}
+        />
+        <Cell
+          to="/yemek"
+          label="Kalori"
+          value={ready && meals.length > 0 ? fmt(totalKcal, 0) : null}
+          sub={ready ? (targets.kcal != null ? `hedef ${fmt(targets.kcal, 0)}` : !measure.ready ? 'keşif dönemi' : undefined) : undefined}
+        />
+        <Cell
+          to="/yemek"
+          label="Protein"
+          value={ready && meals.length > 0 ? `${fmt(totalProtein, 0)} g` : null}
+          sub={ready && targets.protein != null ? `hedef ${fmt(targets.protein, 0)}` : undefined}
+        />
+        <Cell
+          to="/spor"
+          label="Spor"
+          value={ready && activities.length > 0 && sportSec > 0 ? fmtDuration(sportSec) : null}
+          sub={ready && activities.length > 0 ? `${activities.length} aktivite` : undefined}
+        />
+        <Cell
+          to="/calisma"
+          label="Odak"
+          value={ready && focusMin > 0 ? fmtMin(focusMin) : null}
+          sub={ready && pages > 0 ? `${pages.toLocaleString('tr-TR')} sayfa okuma` : undefined}
+        />
+      </section>
+
+      <section className="card compact">
         <h2>Kilo</h2>
-        {error && <p className="error">{error}</p>}
         {!ready ? (
-          <p className="muted">Yükleniyor…</p>
-        ) : weightFailed ? (
-          <button onClick={load}>Tekrar dene</button>
+          loading
+        ) : wQ.isError ? (
+          <>
+            <p className="error">{msg(wQ.error)}</p>
+            {retry(wQ.refetch)}
+          </>
         ) : weight && !editing ? (
           <>
-            <p className="big">{formatKg(weight.kg)} kg</p>
-            {ana != null && (
-              <p className="muted">
+            <div className="emptyrow">
+              <p className="big" style={{ margin: 0 }}>{formatKg(weight.kg)} kg</p>
+              <button className="small" onClick={() => setEditing(true)}>Düzenle</button>
+            </div>
+            {(ana != null || weight.note) && (
+              <p className="muted" style={{ margin: '.25rem 0 0' }}>
                 <small>
-                  Ana kilo {fmt(ana)} kg
-                  {profile?.goal_kg != null && ` · Hedefe ${fmt(Math.abs(profile.goal_kg - ana))} kg`}
+                  {ana != null && `Ana kilo ${fmt(ana)} kg`}
+                  {ana != null && profile?.goal_kg != null && ` · Hedefe ${fmt(Math.abs(profile.goal_kg - ana))} kg`}
+                  {weight.note && `${ana != null ? ' · ' : ''}${weight.note}`}
                 </small>
               </p>
             )}
-            {weight.note && <p className="muted">{weight.note}</p>}
-            <button onClick={() => setEditing(true)}>Düzenle</button>
           </>
         ) : (
-          <WeightForm key={`${date}-${weight?.id ?? 'yeni'}`} date={date} initialKg={weight?.kg} initialNote={weight?.note} onSaved={load} />
+          <WeightForm key={`${date}-${weight?.id ?? 'yeni'}`} inline date={date} initialKg={weight?.kg} initialNote={weight?.note} onSaved={() => setEditing(false)} />
         )}
       </section>
 
-      <section className="card">
+      <section className="card compact">
         <h2>Yemek</h2>
         {!ready ? (
-          <p className="muted">Yükleniyor…</p>
+          loading
         ) : mealError ? (
           <>
             <p className="error">{mealError}</p>
-            <button onClick={load}>Tekrar dene</button>
+            {retry(() => { dayQ.refetch(); intakeQ.refetch() })}
           </>
         ) : meals.length === 0 ? (
-          <>
+          <div className="emptyrow">
             <p className="muted">Henüz yemek girilmedi</p>
-            <Link to={`/yemek?tarih=${date}`}>Yemek ekle</Link>
-          </>
+            <Link to="/yemek?ekle=1">Yemek ekle</Link>
+          </div>
         ) : (
           <>
-            <p className="stat-line">
+            <p className="stat-line" style={{ marginTop: 0 }}>
               {fmt(totalKcal, 0)}{targets.kcal != null && ` / ${fmt(targets.kcal, 0)}`} kcal
             </p>
             {targets.kcal != null ? (
@@ -195,7 +170,7 @@ export default function Day() {
             ) : (
               !measure.ready && <p className="muted"><small>Keşif dönemi: {measure.logged}/{measure.needLogged} gün · {measure.weighIns}/{measure.needWeighIns} tartı</small></p>
             )}
-            <p className="stat-line">
+            <p className="stat-line" style={{ marginTop: '.25rem' }}>
               Protein {fmt(totalProtein, 0)}{targets.protein != null && ` / ${fmt(targets.protein, 0)}`} g
             </p>
             <Progress thin value={totalProtein} target={targets.protein} label="Protein" />
@@ -207,19 +182,19 @@ export default function Day() {
                 </li>
               ))}
             </ul>
-            <Link to={`/yemek?tarih=${date}`}>Yemeği düzenle</Link>
+            <Link to="/yemek">Yemeği düzenle</Link>
           </>
         )}
       </section>
 
-      <section className="card">
+      <section className="card compact">
         <h2>Spor</h2>
         {!ready ? (
-          <p className="muted">Yükleniyor…</p>
-        ) : sportError && stravaConnected !== false ? (
+          loading
+        ) : d?.sportError && stravaConnected !== false ? (
           <>
-            <p className="error">{sportError}</p>
-            <button onClick={load}>Tekrar dene</button>
+            <p className="error">{d.sportError}</p>
+            {retry(dayQ.refetch)}
           </>
         ) : activities.length > 0 ? (
           <ul className="list">
@@ -242,24 +217,24 @@ export default function Day() {
         ) : stravaConnected === false ? (
           <Link to="/spor">Strava'yı bağla</Link>
         ) : (
-          <p className="muted">Bu gün aktivite yok</p>
+          <p className="muted" style={{ margin: 0 }}>Bu gün aktivite yok</p>
         )}
       </section>
 
-      <section className="card">
+      <section className="card compact">
         <h2>Çalışma</h2>
         {!ready ? (
-          <p className="muted">Yükleniyor…</p>
-        ) : studyError ? (
+          loading
+        ) : d?.studyError ? (
           <>
-            <p className="error">{studyError}</p>
-            <button onClick={load}>Tekrar dene</button>
+            <p className="error">{d.studyError}</p>
+            {retry(dayQ.refetch)}
           </>
         ) : studies.length === 0 && !review && readings.length === 0 ? (
-          <>
-            <p className="muted">Bu gün çalışma yok</p>
-            <Link to="/calisma">Çalışma sayfası</Link>
-          </>
+          <div className="emptyrow">
+            <Link to="/calisma">Odak bloğu başlat</Link>
+            <Link to="/calisma?sekme=kitaplar">Okuma kaydı</Link>
+          </div>
         ) : (
           <ul className="list">
             {studies.map((s) => (
@@ -286,7 +261,7 @@ export default function Day() {
       </section>
 
       {showMeasureDay && (
-        <section className="card">
+        <section className="card compact">
           <h2>{measureTitle}</h2>
           <Link to={`/vucut?sekme=olculer&tarih=${date}`}>Ölçüleri gir</Link>
         </section>

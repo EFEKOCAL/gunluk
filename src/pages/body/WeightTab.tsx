@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Link } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { supabase, type Weight } from '../../supabase'
 import { addDays, addMonths, formatDate, formatKg, parseDate, toDateStr, todayStr, weekStart } from '../../date'
 import { computeTrend, weeklyRate } from '../../trend'
 import { fmt, signed } from '../../format'
-import { loadProfile, type Profile } from '../../profile'
+import { useProfile } from '../../data/profile'
+import { WEIGHTS_KEY, useAllWeights } from '../../data/weights'
 import WeightForm from '../../WeightForm'
 
 const RANGES = [
@@ -25,30 +27,17 @@ function rangeStart(key: RangeKey): string | null {
 }
 
 export default function WeightTab() {
-  const [rows, setRows] = useState<Weight[]>([]) // eskiden yeniye
+  const qc = useQueryClient()
+  const weightsQ = useAllWeights() // tüm geçmiş, eskiden yeniye
+  const profileQ = useProfile()
   const [range, setRange] = useState<RangeKey>('all')
-  const [error, setError] = useState('')
-  const [profile, setProfile] = useState<Profile | null>(null)
-  const [profileReady, setProfileReady] = useState(false)
+  const [actionError, setActionError] = useState('')
   const [showAllWeeks, setShowAllWeeks] = useState(false)
 
-  useEffect(() => {
-    loadProfile().then((r) => {
-      setProfile(r.profile)
-      setProfileReady(true)
-    })
-  }, [])
-
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.from('weights').select('id,date,kg,note').order('date', { ascending: true })
-    if (error) return setError('Yüklenemedi: ' + error.message)
-    setError('')
-    setRows((data ?? []).map((r) => ({ ...r, kg: Number(r.kg) })))
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const rows = useMemo<Weight[]>(() => weightsQ.data ?? [], [weightsQ.data])
+  const profile = profileQ.data ?? null
+  const profileReady = !profileQ.isPending
+  const error = actionError || (weightsQ.error ? weightsQ.error.message : '')
 
   // Trend tüm veri üzerinden hesaplanır, sonra aralığa göre süzülür.
   const all = useMemo(() => computeTrend(rows), [rows])
@@ -96,12 +85,16 @@ export default function WeightTab() {
   async function remove(r: Weight) {
     if (!confirm(`${formatDate(r.date)} kaydı silinsin mi?`)) return
     const { error } = await supabase.from('weights').delete().eq('id', r.id)
-    if (error) return setError('Silinemedi: ' + error.message)
-    load()
+    if (error) return setActionError('Silinemedi: ' + error.message)
+    setActionError('')
+    qc.invalidateQueries({ queryKey: WEIGHTS_KEY })
   }
 
-  const lastRaw = rows[rows.length - 1]
-  const lastTrend = all[all.length - 1]
+  // "Son ölçüm" ve ana kilo: bugünden ileri tarihli kayıtlar sayılmaz.
+  const today = todayStr()
+  const pastRows = useMemo(() => rows.filter((r) => r.date <= today), [rows, today])
+  const lastRaw = pastRows[pastRows.length - 1]
+  const lastTrend = [...all].reverse().find((p) => p.date <= today)
   const min = points.length ? Math.min(...points.map((p) => p.kg)) : null
   const max = points.length ? Math.max(...points.map((p) => p.kg)) : null
   const periodDiff = points.length ? points[points.length - 1].trend - points[0].trend : null
@@ -167,7 +160,7 @@ export default function WeightTab() {
     <>
       <section className="card">
         <h2>Kilo girişi</h2>
-        <WeightForm onSaved={load} />
+        <WeightForm />
       </section>
 
       <section className="card">

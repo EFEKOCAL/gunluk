@@ -1,19 +1,22 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { configured, supabase } from './supabase'
 import Login from './pages/Login'
 import Day from './pages/Day'
-import Vucut from './pages/Vucut'
-import Profil from './pages/Profil'
-import FoodPage from './pages/food/FoodPage'
-import MyFoods from './pages/food/MyFoods'
-import Spor from './pages/Spor'
-import Calisma from './pages/Calisma'
-import Kalici from './pages/study/Kalici'
-import Odak from './pages/study/Odak'
-import BookDetail from'./pages/study/BookDetail'
 import { handleStravaReturn } from './stravaReturn'
+import { queryClient } from './data/client'
+
+// Gün ve Giriş dışındaki sayfalar ilk açılışta yüklenmez (özellikle grafik kütüphanesi).
+const Vucut = lazy(() => import('./pages/Vucut'))
+const Profil = lazy(() => import('./pages/Profil'))
+const FoodPage = lazy(() => import('./pages/food/FoodPage'))
+const MyFoods = lazy(() => import('./pages/food/MyFoods'))
+const Spor = lazy(() => import('./pages/Spor'))
+const Calisma = lazy(() => import('./pages/Calisma'))
+const Kalici = lazy(() => import('./pages/study/Kalici'))
+const Odak = lazy(() => import('./pages/study/Odak'))
+const BookDetail = lazy(() => import('./pages/study/BookDetail'))
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
@@ -28,7 +31,10 @@ export default function App() {
   useEffect(() => {
     if (!configured) return
     // onAuthStateChange ilk olarak INITIAL_SESSION yayınlar; ayrıca getSession gerekmez.
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => {
+      if (!s) queryClient.clear() // çıkışta önbellekteki kişisel veriler kalmasın
+      setSession(s)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -45,19 +51,21 @@ export default function App() {
         <NavLink to="/profil">Profil</NavLink>
       </header>
       <main>
-        <Routes>
-          <Route path="/" element={<Day />} />
-          <Route path="/vucut" element={<Vucut />} />
-          <Route path="/yemek" element={<FoodPage />} />
-          <Route path="/yemek/besinler" element={<MyFoods />} />
-          <Route path="/spor" element={<Spor />} />
-          <Route path="/calisma" element={<Calisma />} />
-          <Route path="/calisma/kalici" element={<Kalici />} />
-          <Route path="/calisma/odak" element={<Odak />} />
-          <Route path="/calisma/kitap/:id" element={<BookDetail />} />
-          <Route path="/profil"element={<Profil />} />
-          <Route path="/kilo" element={<Navigate to="/vucut" replace />} />
-        </Routes>
+        <Suspense fallback={<p className="muted center">Yükleniyor…</p>}>
+          <Routes>
+            <Route path="/" element={<Day />} />
+            <Route path="/vucut" element={<Vucut />} />
+            <Route path="/yemek" element={<FoodPage />} />
+            <Route path="/yemek/besinler" element={<MyFoods />} />
+            <Route path="/spor" element={<Spor />} />
+            <Route path="/calisma" element={<Calisma />} />
+            <Route path="/calisma/kalici" element={<Kalici />} />
+            <Route path="/calisma/odak" element={<Odak />} />
+            <Route path="/calisma/kitap/:id" element={<BookDetail />} />
+            <Route path="/profil" element={<Profil />} />
+            <Route path="/kilo" element={<Navigate to="/vucut" replace />} />
+          </Routes>
+        </Suspense>
       </main>
       <nav className="bottomnav">
         <NavLink to="/" end>Gün</NavLink>

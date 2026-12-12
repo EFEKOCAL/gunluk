@@ -54,13 +54,6 @@ const num = (n: number, d = 0) => n.toLocaleString('tr-TR', { minimumFractionDig
 
 export const fmtKm = (m: number) => `${num(m / 1000, 1)} km`
 
-export function fmtDuration(s: number): string {
-  const m = Math.round(s / 60)
-  if (m < 1) return `${Math.round(s)} sn`
-  const h = Math.floor(m / 60)
-  return h > 0 ? `${h} sa ${m % 60} dk` : `${m} dk`
-}
-
 // dk/km (ondalık) → "5:30"
 export function fmtPace(minPerKm: number): string {
   let m = Math.floor(minPerKm)
@@ -97,6 +90,18 @@ export function connectUrl(): string {
 }
 
 export type StravaStatus = { connected: boolean; athlete_id: number | null; last_sync: string | null }
+
+// Bağlı mı bilgisi veritabanındaki strava_status() fonksiyonundan gelir (tek satır). sync/exchange/disconnect edge function'da kalır.
+export async function fetchStravaStatus(): Promise<StravaStatus> {
+  const { data, error } = await supabase.rpc('strava_status')
+  if (error) throw new Error(error.message)
+  const r = (Array.isArray(data) ? data[0] : data) as { connected?: boolean; athlete_id?: number | string | null; last_sync?: string | null } | null | undefined
+  return {
+    connected: Boolean(r?.connected),
+    athlete_id: r?.athlete_id == null ? null : Number(r.athlete_id),
+    last_sync: r?.last_sync ?? null,
+  }
+}
 
 export async function callStrava<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke('strava-auth', { body })

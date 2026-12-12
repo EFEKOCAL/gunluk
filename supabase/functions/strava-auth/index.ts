@@ -51,7 +51,10 @@ Deno.serve(async (req) => {
         last_sync: null,
       }
       const { error } = await db.from('strava_tokens').upsert(tokens, { onConflict: 'user_id' })
-      if (error) return json({ error: 'Bağlantı kaydedilemedi: ' + error.message }, 500)
+      if (error) {
+        if (error.code === '23505') return json({ error: 'Bu Strava hesabı başka bir Günlük hesabına bağlı.' }, 409)
+        return json({ error: 'Bağlantı kaydedilemedi: ' + error.message }, 500)
+      }
       // İlk eşitlemede detay isteklerini sınırla; kalanı sonraki eşitlemelerde tamamlanır.
       const r = await syncActivities(db, tokens, true, 20)
       return json({ imported: r.imported, details: r.details })

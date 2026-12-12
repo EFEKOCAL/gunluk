@@ -1,35 +1,26 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { supabase, type Food } from '../../supabase'
 import { fmt } from '../../format'
 import { fmtAmount } from '../../nutrition'
-import { loadFoods, norm } from './foodData'
+import { FOODS_KEY, useFoods } from '../../data/foods'
+import { norm } from './foodData'
 import FoodForm from './FoodForm'
 
 // Form açık: var olan kendi besini (düzenle), herkese açık besin (kopyala ve düzenle) ya da 'yeni'.
 type Open = Food | 'yeni' | null
 
 export default function MyFoods() {
-  const [foods, setFoods] = useState<Food[]>([])
-  const [ready, setReady] = useState(false)
-  const [error, setError] = useState('')
-  const [nonce, setNonce] = useState(0)
+  const qc = useQueryClient()
+  const foodsQ = useFoods()
+  const foods = useMemo(() => foodsQ.data ?? [], [foodsQ.data])
+  const ready = !foodsQ.isPending
+  const [actionError, setActionError] = useState('')
+  const error = actionError || foodsQ.error?.message || ''
   const [open, setOpen] = useState<Open>(null)
   const [q, setQ] = useState('')
-
-  useEffect(() => {
-    let cancelled = false
-    setReady(false)
-    loadFoods().then(({ foods: f, error: e }) => {
-      if (cancelled) return
-      setFoods(f)
-      setError(e)
-      setReady(true)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [nonce])
+  const refresh = () => qc.invalidateQueries({ queryKey: FOODS_KEY })
 
   const own = foods.filter((f) => f.user_id)
   const approxMatches = useMemo(() => {
@@ -41,8 +32,9 @@ export default function MyFoods() {
   async function remove(f: Food) {
     if (!confirm(`"${f.name}" silinsin mi? Geçmiş yemek kayıtların etkilenmez, çünkü değerleri kayıtlara kopyalanmıştır.`)) return
     const { error } = await supabase.from('foods').delete().eq('id', f.id)
-    if (error) return setError('Silinemedi: ' + error.message)
-    setNonce(nonce + 1)
+    if (error) return setActionError('Silinemedi: ' + error.message)
+    setActionError('')
+    refresh()
   }
 
   const portionText = (f: Food) => f.portions.map((p) => `${p.ad} ${fmtAmount(p.g)} ${f.unit}`).join(', ')
@@ -59,7 +51,7 @@ export default function MyFoods() {
           <FoodForm
             key={formKey}
             food={open === 'yeni' ? undefined : open}
-            onSaved={() => { setOpen(null); setNonce(nonce + 1) }}
+            onSaved={() => { setOpen(null); refresh() }}
             onCancel={() => setOpen(null)}
           />
         </section>

@@ -68,13 +68,14 @@ Deno.serve(async (req) => {
 
   // Strava 2 sn içinde 200 bekler: hızlı doğrulamalar burada, asıl iş arka planda.
   try {
-    const ev = await req.json()
+    // Fail-closed: abonelik kimliği tanımlı değilse olay işlenmez. 200 döner ki Strava yeniden denemesin.
     const subId = Deno.env.get('STRAVA_SUBSCRIPTION_ID')
-    if (subId) {
-      if (String(ev?.subscription_id) !== subId) return plain('ok')
-    } else {
-      console.warn('STRAVA_SUBSCRIPTION_ID tanımlı değil: abonelik kimliği doğrulanmıyor')
+    if (!subId) {
+      console.error('STRAVA_SUBSCRIPTION_ID tanımlı değil: olay işlenmedi')
+      return plain('ok')
     }
+    const ev = await req.json()
+    if (String(ev?.subscription_id) !== subId) return plain('ok')
     if (!validId(ev?.object_id) || !validId(ev?.owner_id)) return plain('ok')
     EdgeRuntime.waitUntil(handle(ev).catch((e) => console.error('webhook hatası', e)))
   } catch (e) {
