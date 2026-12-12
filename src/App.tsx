@@ -9,6 +9,7 @@ import Profil from './pages/Profil'
 import FoodPage from './pages/food/FoodPage'
 import MyFoods from './pages/food/MyFoods'
 import Spor from './pages/Spor'
+import Calisma from './pages/Calisma'
 import { handleStravaReturn } from './stravaReturn'
 
 export default function App() {
@@ -47,7 +48,8 @@ export default function App() {
           <Route path="/yemek" element={<FoodPage />} />
           <Route path="/yemek/besinler" element={<MyFoods />} />
           <Route path="/spor" element={<Spor />} />
-          <Route path="/profil" element={<Profil />} />
+          <Route path="/calisma" element={<Calisma />} />
+          <Route path="/profil"element={<Profil />} />
           <Route path="/kilo" element={<Navigate to="/vucut" replace />} />
         </Routes>
       </main>
@@ -56,6 +58,7 @@ export default function App() {
         <NavLink to="/vucut">Vücut</NavLink>
         <NavLink to="/yemek">Yemek</NavLink>
         <NavLink to="/spor">Spor</NavLink>
+        <NavLink to="/calisma">Çalışma</NavLink>
       </nav>
     </div>
   )

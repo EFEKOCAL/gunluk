@@ -34,7 +34,9 @@ button:disabled { opacity: .6; }
 .datebar { display: flex; gap: .5rem; margin-top: .5rem; }
 .datebar input { flex: 1; text-align: center; }
 .bottomnav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--card); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
-.bottomnav a { flex: 1; text-align: center; padding: .9rem 0; color: var(--muted); text-decoration: none; font-weight: 500; }
+.bottomnav a { flex: 1; text-align: center; padding: .9rem 0; color: var(--muted); text-decoration: none; font-weight: 500; font-size: .9rem; }
+.legend.wrap { flex-wrap: wrap; gap: .25rem 1rem; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .4rem; vertical-align: baseline; }
 .bottomnav a.active { color: var(--accent); }
 .ranges { display: flex; gap: .5rem; margin-bottom: .75rem; }
 .ranges button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
