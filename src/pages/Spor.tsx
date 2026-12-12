@@ -1,0 +1,366 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { supabase } from '../supabase'
+import { addDays, addMonths, formatDate, parseDate, toDateStr, todayStr, weekStart } from '../date'
+import { fmt } from '../format'
+import {
+  ACTIVITY_COLUMNS, PACE_TYPES, SPEED_TYPES, activityDate, callStrava, connectUrl, fmtDuration, fmtKm, fmtPace, kmhOf,
+  paceOf, sportLabel, stravaClientId, toActivity, type Activity, type StravaStatus,
+} from '../strava'
+import { clearStravaReturn, useStravaReturn } from '../stravaReturn'
+
+const RANGES = [
+  { key: '3A', label: '3A' },
+  { key: '1Y', label: '1Y' },
+  { key: 'all', label: 'Tümü' },
+] as const
+type RangeKey = (typeof RANGES)[number]['key']
+
+function rangeStart(key: RangeKey): string | null {
+  const t = todayStr()
+  if (key === '3A') return addMonths(t, -3)
+  if (key === '1Y') return addMonths(t, -12)
+  return null
+}
+
+async function fetchAll(): Promise<Activity[]> {
+  const out: Activity[] = []
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from('activities')
+      .select(ACTIVITY_COLUMNS)
+      .order('start_date_local', { ascending: false })
+      .range(from, from + 999)
+    if (error) throw new Error(error.message)
+    out.push(...(data ?? []).map(toActivity))
+    if (!data || data.length < 1000) break
+  }
+  return out
+}
+
+// Düz eksen: alt/üst sınır ve yuvarlak adımlı çentikler.
+function axisOf(vals: number[], steps: number[]) {
+  let lo = Math.min(...vals)
+  let hi = Math.max(...vals)
+  const pad = Math.max((hi - lo) * 0.1, steps[0])
+  lo = Math.max(0, lo - pad)
+  hi += pad
+  const step = steps.find((s) => (hi - lo) / s <= 6) ?? steps[steps.length - 1]
+  lo = Math.floor(lo / step) * step
+  hi = Math.ceil(hi / step) * step
+  const ticks: number[] = []
+  for (let v = lo; v <= hi + 1e-9; v += step) ticks.push(v)
+  return { domain: [lo, hi] as [number, number], ticks }
+}
+
+const tipStyle = { background: 'var(--card)', border: '1px solid var(--border)', color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }
+const Tip = ({ children }: { children: ReactNode }) => <div style={tipStyle}>{children}</div>
+
+export default function Spor() {
+  const ret = useStravaReturn()
+  const [status, setStatus] = useState<StravaStatus | null>(null)
+  const [acts, setActs] = useState<Activity[]>([])
+  const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [sel, setSel] = useState('all')
+  const [range, setRange] = useState<RangeKey>('3A')
+  const [shown, setShown] = useState(30)
+
+  const reqId = useRef(0) // yalnızca en son yükleme isteğinin yanıtı yazılır
+  const load = useCallback(async () => {
+    const id = ++reqId.current
+    try {
+      const s = await callStrava<StravaStatus>({ action: 'status' })
+      const list = s.connected ? await fetchAll() : []
+      if (reqId.current !== id) return
+      setStatus(s)
+      setActs(list)
+      setError('')
+    } catch (e) {
+      if (reqId.current !== id) return
+      setError('Yüklenemedi: ' + (e instanceof Error ? e.message : String(e)))
+    }
+  }, [])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  // Kod değişimi bitince (başarı ya da hata) durumu yenile: bağlantı kaydedildiyse hata olsa da "bağlı" görünür.
+  useEffect(() => {
+    if (ret?.status === 'done' || ret?.status === 'error') load()
+  }, [ret?.status, load])
+
+  async function sync() {
+    setBusy(true)
+    setInfo('')
+    try {
+      const r = await callStrava<{ imported: number }>({ action: 'sync' })
+      setInfo(`${r.imported.toLocaleString('tr-TR')} aktivite güncellendi.`)
+      await load()
+    } catch (e) {
+      setError('Eşitlenemedi: ' + (e instanceof Error ? e.message : String(e)))
+    }
+    setBusy(false)
+  }
+
+  async function disconnect() {
+    if (!confirm('Strava bağlantısı kesilsin mi? İçe aktarılan aktiviteler uygulamada kalır.')) return
+    setBusy(true)
+    try {
+      await callStrava({ action: 'disconnect' })
+      await load()
+    } catch (e) {
+      setError('Bağlantı kesilemedi: ' + (e instanceof Error ? e.message : String(e)))
+    }
+    setBusy(false)
+  }
+
+  const types = useMemo(() => {
+    const m = new Map<string, number>()
+    acts.forEach((a) => m.set(a.sport_type, (m.get(a.sport_type) ?? 0) + 1))
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t)
+  }, [acts])
+
+  const start = rangeStart(range)
+  const rows = useMemo(
+    () => acts.filter((a) => (sel === 'all' || a.sport_type === sel) && (!start || activityDate(a) >= start)),
+    [acts, sel, start],
+  )
+
+  // Mesafeli tür: seçili türün çoğu aktivitesinde mesafe var.
+  const hasDist = useMemo(() => {
+    if (sel === 'all') return false
+    const of = acts.filter((a) => a.sport_type === sel)
+    return of.length > 0 && of.filter((a) => (a.distance_m ?? 0) > 0).length * 2 > of.length
+  }, [acts, sel])
+  const kind = PACE_TYPES.includes(sel) ? 'pace' : SPEED_TYPES.includes(sel) ? 'speed' : null
+
+  const weekly = useMemo(() => {
+    if (!rows.length) return []
+    const first = start ? weekStart(start) : weekStart(activityDate(rows[rows.length - 1]))
+    const m = new Map<string, number>()
+    for (let w = first; w <= weekStart(todayStr()); w = addDays(w, 7)) m.set(w, 0)
+    // İlk hafta tam olsun: aralık başlangıcından önceki, aynı haftadaki aktiviteler de sayılır.
+    acts.filter((a) => (sel === 'all' || a.sport_type === sel) && activityDate(a) >= first).forEach((a) => {
+      const k = weekStart(activityDate(a))
+      m.set(k, (m.get(k) ?? 0) + (hasDist ? (a.distance_m ?? 0) / 1000 : (a.moving_time_s ?? 0) / 3600))
+    })
+    return [...m.entries()].map(([w, v]) => ({ w, v }))
+  }, [acts, sel, rows, start, hasDist])
+
+  const points = useMemo(() => {
+    if (!kind) return []
+    return rows
+      .map((a) => ({ t: parseDate(activityDate(a)).getTime(), v: kind === 'pace' ? paceOf(a) : kmhOf(a), name: a.name }))
+      .filter((p): p is { t: number; v: number; name: string | null } => p.v != null && (kind === 'pace' ? p.v < 30 : true))
+      .reverse()
+  }, [rows, kind])
+  const pointAxis = useMemo(
+    () => (points.length ? axisOf(points.map((p) => p.v), kind === 'pace' ? [0.25, 0.5, 1] : [1, 2, 5]) : null),
+    [points, kind],
+  )
+
+  const totalDist = rows.reduce((s, a) => s + (a.distance_m ?? 0), 0)
+  const totalTime = rows.reduce((s, a) => s + (a.moving_time_s ?? 0), 0)
+  // Haftalık ortalama tam haftalar üzerinden (grafikteki haftalar).
+  const weeklyAvg = weekly.reduce((s, x) => s + x.v, 0) / (weekly.length || 1)
+  const withDist = rows.filter((a) => (a.distance_m ?? 0) > 0 && (a.moving_time_s ?? 0) > 0)
+  const avgPace =
+    kind === 'pace' && withDist.length
+      ? withDist.reduce((s, a) => s + (a.moving_time_s ?? 0), 0) / 60 / (withDist.reduce((s, a) => s + (a.distance_m ?? 0), 0) / 1000)
+      : null
+
+  const fmtW = (w: string) =>
+    parseDate(w).toLocaleDateString('tr-TR', range === 'all' ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })
+  const fmtT = (t: number) =>
+    new Date(t).toLocaleDateString('tr-TR', range === 'all' ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })
+  const unitY = hasDist ? 'km' : 'sa'
+
+  function rate(a: Activity): string {
+    const p = paceOf(a)
+    if (!(a.distance_m && p)) return ''
+    if (PACE_TYPES.includes(a.sport_type)) return `${fmtPace(p)} /km`
+    if (SPEED_TYPES.includes(a.sport_type)) return `${fmt(kmhOf(a)!, 1)} km/sa`
+    return ''
+  }
+
+  const retBox = ret && (
+    <section className="card">
+      <p className={ret.status === 'error' ? 'error' : ret.status === 'done' ? 'ok' : 'muted'}>{ret.text}</p>
+      {ret.status !== 'working' && <button className="small" onClick={clearStravaReturn}>Tamam</button>}
+    </section>
+  )
+
+  if (error && !status) {
+    return (
+      <>
+        {retBox}
+        <section className="card">
+          <p className="error">{error}</p>
+          <button onClick={load}>Tekrar dene</button>
+        </section>
+      </>
+    )
+  }
+  if (!status) return <>{retBox}<p className="muted center">Yükleniyor…</p></>
+
+  if (!status.connected) {
+    return (
+      <>
+        {retBox}
+        <section className="card">
+          <h2>Spor</h2>
+          <p className="muted">
+            Strava hesabını bağla: geçmiş aktivitelerin içe aktarılır, yeni aktiviteler kendiliğinden gelir.
+          </p>
+          {ret?.status === 'working' ? null : stravaClientId ? (
+            <button className="primary" onClick={() => { window.location.href = connectUrl() }}>Strava'yı bağla</button>
+          ) : (
+            <p className="error">VITE_STRAVA_CLIENT_ID tanımlı değil.</p>
+          )}
+        </section>
+      </>
+    )
+  }
+
+  return (
+    <>
+      {retBox}
+      <section className="card">
+        <p className="muted" style={{ margin: 0 }}>
+          Son eşitleme: {status.last_sync ? new Date(status.last_sync).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }) : '—'}
+          {' · '}
+          <button className="small" disabled={busy} onClick={sync}>{busy ? 'Eşitleniyor…' : 'Şimdi eşitle'}</button>
+        </p>
+        {info && <p className="ok">{info}</p>}
+        {error && <p className="error">{error}</p>}
+      </section>
+
+      <section className="card">
+        <div className="ranges wrap">
+          <button className={sel === 'all' ? 'active' : ''} onClick={() => { setSel('all'); setShown(30) }}>Tümü</button>
+          {types.map((t) => (
+            <button key={t} className={sel === t ? 'active' : ''} onClick={() => { setSel(t); setShown(30) }}>{sportLabel(t)}</button>
+          ))}
+        </div>
+        <div className="ranges">
+          {RANGES.map((r) => (
+            <button key={r.key} className={r.key === range ? 'active' : ''} onClick={() => { setRange(r.key); setShown(30) }}>{r.label}</button>
+          ))}
+        </div>
+
+        {rows.length === 0 ? (
+          <p className="muted center">Bu aralıkta aktivite yok.</p>
+        ) : (
+          <>
+            <h2 style={{ fontSize: '1rem' }}>Haftalık {hasDist ? 'mesafe (km)' : 'süre (saat)'}</h2>
+            <div className="chart">
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={weekly} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
+                  <CartesianGrid vertical={false} stroke="var(--muted)" strokeOpacity={0.1} />
+                  <XAxis dataKey="w" tickFormatter={fmtW} minTickGap={28} stroke="var(--muted)" fontSize={12} />
+                  <YAxis tickFormatter={(v: number) => `${fmt(v, 0)} ${unitY}`} stroke="var(--muted)" fontSize={12} width={56} />
+                  <Tooltip
+                    cursor={{ fill: 'var(--muted)', fillOpacity: 0.1 }}
+                    content={({ active, payload }) => {
+                      const p = payload?.[0]?.payload as { w: string; v: number } | undefined
+                      if (!active || !p) return null
+                      return (
+                        <Tip>
+                          <div style={{ marginBottom: 2 }}>{formatDate(p.w)} haftası</div>
+                          <div>{fmt(p.v, hasDist ? 1 : 2)} {unitY}</div>
+                        </Tip>
+                      )
+                    }}
+                  />
+                  <Bar dataKey="v" fill="var(--chart-avg)" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {kind && points.length > 0 && pointAxis && (
+              <>
+                <h2 style={{ fontSize: '1rem', marginTop: '1rem' }}>{kind === 'pace' ? 'Tempo (dk/km)' : 'Ortalama hız (km/sa)'}</h2>
+                <div className="chart">
+                  <ResponsiveContainer width="100%" height={220}>
+                    <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
+                      <CartesianGrid vertical={false} stroke="var(--muted)" strokeOpacity={0.1} />
+                      <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={fmtT} stroke="var(--muted)" fontSize={12} />
+                      <YAxis
+                        domain={pointAxis.domain}
+                        ticks={pointAxis.ticks}
+                        reversed={kind === 'pace'}
+                        allowDataOverflow
+                        tickFormatter={(v: number) => (kind === 'pace' ? fmtPace(v) : fmt(v, 0))}
+                        stroke="var(--muted)"
+                        fontSize={12}
+                        width={56}
+                      />
+                      <Tooltip
+                        content={({ active, payload }) => {
+                          const p = payload?.[0]?.payload as { t: number; v: number; name: string | null } | undefined
+                          if (!active || !p) return null
+                          return (
+                            <Tip>
+                              <div style={{ marginBottom: 2 }}>{formatDate(toDateStr(new Date(p.t)))}</div>
+                              {p.name && <div>{p.name}</div>}
+                              <div>{kind === 'pace' ? `${fmtPace(p.v)} /km` : `${fmt(p.v, 1)} km/sa`}</div>
+                            </Tip>
+                          )
+                        }}
+                      />
+                      <Line dataKey="v" stroke="none" isAnimationActive={false}
+                        dot={{ r: 3, fill: 'var(--chart-avg)', fillOpacity: 0.7, stroke: 'none' }}
+                        activeDot={{ r: 5, fill: 'var(--chart-avg)', stroke: 'var(--card)', strokeWidth: 1.5 }} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </>
+            )}
+
+            <dl className="stats">
+              {hasDist && <div><dt>Toplam mesafe</dt><dd>{fmtKm(totalDist)}</dd></div>}
+              <div><dt>Toplam süre</dt><dd>{fmtDuration(totalTime)}</dd></div>
+              <div><dt>Aktivite</dt><dd>{rows.length.toLocaleString('tr-TR')}</dd></div>
+              <div>
+                <dt>Haftalık ortalama</dt>
+                <dd>{hasDist ? `${fmt(weeklyAvg, 1)} km` : fmtDuration(weeklyAvg * 3600)}</dd>
+              </div>
+              {avgPace != null && <div><dt>Ortalama tempo</dt><dd>{fmtPace(avgPace)} /km</dd></div>}
+            </dl>
+          </>
+        )}
+      </section>
+
+      <section className="card">
+        <h2>Aktiviteler</h2>
+        <ul className="list">
+          {rows.slice(0, shown).map((a) => (
+            <li key={a.id}>
+              <span>
+                <strong>{formatDate(activityDate(a))}</strong> · {a.name ?? sportLabel(a.sport_type)}
+                <small className="muted" style={{ display: 'block' }}>
+                  {[
+                    sportLabel(a.sport_type),
+                    (a.distance_m ?? 0) > 0 ? fmtKm(a.distance_m!) : '',
+                    a.moving_time_s ? fmtDuration(a.moving_time_s) : '',
+                    rate(a),
+                    a.calories ? `${fmt(a.calories, 0)} kcal` : '',
+                  ].filter(Boolean).join(' · ')}
+                </small>
+              </span>
+            </li>
+          ))}
+          {rows.length === 0 && <li className="muted">Aktivite yok.</li>}
+        </ul>
+        {rows.length > shown && <button onClick={() => setShown(shown + 30)}>Daha fazla</button>}
+      </section>
+
+      <p className="center">
+        <button className="small danger" disabled={busy} onClick={disconnect}>Bağlantıyı kes</button>
+      </p>
+    </>
+  )
+}

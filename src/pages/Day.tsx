@@ -9,6 +9,7 @@ import { loadProfile, type Profile } from '../profile'
 import { targetsFor } from '../nutrition'
 import Progress from '../Progress'
 import { mealLabel } from './food/foodData'
+import { ACTIVITY_COLUMNS, callStrava, fmtDuration, fmtKm, sportLabel, toActivity, type Activity } from '../strava'
 
 export default function Day() {
   const [date, setDate] = useState(todayStr())
@@ -20,6 +21,9 @@ export default function Day() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [meals, setMeals] = useState<{ meal: number; kcal: number; protein: number }[]>([])
   const [mealError, setMealError] = useState('')
+  const [activities, setActivities] = useState<Activity[]>([])
+  const [sportError, setSportError] = useState('')
+  const [stravaConnected, setStravaConnected] = useState<boolean | null>(null)
   const [weightFailed, setWeightFailed] = useState(false)
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState('')
@@ -31,16 +35,20 @@ export default function Day() {
     const id = ++reqId.current
     const d = dateRef.current
     // O tarihe kadarki tüm kilolar: gün kaydı ve ana kilo (trend) için.
-    const [w, m, lm, me] = await Promise.all([
+    const [w, m, lm, me, ac] = await Promise.all([
       supabase.from('weights').select('id,date,kg,note').lte('date', d).order('date', { ascending: true }),
       supabase.from('measurements').select('id').eq('date', d).maybeSingle(),
       supabase.from('measurements').select('date').order('date', { ascending: false }).limit(1).maybeSingle(),
       supabase.from('meal_entries').select('meal,kcal,protein').eq('date', d),
+      // start_date_local yerel saattir: o günün [00:00, ertesi gün 00:00) aralığı
+      supabase.from('activities').select(ACTIVITY_COLUMNS).gte('start_date_local', d).lt('start_date_local', addDays(d, 1)).order('start_date_local'),
     ])
     if (reqId.current !== id) return // daha yeni bir istek başladı, eski yanıtı at
     const err = w.error ?? m.error ?? lm.error
     setError(err ? 'Yüklenemedi: ' + err.message : '')
     setMealError(me.error ? 'Yemek yüklenemedi: ' + me.error.message : '')
+    setSportError(ac.error ? 'Spor yüklenemedi: ' + ac.error.message : '')
+    setActivities((ac.data ?? []).map(toActivity))
     setWeightFailed(Boolean(w.error))
     const rows = (w.data ?? []).map((r) => ({ ...r, kg: Number(r.kg) }))
     const last = rows[rows.length - 1]
@@ -65,6 +73,12 @@ export default function Day() {
 
   useEffect(() => {
     loadProfile().then((r) => setProfile(r.profile))
+  }, [])
+
+  useEffect(() => {
+    callStrava<{ connected: boolean }>({ action: 'status' })
+      .then((s) => setStravaConnected(s.connected))
+      .catch(() => setStravaConnected(null)) // fonksiyon yoksa kart bağlı olmayan gibi davranmaz, yalnızca etkinlikleri gösterir
   }, [])
 
   const ready = loadedDate === date
@@ -148,6 +162,40 @@ export default function Day() {
             </ul>
             <Link to={`/yemek?tarih=${date}`}>Yemeği düzenle</Link>
           </>
+        )}
+      </section>
+
+      <section className="card">
+        <h2>Spor</h2>
+        {!ready ? (
+          <p className="muted">Yükleniyor…</p>
+        ) : sportError && stravaConnected !== false ? (
+          <>
+            <p className="error">{sportError}</p>
+            <button onClick={load}>Tekrar dene</button>
+          </>
+        ) : activities.length > 0 ? (
+          <ul className="list">
+            {activities.map((a) => (
+              <li key={a.id}>
+                <span>
+                  <strong>{a.name ?? sportLabel(a.sport_type)}</strong>
+                  <small className="muted" style={{ display: 'block' }}>
+                    {[
+                      sportLabel(a.sport_type),
+                      (a.distance_m ?? 0) > 0 ? fmtKm(a.distance_m!) : '',
+                      a.moving_time_s ? fmtDuration(a.moving_time_s) : '',
+                      a.calories ? `${fmt(a.calories, 0)} kcal` : '',
+                    ].filter(Boolean).join(' · ')}
+                  </small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : stravaConnected === false ? (
+          <Link to="/spor">Strava'yı bağla</Link>
+        ) : (
+          <p className="muted">Bu gün aktivite yok</p>
         )}
       </section>
 

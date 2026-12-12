@@ -1,0 +1,109 @@
+// Strava: tipler, edge function çağrısı, spor türü adları ve biçim yardımcıları.
+import { supabase } from './supabase'
+
+export type Activity = {
+  id: number
+  name: string | null
+  sport_type: string
+  start_date_local: string // yerel saat, 'YYYY-MM-DDTHH:MM:SS'
+  distance_m: number | null
+  moving_time_s: number | null
+  avg_speed: number | null
+  avg_hr: number | null
+  calories: number | null
+  elevation_gain_m: number | null
+}
+
+export const ACTIVITY_COLUMNS = 'id,name,sport_type,start_date_local,distance_m,moving_time_s,avg_speed,avg_hr,calories,elevation_gain_m'
+
+export function toActivity(r: Record<string, unknown>): Activity {
+  const n = (v: unknown) => (v == null ? null : Number(v))
+  return {
+    id: Number(r.id),
+    name: (r.name as string | null) ?? null,
+    sport_type: String(r.sport_type),
+    start_date_local: String(r.start_date_local),
+    distance_m: n(r.distance_m),
+    moving_time_s: n(r.moving_time_s),
+    avg_speed: n(r.avg_speed),
+    avg_hr: n(r.avg_hr),
+    calories: n(r.calories),
+    elevation_gain_m: n(r.elevation_gain_m),
+  }
+}
+
+// start_date_local zaten yerel: gün 'YYYY-MM-DD' kısmıdır (toISOString kullanılmaz).
+export const activityDate = (a: Activity) => a.start_date_local.slice(0, 10)
+
+const NAMES: Record<string, string> = {
+  Run: 'Koşu', TrailRun: 'Patika koşusu', VirtualRun: 'Sanal koşu', Ride: 'Bisiklet', VirtualRide: 'Sanal bisiklet',
+  Swim: 'Yüzme', Walk: 'Yürüyüş', Hike: 'Doğa yürüyüşü', WeightTraining: 'Ağırlık', Workout: 'Antrenman', Yoga: 'Yoga',
+}
+export const sportLabel = (t: string) => NAMES[t] ?? t
+
+// Tempo (dk/km) gösterilen türler; hız (km/sa) gösterilen türler. Diğerlerinde ikinci grafik yok.
+export const PACE_TYPES = ['Run', 'TrailRun', 'VirtualRun', 'Walk', 'Hike']
+export const SPEED_TYPES = ['Ride', 'VirtualRide', 'EBikeRide', 'MountainBikeRide', 'GravelRide']
+
+const num = (n: number, d = 0) => n.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d })
+
+export const fmtKm = (m: number) => `${num(m / 1000, 1)} km`
+
+export function fmtDuration(s: number): string {
+  const m = Math.round(s / 60)
+  if (m < 1) return `${Math.round(s)} sn`
+  const h = Math.floor(m / 60)
+  return h > 0 ? `${h} sa ${m % 60} dk` : `${m} dk`
+}
+
+// dk/km (ondalık) → "5:30"
+export function fmtPace(minPerKm: number): string {
+  let m = Math.floor(minPerKm)
+  let s = Math.round((minPerKm - m) * 60)
+  if (s === 60) { m += 1; s = 0 }
+  return `${m}:${String(s).padStart(2, '0')}`
+}
+
+export const paceOf = (a: Activity) => (a.avg_speed && a.avg_speed > 0 ? 1000 / a.avg_speed / 60 : null)
+export const kmhOf = (a: Activity) => (a.avg_speed && a.avg_speed > 0 ? a.avg_speed * 3.6 : null)
+
+export const stravaClientId = import.meta.env.VITE_STRAVA_CLIENT_ID as string | undefined
+
+// Strava bu adrese ?code=…&scope=…&state=strava ile döner (hash'ten önce).
+export const redirectUri = () => window.location.origin + import.meta.env.BASE_URL
+
+export const STATE_KEY = 'strava_oauth_state'
+
+// Her bağlama denemesi için rastgele state (CSRF); dönüşte birebir eşleşmesi gerekir.
+export function connectUrl(): string {
+  const state = crypto.randomUUID()
+  sessionStorage.setItem(STATE_KEY, state)
+  const q = new URLSearchParams({
+    client_id: stravaClientId ?? '',
+    response_type: 'code',
+    redirect_uri: redirectUri(),
+    approval_prompt: 'auto',
+    scope: 'read,activity:read_all',
+    state,
+  })
+  return `https://www.strava.com/oauth/authorize?${q}`
+}
+
+export type StravaStatus = { connected: boolean; athlete_id: number | null; last_sync: string | null }
+
+export async function callStrava<T>(body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke('strava-auth', { body })
+  if (error) {
+    let msg = error.message
+    const ctx = (error as { context?: unknown }).context
+    if (ctx instanceof Response) {
+      try {
+        const j = await ctx.json()
+        if (j?.error) msg = String(j.error)
+      } catch { /* gövde JSON değil */ }
+    }
+    throw new Error(msg)
+  }
+  if (data?.error) throw new Error(String(data.error))
+  return data as T
+}

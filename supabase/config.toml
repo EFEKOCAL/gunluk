@@ -1,0 +1,4 @@
+project_id = "jaqqapwfmhfjdkdipijw"
+
+[functions.strava-webhook]
+verify_jwt = false
