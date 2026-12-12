@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Link } from 'react-router-dom'
 import { addDays, addMonths, formatDate, parseDate, todayStr, weekStart } from '../../date'
 import { fmt } from '../../format'
-import { KALICI_URL, courseName, fetchSessions, fmtAccuracy, fmtMin, localDate, type Session } from '../../study'
+import { courseName, fetchSessions, fmtAccuracy, fmtMin, localDate, type Session } from '../../study'
 
 const RANGES = [
   { key: '1H', label: '1H' },
@@ -29,6 +30,8 @@ const Tip = ({ children }: { children: ReactNode }) => <div style={tipStyle}>{ch
 
 type Part = { name: string; color: string; h: number }
 type Row = { k: string; total: number; parts: Part[]; [seg: string]: number | string | Part[] }
+
+const Cta = () => <Link to="/calisma/kalici" className="cta">Çalışmaya başla</Link>
 
 export default function Dersler() {
   const [sessions, setSessions] = useState<Session[] | null>(null)
@@ -113,26 +116,33 @@ export default function Dersler() {
 
   if (error && !sessions) {
     return (
-      <section className="card">
-        <p className="error">{error}</p>
-        <button onClick={load}>Tekrar dene</button>
-      </section>
+      <>
+        <Cta />
+        <section className="card">
+          <p className="error">{error}</p>
+          <button onClick={load}>Tekrar dene</button>
+        </section>
+      </>
     )
   }
   if (!sessions) return <p className="muted center">Yükleniyor…</p>
 
   if (sessions.length === 0) {
     return (
+      <>
+      <Cta />
       <section className="card">
         <h2>Dersler</h2>
         <p className="muted">Kalıcı'da çalıştığın oturumlar burada kendiliğinden görünecek. Kalıcı'da Günlük hesabınla giriş yapman yeterli.</p>
-        <a href={KALICI_URL} target="_blank" rel="noopener noreferrer">Kalıcı'yı aç</a>
+        <Link to="/calisma/kalici">Kalıcı'yı aç</Link>
       </section>
+      </>
     )
   }
 
   return (
     <>
+      <Cta />
       {error && <p className="error">{error}</p>}
       <section className="card">
         <div className="ranges wrap">

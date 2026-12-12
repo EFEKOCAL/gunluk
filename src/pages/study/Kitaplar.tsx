@@ -1,22 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { supabase } from '../../supabase'
 import { addDays, daysBetween, formatDate, parseDate, todayStr, weekStart } from '../../date'
-import { fmt, parseNum, toInput } from '../../format'
-import { BOOK_COLS, LOG_COLS, withDeltas, type Book, type BookStatus, type LogDelta, type ReadingLog } from '../../study'
-
-const STATUS_LABEL: Record<BookStatus, string> = { okunuyor: 'Okunuyor', bitti: 'Bitti', birakildi: 'Bırakıldı' }
+import { fmt } from '../../format'
+import { BOOK_COLS, LOG_COLS, statusPatch, toBook, withDeltas, type Book, type BookStatus, type LogDelta, type ReadingLog } from '../../study'
+import { BookForm, FinishPrompt, int } from './bookforms'
+import { Cover, Stars } from './bookui'
 
 const tipStyle = { background: 'var(--card)', border: '1px solid var(--border)', color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }
 const Tip = ({ children }: { children: ReactNode }) => <div style={tipStyle}>{children}</div>
 
-const int = (s: string): number | null => {
-  const n = parseNum(s)
-  return n != null && Number.isInteger(n) ? n : null
-}
+// Alt sekmeler (?alt=): yoksa Okuyorum.
+const SUBTABS = [
+  { key: '', label: 'Okuyorum', status: 'okunuyor' },
+  { key: 'okunacak', label: 'Okunacaklar', status: 'okunacak' },
+  { key: 'arsiv', label: 'Arşiv', status: 'bitti' },
+  { key: 'birakilan', label: 'Bırakılanlar', status: 'birakildi' },
+] as const
 
-// Son 14 günün sayfa/gün hızı: bu aralıktaki okunan sayfa ÷ gün. Kitabın ilk kaydı başlangıç noktası olduğundan
-// ilk kayıttan bugüne geçen gün 14'ten azsa o kadar güne bölünür.
+// Son 14 günün sayfa/gün hızı: bu aralıktaki okunan sayfa ÷ gün. Bölen, ilk kayıt gününü de sayarak
+// ilk kayıttan bugüne geçen gündür (en çok 14).
 const PACE_DAYS = 14
 function paceOf(logs: LogDelta[], today: string): number | null {
   if (logs.length === 0) return null
@@ -27,12 +31,16 @@ function paceOf(logs: LogDelta[], today: string): number | null {
 }
 
 export default function Kitaplar() {
+  const [params, setParams] = useSearchParams()
+  const alt = SUBTABS.find((t) => t.key === (params.get('alt') ?? '')) ?? SUBTABS[0]
   const [books, setBooks] = useState<Book[] | null>(null)
   const [logs, setLogs] = useState<ReadingLog[]>([])
   const [error, setError] = useState('')
   const [date, setDate] = useState(todayStr())
   const [adding, setAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [year, setYear] = useState('all')
+  const [sort, setSort] = useState<'tarih' | 'puan' | 'baslik'>('tarih')
   const reqId = useRef(0)
 
   const load = useCallback(async () => {
@@ -53,7 +61,7 @@ export default function Kitaplar() {
       return
     }
     setError('')
-    setBooks((b.data ?? []).map((x) => ({ ...x, total_pages: x.total_pages == null ? null : Number(x.total_pages), start_page: Number(x.start_page ?? 0) })) as Book[])
+    setBooks(((b.data ?? []) as unknown as Record<string, unknown>[]).map(toBook))
     setLogs(out)
   }, [])
 
@@ -77,6 +85,20 @@ export default function Kitaplar() {
     return [...m.entries()].map(([w, v]) => ({ w, v }))
   }, [deltas])
 
+  const done = useMemo(() => (books ?? []).filter((b) => b.status === 'bitti'), [books])
+  const years = useMemo(() => {
+    const m = new Map<string, number>()
+    done.forEach((b) => b.finished_on && m.set(b.finished_on.slice(0, 4), (m.get(b.finished_on.slice(0, 4)) ?? 0) + 1))
+    return [...m.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1))
+  }, [done])
+  const shelf = useMemo(() => {
+    const list = done.filter((b) => year === 'all' || b.finished_on?.startsWith(year))
+    const byDate = (a: Book, b: Book) => (b.finished_on ?? '').localeCompare(a.finished_on ?? '')
+    if (sort === 'puan') return list.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || byDate(a, b))
+    if (sort === 'baslik') return list.sort((a, b) => a.title.localeCompare(b.title, 'tr'))
+    return list.sort(byDate)
+  }, [done, year, sort])
+
   if (error && !books) {
     return (
       <section className="card">
@@ -87,13 +109,17 @@ export default function Kitaplar() {
   }
   if (!books) return <p className="muted center">Yükleniyor…</p>
 
-  const reading = books.filter((b) => b.status === 'okunuyor')
-  const done = books.filter((b) => b.status === 'bitti')
-  const dropped = books.filter((b) => b.status === 'birakildi')
+  const inTab = books.filter((b) => b.status === alt.status)
 
   function formDone() {
     setEditingId(null)
     setAdding(false)
+    load()
+  }
+
+  async function startReading(b: Book) {
+    const { error } = await supabase.from('books').update(statusPatch(b, 'okunuyor')).eq('id', b.id)
+    if (error) return setError('Güncellenemedi: ' + error.message)
     load()
   }
 
@@ -102,13 +128,19 @@ export default function Kitaplar() {
     const days = b.started_on && b.finished_on ? daysBetween(b.started_on, b.finished_on) : null
     return (
       <li key={b.id}>
-        <span>
-          <strong>{b.title}</strong>{b.author && ` · ${b.author}`}
-          <small className="muted" style={{ display: 'block' }}>
-            {[b.finished_on ? formatDate(b.finished_on) : '', days != null ? `${days.toLocaleString('tr-TR')} gün` : '', b.total_pages ? `${b.total_pages.toLocaleString('tr-TR')} sayfa` : ''].filter(Boolean).join(' · ')}
-          </small>
+        <Link to={`/calisma/kitap/${b.id}`} className="booklink">
+          <Cover url={b.cover_url} title={b.title} size="sm" />
+          <span>
+            <strong>{b.title}</strong>{b.author && ` · ${b.author}`}
+            <small className="muted" style={{ display: 'block' }}>
+              {[b.finished_on ? formatDate(b.finished_on) : '', days != null ? `${days.toLocaleString('tr-TR')} gün` : '', b.total_pages ? `${b.total_pages.toLocaleString('tr-TR')} sayfa` : ''].filter(Boolean).join(' · ')}
+            </small>
+          </span>
+        </Link>
+        <span className="actions">
+          {b.status === 'okunacak' && <button className="small" onClick={() => startReading(b)}>Okumaya başla</button>}
+          <button className="small" onClick={() => { setEditingId(b.id); setAdding(false) }}>Düzenle</button>
         </span>
-        <button className="small" onClick={() => { setEditingId(b.id); setAdding(false) }}>Düzenle</button>
       </li>
     )
   }
@@ -116,64 +148,107 @@ export default function Kitaplar() {
   return (
     <>
       {error && <p className="error">{error}</p>}
-      <div className="datebar">
-        <button onClick={() => setDate(addDays(date, -1))} aria-label="Önceki gün">‹</button>
-        <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
-        <button onClick={() => setDate(addDays(date, 1))} aria-label="Sonraki gün">›</button>
+      <div className="ranges wrap">
+        {SUBTABS.map((t) => (
+          <button key={t.key} className={t.key === alt.key ? 'active' : ''} onClick={() => setParams(t.key ? { sekme: 'kitaplar', alt: t.key } : { sekme: 'kitaplar' })}>
+            {t.label}
+          </button>
+        ))}
       </div>
-      <p className="muted center">{formatDate(date, true)}</p>
-
-      {reading.length === 0 && !adding && <section className="card"><p className="muted">Şu an okunan kitap yok.</p></section>}
-      {reading.map((b) =>
-        editingId === b.id ? (
-          <section className="card" key={b.id}><BookForm book={b} onDone={formDone} onCancel={() => setEditingId(null)} /></section>
-        ) : (
-          <BookCard key={`${b.id}-${date}`} book={b} logs={logsOf(b.id)} date={date} onSaved={load} onEdit={() => { setEditingId(b.id); setAdding(false) }} />
-        ),
-      )}
 
       <section className="card">
-        {adding ? <BookForm onDone={formDone} onCancel={() => setAdding(false)} /> : <button onClick={() => { setAdding(true); setEditingId(null) }}>+ Kitap ekle</button>}
+        {adding ? (
+          <BookForm defaultStatus={alt.status === 'birakildi' ? 'okunuyor' : (alt.status as BookStatus)} onDone={formDone} onCancel={() => setAdding(false)} />
+        ) : (
+          <button onClick={() => { setAdding(true); setEditingId(null) }}>+ Kitap ekle</button>
+        )}
       </section>
 
-      {done.length > 0 && (
-        <section className="card">
-          <details>
-            <summary>Bitenler ({done.length})</summary>
-            <ul className="list">{done.map(listItem)}</ul>
-          </details>
-        </section>
+      {alt.key === '' && (
+        <>
+          <div className="datebar">
+            <button onClick={() => setDate(addDays(date, -1))} aria-label="Önceki gün">‹</button>
+            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+            <button onClick={() => setDate(addDays(date, 1))} aria-label="Sonraki gün">›</button>
+          </div>
+          <p className="muted center">{formatDate(date, true)}</p>
+
+          {inTab.length === 0 && <section className="card"><p className="muted">Şu an okunan kitap yok.</p></section>}
+          {inTab.map((b) =>
+            editingId === b.id ? (
+              <section className="card" key={b.id}><BookForm book={b} onDone={formDone} onCancel={() => setEditingId(null)} /></section>
+            ) : (
+              <BookCard key={`${b.id}-${date}`} book={b} logs={logsOf(b.id)} date={date} onSaved={load} onEdit={() => { setEditingId(b.id); setAdding(false) }} />
+            ),
+          )}
+
+          {logs.length > 0 && (
+            <section className="card">
+              <h2 style={{ fontSize: '1rem' }}>Haftalık okunan sayfa (son 8 hafta)</h2>
+              <div className="chart">
+                <ResponsiveContainer width="100%" height={180}>
+                  <BarChart data={weekly} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
+                    <CartesianGrid vertical={false} stroke="var(--muted)" strokeOpacity={0.1} />
+                    <XAxis dataKey="w" tickFormatter={(w: string) => parseDate(w).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} stroke="var(--muted)" fontSize={12} />
+                    <YAxis allowDecimals={false} stroke="var(--muted)" fontSize={12} width={40} />
+                    <Tooltip
+                      cursor={{ fill: 'var(--muted)', fillOpacity: 0.1 }}
+                      content={({ active, payload }) => {
+                        const p = payload?.[0]?.payload as { w: string; v: number } | undefined
+                        if (!active || !p) return null
+                        return <Tip><div style={{ marginBottom: 2 }}>{formatDate(p.w)} haftası</div><div>{fmt(p.v, 0)} sayfa</div></Tip>
+                      }}
+                    />
+                    <Bar dataKey="v" fill="var(--chart-avg)" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+          )}
+        </>
       )}
-      {dropped.length > 0 && (
+
+      {(alt.key === 'okunacak' || alt.key === 'birakilan') && (
         <section className="card">
-          <details>
-            <summary>Bırakılanlar ({dropped.length})</summary>
-            <ul className="list">{dropped.map(listItem)}</ul>
-          </details>
+          <ul className="list">
+            {inTab.map(listItem)}
+            {inTab.length === 0 && <li className="muted">{alt.key === 'okunacak' ? 'Okunacak kitap yok.' : 'Bırakılan kitap yok.'}</li>}
+          </ul>
         </section>
       )}
 
-      {logs.length > 0 && (
+      {alt.key === 'arsiv' && (
         <section className="card">
-          <h2 style={{ fontSize: '1rem' }}>Haftalık okunan sayfa (son 8 hafta)</h2>
-          <div className="chart">
-            <ResponsiveContainer width="100%" height={180}>
-              <BarChart data={weekly} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
-                <CartesianGrid vertical={false} stroke="var(--muted)" strokeOpacity={0.1} />
-                <XAxis dataKey="w" tickFormatter={(w: string) => parseDate(w).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} stroke="var(--muted)" fontSize={12} />
-                <YAxis allowDecimals={false} stroke="var(--muted)" fontSize={12} width={40} />
-                <Tooltip
-                  cursor={{ fill: 'var(--muted)', fillOpacity: 0.1 }}
-                  content={({ active, payload }) => {
-                    const p = payload?.[0]?.payload as { w: string; v: number } | undefined
-                    if (!active || !p) return null
-                    return <Tip><div style={{ marginBottom: 2 }}>{formatDate(p.w)} haftası</div><div>{fmt(p.v, 0)} sayfa</div></Tip>
-                  }}
-                />
-                <Bar dataKey="v" fill="var(--chart-avg)" radius={[3, 3, 0, 0]} isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          {done.length === 0 ? (
+            <p className="muted">Henüz biten kitap yok.</p>
+          ) : (
+            <>
+              <div className="ranges wrap">
+                <button className={year === 'all' ? 'active' : ''} onClick={() => setYear('all')}>Tümü · {done.length} kitap</button>
+                {years.map(([y, n]) => (
+                  <button key={y} className={year === y ? 'active' : ''} onClick={() => setYear(y)}>{y} · {n} kitap</button>
+                ))}
+              </div>
+              <label style={{ marginBottom: '.75rem' }}>Sıralama
+                <select value={sort} onChange={(e) => setSort(e.target.value as 'tarih' | 'puan' | 'baslik')}>
+                  <option value="tarih">Bitiş tarihi</option>
+                  <option value="puan">Puan</option>
+                  <option value="baslik">Başlık</option>
+                </select>
+              </label>
+              <div className="shelf">
+                {shelf.map((b) => (
+                  <Link key={b.id} to={`/calisma/kitap/${b.id}`} className="shelfitem" title={b.title}>
+                    <Cover url={b.cover_url} title={b.title} />
+                    <span className="shelfmeta">
+                      <Stars value={b.rating} />
+                      {b.liked && <span className="heart" aria-label="Beğenildi">♥</span>}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
         </section>
       )}
     </>
@@ -200,6 +275,7 @@ function BookCard({ book, logs, date, onSaved, onEdit }: { book: Book; logs: Log
   const [mins, setMins] = useState(mine?.minutes != null ? String(mine.minutes) : '')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [finishing, setFinishing] = useState(false)
 
   async function save(e: FormEvent) {
     e.preventDefault()
@@ -217,19 +293,18 @@ function BookCard({ book, logs, date, onSaved, onEdit }: { book: Book; logs: Log
     onSaved()
   }
 
-  async function finish() {
-    const { error } = await supabase.from('books').update({ status: 'bitti', finished_on: today }).eq('id', book.id)
-    if (error) return setErr('Güncellenemedi: ' + error.message)
-    onSaved()
-  }
-
   return (
     <section className="card">
-      <div className="meal-head">
-        <h2>{book.title}</h2>
-        <button className="small" onClick={onEdit}>Düzenle</button>
+      <div className="bookhead">
+        <Cover url={book.cover_url} title={book.title} size="sm" />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="meal-head">
+            <h2 style={{ marginBottom: '.25rem' }}><Link to={`/calisma/kitap/${book.id}`} className="titlelink">{book.title}</Link></h2>
+            <button className="small" onClick={onEdit}>Düzenle</button>
+          </div>
+          {book.author && <p className="muted" style={{ margin: 0 }}>{book.author}</p>}
+        </div>
       </div>
-      {book.author && <p className="muted" style={{ margin: '-.4rem 0 .5rem' }}>{book.author}</p>}
       {pct != null ? (
         <>
           <div className="progress" role="progressbar" aria-label="İlerleme" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
@@ -245,11 +320,12 @@ function BookCard({ book, logs, date, onSaved, onEdit }: { book: Book; logs: Log
           <small>Son 14 gün: {fmt(pace, 1)} sayfa/gün{eta && ` · ${eta}`}</small>
         </p>
       )}
-      {atEnd && (
+      {atEnd && !finishing && (
         <p style={{ margin: '.5rem 0 0' }}>
-          Son sayfaya ulaştın. <button className="small" onClick={finish}>Bitti olarak işaretle</button>
+          Son sayfaya ulaştın. <button className="small" onClick={() => setFinishing(true)}>Bitti olarak işaretle</button>
         </p>
       )}
+      {finishing && <FinishPrompt book={book} onDone={onSaved} onCancel={() => setFinishing(false)} />}
       <form className="form" style={{ marginTop: '.75rem' }} onSubmit={save}>
         <div className="row2">
           <label>Bugün kaçıncı sayfadasın?
@@ -263,82 +339,5 @@ function BookCard({ book, logs, date, onSaved, onEdit }: { book: Book; logs: Log
         <button className="primary" disabled={busy || page.trim() === ''}>{busy ? 'Kaydediliyor…' : 'Kaydet'}</button>
       </form>
     </section>
-  )
-}
-
-function BookForm({ book, onDone, onCancel }: { book?: Book; onDone: () => void; onCancel: () => void }) {
-  const [title, setTitle] = useState(book?.title ?? '')
-  const [author, setAuthor] = useState(book?.author ?? '')
-  const [pages, setPages] = useState(toInput(book?.total_pages))
-  const [startPage, setStartPage] = useState(String(book?.start_page ?? 0))
-  const [started, setStarted] = useState(book ? book.started_on ?? '' : todayStr())
-  const [status, setStatus] = useState<BookStatus>(book?.status ?? 'okunuyor')
-  const [finished, setFinished] = useState(book?.finished_on ?? '')
-  const [err, setErr] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  function changeStatus(s: BookStatus) {
-    setStatus(s)
-    if (s === 'bitti' && !finished) setFinished(todayStr())
-  }
-
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    if (!title.trim()) return setErr('Başlık gerekli.')
-    const tp = pages.trim() === '' ? null : int(pages)
-    if (pages.trim() !== '' && (tp == null || tp <= 0)) return setErr('Toplam sayfa pozitif bir tam sayı olmalı.')
-    if (status === 'bitti' && finished && started && finished < started) return setErr('Bitiş tarihi başlangıç tarihinden önce olamaz.')
-    const sp = int(startPage)
-    if (sp == null || sp < 0) return setErr('Başladığın sayfa 0 ya da daha büyük bir tam sayı olmalı.')
-    if (tp != null && sp > tp) return setErr('Başladığın sayfa toplam sayfadan büyük olamaz.')
-    const row = {
-      start_page: sp,
-      title: title.trim(),
-      author: author.trim() || null,
-      total_pages: tp,
-      started_on: started || null,
-      status,
-      finished_on: status === 'bitti' ? finished || null : null,
-    }
-    setBusy(true)
-    const { error } = book ? await supabase.from('books').update(row).eq('id', book.id) : await supabase.from('books').insert(row)
-    setBusy(false)
-    if (error) return setErr('Kaydedilemedi: ' + error.message)
-    onDone()
-  }
-
-  async function remove() {
-    if (!book || !confirm(`"${book.title}" ve tüm okuma kayıtları silinsin mi?`)) return
-    const { error } = await supabase.from('books').delete().eq('id', book.id)
-    if (error) return setErr('Silinemedi: ' + error.message)
-    onDone()
-  }
-
-  return (
-    <form className="form" onSubmit={submit}>
-      <label>Başlık<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-      <label>Yazar<input value={author} onChange={(e) => setAuthor(e.target.value)} /></label>
-      <div className="row2">
-        <label>Toplam sayfa<input inputMode="numeric" value={pages} onChange={(e) => setPages(e.target.value)} /></label>
-        <label>Başlangıç tarihi<input type="date" value={started} onChange={(e) => setStarted(e.target.value)} /></label>
-      </div>
-      <label>Başladığın sayfa (varsayılan 0; yarıdan devam ediyorsan o sayfa)<input inputMode="numeric" value={startPage} onChange={(e) => setStartPage(e.target.value)} /></label>
-      {book && (
-        <div className="row2">
-          <label>Durum
-            <select value={status} onChange={(e) => changeStatus(e.target.value as BookStatus)}>
-              {(Object.keys(STATUS_LABEL) as BookStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-            </select>
-          </label>
-          {status === 'bitti' && <label>Bitiş tarihi<input type="date" value={finished} onChange={(e) => setFinished(e.target.value)} /></label>}
-        </div>
-      )}
-      {err && <p className="error">{err}</p>}
-      <div className="actions">
-        <button className="primary" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Kaydet'}</button>
-        <button type="button" onClick={onCancel}>Vazgeç</button>
-        {book && <button type="button" className="danger" onClick={remove}>Sil</button>}
-      </div>
-    </form>
   )
 }
