@@ -1,4 +1,5 @@
-import { parseDate, todayStr } from './date'
+import { addDays, daysBetween } from './date'
+import type { TrendPoint } from './trend'
 
 // Beslenme hesapları (saf fonksiyonlar, React yok).
 
@@ -14,13 +15,6 @@ export function entryValues(food: Macros, grams: number): Macros {
 
 // Miktar gösterimi: en fazla 1 ondalık, tr-TR.
 export const fmtAmount = (n: number) => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 })
-
-export const ACTIVITY = [
-  { level: 1, label: 'Hareketsiz', factor: 1.2, desc: 'Masa başı iş, az yürüyüş' },
-  { level: 2, label: 'Hafif', factor: 1.375, desc: 'Haftada 1-3 gün egzersiz' },
-  { level: 3, label: 'Orta', factor: 1.55, desc: 'Haftada 3-5 gün egzersiz' },
-  { level: 4, label: 'Çok', factor: 1.725, desc: 'Haftada 6-7 gün ya da ağır fiziksel iş' },
-] as const
 
 // Haftalık hız seçenekleri: vücut ağırlığının yüzdesi. Önerilen olan pace_pct null iken kullanılır.
 export const PACE_VER = [
@@ -56,41 +50,43 @@ export function weeklyRateFromGoal(
 }
 
 export type NutritionProfile = {
-  sex: 'erkek' | 'kadin' | null
-  height_cm: number | null
-  birth_date: string | null
-  activity_level: number | null
   goal_kg: number | null
   pace_pct: number | null
   kcal_target: number | null
   protein_target: number | null
 }
 
-// Doğum tarihinden yaş (yerel tarih).
-export function ageOf(birth: string, today = todayStr()): number {
-  const b = parseDate(birth)
-  const t = parseDate(today)
-  let age = t.getFullYear() - b.getFullYear()
-  if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) age--
-  return age
-}
+// Ölçülen harcama için pencere ve yeterlilik eşikleri.
+const WINDOW_DAYS = 28
+const NEED_LOGGED = 14
+const NEED_WEIGHINS = 8
+const NEED_SPAN = 14
+const KCAL_PER_KG = 7700
 
-// Mifflin-St Jeor
-export function bmr(sex: 'erkek' | 'kadin', kg: number, heightCm: number, age: number): number {
-  return 10 * kg + 6.25 * heightCm - 5 * age + (sex === 'erkek' ? 5 : -161)
-}
+export type Measurement =
+  | { ready: false; logged: number; weighIns: number; needLogged: number; needWeighIns: number }
+  | { ready: true; kcal: number; logged: number; windowDays: number }
 
-const MIN_KCAL = { erkek: 1500, kadin: 1200 }
-
-// Önerilen günlük kalori; eksik bilgi varsa null. clamped: alt sınıra takıldı.
-export function suggestedKcal(p: NutritionProfile | null, anaKilo: number | null): { kcal: number; clamped: boolean } | null {
-  if (!p || anaKilo == null || !p.sex || !p.height_cm || !p.birth_date || p.activity_level == null) return null
-  const act = ACTIVITY.find((a) => a.level === p.activity_level)
-  if (!act) return null
-  const raw = bmr(p.sex, anaKilo, p.height_cm, ageOf(p.birth_date)) * act.factor + (weeklyRateFromGoal(anaKilo, p.goal_kg, p.pace_pct).kgPerWeek * 7700) / 7
-  const rounded = Math.round(raw / 10) * 10
-  const min = MIN_KCAL[p.sex]
-  return rounded < min ? { kcal: min, clamped: true } : { kcal: rounded, clamped: false }
+// Ölçülen günlük harcama: ortalama alım + ana kilo değişiminin kalori karşılığı.
+// Pencere: bugünden geriye 28 gün, bugün hariç. Yemek kaydı olmayan (kcal 0) günler hesaba girmez.
+// Harcama tahmin edilmez; yalnızca yemek kayıtları ve kilo trendinden ölçülür.
+export function measuredExpenditure(days: { date: string; kcal: number }[], trend: TrendPoint[], today: string): Measurement {
+  const from = addDays(today, -WINDOW_DAYS)
+  const to = addDays(today, -1)
+  const eaten = days.filter((d) => d.date >= from && d.date <= to && d.kcal > 0)
+  const logged = eaten.length
+  const inWin = trend.filter((p) => p.date >= from && p.date <= to)
+  const seg = inWin.length ? inWin[inWin.length - 1].seg : -1
+  const pts = inWin.filter((p) => p.seg === seg)
+  const weighIns = pts.length
+  const spanDays = weighIns ? daysBetween(pts[0].date, pts[weighIns - 1].date) : 0
+  if (logged < NEED_LOGGED || weighIns < NEED_WEIGHINS || spanDays < NEED_SPAN) {
+    return { ready: false, logged, weighIns, needLogged: NEED_LOGGED, needWeighIns: NEED_WEIGHINS }
+  }
+  const avg = eaten.reduce((s, d) => s + d.kcal, 0) / logged
+  const lost = pts[0].trend - pts[weighIns - 1].trend // kg, kilo verirken eksi değil artı
+  const kcal = Math.round((avg + (lost * KCAL_PER_KG) / spanDays) / 10) * 10
+  return { ready: true, kcal, logged, windowDays: WINDOW_DAYS }
 }
 
 export const suggestedProtein = (anaKilo: number) => Math.round(1.6 * anaKilo)
@@ -98,27 +94,22 @@ export const suggestedProtein = (anaKilo: number) => Math.round(1.6 * anaKilo)
 export type Targets = {
   kcal: number | null
   protein: number | null
-  clamped: boolean // önerilen kalori alt sınıra takıldı (yalnızca öneri kullanılıyorsa anlamlı)
-  sugKcal: number | null
+  sugKcal: number | null // ölçüme dayalı öneri; ölçüm hazır değilse null
   sugProtein: number | null
-  missing: string[] // önerilen kalori için eksik bilgiler
+  measure: Measurement
 }
 
-export function targetsFor(p: NutritionProfile | null, anaKilo: number | null): Targets {
-  const sk = suggestedKcal(p, anaKilo)
+export function targetsFor(p: NutritionProfile | null, anaKilo: number | null, measure: Measurement): Targets {
   const sp = anaKilo != null ? suggestedProtein(anaKilo) : null
-  const missing: string[] = []
-  if (anaKilo == null) missing.push('kilo kaydı')
-  if (!p?.height_cm) missing.push('boy')
-  if (!p?.birth_date) missing.push('doğum tarihi')
-  if (!p?.sex) missing.push('cinsiyet')
-  if (p?.activity_level == null) missing.push('aktivite düzeyi')
+  const sk =
+    measure.ready && anaKilo != null
+      ? Math.round((measure.kcal + (weeklyRateFromGoal(anaKilo, p?.goal_kg ?? null, p?.pace_pct ?? null).kgPerWeek * KCAL_PER_KG) / 7) / 10) * 10
+      : null
   return {
-    kcal: p?.kcal_target ?? sk?.kcal ?? null,
+    kcal: p?.kcal_target ?? sk,
     protein: p?.protein_target ?? sp,
-    clamped: p?.kcal_target == null && Boolean(sk?.clamped),
-    sugKcal: sk?.kcal ?? null,
+    sugKcal: sk,
     sugProtein: sp,
-    missing,
+    measure,
   }
 }

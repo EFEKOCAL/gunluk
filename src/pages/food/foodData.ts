@@ -98,6 +98,25 @@ export async function loadFreq(): Promise<{ freq: Map<string, number>; last: Map
   return { freq, last, error: '' }
 }
 
+// [from, to] aralığındaki (dahil) günlük kalori toplamları; harcama ölçümü için. Sayfalanır (1000 satır sınırı).
+export async function loadIntakeDays(from: string, to: string): Promise<{ days: { date: string; kcal: number }[]; error: string }> {
+  const totals = new Map<string, number>()
+  const PAGE = 1000
+  for (let start = 0; ; start += PAGE) {
+    const { data, error } = await supabase
+      .from('meal_entries')
+      .select('date,kcal')
+      .gte('date', from)
+      .lte('date', to)
+      .order('id', { ascending: true })
+      .range(start, start + PAGE - 1)
+    if (error) return { days: [], error: 'Kalori kayıtları yüklenemedi: ' + error.message }
+    for (const r of data ?? []) totals.set(r.date as string, (totals.get(r.date as string) ?? 0) + Number(r.kcal))
+    if (!data || data.length < PAGE) break
+  }
+  return { days: [...totals].map(([date, kcal]) => ({ date, kcal })), error: '' }
+}
+
 // Porsiyon seçenekleri: temel birim (1) ve besinin porsiyonları.
 export function unitOptions(food: Food): { label: string; unitLabel: string; per: number }[] {
   return [

@@ -6,15 +6,16 @@ import { computeTrend, trendAt } from '../trend'
 import { fmt } from '../format'
 import WeightForm from '../WeightForm'
 import { loadProfile, type Profile } from '../profile'
-import { targetsFor } from '../nutrition'
+import { measuredExpenditure, targetsFor, type Measurement } from '../nutrition'
 import Progress from '../Progress'
-import { mealLabel } from './food/foodData'
+import { loadIntakeDays, mealLabel } from './food/foodData'
 import { ACTIVITY_COLUMNS, callStrava, fmtDuration, fmtKm, sportLabel, toActivity, type Activity } from '../strava'
 
 export default function Day() {
   const [date, setDate] = useState(todayStr())
   const [weight, setWeight] = useState<Weight | null>(null)
   const [ana, setAna] = useState<number | null>(null) // o tarihe kadarki ana kilo
+  const [measure, setMeasure] = useState<Measurement>(() => measuredExpenditure([], [], todayStr()))
   const [hasMeasure, setHasMeasure] = useState(false)
   const [lastMeasure, setLastMeasure] = useState<string | null>(null) // genel en son ölçüm tarihi
   const [measureLoaded, setMeasureLoaded] = useState(false)
@@ -35,25 +36,28 @@ export default function Day() {
     const id = ++reqId.current
     const d = dateRef.current
     // O tarihe kadarki tüm kilolar: gün kaydı ve ana kilo (trend) için.
-    const [w, m, lm, me, ac] = await Promise.all([
+    const [w, m, lm, me, ac, intake] = await Promise.all([
       supabase.from('weights').select('id,date,kg,note').lte('date', d).order('date', { ascending: true }),
       supabase.from('measurements').select('id').eq('date', d).maybeSingle(),
       supabase.from('measurements').select('date').order('date', { ascending: false }).limit(1).maybeSingle(),
       supabase.from('meal_entries').select('meal,kcal,protein').eq('date', d),
       // start_date_local yerel saattir: o günün [00:00, ertesi gün 00:00) aralığı
       supabase.from('activities').select(ACTIVITY_COLUMNS).gte('start_date_local', d).lt('start_date_local', addDays(d, 1)).order('start_date_local'),
+      loadIntakeDays(addDays(d, -28), addDays(d, -1)),
     ])
     if (reqId.current !== id) return // daha yeni bir istek başladı, eski yanıtı at
     const err = w.error ?? m.error ?? lm.error
     setError(err ? 'Yüklenemedi: ' + err.message : '')
-    setMealError(me.error ? 'Yemek yüklenemedi: ' + me.error.message : '')
+    setMealError(me.error ? 'Yemek yüklenemedi: ' + me.error.message : intake.error)
     setSportError(ac.error ? 'Spor yüklenemedi: ' + ac.error.message : '')
     setActivities((ac.data ?? []).map(toActivity))
     setWeightFailed(Boolean(w.error))
     const rows = (w.data ?? []).map((r) => ({ ...r, kg: Number(r.kg) }))
     const last = rows[rows.length - 1]
     setWeight(last && last.date === d ? last : null)
-    setAna(trendAt(computeTrend(rows), d))
+    const tr = computeTrend(rows)
+    setAna(trendAt(tr, d))
+    setMeasure(measuredExpenditure(intake.days, tr, d))
     setHasMeasure(Boolean(m.data))
     setLastMeasure(lm.data?.date ?? null)
     setMeasureLoaded(!m.error && !lm.error)
@@ -82,7 +86,7 @@ export default function Day() {
   }, [])
 
   const ready = loadedDate === date
-  const targets = targetsFor(profile, ana)
+  const targets = targetsFor(profile, ana, measure)
   const totalKcal = meals.reduce((s, r) => s + r.kcal, 0)
   const totalProtein = meals.reduce((s, r) => s + r.protein, 0)
   // Sonraki ölçüm tarihi kurala bağlı (date.ts). Kart: bugün ya da tam ölçüm günü ve henüz geldiyse.
@@ -147,7 +151,11 @@ export default function Day() {
             <p className="stat-line">
               {fmt(totalKcal, 0)}{targets.kcal != null && ` / ${fmt(targets.kcal, 0)}`} kcal
             </p>
-            <Progress thin value={totalKcal} target={targets.kcal} label="Kalori" />
+            {targets.kcal != null ? (
+              <Progress thin value={totalKcal} target={targets.kcal} label="Kalori" />
+            ) : (
+              !measure.ready && <p className="muted"><small>Keşif dönemi: {measure.logged}/{measure.needLogged} gün · {measure.weighIns}/{measure.needWeighIns} tartı</small></p>
+            )}
             <p className="stat-line">
               Protein {fmt(totalProtein, 0)}{targets.protein != null && ` / ${fmt(targets.protein, 0)}`} g
             </p>
