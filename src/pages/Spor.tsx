@@ -166,7 +166,7 @@ export default function Spor() {
   const totalTime = rows.reduce((s, a) => s + (a.moving_time_s ?? 0), 0)
   // Haftalık ortalama tam haftalar üzerinden (grafikteki haftalar).
   const weeklyAvg = weekly.reduce((s, x) => s + x.v, 0) / (weekly.length || 1)
-  const withDist = rows.filter((a) => (a.distance_m ?? 0) > 0 && (a.moving_time_s ?? 0) > 0)
+  const withDist = rows.filter((a) => (a.distance_m ?? 0) >= 100 && (a.moving_time_s ?? 0) > 0)
   const avgPace =
     kind === 'pace' && withDist.length
       ? withDist.reduce((s, a) => s + (a.moving_time_s ?? 0), 0) / 60 / (withDist.reduce((s, a) => s + (a.distance_m ?? 0), 0) / 1000)

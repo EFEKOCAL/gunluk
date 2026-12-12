@@ -38,6 +38,11 @@ export const activityDate = (a: Activity) => a.start_date_local.slice(0, 10)
 const NAMES: Record<string, string> = {
   Run: 'Koşu', TrailRun: 'Patika koşusu', VirtualRun: 'Sanal koşu', Ride: 'Bisiklet', VirtualRide: 'Sanal bisiklet',
   Swim: 'Yüzme', Walk: 'Yürüyüş', Hike: 'Doğa yürüyüşü', WeightTraining: 'Ağırlık', Workout: 'Antrenman', Yoga: 'Yoga',
+  EBikeRide: 'Elektrikli bisiklet', EMountainBikeRide: 'Elektrikli dağ bisikleti', MountainBikeRide: 'Dağ bisikleti',
+  GravelRide: 'Gravel bisiklet', AlpineSki: 'Kayak', NordicSki: 'Kuzey disiplini kayak', BackcountrySki: 'Dağ kayağı',
+  Snowboard: 'Snowboard', Rowing: 'Kürek', Elliptical: 'Eliptik', StairStepper: 'Merdiven', Crossfit: 'Crossfit',
+  RockClimbing: 'Tırmanış', IceSkate: 'Buz pateni', InlineSkate: 'Paten', Kayaking: 'Kano', Soccer: 'Futbol',
+  Tennis: 'Tenis', Badminton: 'Badminton', TableTennis: 'Masa tenisi', Pilates: 'Pilates', Golf: 'Golf',
 }
 export const sportLabel = (t: string) => NAMES[t] ?? t
 
@@ -64,8 +69,10 @@ export function fmtPace(minPerKm: number): string {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
-export const paceOf = (a: Activity) => (a.avg_speed && a.avg_speed > 0 ? 1000 / a.avg_speed / 60 : null)
-export const kmhOf = (a: Activity) => (a.avg_speed && a.avg_speed > 0 ? a.avg_speed * 3.6 : null)
+// 100 m altındaki (ör. elle girilmiş, mesafesiz) aktivitelerde tempo/hız anlamsız: gösterilmez.
+const hasDist = (a: Activity) => (a.distance_m ?? 0) >= 100
+export const paceOf = (a: Activity) => (hasDist(a) && a.avg_speed && a.avg_speed > 0 ? 1000 / a.avg_speed / 60 : null)
+export const kmhOf = (a: Activity) => (hasDist(a) && a.avg_speed && a.avg_speed > 0 ? a.avg_speed * 3.6 : null)
 
 export const stravaClientId = import.meta.env.VITE_STRAVA_CLIENT_ID as string | undefined
 

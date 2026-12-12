@@ -88,7 +88,7 @@ export async function stravaGet(path: string, token: string, params: Record<stri
   const res = await fetch(`https://www.strava.com/api/v3${path}${qs ? '?' + qs : ''}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
-  if (res.status === 429) throw new StravaError('Strava istek sınırı aşıldı; 15 dakika sonra tekrar dene.', 429)
+  if (res.status === 429) throw new StravaError('Strava istek sınırı aşıldı; 15 dakika sonra tekrar dene.', 429, 429)
   if (res.status === 401) throw new StravaError('Strava yetkisi geçersiz; bağlantıyı yeniden kur.', 401, 401)
   if (!res.ok) throw new StravaError(`Strava isteği başarısız (${res.status}): ${await res.text()}`, 502, res.status)
   return await res.json()
@@ -156,7 +156,14 @@ export async function syncActivities(db: SupabaseClient, row: TokenRow, full: bo
 
   let imported = 0
   for (let page = 1; page <= 50; page++) {
-    const list = await stravaGet('/athlete/activities', token, { ...params, page: String(page) })
+    let list: Json[]
+    try {
+      list = await stravaGet('/athlete/activities', token, { ...params, page: String(page) })
+    } catch (e) {
+      // Strava son sayfadan sonrasını bazen boş liste yerine 404 ile bitiriyor: listenin sonu say.
+      if (page > 1 && e instanceof StravaError && e.upstream === 404) break
+      throw e
+    }
     await upsertActivities(db, list.map((a: Json) => toActivityRow(row.user_id, a)))
     imported += list.length
     if (list.length === 0) break
@@ -177,7 +184,7 @@ export async function syncActivities(db: SupabaseClient, row: TokenRow, full: bo
       if (await saveActivityDetail(db, row, token, m.id)) details++
     } catch (e) {
       console.error('detay alınamadı', m.id, e)
-      if (e instanceof StravaError && e.status === 429) break
+      if (e instanceof StravaError && e.upstream === 429) break
     }
   }
 
