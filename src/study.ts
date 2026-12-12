@@ -42,7 +42,7 @@ export const SESSION_COLS = 'id,course_id,course_title,map,started_at,minutes,an
 export const BOOK_COLS = 'id,title,author,total_pages,start_page,status,started_on,finished_on,rating,liked,review,cover_url,isbn'
 export const LOG_COLS = 'id,book_id,date,page_to,minutes'
 
-export const KALICI_URL = 'https://efekocal.github.io/kalici/'
+export const KALICI_URL = import.meta.env.BASE_URL + 'kalici/index.html' // Kalıcı'nın Günlük içindeki kopyası (public/kalici)
 
 export const courseName = (s: Pick<Session, 'course_title' | 'course_id'>) => s.course_title || s.course_id || 'Adsız ders'
 

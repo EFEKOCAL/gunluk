@@ -1,0 +1,1339 @@
+{
+  "course": "isletim-sistemleri",
+  "chapter": 7,
+  "map": 1,
+  "title": "Klasik senkronizasyon problemleri: bounded-buffer, readers-writers, dining-philosophers",
+  "source": "ch07.pdf",
+  "slides": "7.1 – 7.16",
+  "nodes": [
+    {
+      "id": "klasik-problemler",
+      "title": "Classical problems (klasik senkronizasyon problemleri)",
+      "short": "Klasik 3",
+      "en": "Classical problems of synchronization",
+      "slides": "7.2 – 7.3",
+      "curiosity": "Yeni bir senkronizasyon yöntemi nasıl sınanır?",
+      "prereq": [],
+      "unlock": 1,
+      "analogy": null,
+      "visual": null,
+      "teach": "Yeni önerilen <b>synchronization</b> (senkronizasyon) yöntemlerini sınamak için üç klasik problem kullanılır: <b>bounded-buffer</b> (sınırlı tampon), <b>readers-writers</b> (okuyucular-yazarlar) ve <b>dining-philosophers</b> (yemek yiyen filozoflar) problemi.",
+      "items": [
+        {
+          "id": "kl-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Aşağıdakilerden hangisi slayttaki klasik senkronizasyon problemlerinden biri <b>değildir</b>?",
+          "opts": [
+            "Bounded-buffer problemi",
+            "Readers-writers problemi",
+            "Dining-philosophers problemi",
+            "Round-robin scheduling problemi"
+          ],
+          "ans": 3,
+          "why": "Round-robin bir CPU scheduling (işlemci zamanlama) algoritmasıdır, senkronizasyon problemi değildir. Slayt 7.3 üç klasik problemi sayar.",
+          "src": "slide"
+        },
+        {
+          "id": "kl-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Klasik problemler, yeni önerilen ___ yöntemlerini test etmek için kullanılır.",
+          "ans": [
+            "synchronization",
+            "senkronizasyon"
+          ],
+          "why": "Slayt 7.3.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "bb-yapi",
+      "title": "Bounded-buffer problem (sınırlı tampon): semaphore'lar",
+      "short": "Bounded-buffer",
+      "en": "Bounded-buffer problem: semaphores",
+      "slides": "7.4",
+      "curiosity": "Üç semaphore'dan her biri neyi korur ya da sayar?",
+      "prereq": [
+        "klasik-problemler"
+      ],
+      "unlock": 1,
+      "analogy": null,
+      "visual": null,
+      "teach": "<b>Bounded-buffer problem</b>'inde her biri bir <b>item</b> (öğe) tutabilen <b>n</b> buffer (tampon) yuvası vardır; <b>producer</b> (üretici) doldurur, <b>consumer</b> (tüketici) boşaltır. Üç <b>semaphore</b> (semafor) kullanılır:<br><b>mutex = 1:</b> tampona erişimde <b>mutual exclusion</b> (karşılıklı dışlama).<br><b>empty = n:</b> boş yuva sayısı; tampon doluyken producer'ı bloke eder.<br><b>full = 0:</b> dolu yuva sayısı; tampon boşken consumer'ı bloke eder.",
+      "items": [
+        {
+          "id": "bby-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Bounded-buffer problemini semaphore'larla çözmek için kaç semaphore gerekir?",
+          "opts": [
+            "3: biri karşılıklı dışlama, ikisi dolu ve boş yuvaları saymak için",
+            "1: tek bir mutex yeter",
+            "2: producer ve consumer için birer tane",
+            "n: her tampon yuvası için bir tane"
+          ],
+          "ans": 0,
+          "why": "Slayt 7.4: mutex, full ve empty olmak üzere üç semaphore kullanılır.",
+          "src": "slide"
+        },
+        {
+          "id": "bby-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "empty semaphore'u başlangıçta n değerindedir.",
+          "ans": true,
+          "why": "Başlangıçta tamponun n yuvasının hepsi boştur. Slayt 7.4.",
+          "src": "slide"
+        },
+        {
+          "id": "bby-r2",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Hangi satır semaphore başlangıç değerlerini doğru verir?",
+          "opts": [
+            "mutex = 0, empty = n, full = 0",
+            "mutex = 1, empty = n, full = 0",
+            "mutex = 1, empty = 0, full = n",
+            "mutex = n, empty = 1, full = 0"
+          ],
+          "ans": 1,
+          "miss": {
+            "0": "mutex = 0 başlangıçta kilitli demektir; kimse tampona hiç giremezdi.",
+            "2": "Empty ile full yer değiştirmiş. Başlangıçta tampon boştur, yani dolu yuva sayısı 0'dır.",
+            "3": "mutex bir kilittir, değeri 1 olmalıdır; boş yuva sayısı n'dir."
+          },
+          "why": "Tampon boş başlar: n boş yuva, 0 dolu yuva. mutex kilit olduğu için 1'dir.",
+          "src": "slide"
+        },
+        {
+          "id": "bby-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "full semaphore'u başlangıçta ___ değerindedir, çünkü tampon boştur.",
+          "ans": [
+            "0",
+            "sıfır"
+          ],
+          "why": "full dolu yuva sayısını tutar. Slayt 7.4.",
+          "src": "slide"
+        },
+        {
+          "id": "bby-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "Bounded-buffer problemindeki üç semaphore'un başlangıç değerlerini ve görevlerini yaz.",
+          "keypoints": [
+            "mutex = 1: tampona karşılıklı dışlamalı erişim",
+            "empty = n: boş yuva sayısı",
+            "full = 0: dolu yuva sayısı"
+          ],
+          "why": "Slayt 7.4.",
+          "src": "slide"
+        },
+        {
+          "id": "bby-a1",
+          "level": "apply",
+          "type": "mc",
+          "q": "n = 2, tampon boş. Producer iki item'ı eksiksiz ekledi, consumer hiç çalışmadı. Producer üçüncü item için <code>wait(empty)</code> çağırınca ne olur?",
+          "opts": [
+            "Producer wait(empty)'de bloke olur; değerler empty = 0, full = 2, mutex = 1",
+            "Producer wait(mutex)'te bloke olur",
+            "Producer üçüncü item'ı birinci yuvanın üzerine yazar",
+            "empty = -1 olur ve producer devam eder"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Producer mutex'e henüz dokunmadı; sıra wait(empty)'de takılır ve mutex'e gelmez.",
+            "2": "wait(empty) tamponun dolduğunu yakalar; producer üzerine yazamaz.",
+            "3": "Değer 0'a inince sonraki wait çağıran bloke olur, işe devam etmez."
+          },
+          "why": "İki wait(empty) sonrası empty = 0 olur. İki signal(full) ile full = 2. Üçüncü wait(empty) bloke eder; mutex 1 kalır.",
+          "src": "slide"
+        },
+        {
+          "id": "bby-w",
+          "level": "why",
+          "type": "mc",
+          "q": "Tampon erişimi zaten empty ve full ile sınırlanıyorsa neden ayrı bir mutex gerekir?",
+          "opts": [
+            "empty ve full yalnızca yuva sayısını sınırlar; iki thread aynı anda tamponu değiştirirse yine veri bozulur",
+            "Çünkü empty ve full semaphore'ları yalnızca 0 ve 1 değerleri alabilir",
+            "Çünkü mutex consumer'ın producer'dan önce çalışmasını sağlar",
+            "Çünkü bir semaphore tek başına wait ve signal destekleyemez"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Bunlar counting semaphore'dur, 0'dan n'e kadar değer alır.",
+            "2": "Sıralamayı mutex değil full semaphore'u sağlar.",
+            "3": "Her semaphore wait ve signal destekler."
+          },
+          "why": "Sayaçlar kaç yuva olduğunu söyler, kimin yuvaya yazdığını değil. Aynı yuvayı iki producer görürse biri diğerinin item'ını ezer; mutex bunu önler.",
+          "src": "book"
+        }
+      ]
+    },
+    {
+      "id": "bb-kod",
+      "title": "Producer ve consumer kodu: wait sırası",
+      "short": "Prod/Cons kodu",
+      "en": "Bounded-buffer: producer and consumer code",
+      "slides": "7.5 – 7.6",
+      "curiosity": "wait çağrılarının sırası değişirse ne bozulur?",
+      "prereq": [
+        "bb-yapi"
+      ],
+      "unlock": 1,
+      "analogy": null,
+      "visual": null,
+      "teach": "<b>Producer:</b> <code>wait(empty)</code>; <code>wait(mutex)</code>; tampona ekle; <code>signal(mutex)</code>; <code>signal(full)</code>.<br><b>Consumer:</b> <code>wait(full)</code>; <code>wait(mutex)</code>; tampondan al; <code>signal(mutex)</code>; <code>signal(empty)</code>.<br>Producer bir boş yuvayı alır (<code>empty</code> azalır), bir dolu yuva üretir (<code>full</code> artar); consumer tersini yapar. Kural: <b>önce sayan semaphore, sonra mutex</b>; bırakırken mutex önce gelir. Wait sırası ters olursa <b>deadlock</b> (kilitlenme) çıkabilir.",
+      "items": [
+        {
+          "id": "bbk-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Producer tampona bir item ekledikten sonra consumer'ı uyandırmak için hangi semaphore'u <code>signal</code> eder?",
+          "opts": [
+            "full",
+            "empty",
+            "mutex",
+            "Hiçbirini; consumer tamponu kendisi yoklar"
+          ],
+          "ans": 0,
+          "why": "Yeni dolu yuva full'u artırır; full'u bekleyen consumer böylece devam edebilir.",
+          "src": "slide"
+        },
+        {
+          "id": "bbk-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Producer, tampona item koymadan önce <code>wait(empty)</code> çağırır.",
+          "ans": true,
+          "why": "Önce boş yuva ayrılır, sonra mutex alınır. Slayt 7.5.",
+          "src": "slide"
+        },
+        {
+          "id": "bbk-r2",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Consumer döngüsünün doğru biçimi hangisidir?",
+          "opts": [
+            "wait(empty); wait(mutex); al; signal(mutex); signal(full)",
+            "wait(full); wait(mutex); al; signal(mutex); signal(empty)",
+            "wait(mutex); wait(full); al; signal(full); signal(mutex)",
+            "wait(full); wait(mutex); al; signal(mutex); signal(full)"
+          ],
+          "ans": 1,
+          "miss": {
+            "0": "Bu producer'ın biçimidir; consumer bu sırayla boş tamponda da işlem yapmaya kalkardı.",
+            "2": "Hem wait sırası ters hem de sonda full yerine empty signal edilmeli.",
+            "3": "Sonda signal(empty) olmalı; yoksa producer boşalan yuvayı hiç öğrenemez."
+          },
+          "why": "Consumer önce dolu yuva bekler (full), sonra tampona girer, çıkarken boş yuvayı duyurur (empty). Slayt 7.6.",
+          "src": "slide"
+        },
+        {
+          "id": "bbk-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Consumer item'ı aldıktan sonra producer'a boş yuva açıldığını bildirmek için ___ semaphore'unu signal eder.",
+          "ans": [
+            "empty"
+          ],
+          "why": "Slayt 7.6: son satır signal(empty).",
+          "src": "slide"
+        },
+        {
+          "id": "bbk-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "Producer ve consumer döngülerini semaphore çağrılarıyla sırasıyla yaz.",
+          "keypoints": [
+            "Producer: wait(empty), wait(mutex), ekle, signal(mutex), signal(full)",
+            "Consumer: wait(full), wait(mutex), al, signal(mutex), signal(empty)"
+          ],
+          "why": "Slayt 7.5 ve 7.6.",
+          "src": "slide"
+        },
+        {
+          "id": "bbk-a1",
+          "level": "apply",
+          "type": "mc",
+          "q": "Tampon boşken (mutex = 1, empty = n, full = 0) consumer çalışır ve <code>wait(full)</code> çağırır. Sonra producer gelir. Consumer ne durumdadır?",
+          "opts": [
+            "wait(full)'de bloke; mutex hâlâ 1, yani producer tampona girebilir",
+            "wait(mutex)'te bloke; producer giremez",
+            "Boş tampondan okur ve hata verir",
+            "Çalışır, çünkü mutex = 1"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Consumer sırayla önce wait(full) çağırır; mutex'e hiç ulaşmaz.",
+            "2": "wait(full) tam bunu önler; full = 0 iken consumer ilerleyemez.",
+            "3": "mutex tampona girişi açar ama full = 0 olduğu için consumer ondan önce bloke olur."
+          },
+          "why": "Consumer wait(full)'de uyur ve mutex'i tutmaz. Producer ekleyip signal(full) çağırınca consumer uyanır.",
+          "src": "slide"
+        },
+        {
+          "id": "bbk-w",
+          "level": "why",
+          "type": "mc",
+          "q": "Producer neden <code>wait(mutex)</code>'i <code>wait(empty)</code>'den <b>önce</b> çağırmamalıdır?",
+          "opts": [
+            "wait(mutex) tampon doluyken hata döndürür",
+            "empty, mutex'ten önce alınmazsa değeri negatif olur",
+            "Tampon doluyken mutex'i tutarak empty'de uyur; consumer mutex'i alamaz, item çıkaramaz ve ikisi de sonsuza kadar bekler",
+            "Sıranın önemi yoktur, yalnızca okunabilirlik içindir"
+          ],
+          "ans": 2,
+          "miss": {
+            "0": "wait hata döndürmez; bloke eder.",
+            "1": "Sıra değerin işaretini değil, kimin kimi beklediğini değiştirir.",
+            "3": "Sıra önemlidir; ters sıra deadlock'a yol açar."
+          },
+          "why": "Mutex'i tutan producer, boş yuva açabilecek tek kişiyi (consumer) kilit dışında bırakır: deadlock.",
+          "src": "book"
+        },
+        {
+          "id": "bbk-eh",
+          "level": "errorhunt",
+          "type": "mc",
+          "q": "Bir producer şöyle yazılmış: <code>wait(empty); wait(mutex); ekle; signal(mutex); signal(empty);</code> Hata nedir?",
+          "opts": [
+            "wait(empty), wait(mutex)'ten sonra gelmeli",
+            "signal(mutex), ekle satırından önce çağrılmalı",
+            "wait(empty) yerine wait(full) gerekir",
+            "Sonda signal(full) olmalı; yoksa consumer item geldiğini hiç öğrenemez"
+          ],
+          "ans": 3,
+          "miss": {
+            "0": "Doğru sıra önce sayan semaphore'dur; bu satır doğru.",
+            "1": "Mutex ekleme bitince bırakılır; önce bırakmak korumayı boşa çıkarır.",
+            "2": "Producer boş yuva arar; full consumer'ın semaphore'udur."
+          },
+          "why": "Producer boş yuvayı alıp aynı yuvayı geri vermiştir: empty eski değerine döner, full hiç artmaz ve consumer sonsuza kadar bekler.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "rw-problem",
+      "title": "Readers-writers problem (okuyucular-yazarlar)",
+      "short": "Okuyucu-yazar",
+      "en": "The readers-writers problem",
+      "slides": "7.7 – 7.8",
+      "curiosity": "Aynı veriyi kaç kişi aynı anda okuyabilir, kaç kişi yazabilir?",
+      "prereq": [
+        "klasik-problemler"
+      ],
+      "unlock": 2,
+      "analogy": null,
+      "visual": null,
+      "teach": "Bir <b>data set</b> (veri kümesi) eşzamanlı process'ler arasında paylaşılır. <b>Reader</b>'lar (okuyucu) yalnızca okur, güncelleme yapmaz; <b>writer</b>'lar (yazar) hem okur hem yazar. İstek: birden çok reader aynı anda okuyabilsin, ama aynı anda yalnızca bir writer veriye erişsin. Çeşitli varyasyonlarda hepsi bir tür <b>priority</b> (öncelik) içerir. Paylaşılan veri: <code>rw_mutex = 1</code>, <code>mutex = 1</code>, <code>read_count = 0</code>.",
+      "items": [
+        {
+          "id": "rwp-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Aşağıdaki durumlardan hangisine izin verilmesi hedeflenir?",
+          "opts": [
+            "İki reader aynı anda okuyor",
+            "İki writer aynı anda yazıyor",
+            "Bir writer yazarken bir reader okuyor",
+            "Hiçbir zaman birden fazla process aynı veriye erişemez"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Aynı anda yalnızca bir writer erişebilir.",
+            "2": "Writer varken başka kimse veriye erişemez.",
+            "3": "Reader'lar aynı anda okuyabilir; problemin amacı budur."
+          },
+          "why": "Amaç, reader'ların eşzamanlılığını korurken writer'a özel erişim vermektir.",
+          "src": "slide"
+        },
+        {
+          "id": "rwp-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Readers-writers probleminde birden çok reader aynı veriyi aynı anda okuyabilir.",
+          "ans": true,
+          "why": "Slayt 7.7.",
+          "src": "slide"
+        },
+        {
+          "id": "rwp-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Veriye aynı anda en fazla bir ___ erişebilir.",
+          "ans": [
+            "writer",
+            "yazar"
+          ],
+          "why": "Slayt 7.7.",
+          "src": "slide"
+        },
+        {
+          "id": "rwp-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "Readers-writers probleminin isteğini ve paylaşılan veriyi yaz.",
+          "keypoints": [
+            "Birden çok reader aynı anda okuyabilir",
+            "Aynı anda yalnızca bir writer erişebilir",
+            "rw_mutex = 1, mutex = 1, read_count = 0"
+          ],
+          "why": "Slayt 7.7 ve 7.8.",
+          "src": "slide"
+        },
+        {
+          "id": "rwp-w",
+          "level": "why",
+          "type": "mc",
+          "q": "İki reader'ın aynı anda okumasına izin vermek neden güvenlidir?",
+          "opts": [
+            "Reader'lar veriyi güncellemez, bu yüzden birbirini bozamaz",
+            "Her reader verinin kendi kopyasını okur",
+            "İşletim sistemi okumaları sıraya koyar",
+            "Reader'lar her zaman writer'dan önce çalışır"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Reader'lar aynı paylaşılan veriyi okur, kopya yoktur.",
+            "2": "Reader'lar sıraya konmaz, aynı anda çalışabilir.",
+            "3": "Böyle bir kural yoktur; writer'ı dışlama ayrı bir mekanizma ile yapılır."
+          },
+          "why": "Slayt 7.7: reader'lar güncelleme yapmaz. Yazma olmayınca okumalar birbirini etkilemez.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "rw-kod",
+      "title": "Readers-writers kodu: rw_mutex, mutex, read_count",
+      "short": "rw kodu",
+      "en": "Readers-writers: code",
+      "slides": "7.8 – 7.10",
+      "curiosity": "rw_mutex'i kim alır, kim bırakır?",
+      "prereq": [
+        "rw-problem"
+      ],
+      "unlock": 2,
+      "analogy": null,
+      "visual": null,
+      "teach": "<b>Writer:</b> <code>wait(rw_mutex)</code>; yaz; <code>signal(rw_mutex)</code>.<br><b>Reader:</b> <code>wait(mutex)</code>; <code>read_count++</code>; <code>read_count == 1</code> ise (ilk reader) <code>wait(rw_mutex)</code>; <code>signal(mutex)</code>; oku; <code>wait(mutex)</code>; <code>read_count--</code>; <code>read_count == 0</code> ise (son reader) <code>signal(rw_mutex)</code>; <code>signal(mutex)</code>.<br><b>rw_mutex:</b> veriyi writer'lara karşı korur; reader grubu onu birlikte tutar. <b>mutex:</b> yalnızca <code>read_count</code>'u korur. <b>read_count:</b> şu an okuyan reader sayısı.",
+      "items": [
+        {
+          "id": "rwk-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Birden çok reader okurken writer'ı dışarıda tutan semaphore'u kim alır?",
+          "opts": [
+            "Gruptaki ilk reader, hepsi adına",
+            "Her reader kendi başına birer kez",
+            "Yalnızca son reader",
+            "Hiçbir reader; yalnızca writer'lar alır"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Öyle olsaydı ikinci reader bloke olur, reader'lar aynı anda okuyamazdı.",
+            "2": "Son reader onu bırakır, almaz.",
+            "3": "Reader'lar da alır, aksi halde writer okuyanların ortasına girerdi."
+          },
+          "why": "İlk reader rw_mutex'i alır; sonrakiler almadan okur. Slayt 7.10.",
+          "src": "slide"
+        },
+        {
+          "id": "rwk-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Reader kodunda mutex, read_count değişkenini korumak için kullanılır.",
+          "ans": true,
+          "why": "Slayt 7.10: read_count güncellemesi wait(mutex) ve signal(mutex) arasındadır.",
+          "src": "slide"
+        },
+        {
+          "id": "rwk-r2",
+          "level": "recognize",
+          "type": "mc",
+          "q": "rw_mutex'i reader'lar arasından kim bırakır?",
+          "opts": [
+            "İlk reader okumayı bitirince",
+            "Her reader çıkarken",
+            "Okuma sırasında mutex'i tutan reader",
+            "read_count == 0 olan son reader"
+          ],
+          "ans": 3,
+          "miss": {
+            "0": "İlk reader bitirince başkaları okuyor olabilir.",
+            "1": "Bu durumda okuyan başka reader varken writer içeri girebilirdi.",
+            "2": "mutex okuma boyunca tutulmaz; yalnızca read_count için kısa süre alınır ve rw_mutex ile ilgisi yoktur."
+          },
+          "why": "Son reader çıkınca kimse okumuyordur, writer girebilir. Slayt 7.10.",
+          "src": "slide"
+        },
+        {
+          "id": "rwk-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Reader kodunda <code>if (___ == 1)</code> koşulu ilk reader'ı yakalar ve o reader <code>wait(rw_mutex)</code> çağırır.",
+          "ans": [
+            "read_count"
+          ],
+          "why": "Slayt 7.10.",
+          "src": "slide"
+        },
+        {
+          "id": "rwk-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "Reader'ın giriş ve çıkış kodunu yaz; rw_mutex'i kimin aldığını ve bıraktığını belirt.",
+          "keypoints": [
+            "wait(mutex); read_count++",
+            "read_count == 1 ise wait(rw_mutex), sonra signal(mutex)",
+            "Çıkışta wait(mutex); read_count--",
+            "read_count == 0 ise signal(rw_mutex), sonra signal(mutex)"
+          ],
+          "why": "Slayt 7.10.",
+          "src": "slide"
+        },
+        {
+          "id": "rwk-a1",
+          "level": "apply",
+          "type": "mc",
+          "q": "Başlangıç: rw_mutex = 1, mutex = 1, read_count = 0. R1 ve R2 giriş kodunu bitirip okuyor; W yazmak için <code>wait(rw_mutex)</code> çağırdı. Sonra R1 çıkış kodunu bitirdi. Durum nedir?",
+          "opts": [
+            "read_count = 1, rw_mutex = 1, W çalışmaya başlar",
+            "read_count = 0, rw_mutex = 1, W çalışmaya başlar",
+            "read_count = 1, rw_mutex = 0, W hâlâ bloke",
+            "read_count = 1, mutex = 0, W bloke"
+          ],
+          "ans": 2,
+          "miss": {
+            "0": "R1 son reader değil; rw_mutex'i R2 hâlâ tutuyor.",
+            "1": "R1 yalnızca kendini düşer; read_count 2'den 1'e iner.",
+            "3": "mutex çıkış kodunun sonunda signal ile 1'e döner."
+          },
+          "why": "R1 ilk giriş yapan reader'dı ama rw_mutex \"grup\" tarafından tutulur. Son reader (R2) çıkınca rw_mutex bırakılır ve W devam eder.",
+          "src": "slide"
+        },
+        {
+          "id": "rwk-w",
+          "level": "why",
+          "type": "mc",
+          "q": "Reader neden her çıkışta değil de yalnızca <code>read_count == 0</code> olduğunda <code>signal(rw_mutex)</code> çağırır?",
+          "opts": [
+            "Başka reader hâlâ okuyorken rw_mutex'i bırakmak, bir writer'ın okuyanların ortasında yazmasına izin verirdi",
+            "signal işlemi pahalı olduğu için sıkça yapılmaz",
+            "rw_mutex 1'den büyük değer alamaz",
+            "Writer'lar her zaman reader'lardan sonra gelir"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Neden performans değil, doğruluktur.",
+            "2": "Her signal değeri artırır; sorun değerin sınırı değil, writer'ın erken girmesidir.",
+            "3": "Writer herhangi bir anda gelebilir."
+          },
+          "why": "rw_mutex, reader grubunun veriyi tuttuğunu gösterir; yalnızca grup tamamen çıkınca bırakılır.",
+          "src": "slide"
+        },
+        {
+          "id": "rwk-eh",
+          "level": "errorhunt",
+          "type": "mc",
+          "q": "Bir öğrenci reader'da <code>read_count++</code> ve <code>if</code> kontrolünü <code>wait(mutex)</code> olmadan yazdı. Sorun nedir?",
+          "opts": [
+            "İki reader aynı anda read_count'u güncellerse sayı bozulur; rw_mutex yanlış anda alınabilir ya da hiç bırakılmaz",
+            "Writer'lar hiçbir zaman yazamaz",
+            "İlk reader rw_mutex'i alamaz",
+            "Sorun yok, read_count++ tek komuttur ve bölünmez"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Sorun sayacın bozulmasıdır; writer'ın engellenmesi bunun sonucu olabilir ama asıl hata race'tir.",
+            "2": "Alabilir; asıl hata iki reader'ın aynı anda sayacı güncellemesidir.",
+            "3": "Tek satır olması bölünmez olduğu anlamına gelmez; load, artır, store olarak bölünebilir."
+          },
+          "why": "mutex olmadan read_count++ ve read_count-- yarış durumuna (race condition) girer.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "rw-starvation",
+      "title": "Readers-writers varyasyonları ve starvation (açlık)",
+      "short": "Starvation",
+      "en": "Readers-writers variations and starvation",
+      "slides": "7.11",
+      "curiosity": "Reader'lar sürekli gelirse writer hiç yazamaz mı?",
+      "prereq": [
+        "rw-kod"
+      ],
+      "unlock": 3,
+      "analogy": null,
+      "visual": null,
+      "teach": "Önceki çözümde reader'lar üst üste gelirse <code>read_count</code> hiç 0 olmaz, <code>rw_mutex</code> bırakılmaz ve <b>writer</b> hiç yazamayabilir: <b>first readers-writers problem</b> (birinci problem). <b>Second readers-writers problem</b> (ikinci problem): writer yazmaya hazır olunca yeni gelen hiçbir reader okuyamaz. İkisi de <b>starvation</b> (açlık) yaratabilir, bu yüzden daha çok varyasyon vardır. Bazı sistemlerde <b>kernel</b> (çekirdek) <b>reader-writer lock</b>'ları sağlayarak sorunu çözer.",
+      "items": [
+        {
+          "id": "rws-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Reader'lar durmadan geliyorsa readers-writers çözümünde ne olabilir?",
+          "opts": [
+            "Writer hiç yazamayabilir",
+            "Reader'lar birbirini kilitler (deadlock)",
+            "read_count negatif olur",
+            "Writer rw_mutex'i zorla alır"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Reader'lar birbirini beklemez; aynı anda okur.",
+            "2": "read_count okuyan sayısını tutar; sıfırın altına inmez.",
+            "3": "Writer rw_mutex'i ancak reader'lar bırakınca alabilir."
+          },
+          "why": "read_count hiç 0 olmazsa son reader rw_mutex'i bırakmaz; writer sonsuza kadar bekler.",
+          "src": "slide"
+        },
+        {
+          "id": "rws-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Birinci readers-writers probleminde writer hiç yazamayabilir.",
+          "ans": true,
+          "why": "Slayt 7.11.",
+          "src": "slide"
+        },
+        {
+          "id": "rws-r2",
+          "level": "recognize",
+          "type": "mc",
+          "q": "İkinci readers-writers probleminin kuralı hangisidir?",
+          "opts": [
+            "Reader'lar aynı anda yalnızca ikişer ikişer okuyabilir",
+            "Writer yazmaya hazır olunca yeni gelen reader okuyamaz",
+            "Writer, okuyan reader'ları iptal edip hemen yazar",
+            "Writer'lar hiç beklemez, sırayı atlar"
+          ],
+          "ans": 1,
+          "miss": {
+            "0": "Böyle bir sayı sınırı yoktur.",
+            "2": "Okuyanlar iptal edilmez; yalnızca yeni gelenler bekletilir.",
+            "3": "Yeni reader'lar bekletilir ama mevcut reader'lar okumayı bitirir."
+          },
+          "why": "Slayt 7.11: \"no newly arrived reader is allowed to read\".",
+          "src": "slide"
+        },
+        {
+          "id": "rws-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Birinci ve ikinci varyasyon ikisi de ___ (açlık) yaratabilir.",
+          "ans": [
+            "starvation",
+            "açlık"
+          ],
+          "why": "Slayt 7.11.",
+          "src": "slide"
+        },
+        {
+          "id": "rws-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "İki readers-writers varyasyonunu ve her birinde kimin aç kalabileceğini anlat.",
+          "keypoints": [
+            "Birinci: reader'lar önceliklidir, writer hiç yazamayabilir",
+            "İkinci: writer hazırsa yeni reader okuyamaz, reader aç kalabilir",
+            "İkisi de starvation yaratabilir"
+          ],
+          "why": "Slayt 7.11.",
+          "src": "slide"
+        },
+        {
+          "id": "rws-a1",
+          "level": "apply",
+          "type": "mc",
+          "q": "Bir sistemde reader'lar üst üste okuyor, araya hiç boşluk girmiyor ve bekleyen bir writer var. Kod slayt 7.9 ve 7.10'daki çözüm. Ne olur?",
+          "opts": [
+            "Birinci varyasyondur; read_count hiç 0 olmadığı için writer starvation yaşar",
+            "İkinci varyasyondur; yeni reader'lar bekletilir",
+            "Deadlock olur, çünkü reader'lar rw_mutex'i birbirinden bekler",
+            "Sorun olmaz, writer sırayla girer"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Bu kodda writer'ı gören reader'ı bekleten bir kural yoktur.",
+            "2": "Reader'lar rw_mutex'i paylaşır, birbirini beklemez.",
+            "3": "Sıra yoktur; rw_mutex ancak son reader çıkınca bırakılır."
+          },
+          "why": "Slayt 7.10 çözümü birinci problemin çözümüdür.",
+          "src": "slide"
+        },
+        {
+          "id": "rws-w",
+          "level": "why",
+          "type": "mc",
+          "q": "Sistemler neden çoğu kez çekirdekte hazır reader-writer lock'ları sağlar?",
+          "opts": [
+            "Varyasyonların hepsinde starvation riski vardır; doğru ve hazır bir çözüm, her programcının bunu yeniden yazıp hata yapmasını önler",
+            "Çünkü semaphore ile readers-writers çözülemez",
+            "Çünkü reader-writer lock writer'ların hiç beklemesini sağlar",
+            "Çünkü çekirdekte read_count tutulamaz"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Slayt 7.10 çözümü semaphore ile yazılmıştır.",
+            "2": "Her çözüm bir önceliğe bağlıdır; kimsenin hiç beklememesi mümkün değildir.",
+            "3": "Kernel da sayaç tutabilir; mesele hazır çözüm sunmaktır."
+          },
+          "why": "Slayt 7.11: bazı sistemlerde sorun, kernel'ın reader-writer lock'ları sunmasıyla çözülür.",
+          "src": "book"
+        },
+        {
+          "id": "rws-eh",
+          "level": "errorhunt",
+          "type": "mc",
+          "q": "Hangi ifade <b>yanlıştır</b>?",
+          "opts": [
+            "Birinci varyasyonda writer starvation yaşayabilir",
+            "İki varyasyon da starvation yaratabilir",
+            "Bazı sistemlerde kernel reader-writer lock sağlar",
+            "İkinci varyasyon starvation'ı tamamen ortadan kaldırır"
+          ],
+          "ans": 3,
+          "miss": {
+            "0": "Bu ifade doğru.",
+            "1": "Bu ifade doğru; slayt 7.11'de yazar.",
+            "2": "Bu ifade doğru."
+          },
+          "why": "İkinci varyasyon writer starvation'ını çözer ama reader'lar aç kalabilir.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "dp-problem",
+      "title": "Dining-philosophers problem (yemek yiyen filozoflar)",
+      "short": "Filozoflar",
+      "en": "The dining-philosophers problem",
+      "slides": "7.12",
+      "curiosity": "Beş filozof, beş çubuk: herkes aynı anda yiyebilir mi?",
+      "prereq": [
+        "klasik-problemler"
+      ],
+      "unlock": 3,
+      "analogy": null,
+      "visual": null,
+      "teach": "<b>N philosopher</b> (filozof) ortasında pirinç kasesi olan yuvarlak bir masada oturur. Hayatları <b>thinking</b> (düşünme) ve <b>eating</b> (yeme) arasında geçer; komşularıyla etkileşmezler. Yemek için <b>chopstick</b>'leri (yemek çubuğu) <b>teker teker</b> almaya çalışırlar. Yemek için <b>ikisi de</b> gerekir, bitince ikisi de bırakılır. Beş filozofta paylaşılan veri: pirinç kasesi ve <code>semaphore chopstick[5]</code>, hepsi 1.",
+      "items": [
+        {
+          "id": "dpp-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Bir filozofun yemek yiyebilmesi için kaç çubuk gerekir?",
+          "opts": [
+            "İkisi de (sol ve sağ)",
+            "Yalnızca biri",
+            "Üç çubuk",
+            "Kasede pirinç varsa hiçbiri"
+          ],
+          "ans": 0,
+          "why": "Slayt 7.12: ikisi de gerekir, yemek bitince ikisi de bırakılır.",
+          "src": "slide"
+        },
+        {
+          "id": "dpp-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Chopstick semaphore'larının her biri başlangıçta 1 değerindedir.",
+          "ans": true,
+          "why": "Slayt 7.12.",
+          "src": "slide"
+        },
+        {
+          "id": "dpp-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Beş filozof için paylaşılan veri: <code>semaphore chopstick[___]</code>, hepsi 1 ile başlar.",
+          "ans": [
+            "5",
+            "beş"
+          ],
+          "why": "Slayt 7.12.",
+          "src": "slide"
+        },
+        {
+          "id": "dpp-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "Dining-philosophers probleminin kurallarını ve paylaşılan veriyi yaz.",
+          "keypoints": [
+            "Filozoflar düşünme ve yeme arasında gidip gelir",
+            "Komşularla etkileşmezler",
+            "Çubuklar teker teker alınır, yemek için ikisi de gerekir",
+            "semaphore chopstick[5], hepsi 1"
+          ],
+          "why": "Slayt 7.12.",
+          "src": "slide"
+        },
+        {
+          "id": "dpp-w",
+          "level": "why",
+          "type": "mc",
+          "q": "Her çubuk neden başlangıç değeri 1 olan bir semaphore ile temsil edilir?",
+          "opts": [
+            "Bir çubuğu aynı anda yalnızca bir filozof tutabilir; 1 değeri \"müsait\", 0 değeri \"alınmış\" demektir",
+            "Çubuklar 1 sayıldığı için",
+            "Beş filozof olduğu için değer 5 olmalı",
+            "wait(1) diğer değerlerden daha hızlıdır"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Başlangıç değerinin nedeni sayı değil, tek kullanıcıya izin vermektir.",
+            "2": "Değer çubuğun kaç kişi tarafından tutulabildiğini söyler; bu 1'dir.",
+            "3": "Hız değil, karşılıklı dışlama gerekçedir."
+          },
+          "why": "Çubuk tek kullanıcılı bir kaynaktır: wait onu alır, signal bırakır.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "dp-deadlock",
+      "title": "Semaphore çözümü ve deadlock (kilitlenme)",
+      "short": "Deadlock",
+      "en": "Semaphore solution and deadlock",
+      "slides": "7.13",
+      "curiosity": "Slayt soruyor: bu algoritmanın sorunu ne?",
+      "prereq": [
+        "dp-problem"
+      ],
+      "unlock": 3,
+      "analogy": null,
+      "visual": null,
+      "teach": "Filozof <i>i</i>: <code>wait(chopstick[i])</code>; <code>wait(chopstick[(i+1) % 5])</code>; ye; <code>signal(chopstick[i])</code>; <code>signal(chopstick[(i+1) % 5])</code>; düşün. Komşular aynı anda çubuk istemezse çalışır. Ama beş filozof aynı anda önce kendi <code>chopstick[i]</code>'sini alırsa her çubuk 0 olur, herkes ikincisini bekler, kimse bırakmaz: <b>deadlock</b> (kilitlenme). Kimse yiyemez.",
+      "items": [
+        {
+          "id": "dpd-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Beş filozof da aynı anda ilk çubuğunu aldı. Ne olur?",
+          "opts": [
+            "Herkes ikinci çubuğu bekler, kimse bırakmaz: deadlock",
+            "Hepsi yemek yer",
+            "Bir filozof bloke olur, diğerleri yer",
+            "Çubuklar kendiliğinden bırakılır"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Yemek için iki çubuk gerekir, herkesin yalnızca biri vardır.",
+            "2": "Çubuklar halka biçiminde olduğu için hepsi bloke olur.",
+            "3": "Semaphore'u yalnızca tutan taraf signal ile bırakır."
+          },
+          "why": "Her çubuk 0 olur; her filozof bir komşusunun tuttuğu çubuğu bekler.",
+          "src": "slide"
+        },
+        {
+          "id": "dpd-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Slayttaki semaphore çözümü deadlock'a yol açabilir.",
+          "ans": true,
+          "why": "Slayt 7.13 sorusunun cevabı budur.",
+          "src": "slide"
+        },
+        {
+          "id": "dpd-r2",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Slayt 7.13'teki kodda filozof i hangi iki çubuğu alır?",
+          "opts": [
+            "chopstick[i] ve chopstick[(i + 2) % 5]",
+            "Yalnızca chopstick[i]",
+            "chopstick[i] ve chopstick[(i + 1) % 5]",
+            "chopstick[(i + 1) % 5] ve chopstick[(i + 2) % 5]"
+          ],
+          "ans": 2,
+          "miss": {
+            "0": "Komşu çubuk (i+1) % 5'tir, (i+2) % 5 değil.",
+            "1": "Yemek için iki çubuk gerekir.",
+            "3": "Kendi çubuğu chopstick[i]'yi atlar."
+          },
+          "why": "Önce chopstick[i], sonra chopstick[(i+1) % 5].",
+          "src": "slide"
+        },
+        {
+          "id": "dpd-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Beş filozofun hepsi ilk <code>wait</code>'i yaptığında her chopstick'in değeri ___ olur.",
+          "ans": [
+            "0",
+            "sıfır"
+          ],
+          "why": "Hepsi alınmıştır.",
+          "src": "slide"
+        },
+        {
+          "id": "dpd-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "Semaphore çözümünde deadlock'un nasıl oluştuğunu adım adım anlat.",
+          "keypoints": [
+            "Her filozof önce kendi chopstick[i]'sini alır",
+            "Her chopstick 0 olur",
+            "Herkes chopstick[(i+1) % 5]'i bekler",
+            "Kimse bırakmaz, kimse yiyemez"
+          ],
+          "why": "Slayt 7.13.",
+          "src": "slide"
+        },
+        {
+          "id": "dpd-a1",
+          "level": "apply",
+          "type": "mc",
+          "q": "Yalnızca P0 ve P1 ilgileniyor, diğerleri düşünüyor. Sıra: P1 <code>wait(chopstick[1])</code>; P0 <code>wait(chopstick[0])</code>; P0 <code>wait(chopstick[1])</code>; P1 <code>wait(chopstick[2])</code>. Ne olur?",
+          "opts": [
+            "P0 bloke olur; P1 ikinci çubuğu alıp yer, sonra chopstick[1]'i bırakınca P0 devam eder",
+            "P0 ve P1 birbirini bekler, deadlock olur",
+            "P1 bloke olur, çünkü P0 chopstick[2]'yi tutuyor",
+            "P0, chopstick[1]'i zorla alır"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "P1 chopstick[2]'yi alabilir; döngü yalnızca tüm filozoflar çubuk tutarsa kapanır.",
+            "2": "P0 chopstick[2]'ye hiç dokunmadı.",
+            "3": "wait bloke eder, zorla almaz."
+          },
+          "why": "Deadlock için halkadaki herkes bir çubuk tutmalıdır. Burada zincir kırıktır.",
+          "src": "slide"
+        },
+        {
+          "id": "dpd-w",
+          "level": "why",
+          "type": "mc",
+          "q": "Bu çözümde deadlock neden oluşur?",
+          "opts": [
+            "Her filozof bir çubuğu tutarken diğerini bekler ve bekleme halka biçiminde kapanır; kimse bırakmaz",
+            "Çubuk sayısı filozof sayısından az olduğu için",
+            "Semaphore değerleri negatif olduğu için",
+            "Filozoflar birbirleriyle konuştuğu için"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Beş filozof ve beş çubuk vardır.",
+            "2": "Değerler 0 ile 1 arasındadır.",
+            "3": "Filozoflar komşularıyla etkileşmez."
+          },
+          "why": "Çubuklar halka halindedir ve herkes aynı yönde ilk çubuğu aldığı için bekleme zinciri kapanır.",
+          "src": "slide"
+        },
+        {
+          "id": "dpd-eh",
+          "level": "errorhunt",
+          "type": "mc",
+          "q": "Bir öğrenci diyor ki: \"Çubuk sayısı filozof sayısına eşit olduğu için herkes aynı anda yiyebilir ve deadlock imkânsızdır.\" Hata nedir?",
+          "opts": [
+            "Yemek için iki çubuk gerekir; herkes birer çubuk alırsa kimse ikinciyi bulamaz",
+            "Çubuk sayısı filozof sayısından fazla olmalı",
+            "Filozoflar çubukları aynı anda alabilir",
+            "Semaphore deadlock yapamaz"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Fazla çubuk sorunu çözebilir ama yanlış olan öğrencinin iddiasıdır.",
+            "2": "Slayt: çubuklar teker teker alınır.",
+            "3": "Yanlış alınan semaphore sırası deadlock yaratır."
+          },
+          "why": "Beş çubuk beş filozofa yetmez; aynı anda en fazla iki filozof yiyebilir.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "dp-cozumler",
+      "title": "Deadlock'u önleme yolları (kitaptan)",
+      "short": "Çözümler",
+      "en": "Deadlock-free ideas for dining philosophers",
+      "slides": "7.13, 7.16",
+      "curiosity": "Slayt yalnızca monitor çözümünü verir; başka ne yapılabilir?",
+      "prereq": [
+        "dp-deadlock"
+      ],
+      "unlock": 4,
+      "analogy": null,
+      "visual": null,
+      "teach": "Slayt yalnızca <b>monitor</b> çözümünü verir. Kitapta ayrıca şunlar önerilir: masada aynı anda <b>en fazla dört</b> filozofa izin vermek; çubukları ancak <b>ikisi de müsaitse</b> almak (bu kontrol <b>critical section</b> içinde); <b>asymmetric</b> (asimetrik) çözüm: tek numaralı filozof önce sol, çift numaralı önce sağ çubuğu alır. Bunlar deadlock'u önler; <b>starvation</b>'ı ayrıca önlemez.",
+      "items": [
+        {
+          "id": "dpz-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Hangisi dining-philosophers'ta deadlock'u kırmak için bir çözüm fikridir?",
+          "opts": [
+            "Masada aynı anda en fazla dört filozofa izin vermek",
+            "Filozofların çubukları bırakmadan beklemesi",
+            "Çubuk sayısını azaltmak",
+            "Hepsinin önce sağ çubuğu almasını sağlamak"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Bu deadlock'a yol açan davranışın kendisidir.",
+            "2": "Daha az çubuk deadlock'u kötüleştirir.",
+            "3": "Hepsinin aynı yöne dönmesi aynı halkayı yeniden kurar."
+          },
+          "why": "En az bir filozof iki çubuğu da alıp yemeğini bitirir ve çubukları bırakır.",
+          "src": "book"
+        },
+        {
+          "id": "dpz-r1",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Asimetrik çözüm nasıl çalışır?",
+          "opts": [
+            "Her filozof önce sağ çubuğu alır",
+            "Tek numaralı filozof önce sol, çift numaralı önce sağ çubuğu alır",
+            "Yalnızca bir filozof aynı anda yer",
+            "Çubuklar bir monitor ile paylaştırılır"
+          ],
+          "ans": 1,
+          "miss": {
+            "0": "Hepsi aynı yöne dönerse halka yine kapanır.",
+            "2": "Bu aşırı kısıttır, asimetrik çözüm bunu istemez.",
+            "3": "Bu monitor çözümüdür."
+          },
+          "why": "Farklı yön tercihi halka bekleme zincirini kırar.",
+          "src": "book"
+        },
+        {
+          "id": "dpz-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Masada aynı anda en fazla ___ filozofa izin verilirse deadlock olmaz.",
+          "ans": [
+            "4",
+            "dört"
+          ],
+          "why": "Beş çubuk dört filozofa yeter.",
+          "src": "book"
+        },
+        {
+          "id": "dpz-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "Slaytta olmayan, kitapta önerilen en az iki deadlock çözüm fikrini yaz.",
+          "keypoints": [
+            "En fazla dört filozofun masaya oturması",
+            "Çubukları ancak ikisi de müsaitse almak",
+            "Asimetrik sıra: tek numaralı önce sol, çift numaralı önce sağ"
+          ],
+          "why": "Kitap çözümleri.",
+          "src": "book"
+        },
+        {
+          "id": "dpz-w",
+          "level": "why",
+          "type": "mc",
+          "q": "En fazla dört filozofa izin vermek deadlock'u neden önler?",
+          "opts": [
+            "Dört filozofun çubuk alması çubuk sayısını artırır",
+            "Dördüncü filozof her zaman daha hızlıdır",
+            "Çünkü beşinci filozof artık hiç yemez",
+            "Beş çubuk dört filozofa yeter; en az biri iki çubuğu da alıp yemeğini bitirir ve çubukları bırakır"
+          ],
+          "ans": 3,
+          "miss": {
+            "0": "Çubuk sayısı sabit kalır.",
+            "1": "Hız değil, çubuk sayısı belirleyicidir.",
+            "2": "Beşinci filozof sırasını bekler, yer."
+          },
+          "why": "Halka kapanamaz; bekleme zinciri kırılır.",
+          "src": "book"
+        }
+      ]
+    },
+    {
+      "id": "dp-monitor-yapi",
+      "title": "Monitor çözümü: state ve condition",
+      "short": "Monitor yapısı",
+      "en": "Monitor solution: structure",
+      "slides": "7.14",
+      "curiosity": "Çubukları semaphore yapmadan filozofu nasıl yönetiriz?",
+      "prereq": [
+        "dp-deadlock"
+      ],
+      "unlock": 4,
+      "analogy": null,
+      "visual": null,
+      "teach": "<b>Monitor</b> her filozofun <b>state</b>'ini (durum) tutar: <code>THINKING</code>, <code>HUNGRY</code>, <code>EATING</code> (<code>state[5]</code>). Her filozofa bir <b>condition variable</b> (koşul değişkeni) düşer: <code>self[5]</code>. Çubuk yerine komşuların durumuna bakılır.<br><code>pickup(i)</code>: <code>state[i] = HUNGRY</code>; <code>test(i)</code>; <code>state[i] != EATING</code> ise <code>self[i].wait()</code>.<br><code>putdown(i)</code>: <code>state[i] = THINKING</code>; sol komşuyu <code>test((i+4)%5)</code> ve sağ komşuyu <code>test((i+1)%5)</code> dener. Başlangıçta herkes <code>THINKING</code>.",
+      "items": [
+        {
+          "id": "dpmy-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Monitor çözümünde semaphore dizisi yerine ne tutulur?",
+          "opts": [
+            "Her filozofun durumu (düşünüyor, aç, yiyor)",
+            "Her çubuğun kullanım sayısı",
+            "Her filozofun kaç kez yediği",
+            "Masadaki toplam çubuk sayısı"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Çubuk sayacı tutulmaz; durumlar tutulur.",
+            "2": "Böyle bir sayaç yoktur.",
+            "3": "Çubuk sayısı sabittir ve tutulmaz."
+          },
+          "why": "state[5] dizisi ve self[5] condition variable'ları. Slayt 7.14.",
+          "src": "slide"
+        },
+        {
+          "id": "dpmy-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "<code>putdown(i)</code> çağrısı sol ve sağ komşuyu <code>test</code> eder.",
+          "ans": true,
+          "why": "Slayt 7.14: test((i+4)%5) ve test((i+1)%5).",
+          "src": "slide"
+        },
+        {
+          "id": "dpmy-r2",
+          "level": "recognize",
+          "type": "mc",
+          "q": "<code>pickup(i)</code> içinde filozof ne zaman <code>self[i].wait()</code> çağırır?",
+          "opts": [
+            "<code>test(i)</code> sonrası hâlâ <code>state[i] != EATING</code> ise",
+            "Her zaman",
+            "state[i] == THINKING ise",
+            "Komşu HUNGRY ise"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Yemeye hak kazanmışsa beklemez.",
+            "2": "pickup state'i HUNGRY yapar; THINKING kalmaz.",
+            "3": "Koşul komşunun EATING olup olmamasıdır."
+          },
+          "why": "pickup: HUNGRY yaz, test et, yemeğe geçemediyse bekle.",
+          "src": "slide"
+        },
+        {
+          "id": "dpmy-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Filozofun üç durumu: THINKING, HUNGRY ve ___.",
+          "ans": [
+            "EATING",
+            "yeme",
+            "yemek yiyor"
+          ],
+          "why": "Slayt 7.14.",
+          "src": "slide"
+        },
+        {
+          "id": "dpmy-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "<code>pickup(i)</code> ve <code>putdown(i)</code> işlemlerinin ne yaptığını yaz.",
+          "keypoints": [
+            "pickup: state[i] = HUNGRY, test(i), EATING değilse self[i].wait()",
+            "putdown: state[i] = THINKING, sol ve sağ komşuyu test et"
+          ],
+          "why": "Slayt 7.14.",
+          "src": "slide"
+        },
+        {
+          "id": "dpmy-a1",
+          "level": "apply",
+          "type": "mc",
+          "q": "Başlangıçta herkes THINKING. Filozof 2 <code>pickup(2)</code> çağırır. Sonuç nedir?",
+          "opts": [
+            "state[2] EATING olur; filozof beklemeden yemeye başlar",
+            "state[2] HUNGRY kalır ve filozof bekler",
+            "Komşular 1 ve 3 de EATING olur",
+            "Çubuk almak için wait(chopstick) çağrılır"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Komşular yemediği için test(2) filozofu EATING yapar.",
+            "2": "test yalnızca çağrılan filozofu ilgilendirir.",
+            "3": "Monitor çözümünde çubuk semaphore'u yoktur."
+          },
+          "why": "test(2): state[1] ve state[3] EATING değil, state[2] HUNGRY, bu yüzden EATING olur.",
+          "src": "slide"
+        },
+        {
+          "id": "dpmy-w",
+          "level": "why",
+          "type": "mc",
+          "q": "pickup neden önce HUNGRY yazıp sonra <code>test(i)</code> çağırır?",
+          "opts": [
+            "test, HUNGRY filozofu yedirir; filozof bekleyecekse komşu bırakınca onu test edip uyandırabilsin diye aç olarak işaretlenir",
+            "HUNGRY yazmak gerekli değildir, süs içindir",
+            "Çubukları HUNGRY durumu tutar",
+            "Komşular HUNGRY ise EATING olamaz"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "test koşulu state[i] == HUNGRY'yi kontrol eder.",
+            "2": "Çubuk yoktur; durumlar vardır.",
+            "3": "Komşu için asıl koşul EATING olmamalarıdır."
+          },
+          "why": "putdown komşuyu test ettiğinde, state[i] == HUNGRY sağlanıyorsa komşu uyandırılır.",
+          "src": "slide"
+        }
+      ]
+    },
+    {
+      "id": "dp-monitor-test",
+      "title": "test() ve monitor çözümünün özellikleri",
+      "short": "test()",
+      "en": "Monitor solution: test() and properties",
+      "slides": "7.15 – 7.16",
+      "curiosity": "Monitor çözümünde deadlock yok, ama açlık var mı?",
+      "prereq": [
+        "dp-monitor-yapi"
+      ],
+      "unlock": 4,
+      "analogy": null,
+      "visual": null,
+      "teach": "<code>test(i)</code> yalnızca <b>üç koşul birden</b> doğruysa filozofu yedirir: sol komşu <code>EATING</code> değil, <code>state[i] == HUNGRY</code>, sağ komşu <code>EATING</code> değil. Doğruysa <code>state[i] = EATING</code> ve <code>self[i].signal()</code>. Kullanım: <code>pickup(i)</code>; <b>ye</b>; <code>putdown(i)</code>. Komşular aynı anda yiyemez. Sonuç: <b>deadlock yok</b>, ama <b>starvation</b> mümkün.",
+      "items": [
+        {
+          "id": "dpmt-p",
+          "level": "pretest",
+          "type": "mc",
+          "q": "Monitor çözümünde bir filozof yemeye başlamak için ne gerekir?",
+          "opts": [
+            "İki komşusu da yemek yemiyor olmalı",
+            "İki çubuğu da kendisi alması",
+            "Komşularının ikisinin de aç olması",
+            "Masada başka kimsenin yememesi"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Monitor çözümünde çubuk yoktur.",
+            "2": "Komşunun durumu EATING olmamalıdır; aç olması şart değildir.",
+            "3": "Komşu olmayan filozoflar yiyebilir."
+          },
+          "why": "test koşulu: sol ve sağ komşu EATING değil. Slayt 7.15.",
+          "src": "slide"
+        },
+        {
+          "id": "dpmt-r1",
+          "level": "recognize",
+          "type": "tf",
+          "q": "Monitor çözümünde iki komşu filozof aynı anda EATING durumunda olabilir.",
+          "ans": false,
+          "why": "test, komşunun EATING olmamasını şart koşar.",
+          "src": "slide"
+        },
+        {
+          "id": "dpmt-r2",
+          "level": "recognize",
+          "type": "mc",
+          "q": "Monitor çözümü hakkında hangisi doğrudur?",
+          "opts": [
+            "Starvation olmaz, ama deadlock mümkündür",
+            "Ne deadlock ne starvation olur",
+            "Deadlock olmaz, ama starvation mümkündür",
+            "Hem deadlock hem starvation olabilir"
+          ],
+          "ans": 2,
+          "miss": {
+            "0": "Tersi doğru.",
+            "1": "Slayt 7.16 starvation'ın mümkün olduğunu söyler.",
+            "3": "Slayt: deadlock yok."
+          },
+          "why": "Slayt 7.16: \"No deadlock, but starvation is possible\".",
+          "src": "slide"
+        },
+        {
+          "id": "dpmt-c1",
+          "level": "cued",
+          "type": "fill",
+          "q": "Monitor çözümü ___ (kilitlenme) oluşturmaz, ama starvation mümkündür.",
+          "ans": [
+            "deadlock",
+            "kilitlenme"
+          ],
+          "why": "Slayt 7.16.",
+          "src": "slide"
+        },
+        {
+          "id": "dpmt-rc",
+          "level": "recall",
+          "type": "open",
+          "q": "<code>test(i)</code> fonksiyonunun koşullarını ve yaptığını yaz.",
+          "keypoints": [
+            "Sol komşu EATING değil",
+            "state[i] == HUNGRY",
+            "Sağ komşu EATING değil",
+            "state[i] = EATING ve self[i].signal()"
+          ],
+          "why": "Slayt 7.15.",
+          "src": "slide"
+        },
+        {
+          "id": "dpmt-a1",
+          "level": "apply",
+          "type": "mc",
+          "q": "Filozof 1 EATING. Filozof 2 <code>pickup(2)</code> çağırır, sonra filozof 1 <code>putdown(1)</code> çağırır. Filozof 3 THINKING. Ne olur?",
+          "opts": [
+            "Filozof 2 önce self[2].wait() ile bekler; putdown(1) içindeki test(2) onu EATING yapıp uyandırır",
+            "Filozof 2 hemen yer",
+            "Filozof 2 hiç uyanmaz",
+            "putdown(1) filozof 3'ü yedirir"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Sol komşusu 1 EATING iken test(2) başarısız olur.",
+            "2": "putdown(1) sağ komşu 2'yi test eder ve uyandırır.",
+            "3": "Filozof 3 THINKING; HUNGRY olmadığı için test onu yemeğe geçirmez."
+          },
+          "why": "putdown(1): state[1] = THINKING, test(0), test(2). test(2) koşulları sağlar.",
+          "src": "slide"
+        },
+        {
+          "id": "dpmt-w",
+          "level": "why",
+          "type": "mc",
+          "q": "Monitor çözümünde starvation neden mümkündür?",
+          "opts": [
+            "Bir filozofun iki komşusu sırayla yemeye devam ederse, test koşulu o filozof için hiç sağlanmayabilir",
+            "Çünkü self[i].wait() hiçbir zaman uyandırılmaz",
+            "Çünkü state dizisi yanlış başlatılır",
+            "Çünkü monitor aynı anda iki filozofa izin vermez"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "putdown komşuları test ederek uyandırır; sorun bu değil.",
+            "2": "initialization_code herkesi THINKING yapar.",
+            "3": "Monitor aynı anda yalnızca bir fonksiyona girişi sağlar; filozoflar paralel yiyebilir."
+          },
+          "why": "Adalet kuralı yoktur; koşulu sağlayan komşu yiyebilir ve aç filozof kaçabilir.",
+          "src": "book"
+        },
+        {
+          "id": "dpmt-eh",
+          "level": "errorhunt",
+          "type": "mc",
+          "q": "test koşulu şöyle yazılmış: <code>state[(i+4)%5] != EATING && state[i] == THINKING && state[(i+1)%5] != EATING</code> Hata nedir?",
+          "opts": [
+            "state[i] == HUNGRY olmalı; THINKING olan, yemek istemeyen filozof da yedirilirdi",
+            "Sol komşu EATING olmalı",
+            "(i+4)%5 yerine (i+2)%5 yazılmalı",
+            "self[i].signal() unutulmuş"
+          ],
+          "ans": 0,
+          "miss": {
+            "1": "Komşuların EATING olmaması gerekir.",
+            "2": "Sol komşu (i+4)%5'tir; doğru yazılmış.",
+            "3": "Bu soruda yalnızca koşul gösteriliyor."
+          },
+          "why": "Yalnızca aç filozof yedirilmelidir. Slayt 7.15.",
+          "src": "slide"
+        }
+      ]
+    }
+  ]
+}
