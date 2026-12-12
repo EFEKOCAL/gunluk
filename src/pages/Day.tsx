@@ -9,7 +9,7 @@ import { loadProfile, type Profile } from '../profile'
 import { measuredExpenditure, targetsFor, type Measurement } from '../nutrition'
 import Progress from '../Progress'
 import { loadIntakeDays, mealLabel } from './food/foodData'
-import { SESSION_COLS, courseName, fmtMin, withDeltas, type ReadingLog } from '../study'
+import { SESSION_COLS, courseName, fmtMin } from '../study'
 import { ACTIVITY_COLUMNS, callStrava, fmtDuration, fmtKm, sportLabel, toActivity, type Activity } from '../strava'
 
 export default function Day() {
@@ -26,7 +26,7 @@ export default function Day() {
   const [activities, setActivities] = useState<Activity[]>([])
   const [sportError, setSportError] = useState('')
   const [studies, setStudies] = useState<{ course: string; minutes: number; answers: number; correct: number }[]>([])
-  const [readings, setReadings] = useState<{ title: string; page_to: number; prev: number; pages: number }[]>([])
+  const [readings, setReadings] = useState<{ id: string; title: string; page_to: number; prev: number; pages: number }[]>([])
   const [studyError, setStudyError] = useState('')
   const [stravaConnected, setStravaConnected] = useState<boolean | null>(null)
   const [weightFailed, setWeightFailed] = useState(false)
@@ -50,16 +50,22 @@ export default function Day() {
       loadIntakeDays(addDays(d, -28), addDays(d, -1)),
       // started_at timestamptz: yerel günün [00:00, ertesi gün 00:00) aralığı
       supabase.from('study_sessions').select(SESSION_COLS).gte('started_at', parseDate(d).toISOString()).lt('started_at', parseDate(addDays(d, 1)).toISOString()),
-      // O güne kadarki okuma kayıtları: önceki sayfayı bulmak için (en yeni 1000).
-      supabase.from('reading_logs').select('id,book_id,date,page_to,minutes,books(title,start_page)').lte('date', d).order('date', { ascending: false }).limit(1000),
+      // O günün okuma kayıtları; önceki sayfa aşağıda kitap başına tek sorguyla alınır.
+      supabase.from('reading_logs').select('id,book_id,date,page_to,books(title,start_page)').eq('date', d),
     ])
+    type Joined = { id: string; book_id: string; page_to: number; books: { title: string; start_page: number } | { title: string; start_page: number }[] | null }
+    const rlRows = (rl.data ?? []) as unknown as Joined[]
+    // Her kitap için o günden önceki son kayıt (yoksa başlangıç sayfası kullanılır).
+    const prevs = await Promise.all(
+      rlRows.map((r) => supabase.from('reading_logs').select('page_to').eq('book_id', r.book_id).lt('date', d).order('date', { ascending: false }).limit(1).maybeSingle()),
+    )
     if (reqId.current !== id) return // daha yeni bir istek başladı, eski yanıtı at
     const err = w.error ?? m.error ?? lm.error
     setError(err ? 'Yüklenemedi: ' + err.message : '')
     setMealError(me.error ? 'Yemek yüklenemedi: ' + me.error.message : intake.error)
     setSportError(ac.error ? 'Spor yüklenemedi: ' + ac.error.message : '')
     setActivities((ac.data ?? []).map(toActivity))
-    setStudyError(ss.error ?? rl.error ? 'Çalışma yüklenemedi: ' + (ss.error ?? rl.error)!.message : '')
+    setStudyError(ss.error ?? rl.error ?? prevs.find((p) => p.error)?.error ? 'Çalışma yüklenemedi: ' + (ss.error ?? rl.error ?? prevs.find((p) => p.error)?.error)!.message : '')
     const byCourse = new Map<string, { course: string; minutes: number; answers: number; correct: number }>()
     ;(ss.data ?? []).forEach((r) => {
       const c = courseName(r)
@@ -67,18 +73,13 @@ export default function Day() {
       byCourse.set(c, { course: c, minutes: cur.minutes + Number(r.minutes), answers: cur.answers + Number(r.answers), correct: cur.correct + Number(r.correct) })
     })
     setStudies([...byCourse.values()])
-    const titles = new Map<string, string>()
-    const rlRows = (rl.data ?? []) as unknown as (ReadingLog & { books: { title: string; start_page: number } | { title: string; start_page: number }[] | null })[]
-    const starts = new Map<string, number>()
-    rlRows.forEach((r) => {
-      const b = Array.isArray(r.books) ? r.books[0] : r.books
-      titles.set(r.book_id, b?.title ?? 'Kitap')
-      starts.set(r.book_id, Number(b?.start_page ?? 0))
-    })
     setReadings(
-      withDeltas(rlRows.map((r) => ({ id: r.id, book_id: r.book_id, date: r.date, page_to: Number(r.page_to), minutes: null })), starts)
-        .filter((l) => l.date === d)
-        .map((l) => ({ title: titles.get(l.book_id) ?? 'Kitap', page_to: l.page_to, prev: l.prev, pages: l.pages })),
+      rlRows.map((r, i) => {
+        const b = Array.isArray(r.books) ? r.books[0] : r.books
+        const to = Number(r.page_to)
+        const prev = prevs[i].data ? Number(prevs[i].data!.page_to) : Number(b?.start_page ?? 0)
+        return { id: r.id, title: b?.title ?? 'Kitap', page_to: to, prev, pages: Math.max(0, to - prev) }
+      }),
     )
     setWeightFailed(Boolean(w.error))
     const rows = (w.data ?? []).map((r) => ({ ...r, kg: Number(r.kg) }))
@@ -260,7 +261,7 @@ export default function Day() {
               </li>
             ))}
             {readings.map((r) => (
-              <li key={r.title + r.page_to}>
+              <li key={r.id}>
                 <span>
                   {r.title} · {r.pages.toLocaleString('tr-TR')} sayfa ({r.prev.toLocaleString('tr-TR')} → {r.page_to.toLocaleString('tr-TR')})
                 </span>
