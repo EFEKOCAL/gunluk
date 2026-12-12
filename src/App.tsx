@@ -11,7 +11,8 @@ import MyFoods from './pages/food/MyFoods'
 import Spor from './pages/Spor'
 import Calisma from './pages/Calisma'
 import Kalici from './pages/study/Kalici'
-import BookDetail from './pages/study/BookDetail'
+import Odak from './pages/study/Odak'
+import BookDetail from'./pages/study/BookDetail'
 import { handleStravaReturn } from './stravaReturn'
 
 export default function App() {
@@ -52,6 +53,7 @@ export default function App() {
           <Route path="/spor" element={<Spor />} />
           <Route path="/calisma" element={<Calisma />} />
           <Route path="/calisma/kalici" element={<Kalici />} />
+          <Route path="/calisma/odak" element={<Odak />} />
           <Route path="/calisma/kitap/:id" element={<BookDetail />} />
           <Route path="/profil"element={<Profil />} />
           <Route path="/kilo" element={<Navigate to="/vucut" replace />} />

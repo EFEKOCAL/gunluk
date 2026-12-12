@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Link } from 'react-router-dom'
 import { addDays, addMonths, formatDate, parseDate, todayStr, weekStart } from '../../date'
 import { fmt } from '../../format'
-import { courseName, fetchSessions, fmtAccuracy, fmtMin, localDate, type Session } from '../../study'
+import { courseName, fetchSessions, fmtAccuracy, fmtMin, isBlock, localDate, netOf, type Session } from '../../study'
 
 const RANGES = [
   { key: '1H', label: '1H' },
@@ -31,10 +31,15 @@ const Tip = ({ children }: { children: ReactNode }) => <div style={tipStyle}>{ch
 type Part = { name: string; color: string; h: number }
 type Row = { k: string; total: number; parts: Part[]; [seg: string]: number | string | Part[] }
 
-const Cta = () => <Link to="/calisma/kalici" className="cta">Çalışmaya başla</Link>
+const Cta = () => (
+  <>
+    <Link to="/calisma/odak" className="cta" style={{ marginBottom: '.5rem' }}>Odak bloğu başlat</Link>
+    <Link to="/calisma/kalici" className="cta secondary">Tekrar (Kalıcı)</Link>
+  </>
+)
 
 export default function Dersler() {
-  const [sessions, setSessions] = useState<Session[] | null>(null)
+  const [all, setAll] = useState<Session[] | null>(null)
   const [error, setError] = useState('')
   const [sel, setSel] = useState('all')
   const [range, setRange] = useState<RangeKey>('1A')
@@ -46,7 +51,7 @@ export default function Dersler() {
     try {
       const list = await fetchSessions()
       if (reqId.current !== id) return
-      setSessions(list)
+      setAll(list)
       setError('')
     } catch (e) {
       if (reqId.current !== id) return
@@ -58,10 +63,14 @@ export default function Dersler() {
     load()
   }, [load])
 
+  // Ders takibi yalnızca Kendine Gel blokları; Kalıcı oturumları ayrı bölümde (süreleri derse eklenmez, çift sayılmasın).
+  const sessions = useMemo(() => (all ? all.filter(isBlock) : null), [all])
+  const reviews = useMemo(() => (all ?? []).filter((s) => !isBlock(s)), [all])
+
   // Dersler: en çok çalışılan önce (tüm zamanlar).
   const courses = useMemo(() => {
     const m = new Map<string, number>()
-    ;(sessions ?? []).forEach((s) => m.set(courseName(s), (m.get(courseName(s)) ?? 0) + s.minutes))
+    ;(sessions ?? []).forEach((s) => m.set(courseName(s), (m.get(courseName(s)) ?? 0) + netOf(s)))
     return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n)
   }, [sessions])
   const colorOf = (name: string) => PALETTE[courses.indexOf(name) % PALETTE.length]
@@ -89,7 +98,7 @@ export default function Dersler() {
         const k = keyOf(s)
         const cell = m.get(k)
         if (!cell) return
-        cell.set(courseName(s), (cell.get(courseName(s)) ?? 0) + s.minutes)
+        cell.set(courseName(s), (cell.get(courseName(s)) ?? 0) + netOf(s))
       })
     const segs = sel === 'all' ? courses.filter((c) => [...m.values()].some((cell) => cell.has(c))) : [sel]
     const data: Row[] = [...m.entries()].map(([k, cell]) => {
@@ -102,14 +111,22 @@ export default function Dersler() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, sessions, sel, start, daily, courses])
 
-  const totalMin = rows.reduce((s, r) => s + r.minutes, 0)
-  const answers = rows.reduce((s, r) => s + r.answers, 0)
-  const correct = rows.reduce((s, r) => s + r.correct, 0)
+  const totalMin = rows.reduce((s, r) => s + netOf(r), 0)
+  const distractions = rows.reduce((s, r) => s + r.distractions, 0)
+  const rated = rows.filter((r) => r.focus_share != null)
+  const avgFocus = rated.length ? (rated.reduce((s, r) => s + r.focus_share!, 0) / rated.length) * 100 : null
   const perCourse = useMemo(() => {
     const m = new Map<string, number>()
-    rows.forEach((r) => m.set(courseName(r), (m.get(courseName(r)) ?? 0) + r.minutes))
+    rows.forEach((r) => m.set(courseName(r), (m.get(courseName(r)) ?? 0) + netOf(r)))
     return [...m.entries()].sort((a, b) => b[1] - a[1])
   }, [rows])
+
+  // Tekrar oturumları (Kalıcı): son 30 gün.
+  const since = addDays(todayStr(), -30)
+  const recent = reviews.filter((s) => localDate(s.started_at) >= since)
+  const rvMin = recent.reduce((s, r) => s + r.minutes, 0)
+  const rvAnswers = recent.reduce((s, r) => s + r.answers, 0)
+  const rvCorrect = recent.reduce((s, r) => s + r.correct, 0)
 
   const fmtK = (k: string) =>
     parseDate(k).toLocaleDateString('tr-TR', daily ? { weekday: 'short' } : range === 'all' ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })
@@ -127,15 +144,53 @@ export default function Dersler() {
   }
   if (!sessions) return <p className="muted center">Yükleniyor…</p>
 
+  const noBlocks = (
+    <section className="card">
+      <h2>Dersler</h2>
+      <p className="muted">Kendine Gel'de tamamladığın odak blokları burada kendiliğinden görünecek. Kendine Gel'de sağ alttaki rozetten Günlük hesabınla giriş yapman yeterli.</p>
+      <Link to="/calisma/odak">Kendine Gel'i aç</Link>
+    </section>
+  )
+
+  const reviewSection = reviews.length > 0 && (
+    <section className="card">
+      <h2>Tekrar oturumları (Kalıcı)</h2>
+      <dl className="stats">
+        <div><dt>Oturum (30 gün)</dt><dd>{recent.length.toLocaleString('tr-TR')}</dd></div>
+        <div><dt>Toplam süre (30 gün)</dt><dd>{fmtMin(rvMin)}</dd></div>
+        {rvAnswers > 0 && <div><dt>İlk denemede doğru</dt><dd>{fmtAccuracy(rvCorrect, rvAnswers)}<small className="muted">{rvCorrect}/{rvAnswers}</small></dd></div>}
+      </dl>
+      <ul className="list" style={{ marginTop: '.75rem' }}>
+        {reviews.slice(0, 5).map((s) => (
+          <li key={s.id}>
+            <span>
+              <strong>{new Date(s.started_at).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</strong> · {courseName(s)}
+              <small className="muted" style={{ display: 'block' }}>
+                {[s.map, fmtMin(s.minutes), s.answers > 0 ? `${s.correct}/${s.answers} doğru` : ''].filter(Boolean).join(' · ')}
+              </small>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <small className="muted">Tekrar süreleri ders süresine eklenmez.</small>
+    </section>
+  )
+
+  if (all && all.length === 0) {
+    return (
+      <>
+        <Cta />
+        {noBlocks}
+      </>
+    )
+  }
+
   if (sessions.length === 0) {
     return (
       <>
-      <Cta />
-      <section className="card">
-        <h2>Dersler</h2>
-        <p className="muted">Kalıcı'da çalıştığın oturumlar burada kendiliğinden görünecek. Kalıcı'da Günlük hesabınla giriş yapman yeterli.</p>
-        <Link to="/calisma/kalici">Kalıcı'yı aç</Link>
-      </section>
+        <Cta />
+        {noBlocks}
+        {reviewSection}
       </>
     )
   }
@@ -158,10 +213,10 @@ export default function Dersler() {
         </div>
 
         {rows.length === 0 ? (
-          <p className="muted center">Bu aralıkta oturum yok.</p>
+          <p className="muted center">Bu aralıkta blok yok.</p>
         ) : (
           <>
-            <h2 style={{ fontSize: '1rem' }}>{daily ? 'Günlük' : 'Haftalık'} çalışma süresi (saat)</h2>
+            <h2 style={{ fontSize: '1rem' }}>{daily ? 'Günlük' : 'Haftalık'} net çalışma süresi (saat)</h2>
             <div className="chart">
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={chart.data} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
@@ -199,9 +254,10 @@ export default function Dersler() {
             )}
 
             <dl className="stats">
-              <div><dt>Toplam süre</dt><dd>{fmtMin(totalMin)}</dd></div>
-              <div><dt>Oturum</dt><dd>{rows.length.toLocaleString('tr-TR')}</dd></div>
-              {answers > 0 && <div><dt>İlk denemede doğru</dt><dd>{fmtAccuracy(correct, answers)}<small className="muted">{correct}/{answers}</small></dd></div>}
+              <div><dt>Toplam süre (net)</dt><dd>{fmtMin(totalMin)}</dd></div>
+              <div><dt>Blok</dt><dd>{rows.length.toLocaleString('tr-TR')}</dd></div>
+              <div><dt>Ort. odak oranı</dt><dd>{avgFocus != null ? `%${fmt(avgFocus, 0)}` : '—'}</dd></div>
+              <div><dt>Toplam dağılma</dt><dd>{distractions.toLocaleString('tr-TR')}</dd></div>
             </dl>
             {sel === 'all' && perCourse.length > 0 && (
               <ul className="list" style={{ marginTop: '.75rem' }}>
@@ -218,22 +274,29 @@ export default function Dersler() {
       </section>
 
       <section className="card">
-        <h2>Oturumlar</h2>
+        <h2>Odak blokları</h2>
         <ul className="list">
           {rows.slice(0, shown).map((s) => (
             <li key={s.id}>
               <span>
                 <strong>{new Date(s.started_at).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</strong> · {courseName(s)}
                 <small className="muted" style={{ display: 'block' }}>
-                  {[s.map, fmtMin(s.minutes), s.answers > 0 ? `${s.correct}/${s.answers} doğru` : ''].filter(Boolean).join(' · ')}
+                  {[
+                    s.task && s.task !== courseName(s) ? s.task : '',
+                    s.net_minutes != null ? `${fmtMin(s.net_minutes)} net · ${fmtMin(s.minutes)} zamanlayıcı` : `${fmtMin(s.minutes)} zamanlayıcı`,
+                    s.focus_share != null ? `%${fmt(s.focus_share * 100, 0)} odak` : 'odak puanlanmadı',
+                    `${s.distractions} dağılma`,
+                  ].filter(Boolean).join(' · ')}
                 </small>
               </span>
             </li>
           ))}
-          {rows.length === 0 && <li className="muted">Oturum yok.</li>}
+          {rows.length === 0 && <li className="muted">Blok yok.</li>}
         </ul>
         {rows.length > shown && <button onClick={() => setShown(shown + 30)}>Daha fazla</button>}
       </section>
+
+      {reviewSection}
     </>
   )
 }

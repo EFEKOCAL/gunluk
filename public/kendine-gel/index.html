@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kendine Gel</title>
+  <meta name="description" content="Odak kaydığında duruma ve ortama göre kaynaklı müdahale protokolü, zamanlayıcı ve geçmiş takibi.">
+  <meta name="theme-color" content="#005645">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a href="#/" class="brand">Kendine Gel</a>
+    <nav aria-label="Ana menü">
+      <a href="#/blok" data-nav="blok">Blok</a>
+      <a href="#/acil" data-nav="acil">Protokol</a>
+      <a href="#/program" data-nav="program">Ders programı</a>
+      <a href="#/hazirlik" data-nav="hazirlik">Hazırlık</a>
+      <a href="#/rehber" data-nav="rehber">Rehber</a>
+      <a href="#/gecmis" data-nav="gecmis">Geçmiş</a>
+    </nav>
+  </header>
+  <div id="notice" role="alert" hidden>Kaydedilemedi: tarayıcı depolaması dolu veya kapalı. Geçmiş'ten veriyi dışa aktar.</div>
+  <div id="timerbar" hidden></div>
+  <main id="app"></main>
+  <div id="alarm" role="alert" hidden><span></span><button type="button" class="btn small">Sesi kapat</button></div>
+  <footer>Bu site tıbbi veya psikolojik tavsiye yerine geçmez. Kendine zarar verme düşüncen varsa: <b>112</b>. Davranışsal bağımlılık desteği: YEDAM <b>115</b>. <a href="#/rehber/belirti">Alışkanlık mı, belirti mi?</a> · <a href="https://github.com/EFEKOCAL/kendine-gel" target="_blank" rel="noopener">Kaynak kodu</a></footer>
+  <script src="js/data.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/filesync.js"></script>
+  <script src="js/app.js"></script>
+  <script type="module" src="js/gunluk-sync.js"></script>
+  <script>
+    // Yeni sürüm yayınlanınca service worker değişir; sayfa bir kez yenilenip yeni dosyaları alır.
+    if ("serviceWorker" in navigator) {
+      const hadController = !!navigator.serviceWorker.controller;
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController || reloaded || document.activeElement?.closest("input, textarea, select")) return;
+        reloaded = true; location.reload();
+      });
+      navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
+    }
+  </script>
+</body>
+</html>

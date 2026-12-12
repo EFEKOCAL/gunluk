@@ -9,7 +9,7 @@ import { loadProfile, type Profile } from '../profile'
 import { measuredExpenditure, targetsFor, type Measurement } from '../nutrition'
 import Progress from '../Progress'
 import { loadIntakeDays, mealLabel } from './food/foodData'
-import { SESSION_COLS, courseName, fmtMin } from '../study'
+import { SESSION_COLS, courseName, fmtMin, isBlock, netOf, toSession } from '../study'
 import { ACTIVITY_COLUMNS, callStrava, fmtDuration, fmtKm, sportLabel, toActivity, type Activity } from '../strava'
 
 export default function Day() {
@@ -25,7 +25,8 @@ export default function Day() {
   const [mealError, setMealError] = useState('')
   const [activities, setActivities] = useState<Activity[]>([])
   const [sportError, setSportError] = useState('')
-  const [studies, setStudies] = useState<{ course: string; minutes: number; answers: number; correct: number }[]>([])
+  const [studies, setStudies] = useState<{ course: string; minutes: number; blocks: number }[]>([]) // Kendine Gel blokları, net dakika
+  const [review, setReview] = useState<{ count: number; answers: number; correct: number } | null>(null) // Kalıcı tekrarları
   const [readings, setReadings] = useState<{ id: string; title: string; page_to: number; prev: number; pages: number }[]>([])
   const [studyError, setStudyError] = useState('')
   const [stravaConnected, setStravaConnected] = useState<boolean | null>(null)
@@ -66,13 +67,21 @@ export default function Day() {
     setSportError(ac.error ? 'Spor yüklenemedi: ' + ac.error.message : '')
     setActivities((ac.data ?? []).map(toActivity))
     setStudyError(ss.error ?? rl.error ?? prevs.find((p) => p.error)?.error ? 'Çalışma yüklenemedi: ' + (ss.error ?? rl.error ?? prevs.find((p) => p.error)?.error)!.message : '')
-    const byCourse = new Map<string, { course: string; minutes: number; answers: number; correct: number }>()
-    ;(ss.data ?? []).forEach((r) => {
+    const byCourse = new Map<string, { course: string; minutes: number; blocks: number }>()
+    const rv = { count: 0, answers: 0, correct: 0 }
+    ;(ss.data ?? []).map(toSession).forEach((r) => {
+      if (!isBlock(r)) {
+        rv.count++
+        rv.answers += r.answers
+        rv.correct += r.correct
+        return
+      }
       const c = courseName(r)
-      const cur = byCourse.get(c) ?? { course: c, minutes: 0, answers: 0, correct: 0 }
-      byCourse.set(c, { course: c, minutes: cur.minutes + Number(r.minutes), answers: cur.answers + Number(r.answers), correct: cur.correct + Number(r.correct) })
+      const cur = byCourse.get(c) ?? { course: c, minutes: 0, blocks: 0 }
+      byCourse.set(c, { course: c, minutes: cur.minutes + netOf(r), blocks: cur.blocks + 1 })
     })
     setStudies([...byCourse.values()])
+    setReview(rv.count ? rv : null)
     setReadings(
       rlRows.map((r, i) => {
         const b = Array.isArray(r.books) ? r.books[0] : r.books
@@ -246,7 +255,7 @@ export default function Day() {
             <p className="error">{studyError}</p>
             <button onClick={load}>Tekrar dene</button>
           </>
-        ) : studies.length === 0 && readings.length === 0 ? (
+        ) : studies.length === 0 && !review && readings.length === 0 ? (
           <>
             <p className="muted">Bu gün çalışma yok</p>
             <Link to="/calisma">Çalışma sayfası</Link>
@@ -256,10 +265,15 @@ export default function Day() {
             {studies.map((s) => (
               <li key={s.course}>
                 <span>
-                  {s.course} · {fmtMin(s.minutes)}{s.answers > 0 && ` · ${s.correct}/${s.answers} doğru`}
+                  {s.course} · {fmtMin(s.minutes)} net · {s.blocks} blok
                 </span>
               </li>
             ))}
+            {review && (
+              <li>
+                <span>Tekrar: {review.count} oturum{review.answers > 0 && ` · ${review.correct}/${review.answers} doğru`}</span>
+              </li>
+            )}
             {readings.map((r) => (
               <li key={r.id}>
                 <span>

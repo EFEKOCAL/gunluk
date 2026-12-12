@@ -9,7 +9,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // Kalıcı kopyası kendi index.html'iyle açılsın; Günlük'ün sayfasına yönlendirilmesin.
-      workbox: { navigateFallbackDenylist: [/\/kalici\//] },
+      workbox: { navigateFallbackDenylist: [/\/kalici\//, /\/kendine-gel\//] },
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Günlük',

@@ -2,17 +2,26 @@ import { supabase } from './supabase'
 import { toDateStr, todayStr } from './date'
 import { fmt } from './format'
 
-// Kalıcı uygulamasından gelen ders oturumu (Günlük yalnızca okur).
+// Kendine Gel (source 'kendine_gel', odak bloğu) ya da Kalıcı'dan (source 'kalici', tekrar oturumu) gelen kayıt (Günlük yalnızca okur).
 export type Session = {
   id: string
+  source: string
   course_id: string | null
   course_title: string | null
   map: string | null
   started_at: string
-  minutes: number
+  minutes: number // zamanlayıcı süresi
+  net_minutes: number | null // odak oranıyla düzeltilmiş süre; puanlanmamışsa null
+  focus_share: number | null // 0-1
+  distractions: number
+  task: string | null
   answers: number
   correct: number
 }
+
+export const isBlock = (s: Pick<Session, 'source'>) => s.source === 'kendine_gel'
+// Ders süresi: net dakika, yoksa zamanlayıcı süresi.
+export const netOf = (s: Pick<Session, 'net_minutes' | 'minutes'>) => s.net_minutes ?? s.minutes
 
 export type BookStatus = 'okunacak' | 'okunuyor' | 'bitti' | 'birakildi'
 
@@ -38,11 +47,12 @@ export type BookNote = { id: string; book_id: string; kind: 'not' | 'alinti'; pa
 
 export type ReadingLog = { id: string; book_id: string; date: string; page_to: number; minutes: number | null }
 
-export const SESSION_COLS = 'id,course_id,course_title,map,started_at,minutes,answers,correct'
+export const SESSION_COLS = 'id,source,course_id,course_title,map,started_at,minutes,net_minutes,focus_share,distractions,task,answers,correct'
 export const BOOK_COLS = 'id,title,author,total_pages,start_page,status,started_on,finished_on,rating,liked,review,cover_url,isbn'
 export const LOG_COLS = 'id,book_id,date,page_to,minutes'
 
 export const KALICI_URL = import.meta.env.BASE_URL + 'kalici/index.html' // Kalıcı'nın Günlük içindeki kopyası (public/kalici)
+export const KENDINE_GEL_URL = import.meta.env.BASE_URL + 'kendine-gel/index.html' // Kendine Gel'in kopyası (public/kendine-gel)
 
 export const courseName = (s: Pick<Session, 'course_title' | 'course_id'>) => s.course_title || s.course_id || 'Adsız ders'
 
@@ -60,6 +70,20 @@ export function fmtMin(m: number): string {
 
 export const fmtAccuracy = (correct: number, answers: number) => `%${fmt((correct / answers) * 100, 0)}`
 
+// Veritabanı satırı -> Session (sayısal alanlar Number, null korunur).
+export function toSession(r: Record<string, unknown>): Session {
+  const num = (v: unknown) => (v == null ? null : Number(v))
+  return {
+    ...(r as unknown as Session),
+    minutes: Number(r.minutes),
+    net_minutes: num(r.net_minutes),
+    focus_share: num(r.focus_share),
+    distractions: Number(r.distractions ?? 0),
+    answers: Number(r.answers),
+    correct: Number(r.correct),
+  }
+}
+
 // Binlik sayfalarla tüm oturumlar (yeniden eskiye).
 export async function fetchSessions(): Promise<Session[]> {
   const out: Session[] = []
@@ -70,7 +94,7 @@ export async function fetchSessions(): Promise<Session[]> {
       .order('started_at', { ascending: false })
       .range(from, from + 999)
     if (error) throw new Error(error.message)
-    const rows = (data ?? []).map((r) => ({ ...r, minutes: Number(r.minutes), answers: Number(r.answers), correct: Number(r.correct) })) as Session[]
+    const rows = (data ?? []).map(toSession)
     out.push(...rows)
     if (!data || data.length < 1000) break
   }

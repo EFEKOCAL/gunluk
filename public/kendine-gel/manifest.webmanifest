@@ -1,0 +1,12 @@
+{
+  "name": "Kendine Gel",
+  "short_name": "Kendine Gel",
+  "description": "Odak kaydığında duruma ve ortama göre kaynaklı müdahale protokolü.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#005645",
+  "lang": "tr",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

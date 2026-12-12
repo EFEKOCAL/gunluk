@@ -85,6 +85,7 @@ label.radio input { margin-top: .25rem; }
 @media (max-width: 640px) { .addpanel { margin-left: -.25rem; margin-right: -.25rem; } }
 textarea { resize: vertical; }
 .cta { display: block; text-align: center; padding: .9rem 1rem; margin-bottom: 1rem; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+.cta.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); font-weight: 500; font-size: .95rem; padding: .6rem 1rem; }
 .kalici { position: fixed; left: 0; right: 0; display: flex; flex-direction: column; background: var(--bg); }
 .kalici-bar { display: flex; justify-content: space-between; padding: .4rem 1rem; font-size: .9rem; border-bottom: 1px solid var(--border); }
 .kalici-bar a { color: var(--accent); text-decoration: none; }
