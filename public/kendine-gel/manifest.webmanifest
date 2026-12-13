@@ -1,6 +1,6 @@
 {
-  "name": "Kendine Gel",
-  "short_name": "Kendine Gel",
+  "name": "Odak",
+  "short_name": "Odak",
   "description": "Odak kaydığında duruma ve ortama göre kaynaklı müdahale protokolü.",
   "start_url": "./",
   "scope": "./",

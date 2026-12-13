@@ -5,7 +5,7 @@
 // Sunucu yok: dosya yalnızca kullanıcının seçtiği klasörde durur.
 const FileSync = (() => {
   const supported = "showSaveFilePicker" in window && "indexedDB" in window;
-  const TYPES = [{ description: "Kendine Gel verisi", accept: { "application/json": [".json"] } }];
+  const TYPES = [{ description: "Odak verisi", accept: { "application/json": [".json"] } }];
   let handle = null, state = supported ? "none" : "unsupported"; // none | need-permission | connected | error | unsupported
   let lastWrite = 0, lastSeenMod = 0, timer = null, writing = false, err = "";
   const listeners = [];
