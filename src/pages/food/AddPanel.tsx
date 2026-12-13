@@ -8,7 +8,7 @@ import { mealLabel, norm, unitOptions, type LastAmount } from './foodData'
 import FoodForm from './FoodForm'
 import TemplateNameForm from './TemplateNameForm'
 
-type Mode = { kind: 'search' } | { kind: 'amount'; food: Food } | { kind: 'new' } | { kind: 'manual' }
+type Mode = { kind: 'search' } | { kind: 'amount'; food: Food } | { kind: 'new' } | { kind: 'edit'; food: Food } | { kind: 'manual' }
 
 const MAX_RESULTS = 20
 
@@ -41,7 +41,7 @@ export default function AddPanel({ meal, date, foods, freq, last, templates, onA
         <button type="button" className="small" onClick={onClose}>Kapat</button>
       </div>
       {mode.kind === 'search' && (
-        <SearchStep meal={meal} date={date} templates={templates} onAdded={onAdded} keyed={keyed} empty={foods.length === 0} freq={freq} onPick={(food) => setMode({ kind: 'amount', food })} onNew={() => setMode({ kind: 'new' })} onManual={() => setMode({ kind: 'manual' })} />
+        <SearchStep meal={meal} date={date} templates={templates} onAdded={onAdded} keyed={keyed} empty={foods.length === 0} freq={freq} onPick={(food) => setMode({ kind: 'amount', food })} onEdit={(food) => setMode({ kind: 'edit', food })} onNew={() => setMode({ kind: 'new' })} onManual={() => setMode({ kind: 'manual' })} />
       )}
       {mode.kind === 'amount' && (
         <AmountStep key={mode.food.id} food={mode.food} last={last.get(mode.food.id)} meal={meal} date={date} onBack={() => setMode({ kind: 'search' })} onAdded={onAdded} />
@@ -58,6 +58,20 @@ export default function AddPanel({ meal, date, foods, freq, last, templates, onA
           />
         </>
       )}
+      {mode.kind === 'edit' && (
+        <>
+          <h3>Besini düzenle</h3>
+          <FoodForm
+            key={mode.food.id}
+            food={mode.food}
+            onSaved={(f) => {
+              onFoodSaved(f)
+              setMode({ kind: 'search' })
+            }}
+            onCancel={() => setMode({ kind: 'search' })}
+          />
+        </>
+      )}
       {mode.kind === 'manual' && <ManualStep meal={meal} date={date} onBack={() => setMode({ kind: 'search' })} onAdded={onAdded} />}
     </section>
   )
@@ -65,7 +79,7 @@ export default function AddPanel({ meal, date, foods, freq, last, templates, onA
 
 type Keyed = { f: Food; n: string }
 
-function SearchStep({ meal, date, templates, onAdded, keyed, empty, freq, onPick, onNew, onManual }: {
+function SearchStep({ meal, date, templates, onAdded, keyed, empty, freq, onPick, onEdit, onNew, onManual }: {
   meal: number
   date: string
   templates: MealTemplate[]
@@ -74,6 +88,7 @@ function SearchStep({ meal, date, templates, onAdded, keyed, empty, freq, onPick
   empty: boolean
   freq: Map<string, number>
   onPick: (f: Food) => void
+  onEdit: (f: Food) => void // yalnızca kendi besinleri
   onNew: () => void
   onManual: () => void
 }) {
@@ -93,6 +108,10 @@ function SearchStep({ meal, date, templates, onAdded, keyed, empty, freq, onPick
 
   return (
     <>
+      <div className="row2">
+        <button type="button" onClick={onNew}>Yeni besin ekle</button>
+        <button type="button" onClick={onManual}>Sadece kalori gir</button>
+      </div>
       <Templates meal={meal} date={date} templates={templates} onAdded={onAdded} />
       <input
         type="search"
@@ -109,14 +128,11 @@ function SearchStep({ meal, date, templates, onAdded, keyed, empty, freq, onPick
               <span>{f.name}{!f.user_id && <small className="muted"> · yaklaşık</small>}</span>
               <small className="muted">{fmt(f.kcal, 0)} kcal/100 {f.unit}</small>
             </button>
+            {f.user_id && <button type="button" className="small" onClick={() => onEdit(f)}>Düzenle</button>}
           </li>
         ))}
         {results.length === 0 && <li className="muted">{empty ? 'Henüz besin yok.' : 'Sonuç yok.'}</li>}
       </ul>
-      <div className="row2">
-        <button type="button" onClick={onNew}>Yeni besin ekle</button>
-        <button type="button" onClick={onManual}>Sadece kalori gir</button>
-      </div>
     </>
   )
 }
