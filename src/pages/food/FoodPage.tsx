@@ -11,10 +11,12 @@ import DateBar from '../../components/DateBar'
 import { useSelectedDate } from '../../selectedDate'
 import { useProfile } from '../../data/profile'
 import { useWeightWindow } from '../../data/weights'
-import { INTAKE_KEY, useIntake } from '../../data/intake'
+import { INTAKE_KEY, useDayIncomplete, useIntake } from '../../data/intake'
 import { FOODS_KEY, USAGE_KEY, useFoodUsage, useFoods } from '../../data/foods'
 import { DAY_KEY } from '../../data/day'
+import { TEMPLATES_KEY, useTemplates, type MealTemplate } from '../../data/templates'
 import AddPanel from './AddPanel'
+import TemplateNameForm from './TemplateNameForm'
 import { ENTRY_COLS, MAX_MEAL, mealLabel, rowToEntry, type LastAmount } from './foodData'
 
 const k0 = (n: number) => fmt(n, 0)
@@ -23,6 +25,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100
 
 const NO_FOODS: Food[] = []
 const NO_FREQ = new Map<string, number>()
+const NO_TEMPLATES: MealTemplate[] = []
 const NO_LAST = new Map<string, LastAmount>()
 
 export default function FoodPage() {
@@ -34,8 +37,10 @@ export default function FoodPage() {
   const profileQ = useProfile()
   const wQ = useWeightWindow(date) // trend için seçili tarihten geriye 120 gün (data/weights.ts)
   const intakeQ = useIntake(addDays(date, -28), addDays(date, -1))
+  const flagQ = useDayIncomplete(date)
   const foodsQ = useFoods()
   const usageQ = useFoodUsage()
+  const templatesQ = useTemplates()
   const profile = profileQ.data ?? null
   const foods = foodsQ.data ?? NO_FOODS
   const freq = usageQ.data?.freq ?? NO_FREQ
@@ -43,6 +48,7 @@ export default function FoodPage() {
   const foodsError = foodsQ.error?.message || usageQ.error?.message || ''
   const [adding, setAdding] = useState<number | null>(null) // ekleme paneli açık öğün numarası (henüz kaydı olmayabilir)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [savingMeal, setSavingMeal] = useState<number | null>(null) // "Şablon olarak kaydet" satır içi formu açık öğün
   const [error, setError] = useState('')
   const [loadError, setLoadError] = useState('')
   const [loadedDate, setLoadedDate] = useState<string | null>(null)
@@ -54,6 +60,7 @@ export default function FoodPage() {
     setSeenDate(date)
     setAdding(null)
     setEditingId(null)
+    setSavingMeal(null)
     setError('')
     setLoadError('')
   }
@@ -102,6 +109,16 @@ export default function FoodPage() {
   const ana = trendAt(trend, date)
   const measure = useMemo(() => measuredExpenditure(intakeQ.data ?? [], trend, date), [intakeQ.data, trend, date])
 
+  // "Bu günün kaydı eksik": işaretli gün ölçülen harcamaya girmez.
+  async function toggleIncomplete(on: boolean) {
+    const { error } = on
+      ? await supabase.from('day_flags').upsert({ date, incomplete: true }, { onConflict: 'user_id,date' })
+      : await supabase.from('day_flags').delete().eq('date', date)
+    if (error) return setError('İşaret kaydedilemedi: ' + error.message)
+    setError('')
+    qc.invalidateQueries({ queryKey: INTAKE_KEY })
+  }
+
   async function remove(en: MealEntry) {
     if (!confirm(`"${en.name}" silinsin mi?`)) return
     const { error } = await supabase.from('meal_entries').delete().eq('id', en.id)
@@ -127,6 +144,19 @@ export default function FoodPage() {
     setError('')
     setAdding(null)
     afterWrite()
+  }
+
+  // Öğünün kalemlerini şablon olarak kaydeder (tek RPC = tek transaction); aynı adlı şablonun kalemleri değiştirilir.
+  async function saveTemplate(name: string, rows: MealEntry[]): Promise<boolean> {
+    const items = rows.map((r) => ({
+      food_id: r.food_id, name: r.name, amount: r.amount, unit_label: r.unit_label,
+      grams: r.grams, kcal: r.kcal, protein: r.protein, carb: r.carb, fat: r.fat, approx: r.approx,
+    }))
+    const { error } = await supabase.rpc('save_meal_template', { p_name: name, p_items: items })
+    if (error) { setError('Şablon kaydedilemedi: ' + error.message); return false }
+    setError('')
+    qc.invalidateQueries({ queryKey: TEMPLATES_KEY })
+    return true
   }
 
   const dataError = loadError || wQ.error?.message || intakeQ.error?.message || ''
@@ -170,9 +200,13 @@ export default function FoodPage() {
             ) : (
               !t.measure.ready && <p className="muted"><small>Keşif dönemi: {t.measure.logged}/{t.measure.needLogged} gün · {t.measure.weighIns}/{t.measure.needWeighIns} tartı</small></p>
             )}
-            {t.kcal != null && kcal > t.kcal && <p className="error"><small>+{k0(kcal - t.kcal)} kcal fazla</small></p>}
+            {t.kcal != null && kcal > t.kcal && <p style={{ color: 'var(--warn)', margin: 0 }}><small>+{k0(kcal - t.kcal)} kcal fazla</small></p>}
             <p className="stat-line">Protein {k0(protein)}{t.protein != null && ` / ${k0(t.protein)}`} g</p>
-            <Progress value={protein} target={t.protein} label="Protein" />
+            <Progress kind="floor" value={protein} target={t.protein} label="Protein" />
+            <label className="muted" style={{ display: 'flex', alignItems: 'center', gap: '.5rem', margin: '.5rem 0' }}>
+              <input type="checkbox" checked={flagQ.data === true} disabled={flagQ.isPending} onChange={(e) => toggleIncomplete(e.target.checked)} />
+              <small>Bu günün kaydı eksik (ölçülen harcamaya katılmasın)</small>
+            </label>
             <p className="muted"><small>Karbonhidrat {fmt(sum(shown, 'carb'), 0)} g · Yağ {fmt(sum(shown, 'fat'), 0)} g</small></p>
             {approxKcal > 0 && <p className="muted"><small>~{k0(approxKcal)} kcal yaklaşık değerlerden</small></p>}
           </>
@@ -186,8 +220,19 @@ export default function FoodPage() {
           <section className="card" key={n}>
             <div className="meal-head">
               <h2>{mealLabel(n)}</h2>
-              <span className="muted">{k0(sum(rows, 'kcal'))} kcal</span>
+              <span className="muted">
+                {k0(sum(rows, 'kcal'))} kcal
+                {rows.length > 0 && <> <button className="small" onClick={() => setSavingMeal(savingMeal === n ? null : n)}>Şablon olarak kaydet</button></>}
+              </span>
             </div>
+            {savingMeal === n && rows.length > 0 && (
+              <TemplateNameForm
+                initial={mealLabel(n)}
+                existing={templatesQ.data ?? NO_TEMPLATES}
+                onSave={async (name) => { if (await saveTemplate(name, rows)) setSavingMeal(null) }}
+                onCancel={() => setSavingMeal(null)}
+              />
+            )}
             <ul className="list">
               {rows.map((en) => (
                 <li key={en.id}>
@@ -221,6 +266,7 @@ export default function FoodPage() {
                 foods={foods}
                 freq={freq}
                 last={last}
+                templates={templatesQ.data ?? NO_TEMPLATES}
                 onAdded={() => { setAdding(null); afterWrite() }}
                 onClose={() => setAdding(null)}
                 onFoodSaved={(f) => {

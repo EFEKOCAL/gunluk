@@ -74,7 +74,7 @@ export default function Spor() {
     try {
       // Durum strava_status() RPC'sinden; ortak önbelleğe de yazılır (Gün sayfası aynı bilgiyi kullanır).
       const s = await qc.fetchQuery({ queryKey: STRAVA_KEY, queryFn: fetchStravaStatus, staleTime: 0 })
-      const list = s.connected ? await fetchAll() : []
+      const list = await fetchAll() // bağlantı kesilse de kayıtlı aktiviteler gösterilir
       if (reqId.current !== id) return
       setStatus(s)
       setActs(list)
@@ -98,8 +98,8 @@ export default function Spor() {
     setBusy(true)
     setInfo('')
     try {
-      const r = await callStrava<{ imported: number; zones?: number }>({ action: 'sync' })
-      setInfo(`${r.imported.toLocaleString('tr-TR')} aktivite güncellendi.` + (r.zones ? ` ${r.zones.toLocaleString('tr-TR')} aktivitenin nabız bölgeleri alındı.` : ''))
+      const r = await callStrava<{ imported: number; added?: number; zones?: number }>({ action: 'sync' })
+      setInfo((r.added ? `${r.added.toLocaleString('tr-TR')} yeni aktivite eklendi.` : 'Yeni aktivite yok.') + (r.zones ? ` ${r.zones.toLocaleString('tr-TR')} aktivitenin nabız bölgeleri alındı.` : ''))
       await load()
     } catch (e) {
       setError('Eşitlenemedi: ' + (e instanceof Error ? e.message : String(e)))
@@ -154,8 +154,9 @@ export default function Spor() {
 
   const points = useMemo(() => {
     if (!kind) return []
+    // t: tam zaman damgası; aynı gün iki aktivite üst üste binmesin.
     return rows
-      .map((a) => ({ t: parseDate(activityDate(a)).getTime(), v: kind === 'pace' ? paceOf(a) : kmhOf(a), name: a.name }))
+      .map((a) => ({ t: new Date(a.start_date_local).getTime(), v: kind === 'pace' ? paceOf(a) : kmhOf(a), name: a.name }))
       .filter((p): p is { t: number; v: number; name: string | null } => p.v != null && (kind === 'pace' ? p.v < 30 : true))
       .reverse()
   }, [rows, kind])
@@ -178,14 +179,15 @@ export default function Spor() {
     })
     return { items, total, count: withZ.length }
   }, [rows])
-  // Bölgeler yalnızca son 3 ay için çekilir (sunucuda ZONE_DAYS); daha eskiler beklemede sayılmaz.
-  const zoneFrom = addDays(todayStr(), -90)
-  const zonePending = rows.filter((a) => a.avg_hr != null && a.hr_zones === null && activityDate(a) >= zoneFrom).length
+  // Nabzı olup bölgeleri henüz alınmamış aktiviteler (sunucu her eşitlemede en yeni 40'ını getirir; tarih sınırı yok).
+  const zonePending = rows.filter((a) => a.avg_hr != null && a.hr_zones === null).length
 
   const totalDist = rows.reduce((s, a) => s + (a.distance_m ?? 0), 0)
   const totalTime = rows.reduce((s, a) => s + (a.moving_time_s ?? 0), 0)
-  // Haftalık ortalama tam haftalar üzerinden (grafikteki haftalar).
-  const weeklyAvg = weekly.reduce((s, x) => s + x.v, 0) / (weekly.length || 1)
+  // Haftalık ortalama tam haftalar üzerinden (grafikteki haftalar, devam eden hafta hariç).
+  // Devam eden (içinde bulunulan) hafta eksik olduğundan ortalamadan çıkarılır; tek haftalık veri varsa o kullanılır.
+  const avgWeeks = weekly.length > 1 ? weekly.slice(0, -1) : weekly
+  const weeklyAvg = avgWeeks.reduce((s, x) => s + x.v, 0) / (avgWeeks.length || 1)
   const withDist = rows.filter((a) => (a.distance_m ?? 0) >= 100 && (a.moving_time_s ?? 0) > 0)
   const avgPace =
     kind === 'pace' && withDist.length
@@ -226,7 +228,7 @@ export default function Spor() {
   }
   if (!status) return <>{retBox}<p className="muted center">Yükleniyor…</p></>
 
-  if (!status.connected) {
+  if (!status.connected && acts.length === 0) {
     return (
       <>
         {retBox}
@@ -248,6 +250,17 @@ export default function Spor() {
   return (
     <>
       {retBox}
+      {!status.connected ? (
+        <section className="card">
+          <p className="muted" style={{ marginTop: 0 }}>Strava bağlı değil; kayıtlı aktiviteler aşağıda. Yeniden bağlayınca yeni aktiviteler gelir.</p>
+          {ret?.status === 'working' ? null : stravaClientId ? (
+            <button className="primary" onClick={() => { window.location.href = connectUrl() }}>Strava'yı bağla</button>
+          ) : (
+            <p className="error">VITE_STRAVA_CLIENT_ID tanımlı değil.</p>
+          )}
+          {error && <p className="error">{error}</p>}
+        </section>
+      ) : (
       <section className="card">
         <p className="muted" style={{ margin: 0 }}>
           Son eşitleme: {status.last_sync ? new Date(status.last_sync).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }) : '—'}
@@ -257,6 +270,7 @@ export default function Spor() {
         {info && <p className="ok">{info}</p>}
         {error && <p className="error">{error}</p>}
       </section>
+      )}
 
       <section className="card">
         <div className="ranges wrap">
@@ -306,7 +320,7 @@ export default function Spor() {
                 {zoneData.total > 0 && (
                   <>
                     <p className="muted" style={{ margin: '0 0 .5rem', fontSize: '.85rem' }}>
-                      {zoneData.count.toLocaleString('tr-TR')} aktivitenin nabız verisine göre
+                      Aralıktaki {rows.length.toLocaleString('tr-TR')} aktiviteden {zoneData.count.toLocaleString('tr-TR')} tanesinin nabız bölgesi var
                     </p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem' }}>
                       <div style={{ width: 160, height: 160, flex: '0 0 auto', margin: '0 auto' }}>
@@ -351,7 +365,7 @@ export default function Spor() {
                 )}
                 {zonePending > 0 && (
                   <p className="muted" style={{ margin: '.5rem 0 0', fontSize: '.85rem' }}>
-                    {zonePending.toLocaleString('tr-TR')} aktivitenin nabız bölgeleri henüz alınmadı; 'Şimdi eşitle' son 3 ayınkileri getirir. Daha eski aktivitelerin nabız bölgeleri alınmaz.
+                    {zonePending.toLocaleString('tr-TR')} aktivitenin nabız bölgeleri henüz alınmadı; 'Şimdi eşitle' her seferinde en yeni 40 aktivitenin bölgelerini getirir; tamamlanana kadar tekrarla.
                   </p>
                 )}
               </>
@@ -435,9 +449,11 @@ export default function Spor() {
         {rows.length > shown && <button onClick={() => setShown(shown + 30)}>Daha fazla</button>}
       </section>
 
-      <p className="center">
-        <button className="small danger" disabled={busy} onClick={disconnect}>Bağlantıyı kes</button>
-      </p>
+      {status.connected && (
+        <p className="center">
+          <button className="small danger" disabled={busy} onClick={disconnect}>Bağlantıyı kes</button>
+        </p>
+      )}
     </>
   )
 }

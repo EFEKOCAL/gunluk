@@ -1,9 +1,12 @@
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { supabase, type Food } from '../../supabase'
+import { TEMPLATES_KEY, type MealTemplate } from '../../data/templates'
 import { fmt, parseNum, toInput } from '../../format'
 import { entryValues, fmtAmount } from '../../nutrition'
 import { mealLabel, norm, unitOptions, type LastAmount } from './foodData'
 import FoodForm from './FoodForm'
+import TemplateNameForm from './TemplateNameForm'
 
 type Mode = { kind: 'search' } | { kind: 'amount'; food: Food } | { kind: 'new' } | { kind: 'manual' }
 
@@ -15,12 +18,13 @@ type Props = {
   foods: Food[]
   freq: Map<string, number>
   last: Map<string, LastAmount>
+  templates: MealTemplate[]
   onAdded: () => void
   onClose: () => void
   onFoodSaved: (f: Food) => void
 }
 
-export default function AddPanel({ meal, date, foods, freq, last, onAdded, onClose, onFoodSaved }: Props) {
+export default function AddPanel({ meal, date, foods, freq, last, templates, onAdded, onClose, onFoodSaved }: Props) {
   const [mode, setMode] = useState<Mode>({ kind: 'search' })
   const label = mealLabel(meal)
   // Besin adlarının normalize hâli besin listesi değişmedikçe bir kez hesaplanır (her tuş vuruşunda değil).
@@ -37,7 +41,7 @@ export default function AddPanel({ meal, date, foods, freq, last, onAdded, onClo
         <button type="button" className="small" onClick={onClose}>Kapat</button>
       </div>
       {mode.kind === 'search' && (
-        <SearchStep keyed={keyed} empty={foods.length === 0} freq={freq} onPick={(food) => setMode({ kind: 'amount', food })} onNew={() => setMode({ kind: 'new' })} onManual={() => setMode({ kind: 'manual' })} />
+        <SearchStep meal={meal} date={date} templates={templates} onAdded={onAdded} keyed={keyed} empty={foods.length === 0} freq={freq} onPick={(food) => setMode({ kind: 'amount', food })} onNew={() => setMode({ kind: 'new' })} onManual={() => setMode({ kind: 'manual' })} />
       )}
       {mode.kind === 'amount' && (
         <AmountStep key={mode.food.id} food={mode.food} last={last.get(mode.food.id)} meal={meal} date={date} onBack={() => setMode({ kind: 'search' })} onAdded={onAdded} />
@@ -61,7 +65,11 @@ export default function AddPanel({ meal, date, foods, freq, last, onAdded, onClo
 
 type Keyed = { f: Food; n: string }
 
-function SearchStep({ keyed, empty, freq, onPick, onNew, onManual }: {
+function SearchStep({ meal, date, templates, onAdded, keyed, empty, freq, onPick, onNew, onManual }: {
+  meal: number
+  date: string
+  templates: MealTemplate[]
+  onAdded: () => void
   keyed: Keyed[]
   empty: boolean
   freq: Map<string, number>
@@ -85,6 +93,7 @@ function SearchStep({ keyed, empty, freq, onPick, onNew, onManual }: {
 
   return (
     <>
+      <Templates meal={meal} date={date} templates={templates} onAdded={onAdded} />
       <input
         type="search"
         autoFocus
@@ -213,5 +222,65 @@ function ManualStep({ meal, date, onBack, onAdded }: { meal: number; date: strin
         <button className="primary" disabled={busy}>Ekle</button>
       </div>
     </form>
+  )
+}
+
+// Kayıtlı öğün şablonları: dokununca tüm kalemler bu güne ve öğüne tek insert ile eklenir.
+function Templates({ meal, date, templates, onAdded }: { meal: number; date: string; templates: MealTemplate[]; onAdded: () => void }) {
+  const qc = useQueryClient()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [renaming, setRenaming] = useState<string | null>(null) // satır içi ad düzenleme açık şablon id'si
+  if (templates.length === 0) return null
+
+  async function add(t: MealTemplate) {
+    if (busy || t.items.length === 0) return
+    setBusy(true)
+    const { error } = await supabase.from('meal_entries').insert(t.items.map((i) => ({ ...i, date, meal })))
+    setBusy(false)
+    if (error) return setError('Eklenemedi: ' + error.message)
+    onAdded()
+  }
+
+  async function rename(t: MealTemplate, name: string) {
+    if (name === t.name) return setRenaming(null)
+    const { error } = await supabase.from('meal_templates').update({ name }).eq('id', t.id)
+    if (error) return setError(error.code === '23505' ? 'Bu adda bir şablon zaten var.' : 'Adı değiştirilemedi: ' + error.message)
+    setError('')
+    setRenaming(null)
+    qc.invalidateQueries({ queryKey: TEMPLATES_KEY })
+  }
+
+  async function remove(t: MealTemplate) {
+    if (!confirm(`"${t.name}" şablonu silinsin mi? Eklenmiş yemek kayıtların etkilenmez.`)) return
+    const { error } = await supabase.from('meal_templates').delete().eq('id', t.id)
+    if (error) return setError('Silinemedi: ' + error.message)
+    setError('')
+    qc.invalidateQueries({ queryKey: TEMPLATES_KEY })
+  }
+
+  return (
+    <>
+      <h3>Şablonlar</h3>
+      <ul className="list">
+        {templates.map((t) => (
+          <li key={t.id}>
+            {renaming === t.id ? (
+              <TemplateNameForm initial={t.name} existing={[]} onSave={(name) => rename(t, name)} onCancel={() => setRenaming(null)} />
+            ) : (<>
+            <button type="button" className="linkrow" disabled={busy} onClick={() => add(t)}>
+              <span>{t.name}<small className="muted"> · {t.items.length} kalem</small></span>
+              <small className="muted">{fmt(t.kcal, 0)} kcal · P {fmt(t.protein, 0)} g</small>
+            </button>
+            <span className="actions">
+              <button type="button" className="small" onClick={() => setRenaming(t.id)}>Ad</button>
+              <button type="button" className="small danger" onClick={() => remove(t)}>Sil</button>
+            </span>
+            </>)}
+          </li>
+        ))}
+      </ul>
+      {error && <p className="error">{error}</p>}
+    </>
   )
 }
