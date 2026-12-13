@@ -3,11 +3,16 @@
 const Store = (() => {
   const KEY = "kendinegel.v1";
   const VERSION = 2;
-  const emptyPrefs = () => ({ env: null, minutes: 20, goalMin: 120, introSeen: false, notifAsked: false, wakeLock: true, plans: [], lastExport: null,
+  // Site sahibinin dersleri ve yoklama aralıkları yalnızca oturum açıkken (Günlük'e giriş yapılmışsa) varsayılan olur;
+  // misafir boş listeyle başlar ve kendi derslerini "Ders ekle"den girer. Oturum Günlük ile aynı localStorage'da durur.
+  const OWNER_COURSES = ["İşletim Sistemleri", "Sinyaller ve Sistemler", "Mikrodenetleyiciler", "Yapay Sinir Ağları", "Nesne Yönelimli Programlama", "Atatürk İlkeleri ve İnkılap Tarihi", "Algoritma Analizi"];
+  const OWNER_NOATTEND = [{ from: "2026-11-16", to: "2026-11-20", label: "Vize haftası" }];
+  const signedIn = () => { try { return !!JSON.parse(localStorage.getItem("sb-jaqqapwfmhfjdkdipijw-auth-token"))?.user; } catch { return false; } };
+  const emptyPrefs = () => { const own = signedIn(); return { env: null, minutes: 20, goalMin: 120, introSeen: false, notifAsked: false, wakeLock: true, plans: [], lastExport: null,
+    // Yoklama alınmayan aralıklar (sınav haftası vb.).
+    noAttend: own ? OWNER_NOATTEND : [],
     // Blok başlatırken buton olarak çıkan dersler ("Diğer" ayrıca her zaman bulunur). Formdan düzenlenebilir.
-    // Yoklama alınmayan aralıklar (sınav haftası vb.). Varsayılan: 2026 güz vize haftası.
-    noAttend: [{ from: "2026-11-16", to: "2026-11-20", label: "Vize haftası" }],
-    courses: ["İşletim Sistemleri", "Sinyaller ve Sistemler", "Mikrodenetleyiciler", "Yapay Sinir Ağları", "Nesne Yönelimli Programlama", "Atatürk İlkeleri ve İnkılap Tarihi", "Algoritma Analizi"] });
+    courses: own ? OWNER_COURSES : [] }; };
   // schedule: haftalık ders programı, attend: yoklama kayıtları (ayrıntı app.js → Program).
   const empty = () => ({ v: VERSION, entries: [], active: null, break: null, prefs: emptyPrefs(), guide: {}, prep: null, tomorrow: null, weekly: null, schedule: [], attend: {} });
   let mem = null, saveFailed = false;

@@ -16,7 +16,7 @@ export default function Calisma() {
         <button className={books ? 'active' : ''} onClick={() => setParams({ sekme: 'kitaplar' })}>Kitaplar</button>
         {!books && <Link to="/calisma/kalici" style={{ marginLeft: 'auto', alignSelf: 'center' }}>Tekrar (Kalıcı) →</Link>}
       </div>
-      {books ? <Kitaplar /> : <InlineFrame url={KENDINE_GEL_URL + '#/gecmis'} title="Kendine Gel" />}
+      {books ? <Kitaplar /> : <InlineFrame url={KENDINE_GEL_URL + '#/gecmis'} title="Odak" />}
     </>
   )
 }

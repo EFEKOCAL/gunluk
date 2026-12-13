@@ -394,7 +394,7 @@ function courseChips(cur, curOther) {
     <div class="mins">${cs.map(c => `<label class="chip"><input type="radio" name="course" value="${esc(c)}" ${c === cur ? "checked" : ""}> ${esc(c)}</label>`).join("")}
       <label class="chip"><input type="radio" name="course" value="${OTHER}" ${cur === OTHER ? "checked" : ""}> Diğer</label></div>
     <input name="courseOther" maxlength="80" placeholder="Ne çalışacaksın? (isteğe bağlı)" value="${esc(curOther || "")}" ${cur === OTHER ? "" : "hidden"} aria-label="Diğer: ne çalışacaksın">
-    <details class="fbform"><summary>Dersleri düzenle</summary>
+    <details class="fbform"${cs.length ? "" : " open"}><summary>${cs.length ? "Dersleri düzenle" : "Ders ekle"}</summary>
       <textarea id="courseEdit" rows="${Math.max(3, cs.length)}" aria-label="Dersler, her satıra bir tane">${esc(cs.join("\n"))}</textarea>
       <button class="btn small" type="button" id="courseSave">Kaydet</button>
       <p class="muted small">Her satıra bir ders. Listeden çıkan dersin geçmiş süresi kayıtlarda kalır.</p></details>
@@ -473,7 +473,7 @@ function bindWeekly() {
 
 function introCard() {
   return `<section class="card intro">
-    <h2>Kendine Gel</h2>
+    <h2>Odak</h2>
     <p>Odak kaydığında ne yapacağını söyler ve gerçekten odaklı geçen süreyi sayar.</p>
     <ol>
       <li>Odağın yerindeyse <b>blok başlat</b>: küçük bir görev, kısa bir süre.</li>
@@ -1003,13 +1003,13 @@ function tick() {
     if (c) c.textContent = clk;
     if (pc) pc.textContent = mmss(pl);
     if (p && !sw) p.style.width = `${100 * (1 - blockLeft(act) / blockTotal(act))}%`;
-    document.title = !onOdak ? "Kendine Gel" : sw ? `${clk} · ${act.pause ? "Duraklatıldı" : "Kronometre"}` : act.pause ? `${mmss(pl)} · Duraklatıldı` : `${clk} · Odak`;
+    document.title = !onOdak ? "Odak" : sw ? `${clk} · ${act.pause ? "Duraklatıldı" : "Kronometre"}` : act.pause ? `${mmss(pl)} · Duraklatıldı` : `${clk} · Odak`;
   } else if (br) {
     const left = br.end - Date.now();
     $timerbar.innerHTML = `<a href="#/odak">Mola: ${mmss(left)}</a>`;
     if (c) c.textContent = mmss(left);
-    document.title = onOdak ? `${mmss(left)} · Mola` : "Kendine Gel";
-  } else document.title = "Kendine Gel";
+    document.title = onOdak ? `${mmss(left)} · Mola` : "Odak";
+  } else document.title = "Odak";
   if (act) refreshWorkCard();
   $notice.hidden = !Store.failed();
 }
