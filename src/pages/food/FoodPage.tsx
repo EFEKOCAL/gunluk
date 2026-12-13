@@ -270,8 +270,8 @@ export default function FoodPage() {
                 onAdded={() => { setAdding(null); afterWrite() }}
                 onClose={() => setAdding(null)}
                 onFoodSaved={(f) => {
-                  // Liste varsa sıralı ekle (ad, tr); her durumda sunucudan yenile.
-                  qc.setQueryData<Food[]>(FOODS_KEY, (prev) => (prev ? [...prev, f].sort((a, b) => a.name.localeCompare(b.name, 'tr')) : prev))
+                  // Liste varsa sıralı ekle ya da düzenlenmişse yerine koy (ad, tr); her durumda sunucudan yenile.
+                  qc.setQueryData<Food[]>(FOODS_KEY, (prev) => (prev ? [...prev.filter((x) => x.id !== f.id), f].sort((a, b) => a.name.localeCompare(b.name, 'tr')) : prev))
                   qc.invalidateQueries({ queryKey: FOODS_KEY })
                 }}
               />
