@@ -10,6 +10,8 @@ import { PROFILE_KEY, useProfile } from '../data/profile'
 import { useWeightWindow } from '../data/weights'
 import { useIntake } from '../data/intake'
 import { getTema, setTema, type Tema } from '../theme'
+import { clearLocalData, exportLocal, hasLocalData, importLocal, useGuest } from '../data/local'
+import Login from './Login'
 
 const TEMALAR: [Tema, string][] = [['koyu', 'Koyu'], ['acik', 'Açık'], ['sistem', 'Sistem']]
 const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar']
@@ -17,6 +19,9 @@ const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartes
 export default function Profil() {
   const [tema, setTemaState] = useState<Tema>(getTema)
   const qc = useQueryClient()
+  const guest = useGuest()
+  const [girisAcik, setGirisAcik] = useState(false)
+  const [yedekErr, setYedekErr] = useState('')
   const today = todayStr()
   const profileQ = useProfile()
   const wQ = useWeightWindow(today) // trend için son 120 gün yeter (data/weights.ts)
@@ -92,6 +97,52 @@ export default function Profil() {
     setOk('Kaydedildi.')
   }
 
+  function yedekAl() {
+    const blob = new Blob([exportLocal()], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `gunluk-yedek-${todayStr()}.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
+  async function yedekYukle(file: File | undefined) {
+    setYedekErr('')
+    if (!file) return
+    try {
+      const text = await file.text()
+      if (hasLocalData() && !confirm('Bu cihazdaki mevcut veriler yedektekilerle değiştirilsin mi? Bu geri alınamaz.')) return
+      importLocal(text)
+      window.location.reload() // formlar ve önbellek yeni veriyle yüklensin
+    } catch (e) {
+      setYedekErr(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  const guestCard = guest && (
+    <section className="card">
+      <p style={{ marginTop: 0 }}>Misafir modundasın. Verilerin yalnızca bu cihazda (tarayıcında) tutulur, sunucuya gönderilmez. Tarayıcı verilerini silersen ya da başka cihaza geçersen verilerin gelmez; yedek almak için dışa aktar.</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.5rem' }}>
+        <button className="primary" onClick={yedekAl}>Verilerimi dışa aktar</button>
+        <label className="linkbtn" style={{ cursor: 'pointer', alignSelf: 'center' }}>
+          Yedekten içe aktar
+          <input type="file" accept="application/json,.json" hidden onChange={(e) => { yedekYukle(e.target.files?.[0]); e.target.value = '' }} />
+        </label>
+        <button
+          className="danger"
+          onClick={() => {
+            if (!confirm('Bu cihazdaki tüm veriler silinsin mi? Bu geri alınamaz.')) return
+            clearLocalData()
+            window.location.reload() // formlar ve önbellek boş veriyle yeniden yüklensin
+          }}
+        >
+          Bu cihazdaki verileri sil
+        </button>
+      </div>
+      {yedekErr && <p className="error">{yedekErr}</p>}
+    </section>
+  )
+
   if (loadError)
     return (
       <section className="card">
@@ -120,6 +171,7 @@ export default function Profil() {
   }
   return (
     <>
+      {guestCard}
       <section className="card">
         <h2>Görünüm</h2>
         <div className="ranges">
@@ -224,7 +276,13 @@ export default function Profil() {
           <button className="primary" disabled={busy}>Kaydet</button>
         </form>
       </section>
-      <button className="danger" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Çıkış</button>
+      {!guest ? (
+        <button className="danger" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Çıkış</button>
+      ) : girisAcik ? (
+        <Login onCancel={() => setGirisAcik(false)} />
+      ) : (
+        <p className="center"><button className="linkbtn" onClick={() => setGirisAcik(true)}>Site sahibi girişi</button></p>
+      )}
     </>
   )
 }

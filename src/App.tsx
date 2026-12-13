@@ -2,11 +2,11 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { configured, supabase } from './supabase'
-import Login from './pages/Login'
 import Day from './pages/Day'
 import { handleStravaReturn } from './stravaReturn'
-import { queryClient } from './data/client'
 import ErrorBoundary from './components/ErrorBoundary'
+import GuestTransfer from './components/GuestTransfer'
+import { setGuest, useGuest } from './data/local'
 
 // Gün ve Giriş dışındaki sayfalar ilk açılışta yüklenmez (özellikle grafik kütüphanesi).
 const Vucut = lazy(() => import('./pages/Vucut'))
@@ -23,6 +23,7 @@ export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const navigate = useNavigate()
   const loggedIn = Boolean(session)
+  const guest = useGuest()
 
   // Strava yetki sayfasından dönüş (?code=…&state=strava): oturum hazırken işle, Spor'a git.
   useEffect(() => {
@@ -33,7 +34,7 @@ export default function App() {
     if (!configured) return
     // onAuthStateChange ilk olarak INITIAL_SESSION yayınlar; ayrıca getSession gerekmez.
     const { data } = supabase.auth.onAuthStateChange((_e, s) => {
-      if (!s) queryClient.clear() // çıkışta önbellekteki kişisel veriler kalmasın
+      setGuest(!s) // oturum yoksa misafir modu; mod değişince önbellek temizlenir (veri cihazda kalır, giriş sonrası aktarma sorulur)
       setSession(s)
     })
     return () => data.subscription.unsubscribe()
@@ -43,13 +44,15 @@ export default function App() {
     return <p className="center error">Supabase ayarları eksik: VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY tanımlanmalı.</p>
   }
   if (session === undefined) return <p className="center muted">Yükleniyor…</p>
-  if (!session) return <Login />
 
   return (
     <div className="app">
       <header className="topbar">
         <strong>Günlük</strong>
-        <NavLink to="/profil">Profil</NavLink>
+        <span>
+          {guest && <NavLink to="/profil" className="guest-chip">Misafir</NavLink>}
+          <NavLink to="/profil">Profil</NavLink>
+        </span>
       </header>
       <main>
         <ErrorBoundary>
@@ -77,6 +80,7 @@ export default function App() {
         <NavLink to="/spor">Spor</NavLink>
         <NavLink to="/calisma">Çalışma</NavLink>
       </nav>
+      {loggedIn && <GuestTransfer />}
     </div>
   )
 }
