@@ -589,7 +589,7 @@ function startForm(opts) {
     <label>En olası engel ve cevabın <span class="muted">(eğer–o zaman, isteğe bağlı)</span>
       <input name="plan" maxlength="140" list="planList" value="${esc(opts.plan ?? plans[0] ?? "")}" placeholder="örn. telefona uzanırsam → çantaya koyarım"></label>
     <datalist id="planList">${plans.map(p => `<option value="${esc(p)}">`).join("")}</datalist>
-    <div><div class="mins">${MINS.map(m => `<label class="chip"><input type="radio" name="min" value="${m}" ${m === sel ? "checked" : ""}> ${m} dk</label>`).join("")}</div>
+    <div><div class="mins">${MINS.map(m => `<label class="chip"><input type="radio" name="min" value="${m}" ${m === sel ? "checked" : ""}> ${m} dk</label>`).join("")}<label class="chip"><input type="radio" name="min" value="sw"> Kronometre</label></div>
       ${hint ? `<p class="muted small">${esc(hint.text)} (Kural tabanlı öneri.)</p>` : ""}</div>
     ${opts.extra || ""}
     <button class="btn big primary">${esc(opts.label)}</button>
@@ -606,14 +606,15 @@ function bindStartForm(extra) {
     const task = f.get("task").trim() || (course ? courseLabel({ course, courseOther }) : "");
     if (!task) { document.getElementById("startErr").textContent = "Bir ders seç ya da başlangıç görevini yaz."; form.querySelector("[name=task]").focus(); return; }
     unlockAudio();
-    startSession({ ...extra(), task, course, courseOther, plan: f.get("plan").trim(), min: +f.get("min") || 20 });
+    const mv = f.get("min"), sw = mv === "sw";
+    startSession({ ...extra(), task, course, courseOther, plan: f.get("plan").trim(), min: sw ? null : (+mv || 20), sw });
     location.hash = "#/odak";
   };
 }
 function viewBlok() {
   $app.innerHTML = `
     <h2>Blok başlat</h2>
-    <p class="muted">Müdahale gerekmiyor; doğrudan zamanlayıcı. Odağın yerindeyken küçük, somut bir görevle başla.</p>
+    <p class="muted">Müdahale gerekmiyor; doğrudan zamanlayıcı. Odağın yerindeyken küçük, somut bir görevle başla. Belli bir süre koymadan çalışacaksan <b>Kronometre</b>'yi seç: sen durdurana kadar sayar.</p>
     ${startForm({ label: "Zamanlayıcıyı başlat" })}`;
   const t = Store.get().tomorrow;
   bindStartForm(() => ({ level: 0, env: (t?.date === todayKey() && t.env) || Store.get().prefs.env, intv: null }));
@@ -732,12 +733,14 @@ const back = () => `<button class="link" data-back>← Geri</button>`;
 function startSession(o) {
   const now = Date.now(), id = now.toString(36);
   Store.update(d => {
-    d.prefs.minutes = o.min; d.break = null;
+    if (!o.sw) d.prefs.minutes = o.min;
+    d.break = null;
     if (o.plan) d.prefs.plans = [o.plan, ...(d.prefs.plans || []).filter(p => p !== o.plan)].slice(0, 5);
     d.entries.push({ id, ts: now, level: o.level, env: o.env, intv: o.intv, task: o.task, plan: o.plan, trigger: o.trigger || null,
       course: o.course || null, courseOther: o.courseOther || "",
-      plannedMin: o.min, actualMin: null, endTs: null, completed: false, feedback: null, focusShare: null, distr: [], pauses: [] });
-    d.active = { id, start: now, end: now + o.min * 60e3, paused: 0, pause: null };
+      plannedMin: o.sw ? null : o.min, sw: !!o.sw, actualMin: null, endTs: null, completed: false, feedback: null, focusShare: null, distr: [], pauses: [] });
+    // Kronometrede bitiş yok (end: null); kullanıcı durdurana ya da SW_MAX_MIN dolana kadar sayar.
+    d.active = { id, start: now, end: o.sw ? null : now + o.min * 60e3, paused: 0, pause: null };
   });
   resetFlow();
   try { navigator.storage?.persist?.(); } catch {}
@@ -748,9 +751,9 @@ function finishSession(completed) {
     const e = d.entries.find(x => x.id === a.id);
     if (e) {
       if (a.pause) closePause(d, a, Math.min(Date.now() - a.pause.t, a.pause.min * 60e3), pauseLeft(a) <= 0);
-      const end = a.pause ? a.pause.t : Math.min(Date.now(), a.end);
-      e.endTs = end; e.actualMin = Math.round(workedMs(a) / 60e3); e.completed = completed;
-      if (!a.pause && Date.now() - a.end > 15 * 60e3) e.lateClose = true;
+      e.endTs = a.pause ? a.pause.t : Math.min(Date.now(), stopAt(a));
+      e.actualMin = Math.round(workedMs(a) / 60e3); e.completed = completed;
+      if (!a.pause && Date.now() - stopAt(a) > 15 * 60e3) e.lateClose = true;
     }
     d.active = null;
   });
@@ -759,14 +762,22 @@ function finishSession(completed) {
 
 // Duraklatma: blok 5 ya da 10 dk bekletilir. Duraklatılan süre çalışmaya sayılmaz.
 // Süre dolarsa blok, duraklatmanın başladığı ana kadarki çalışmayla kapanır (tick).
+// Kronometre (a.end null): duraklatma süresizdir, "Devam et" ya da "Bitir" bekler.
+// Unutulan kronometre çalışma süresini şişirmesin diye SW_MAX_MIN dolunca kendiliğinden kaydedilir.
 const PAUSE_OPTS = [5, 10];
-const pauseLeft = a => a?.pause ? a.pause.t + a.pause.min * 60e3 - Date.now() : 0;
+const SW_MAX_MIN = 240;
+const isSw = a => a && a.end == null;
+// Çalışmanın en geç bittiği an: blokta bitiş saati, kronometrede başlangıç + duraklatmalar + üst sınır.
+const stopAt = a => isSw(a) ? a.start + (a.paused || 0) + SW_MAX_MIN * 60e3 : a.end;
+const pauseLeft = a => !a?.pause ? 0 : a.pause.min == null ? Infinity : a.pause.t + a.pause.min * 60e3 - Date.now();
 const blockLeft = a => a.end - (a.pause ? a.pause.t : Date.now());
 const blockTotal = a => a.end - a.start - (a.paused || 0);
 function workedMs(a) {
-  const stop = a.pause ? a.pause.t : Math.min(Date.now(), a.end);
+  const stop = a.pause ? a.pause.t : Math.min(Date.now(), stopAt(a));
   return Math.max(0, stop - a.start - (a.paused || 0));
 }
+// Saat: blokta kalan süre, kronometrede geçen süre.
+const clockMs = a => isSw(a) ? workedMs(a) : blockLeft(a);
 function closePause(d, a, dur, over) {
   const e = d.entries.find(x => x.id === a.id), p = e?.pauses?.find(x => x.t === a.pause.t);
   if (p) { p.dur = dur; if (over) p.over = true; }
@@ -785,7 +796,8 @@ function resumeBlock() {
     const a = d.active; if (!a?.pause) return;
     const dur = Date.now() - a.pause.t;
     closePause(d, a, dur, false);
-    a.end += dur; a.paused = (a.paused || 0) + dur; a.pause = null;
+    if (a.end != null) a.end += dur;
+    a.paused = (a.paused || 0) + dur; a.pause = null;
   });
 }
 const pauseSummary = ps => (ps || []).filter(p => p.dur != null)
@@ -796,23 +808,42 @@ function cancelSession() {
 }
 function startBreak(min) { unlockAudio(); Store.update(d => d.break = { start: Date.now(), end: Date.now() + min * 60e3 }); }
 const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
+// Kronometre bir saati geçince s:dd:ss gösterilir.
+const swClock = ms => { const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600); return h ? `${h}:${mmss((t % 3600) * 1000)}` : mmss(t * 1000); };
+const fmtClock = a => isSw(a) ? swClock(clockMs(a)) : mmss(clockMs(a));
 
 function viewOdak() {
   const s = Store.get(), a = s.active;
   if (!a) return viewBitti();
-  const e = s.entries.find(x => x.id === a.id);
+  const e = s.entries.find(x => x.id === a.id), sw = isSw(a);
   const stopEarly = () => {
     const cur = Store.get().active; if (!cur) return viewBitti();
     const w = workedMs(cur);
-    if (w < 60e3) { if (confirm("Blok 1 dakikadan kısa. İptal edilsin mi? Kayıt tutulmaz.")) { cancelSession(); location.hash = "#/"; } return; }
-    if (confirm(`Bloğu bitir? Geçen ${fmtMin(Math.round(w / 60e3))} çalışma süresine eklenir.`)) { finishSession(false); viewBitti(); }
+    if (w < 60e3) { if (confirm(`${sw ? "Kronometre" : "Blok"} 1 dakikadan kısa. İptal edilsin mi? Kayıt tutulmaz.`)) { cancelSession(); location.hash = "#/"; } return; }
+    // Kronometrede durdurmak doğal bitiştir: tamamlandı sayılır.
+    if (confirm(`${sw ? "Kronometreyi durdur" : "Bloğu bitir"}? Geçen ${fmtMin(Math.round(w / 60e3))} çalışma süresine eklenir.`)) { finishSession(sw); viewBitti(); }
   };
+  if (a.pause && sw) {
+    $app.innerHTML = `
+    <section class="focus">
+      <p class="muted">Görev</p><h2>${esc(e.task)}</h2>
+      <p class="muted small">Kronometre duraklatıldı · geçen çalışma süresi</p>
+      <div class="clock" id="clock">${fmtClock(a)}</div>
+      <p class="muted small">Duraklatılan süre çalışmaya sayılmaz. Devam edince kaldığı yerden sayar.</p>
+      <div class="row"><button class="btn primary" id="resume">Devam et</button><button class="btn" id="stopEarly">Durdur ve kaydet</button></div>
+      <a class="link" href="#/">Ana sayfa</a>
+    </section>`;
+    document.getElementById("resume").onclick = () => { unlockAudio(); resumeBlock(); viewOdak(); };
+    document.getElementById("stopEarly").onclick = stopEarly;
+    syncWakeLock();
+    return;
+  }
   if (a.pause) {
     $app.innerHTML = `
     <section class="focus">
       <p class="muted">Görev</p><h2>${esc(e.task)}</h2>
       <p class="muted small">Duraklatıldı · kalan blok süresi</p>
-      <div class="clock" id="clock">${mmss(blockLeft(a))}</div>
+      <div class="clock" id="clock">${fmtClock(a)}</div>
       <div class="bar"><div id="prog"></div></div>
       <p>Duraklatmanın bitmesine <b id="pclock">${mmss(pauseLeft(a))}</b></p>
       ${a.pause.note ? `<p class="note">Sebep: ${esc(a.pause.note)}</p>` : ""}
@@ -828,13 +859,14 @@ function viewOdak() {
   $app.innerHTML = `
     <section class="focus">
       <p class="muted">Görev</p><h2>${esc(e.task)}</h2>
-      <div class="clock" id="clock">${mmss(blockLeft(a))}</div>
-      <div class="bar"><div id="prog"></div></div>
+      ${sw ? `<p class="muted small">Kronometre · geçen süre</p>` : ""}
+      <div class="clock" id="clock">${fmtClock(a)}</div>
+      ${sw ? "" : `<div class="bar"><div id="prog"></div></div>`}
       <div id="distrBox" class="distr"><button class="btn" id="distr">Dikkatim dağıldı</button></div>
-      <div id="pauseBox" class="row"><button class="btn" id="pause">Duraklat</button><button class="btn" id="stopEarly">Bitir</button></div>
+      <div id="pauseBox" class="row"><button class="btn" id="pause">Duraklat</button><button class="btn${sw ? " primary" : ""}" id="stopEarly">${sw ? "Durdur ve kaydet" : "Bitir"}</button></div>
       <p class="note" id="soundNote" ${audioOk() ? "hidden" : ""}>Bitiş sesi kapalı: tarayıcı, sayfa yenilendikten sonra sesi ancak bir dokunuşla açar. <button class="btn" id="soundOn">Sesi aç ve dene</button></p>
       <label class="check small muted"><input type="checkbox" id="wl" ${s.prefs.wakeLock ? "checked" : ""}> Ekranı açık tut</label>
-      <p class="muted small">Telefon kilitlenirse bitiş sesi gecikebilir; süre yine doğru sayılır.</p>
+      <p class="muted small">${sw ? `Kronometre sen durdurana kadar sayar; unutulursa ${SW_MAX_MIN / 60} saatte kendiliğinden kaydedilir.` : "Telefon kilitlenirse bitiş sesi gecikebilir; süre yine doğru sayılır."}</p>
       <a class="link" href="#/">Ana sayfa</a>
     </section>`;
   document.getElementById("soundOn").onclick = testBeep;
@@ -854,6 +886,7 @@ function viewOdak() {
   document.getElementById("wl").onchange = ev => { Store.update(d => d.prefs.wakeLock = ev.target.checked); syncWakeLock(); };
   document.getElementById("stopEarly").onclick = stopEarly;
   document.getElementById("pause").onclick = () => {
+    if (sw) { pauseBlock(null, ""); viewOdak(); return; }
     const box = document.getElementById("pauseBox");
     box.className = "card ask";
     box.innerHTML = `<p class="small">Ne kadar duraklatayım? Duraklatılan süre çalışmaya sayılmaz.</p>
@@ -877,10 +910,10 @@ function viewBitti() {
   const dn = (last.distr || []).length, dk = topKey(countBy((last.distr || []).filter(d => d.k), d => d.k));
   const askNotif = "Notification" in window && Notification.permission === "default" && !s.prefs.notifAsked;
   const ps = last.pauses || [], over = ps.some(p => p.over);
-  const rem = last.completed ? 0 : last.plannedMin - last.actualMin;
+  const rem = last.sw || last.completed ? 0 : last.plannedMin - last.actualMin;
   $app.innerHTML = `
     <section class="focus">
-      <h2>${last.completed ? "Blok tamamlandı." : over ? "Duraklatma süresi doldu." : "Blok durduruldu."}</h2>
+      <h2>${last.sw ? (last.actualMin >= SW_MAX_MIN ? `Kronometre ${SW_MAX_MIN / 60} saatte durdu.` : "Kronometre durdu.") : last.completed ? "Blok tamamlandı." : over ? "Duraklatma süresi doldu." : "Blok durduruldu."}</h2>
       <p class="muted">${esc(last.task)} · ${last.actualMin} dk${dn ? ` · ${dn} dağılma${dk ? ` (en çok ${esc(DISTR.find(x => x[0] === dk[0])[1].toLowerCase())})` : ""}` : ""}${ps.length ? ` · ${ps.length} duraklatma` : ""}</p>
       ${over ? `<p class="small">Blok, duraklattığın ana kadarki ${last.actualMin} dk ile kaydedildi.</p>` : ""}
       ${last.focusShare == null ? `<div class="card ask">
@@ -900,7 +933,7 @@ function viewBitti() {
       <div class="row">
         ${br ? "" : `<button class="btn" id="brk5">5 dk mola</button><button class="btn" id="brk10">10 dk mola</button>`}
         ${rem >= 1 ? `<button class="btn primary" id="rest">Kalan ${rem} dk ile devam</button>` : ""}
-        <button class="btn${rem >= 1 ? "" : " primary"}" id="again">${rem >= 1 ? `Yeni blok (${last.plannedMin} dk)` : "Devam et"}</button>
+        <button class="btn${rem >= 1 ? "" : " primary"}" id="again">${rem >= 1 ? `Yeni blok (${last.plannedMin} dk)` : last.sw ? "Kronometreyle devam et" : "Devam et"}</button>
       </div>
       <div class="row"><a class="btn" href="#/blok">Yeni görev</a><a class="btn" href="#/acil">Odağım kaçtı</a></div>
       ${askNotif ? `<div class="card ask"><p class="small">Blok ve mola bitince bildirim göndereyim mi?</p>
@@ -926,12 +959,12 @@ function viewBitti() {
   if (b10) b10.onclick = () => { saveDone(); saveNext(); startBreak(10); viewBitti(); };
   const cont = min => {
     unlockAudio(); saveDone(); saveNext();
-    startSession({ level: 0, env: last.env, intv: null, task: nt.value.trim() || last.task, plan: last.plan, min, course: last.course, courseOther: last.courseOther });
+    startSession({ level: 0, env: last.env, intv: null, task: nt.value.trim() || last.task, plan: last.plan, min, sw: min == null, course: last.course, courseOther: last.courseOther });
     viewOdak();
   };
   document.getElementById("again").onclick = () => {
     const low = last.focusShare != null && last.focusShare <= 0.25;
-    cont(low ? Math.min(10, last.plannedMin) : last.plannedMin);
+    cont(last.sw ? null : low ? Math.min(10, last.plannedMin) : last.plannedMin);
   };
   const restBtn = document.getElementById("rest");
   if (restBtn) restBtn.onclick = () => cont(rem);
@@ -948,7 +981,10 @@ function tick() {
     const msg = short ? "Blok 1 dakikadan kısa olduğu için kaydedilmedi." : "Blok o ana kadarki süreyle kaydedildi. Kalan süreyle devam edebilirsin.";
     startAlarm(2, "Duraklatma bitti"); notify("Duraklatma bitti", msg);
     if (location.hash === "#/odak") { document.body.classList.remove("focusing"); if (short) location.hash = "#/"; else viewBitti(); }
-  } else if (a && !a.pause && Date.now() >= a.end) {
+  } else if (isSw(a) && !a.pause && workedMs(a) >= SW_MAX_MIN * 60e3) {
+    finishSession(true); startAlarm(2, "Kronometre durdu"); notify("Kronometre durdu", `${SW_MAX_MIN / 60} saat doldu; süre kaydedildi.`);
+    if (location.hash === "#/odak") { document.body.classList.remove("focusing"); viewBitti(); }
+  } else if (a && !isSw(a) && !a.pause && Date.now() >= a.end) {
     finishSession(true); startAlarm(2, "Blok tamamlandı"); notify("Blok tamamlandı", "Mola: uyaranı azalt. Sonra aynı görevle devam et.");
     if (location.hash === "#/odak") { document.body.classList.remove("focusing"); viewBitti(); }
   }
@@ -961,12 +997,13 @@ function tick() {
   $timerbar.hidden = !(act || br) || onOdak;
   const c = document.getElementById("clock"), p = document.getElementById("prog");
   if (act) {
-    const left = blockLeft(act), pl = pauseLeft(act), pc = document.getElementById("pclock");
-    $timerbar.innerHTML = act.pause ? `<a href="#/odak">Blok duraklatıldı: ${mmss(pl)}</a>` : `<a href="#/odak">Odak bloğu sürüyor: ${mmss(left)}</a>`;
-    if (c) c.textContent = mmss(left);
+    const sw = isSw(act), clk = fmtClock(act), pl = pauseLeft(act), pc = document.getElementById("pclock");
+    $timerbar.innerHTML = sw ? `<a href="#/odak">Kronometre${act.pause ? " duraklatıldı" : ""}: ${clk}</a>`
+      : act.pause ? `<a href="#/odak">Blok duraklatıldı: ${mmss(pl)}</a>` : `<a href="#/odak">Odak bloğu sürüyor: ${clk}</a>`;
+    if (c) c.textContent = clk;
     if (pc) pc.textContent = mmss(pl);
-    if (p) p.style.width = `${100 * (1 - left / blockTotal(act))}%`;
-    document.title = onOdak ? (act.pause ? `${mmss(pl)} · Duraklatıldı` : `${mmss(left)} · Odak`) : "Kendine Gel";
+    if (p && !sw) p.style.width = `${100 * (1 - blockLeft(act) / blockTotal(act))}%`;
+    document.title = !onOdak ? "Kendine Gel" : sw ? `${clk} · ${act.pause ? "Duraklatıldı" : "Kronometre"}` : act.pause ? `${mmss(pl)} · Duraklatıldı` : `${clk} · Odak`;
   } else if (br) {
     const left = br.end - Date.now();
     $timerbar.innerHTML = `<a href="#/odak">Mola: ${mmss(left)}</a>`;
@@ -1106,7 +1143,7 @@ function viewGecmis() {
     ${done.length ? "" : `<p class="muted">Henüz tamamlanmış blok yok.</p>`}
     <div class="entries">${done.slice().reverse().slice(0, 60).map(e => `
       <article class="entry lvb${e.level}">
-        <header><span>${fmtDate(e.ts)} · ${e.level ? `Seviye ${e.level}` : "Doğrudan"}${e.env ? ` · ${esc(byId(ENVS, e.env)?.label || "")}` : ""}</span><span>${e.actualMin}/${e.plannedMin} dk ${e.completed ? "✓" : ""}</span></header>
+        <header><span>${fmtDate(e.ts)} · ${e.level ? `Seviye ${e.level}` : "Doğrudan"}${e.env ? ` · ${esc(byId(ENVS, e.env)?.label || "")}` : ""}</span><span>${e.sw ? `${e.actualMin} dk · kronometre` : `${e.actualMin}/${e.plannedMin} dk ${e.completed ? "✓" : ""}`}</span></header>
         <p><b>${esc(intvTitle(e))}</b> → ${esc(e.task)}${e.course && courseLabel(e) !== e.task ? ` <span class="ctag">${esc(courseLabel(e))}</span>` : ""}</p>
         ${e.done ? `<div class="pvd"><p><span class="muted small">Plan</span> ${esc(e.task)}</p><p><span class="muted small">Yapılan</span> ${esc(e.done)}</p></div>` : ""}
         <p class="fb">${e.focusShare != null ? `Odak: ${focusLabel(e.focusShare)} (${focusedMin(e)} dk net)` : `Odak puanlanmadı: ${FOCUS_OPTS.map(([v, l]) => `<button class="chip xs" data-fsid="${e.id}" data-v="${v}">${l}</button>`).join("")}`}${(e.distr || []).length ? ` · ${e.distr.length} dağılma` : ""}</p>
@@ -1124,7 +1161,7 @@ function viewGecmis() {
             <label>Görev <input name="task" maxlength="140" value="${esc(e.task)}"></label>
             <label>Bu blokta yapılan <textarea name="done" rows="2" maxlength="280">${esc(e.done || "")}</textarea></label>
             <label>Ders <select name="course"><option value="">Yok</option>${[...new Set([...courses(), ...(e.course && e.course !== OTHER ? [e.course] : [])])].map(c => `<option ${c === e.course ? "selected" : ""}>${esc(c)}</option>`).join("")}<option value="${OTHER}" ${e.course === OTHER ? "selected" : ""}>Diğer</option></select></label>
-            <label>Süre (dk) <input name="min" type="number" min="0" max="${(e.plannedMin || 60) + 5}" value="${e.actualMin}"></label>
+            <label>Süre (dk) <input name="min" type="number" min="0" max="${e.sw ? SW_MAX_MIN : (e.plannedMin || 60) + 5}" value="${e.actualMin}"></label>
             <div class="row tight"><button class="btn">Kaydet</button><button class="btn danger" type="button" data-del="${e.id}">Kaydı sil</button></div>
           </form></details>
       </article>`).join("")}</div>
@@ -1161,7 +1198,7 @@ function viewGecmis() {
   $app.querySelectorAll("[data-edit]").forEach(f => f.onsubmit = ev => {
     ev.preventDefault(); const d = new FormData(f);
     Store.update(s => { const e = s.entries.find(x => x.id === f.dataset.edit);
-      const m = Math.max(0, Math.min((e.plannedMin || 60) + 5, Math.round(+d.get("min") || 0)));
+      const m = Math.max(0, Math.min(e.sw ? SW_MAX_MIN : (e.plannedMin || 60) + 5, Math.round(+d.get("min") || 0)));
       e.actualMin = m; e.task = d.get("task").trim() || e.task; e.done = (d.get("done") || "").trim();
       const c = d.get("course") || null; if (c !== e.course) { e.course = c; if (c !== OTHER) e.courseOther = ""; } });
     viewGecmis();
