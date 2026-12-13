@@ -84,10 +84,16 @@ export async function loadFreq(): Promise<{ freq: Map<string, number>; last: Map
 }
 
 // [from, to] aralığındaki (dahil) günlük kalori toplamları; harcama ölçümü için: daily_intake RPC.
-export async function loadIntakeDays(from: string, to: string): Promise<{ days: { date: string; kcal: number }[]; error: string }> {
-  const { data, error } = await supabase.rpc('daily_intake', { p_from: from, p_to: to })
-  if (error) return { days: [], error: 'Kalori kayıtları yüklenemedi: ' + error.message }
-  return { days: ((data ?? []) as { date: string; kcal: number | string }[]).map((r) => ({ date: r.date, kcal: Number(r.kcal) })), error: '' }
+// incomplete: kullanıcı o günün kaydını "eksik" diye işaretlediyse (day_flags) true.
+export async function loadIntakeDays(from: string, to: string): Promise<{ days: { date: string; kcal: number; incomplete: boolean }[]; error: string }> {
+  const [rpc, flags] = await Promise.all([
+    supabase.rpc('daily_intake', { p_from: from, p_to: to }),
+    supabase.from('day_flags').select('date').eq('incomplete', true).gte('date', from).lte('date', to),
+  ])
+  if (rpc.error) return { days: [], error: 'Kalori kayıtları yüklenemedi: ' + rpc.error.message }
+  if (flags.error) return { days: [], error: 'Gün işaretleri yüklenemedi: ' + flags.error.message }
+  const bad = new Set((flags.data ?? []).map((f) => String(f.date)))
+  return { days: ((rpc.data ?? []) as { date: string; kcal: number | string }[]).map((r) => ({ date: r.date, kcal: Number(r.kcal), incomplete: bad.has(r.date) })), error: '' }
 }
 
 // Porsiyon seçenekleri: temel birim (1) ve besinin porsiyonları.

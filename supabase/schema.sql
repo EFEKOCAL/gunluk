@@ -167,6 +167,56 @@ alter table public.profiles add column if not exists kcal_target integer check (
 alter table public.profiles add column if not exists protein_target integer check (protein_target between 20 and 400);
 
 -- ---------------------------------------------------------------------------
+-- Kayıtlı öğün şablonları (2026-12-13)
+-- ---------------------------------------------------------------------------
+-- Kayıtlı öğün şablonları. Kalemler meal_entries ile aynı alanları (kayıt anındaki değerler kopyası) taşır;
+-- besin sonradan değişse ya da silinse şablon etkilenmez. food_id null = elle kalori girişi.
+create table if not exists public.meal_templates (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  name text not null check (length(btrim(name)) between 1 and 80),
+  created_at timestamptz default now()
+);
+
+create unique index if not exists meal_templates_user_name on public.meal_templates (user_id, lower(name));
+
+grant select, insert, update, delete on public.meal_templates to authenticated;
+alter table public.meal_templates enable row level security;
+
+drop policy if exists "meal_templates_kendi_satirlari" on public.meal_templates;
+create policy "meal_templates_kendi_satirlari" on public.meal_templates
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+create table if not exists public.meal_template_items (
+  id uuid primary key default gen_random_uuid(),
+  template_id uuid not null references public.meal_templates on delete cascade,
+  position smallint not null default 0,
+  food_id uuid references public.foods on delete set null,
+  name text not null,
+  amount numeric(8,2) check (amount > 0),
+  unit_label text,
+  grams numeric(7,1) check (grams is null or grams >= 0),
+  kcal numeric(7,1) not null check (kcal >= 0),
+  protein numeric(6,1) not null default 0 check (protein >= 0),
+  carb numeric(6,1) not null default 0 check (carb >= 0),
+  fat numeric(6,1) not null default 0 check (fat >= 0),
+  approx boolean not null default false
+);
+
+create index if not exists meal_template_items_template on public.meal_template_items (template_id);
+
+grant select, insert, update, delete on public.meal_template_items to authenticated;
+alter table public.meal_template_items enable row level security;
+
+drop policy if exists "meal_template_items_kendi_satirlari" on public.meal_template_items;
+create policy "meal_template_items_kendi_satirlari" on public.meal_template_items
+  for all
+  using (exists (select 1 from public.meal_templates t where t.id = template_id and t.user_id = auth.uid()))
+  with check (exists (select 1 from public.meal_templates t where t.id = template_id and t.user_id = auth.uid()));
+
+-- ---------------------------------------------------------------------------
 -- Strava
 -- ---------------------------------------------------------------------------
 
@@ -425,6 +475,24 @@ create policy "book_notes_kendi_satirlari" on public.book_notes
     and exists (select 1 from public.books b where b.id = book_id and b.user_id = auth.uid())
   );
 
+-- Gün işaretleri: kullanıcı bir günün yemek kaydını "eksik" diye işaretler; o gün ölçülen harcamaya girmez.
+create table if not exists public.day_flags (
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  date date not null,
+  incomplete boolean not null default false,
+  primary key (user_id, date)
+);
+
+grant select, insert, update, delete on public.day_flags to authenticated;
+
+alter table public.day_flags enable row level security;
+
+drop policy if exists "day_flags_kendi_satirlari" on public.day_flags;
+create policy "day_flags_kendi_satirlari" on public.day_flags
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
 -- 3. RPC'ler ---------------------------------------------------------------
 
 -- Gün başına toplam alım (RLS yalnızca kendi satırlarını bırakır).
@@ -460,7 +528,7 @@ as $$
     max(m.date)
   from public.meal_entries m
   where m.food_id is not null
-    and m.date >= current_date - p_days
+    and m.date >= (now() at time zone 'Europe/Istanbul')::date - p_days
   group by m.food_id;
 $$;
 revoke all on function public.food_usage(integer) from public, anon;
@@ -481,3 +549,45 @@ as $$
 $$;
 revoke all on function public.strava_status() from public, anon;
 grant execute on function public.strava_status() to authenticated;
+
+-- Öğün şablonunu atomik kaydet (2026-12-13).
+-- Öğün şablonunu tek transaction'da kaydeder: aynı adlı (lower(name)) şablon varsa kalemleri değiştirilir
+-- (şablon id'si korunur), yoksa yeni şablon açılır. Hata olursa hiçbir şey değişmez.
+create or replace function public.save_meal_template(p_name text, p_items jsonb)
+returns uuid
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_name text := btrim(p_name);
+  v_id uuid;
+begin
+  if v_name is null or length(v_name) not between 1 and 80 then
+    raise exception 'Şablon adı 1 ile 80 karakter arasında olmalı.';
+  end if;
+  if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
+    raise exception 'Şablonda en az bir kalem olmalı.';
+  end if;
+
+  select t.id into v_id from public.meal_templates t
+  where t.user_id = auth.uid() and lower(t.name) = lower(v_name);
+
+  if v_id is null then
+    insert into public.meal_templates (name) values (v_name) returning id into v_id;
+  else
+    update public.meal_templates set name = v_name where id = v_id;
+    delete from public.meal_template_items where template_id = v_id;
+  end if;
+
+  insert into public.meal_template_items (template_id, position, food_id, name, amount, unit_label, grams, kcal, protein, carb, fat, approx)
+  select v_id, (e.ord - 1)::smallint, (e.item->>'food_id')::uuid, e.item->>'name', (e.item->>'amount')::numeric,
+         e.item->>'unit_label', (e.item->>'grams')::numeric, (e.item->>'kcal')::numeric,
+         coalesce((e.item->>'protein')::numeric, 0), coalesce((e.item->>'carb')::numeric, 0),
+         coalesce((e.item->>'fat')::numeric, 0), coalesce((e.item->>'approx')::boolean, false)
+  from jsonb_array_elements(p_items) with ordinality as e(item, ord);
+  return v_id;
+end;
+$$;
+revoke all on function public.save_meal_template(text, jsonb) from public, anon;
+grant execute on function public.save_meal_template(text, jsonb) to authenticated;

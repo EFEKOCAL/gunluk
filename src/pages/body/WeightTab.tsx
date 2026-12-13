@@ -57,6 +57,8 @@ export default function WeightTab() {
   }, [points])
 
   const goal = profile?.goal_kg ?? null
+  // Hedef ana kilodan yüksekse (kilo alma) trend üstü tartım olumlu; hedef yoksa nötr.
+  const gaining = goal != null && points.length > 0 && goal > points[points.length - 1].trend
 
   const yAxis = useMemo(() => {
     if (!points.length) return null
@@ -222,7 +224,7 @@ export default function WeightTab() {
                     <ReferenceLine
                       key={p.date}
                       segment={[{ x: p.t, y: p.kg }, { x: p.t, y: p.trend }]}
-                      stroke={p.kg > p.trend ? 'var(--terra)' : 'var(--ok)'}
+                      stroke={goal == null ? 'var(--muted)' : (p.kg > p.trend) !== gaining ? 'var(--terra)' : 'var(--ok)'}
                       strokeWidth={1}
                       strokeOpacity={0.5}
                     />

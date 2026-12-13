@@ -122,8 +122,9 @@ export function toActivityRow(userId: string, a: Json, detail = false): Record<s
 }
 
 // Aynı id'li satır başka bir kullanıcıya aitse o satır yazılmaz (başkasının verisi ezilmesin).
-export async function upsertActivities(db: SupabaseClient, rows: Record<string, unknown>[]) {
-  if (!rows.length) return
+// Döner: veritabanında daha önce olmayan (yeni) satır sayısı.
+export async function upsertActivities(db: SupabaseClient, rows: Record<string, unknown>[]): Promise<number> {
+  if (!rows.length) return 0
   const { data: existing, error: e1 } = await db.from('activities').select('id,user_id').in('id', rows.map((r) => r.id))
   if (e1) throw new StravaError('Aktiviteler kontrol edilemedi: ' + e1.message)
   const owned = new Map((existing ?? []).map((x: Json) => [Number(x.id), x.user_id]))
@@ -131,9 +132,11 @@ export async function upsertActivities(db: SupabaseClient, rows: Record<string, 
     const owner = owned.get(Number(r.id))
     return owner === undefined || owner === r.user_id
   })
-  if (!rows.length) return
+  if (!rows.length) return 0
+  const added = rows.filter((r) => !owned.has(Number(r.id))).length
   const { error } = await db.from('activities').upsert(rows, { onConflict: 'id' })
   if (error) throw new StravaError('Aktiviteler kaydedilemedi: ' + error.message)
+  return added
 }
 
 // Detay ucundan çeker; aktivite bu Strava sporcusuna ait değilse yazmaz. Yazıldıysa true.
@@ -164,18 +167,18 @@ export async function saveActivityZones(db: SupabaseClient, row: TokenRow, token
 
 const MAX_DETAILS = 60
 const MAX_ZONES = 40
-const ZONE_DAYS = 92 // nabız bölgeleri yalnızca son 3 ay için çekilir
 const DETAIL_DAYS = 42
 
 // full: tüm geçmiş; değilse last_sync − 2 gün sonrası. Ardından son 42 günün kalorisiz aktiviteleri için detay çekilir
 // (maxDetails kadar; kalanı sonraki eşitlemelerde).
-// Ardından son 3 ayda nabzı olup bölgeleri henüz alınmamış en yeni maxZones aktivite için nabız bölgeleri çekilir.
+// Ardından nabzı olup bölgeleri henüz alınmamış, en yeniden eskiye maxZones aktivite için nabız bölgeleri çekilir (tarih sınırı yok).
 export async function syncActivities(db: SupabaseClient, row: TokenRow, full: boolean, maxDetails = MAX_DETAILS, maxZones = MAX_ZONES) {
   const token = await getAccessToken(db, row)
   const params: Record<string, string> = { per_page: '200' }
   if (!full && row.last_sync) params.after = String(Math.floor(new Date(row.last_sync).getTime() / 1000) - 2 * 86400)
 
   let imported = 0
+  let added = 0 // veritabanında olmayan yeni aktiviteler (güvenlik payı yüzünden yeniden gelenler sayılmaz)
   for (let page = 1; page <= 50; page++) {
     let list: Json[]
     try {
@@ -185,7 +188,7 @@ export async function syncActivities(db: SupabaseClient, row: TokenRow, full: bo
       if (page > 1 && e instanceof StravaError && e.upstream === 404) break
       throw e
     }
-    await upsertActivities(db, list.map((a: Json) => toActivityRow(row.user_id, a)))
+    added += await upsertActivities(db, list.map((a: Json) => toActivityRow(row.user_id, a)))
     imported += list.length
     if (list.length === 0) break
   }
@@ -221,7 +224,6 @@ export async function syncActivities(db: SupabaseClient, row: TokenRow, full: bo
       .eq('user_id', row.user_id)
       .not('avg_hr', 'is', null)
       .is('hr_zones', null)
-      .gte('start_date', new Date(Date.now() - ZONE_DAYS * 86400000).toISOString())
       .order('start_date', { ascending: false })
       .limit(maxZones)
     for (const m of noZones ?? []) {
@@ -235,5 +237,5 @@ export async function syncActivities(db: SupabaseClient, row: TokenRow, full: bo
   }
 
   await db.from('strava_tokens').update({ last_sync: new Date().toISOString() }).eq('user_id', row.user_id)
-  return { imported, details, zones }
+  return { imported, added, details, zones }
 }

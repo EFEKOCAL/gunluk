@@ -69,18 +69,22 @@ export type Measurement =
   | { ready: true; kcal: number; logged: number; windowDays: number }
 
 // Ölçülen günlük harcama: ortalama alım + ana kilo değişiminin kalori karşılığı.
-// Pencere: bugünden geriye 28 gün, bugün hariç. Yemek kaydı olmayan (kcal 0) günler hesaba girmez.
+// Pencere: bugünden geriye 28 gün, bugün hariç. Yemek kaydı olmayan (kcal 0) ve "kayıt eksik" işaretli günler hesaba girmez.
+// Alım ortalaması, kilo değişimiyle aynı aralıktan alınır: ilk tartı günü dahil, son tartı günü hariç
+// (pts[0].date <= gün < pts[last].date); böylece iki pencere uyumlu olur.
 // Harcama tahmin edilmez; yalnızca yemek kayıtları ve kilo trendinden ölçülür.
-export function measuredExpenditure(days: { date: string; kcal: number }[], trend: TrendPoint[], today: string): Measurement {
+export function measuredExpenditure(days: { date: string; kcal: number; incomplete?: boolean }[], trend: TrendPoint[], today: string): Measurement {
   const from = addDays(today, -WINDOW_DAYS)
   const to = addDays(today, -1)
-  const eaten = days.filter((d) => d.date >= from && d.date <= to && d.kcal > 0)
-  const logged = eaten.length
   const inWin = trend.filter((p) => p.date >= from && p.date <= to)
   const seg = inWin.length ? inWin[inWin.length - 1].seg : -1
   const pts = inWin.filter((p) => p.seg === seg)
   const weighIns = pts.length
   const spanDays = weighIns ? daysBetween(pts[0].date, pts[weighIns - 1].date) : 0
+  const eaten = weighIns
+    ? days.filter((d) => d.date >= pts[0].date && d.date < pts[weighIns - 1].date && d.date >= from && d.date <= to && d.kcal > 0 && !d.incomplete)
+    : []
+  const logged = eaten.length
   if (logged < NEED_LOGGED || weighIns < NEED_WEIGHINS || spanDays < NEED_SPAN) {
     return { ready: false, logged, weighIns, needLogged: NEED_LOGGED, needWeighIns: NEED_WEIGHINS }
   }

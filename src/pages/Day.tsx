@@ -173,7 +173,7 @@ export default function Day() {
             <p className="stat-line" style={{ marginTop: '.25rem' }}>
               Protein {fmt(totalProtein, 0)}{targets.protein != null && ` / ${fmt(targets.protein, 0)}`} g
             </p>
-            <Progress thin value={totalProtein} target={targets.protein} label="Protein" />
+            <Progress thin kind="floor" value={totalProtein} target={targets.protein} label="Protein" />
             <ul className="list">
               {[...new Set(meals.map((r) => r.meal))].sort((a, b) => a - b).map((n) => (
                 <li key={n}>
