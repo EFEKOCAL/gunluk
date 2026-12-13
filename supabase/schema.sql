@@ -98,6 +98,8 @@ create unique index if not exists foods_user_name on public.foods (user_id, lowe
 create unique index if not exists foods_global_name on public.foods (lower(name)) where user_id is null;
 
 grant select, insert, update, delete on public.foods to authenticated;
+-- Misafir modu (giriş yapmamış kullanıcı) yalnızca herkese açık hazır besin listesini okur; yazamaz.
+grant select on public.foods to anon;
 
 alter table public.foods enable row level security;
 

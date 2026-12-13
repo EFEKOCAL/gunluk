@@ -92,6 +92,7 @@ function init() {
   const isForeign = () => { const o = jget(OWNER_KEY, null); return Boolean(user && o && o !== user.id); };
 
   function render() {
+    root.hidden = !user; // oturum yoksa (misafir) rozet ve giriş formu gösterilmez; eşitleme sessizce kapalı kalır
     badge.textContent = user ? (isForeign() ? 'Günlük: onay gerek' : 'Günlük ✓') : 'Günlük\'e bağlan';
     badge.className = user && !isForeign() ? 'ok' : '';
     badge.setAttribute('aria-label', user ? 'Günlük eşitleme durumu' : 'Günlük\'e bağlan');

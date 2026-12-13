@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../supabase'
 
-export default function Login() {
+// Site sahibi girişi (Profil içinde açılır). Başarılı girişte App oturumu algılar ve üye moduna geçer.
+export default function Login({ onCancel }: { onCancel: () => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -17,8 +18,7 @@ export default function Login() {
   }
 
   return (
-    <form className="card login" onSubmit={submit}>
-      <h1>Günlük</h1>
+    <form className="card form" onSubmit={submit}>
       <label>E-posta
         <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       </label>
@@ -27,6 +27,7 @@ export default function Login() {
       </label>
       {error && <p className="error">{error}</p>}
       <button className="primary" disabled={busy}>{busy ? 'Giriliyor…' : 'Giriş yap'}</button>
+      <button type="button" disabled={busy} onClick={onCancel}>Vazgeç</button>
     </form>
   )
 }

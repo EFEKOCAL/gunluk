@@ -15,6 +15,7 @@ import { useWeightWindow } from '../data/weights'
 import { useIntake } from '../data/intake'
 import { useStravaStatus } from '../data/strava'
 import { useDayData } from '../data/day'
+import { useGuest } from '../data/local'
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -43,6 +44,7 @@ export default function Day() {
   const intakeQ = useIntake(addDays(date, -28), addDays(date, -1))
   const dayQ = useDayData(date, today)
   const stravaQ = useStravaStatus()
+  const guest = useGuest()
 
   const profile = profileQ.data ?? null
   const stravaConnected = stravaQ.data ? stravaQ.data.connected : null // fonksiyon yoksa yalnızca etkinlikleri göster
@@ -214,7 +216,7 @@ export default function Day() {
               </li>
             ))}
           </ul>
-        ) : stravaConnected === false ? (
+        ) : stravaConnected === false && !guest ? (
           <Link to="/spor">Strava'yı bağla</Link>
         ) : (
           <p className="muted" style={{ margin: 0 }}>Bu gün aktivite yok</p>

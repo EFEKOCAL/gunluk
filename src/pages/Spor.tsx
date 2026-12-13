@@ -11,6 +11,7 @@ import {
   paceOf, sportLabel, stravaClientId, toActivity, type Activity, type StravaStatus,
 } from '../strava'
 import { clearStravaReturn, useStravaReturn } from '../stravaReturn'
+import { useGuest } from '../data/local'
 
 const ZONE_NAMES = ['Z1 Toparlanma', 'Z2 Dayanıklılık', 'Z3 Tempo', 'Z4 Eşik', 'Z5 Anaerobik']
 
@@ -59,6 +60,7 @@ const Tip = ({ children }: { children: ReactNode }) => <div style={tipStyle}>{ch
 export default function Spor() {
   const qc = useQueryClient()
   const ret = useStravaReturn()
+  const guest = useGuest()
   const [status, setStatus] = useState<StravaStatus | null>(null)
   const [acts, setActs] = useState<Activity[]>([])
   const [error, setError] = useState('')
@@ -235,9 +237,9 @@ export default function Spor() {
         <section className="card">
           <h2>Spor</h2>
           <p className="muted">
-            Strava hesabını bağla: geçmiş aktivitelerin içe aktarılır, yeni aktiviteler kendiliğinden gelir.
+            {guest ? 'Strava bağlantısı yalnızca site sahibinin hesabında kullanılabilir.' : 'Strava hesabını bağla: geçmiş aktivitelerin içe aktarılır, yeni aktiviteler kendiliğinden gelir.'}
           </p>
-          {ret?.status === 'working' ? null : stravaClientId ? (
+          {guest || ret?.status === 'working' ? null : stravaClientId ? (
             <button className="primary" onClick={() => { window.location.href = connectUrl() }}>Strava'yı bağla</button>
           ) : (
             <p className="error">VITE_STRAVA_CLIENT_ID tanımlı değil.</p>
