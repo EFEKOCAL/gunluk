@@ -39,24 +39,33 @@ export function computeTrend(rows: { date: string; kg: number }[]): TrendPoint[]
   return out
 }
 
-// Son segmentteki son 28 günün trend değerlerine doğrusal regresyon; kg/hafta. Yetersiz veride null.
+// Ham tartılara en küçük kareler doğrusu; eğim kg/gün. Gün farkı tam gün alınır (yaz saati kaymasın).
+// Trend değil ham tartı kullanılır: üstel trend gerçek kiloyu ~TAU gün geriden izler, hız değişince eğimi kaydırır.
+// Nokta yoksa ya da hepsi aynı günse null.
+export function slopePerDay(points: { t: number; kg: number }[]): number | null {
+  const n = points.length
+  if (n < 2) return null
+  const xs = points.map((p) => Math.round((p.t - points[0].t) / DAY))
+  const mx = xs.reduce((s, x) => s + x, 0) / n
+  const my = points.reduce((s, p) => s + p.kg, 0) / n
+  let num = 0
+  let den = 0
+  points.forEach((p, i) => {
+    num += (xs[i] - mx) * (p.kg - my)
+    den += (xs[i] - mx) ** 2
+  })
+  return den === 0 ? null : num / den
+}
+
+// Son segmentteki son 28 günün ham tartılarına doğrusal regresyon; kg/hafta. Yetersiz veride null.
 export function weeklyRate(points: TrendPoint[]): number | null {
   if (!points.length) return null
   const last = points[points.length - 1]
   const pts = points.filter((p) => p.seg === last.seg && Math.round((last.t - p.t) / DAY) <= RATE_WINDOW)
   if (pts.length < RATE_MIN_POINTS) return null
-  const xs = pts.map((p) => Math.round((p.t - last.t) / DAY)) // yaz saati kaymasın diye tam gün
-  if (xs[xs.length - 1] - xs[0] < RATE_MIN_SPAN) return null
-  const n = pts.length
-  const mx = xs.reduce((s, x) => s + x, 0) / n
-  const my = pts.reduce((s, p) => s + p.trend, 0) / n
-  let num = 0
-  let den = 0
-  pts.forEach((p, i) => {
-    num += (xs[i] - mx) * (p.trend - my)
-    den += (xs[i] - mx) ** 2
-  })
-  return den === 0 ? null : (num / den) * 7
+  if (Math.round((last.t - pts[0].t) / DAY) < RATE_MIN_SPAN) return null
+  const s = slopePerDay(pts)
+  return s == null ? null : s * 7
 }
 
 // Verilen tarihteki ya da ondan önceki en yakın trend değeri; yoksa null.

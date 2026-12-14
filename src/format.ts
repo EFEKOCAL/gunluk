@@ -28,3 +28,6 @@ export function fmtMin(m: number): string {
 
 // Saniyeden süre; yarım dakikanın altı "sn".
 export const fmtDuration = (s: number) => (Math.round(s / 60) < 1 ? `${Math.round(s)} sn` : fmtMin(s / 60))
+
+// Hedef/değer gösterimi: gereksiz sıfır yok, en çok 2 ondalık (10 -> "10", 2,5 -> "2,5").
+export const fmtNum = (n: number) => n.toLocaleString('tr-TR', { maximumFractionDigits: 2 })

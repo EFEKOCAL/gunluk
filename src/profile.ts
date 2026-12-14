@@ -10,6 +10,7 @@ export type Profile = {
   pace_pct: number | null // haftalık hız, vücut ağırlığının %'si; null = önerilen
   kcal_target: number | null
   protein_target: number | null
+  break_until: string | null // diyet molası: bu tarihe (dahil) kadar koruma kalorisi
 }
 
 const num = (x: unknown) => (x == null ? null : Number(x))
@@ -18,7 +19,7 @@ const num = (x: unknown) => (x == null ? null : Number(x))
 export async function loadProfile(): Promise<{ profile: Profile | null; error: string }> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('height_cm,birth_date,sex,goal_kg,measure_weekday,activity_level,pace_pct,kcal_target,protein_target')
+    .select('height_cm,birth_date,sex,goal_kg,measure_weekday,activity_level,pace_pct,kcal_target,protein_target,break_until')
     .maybeSingle()
   if (error) return { profile: null, error: 'Profil yüklenemedi: ' + error.message }
   if (!data) return { profile: null, error: '' }
@@ -33,6 +34,7 @@ export async function loadProfile(): Promise<{ profile: Profile | null; error: s
       pace_pct: num(data.pace_pct),
       kcal_target: num(data.kcal_target),
       protein_target: num(data.protein_target),
+      break_until: data.break_until ?? null,
     },
     error: '',
   }

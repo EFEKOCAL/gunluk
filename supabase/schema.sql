@@ -167,6 +167,8 @@ alter table public.profiles add column if not exists target_rate numeric(3,2) ch
 alter table public.profiles add column if not exists pace_pct numeric(3,2) check (pace_pct between 0.1 and 1.0);
 alter table public.profiles add column if not exists kcal_target integer check (kcal_target between 800 and 6000);
 alter table public.profiles add column if not exists protein_target integer check (protein_target between 20 and 400);
+-- Diyet molası (2026-12-14): bu tarihe (dahil) kadar hedef koruma kalorisi.
+alter table public.profiles add column if not exists break_until date;
 
 -- ---------------------------------------------------------------------------
 -- Kayıtlı öğün şablonları (2026-12-13)
@@ -552,6 +554,11 @@ $$;
 revoke all on function public.strava_status() from public, anon;
 grant execute on function public.strava_status() to authenticated;
 
+-- Diyet lifi (2026-12-14); NULL = bilinmiyor.
+alter table public.foods add column if not exists fiber numeric(5,1) check (fiber is null or fiber >= 0);
+alter table public.meal_entries add column if not exists fiber numeric(6,1) check (fiber is null or fiber >= 0);
+alter table public.meal_template_items add column if not exists fiber numeric(6,1) check (fiber is null or fiber >= 0);
+
 -- Öğün şablonunu atomik kaydet (2026-12-13).
 -- Öğün şablonunu tek transaction'da kaydeder: aynı adlı (lower(name)) şablon varsa kalemleri değiştirilir
 -- (şablon id'si korunur), yoksa yeni şablon açılır. Hata olursa hiçbir şey değişmez.
@@ -582,14 +589,168 @@ begin
     delete from public.meal_template_items where template_id = v_id;
   end if;
 
-  insert into public.meal_template_items (template_id, position, food_id, name, amount, unit_label, grams, kcal, protein, carb, fat, approx)
+  insert into public.meal_template_items (template_id, position, food_id, name, amount, unit_label, grams, kcal, protein, carb, fat, fiber, approx)
   select v_id, (e.ord - 1)::smallint, (e.item->>'food_id')::uuid, e.item->>'name', (e.item->>'amount')::numeric,
          e.item->>'unit_label', (e.item->>'grams')::numeric, (e.item->>'kcal')::numeric,
          coalesce((e.item->>'protein')::numeric, 0), coalesce((e.item->>'carb')::numeric, 0),
-         coalesce((e.item->>'fat')::numeric, 0), coalesce((e.item->>'approx')::boolean, false)
+         coalesce((e.item->>'fat')::numeric, 0), (e.item->>'fiber')::numeric, coalesce((e.item->>'approx')::boolean, false)
   from jsonb_array_elements(p_items) with ordinality as e(item, ord);
   return v_id;
 end;
 $$;
 revoke all on function public.save_meal_template(text, jsonb) from public, anon;
 grant execute on function public.save_meal_template(text, jsonb) to authenticated;
+
+
+-- ---------------------------------------------------------------------------
+-- Hedefler ve hatırlatmalar (reminders, habits, habit_logs)
+-- ---------------------------------------------------------------------------
+-- Hedefler ve hatırlatmalar (Gün sayfasındaki "Bugün" kartı, /hedefler sayfası).
+-- Supabase panelinde SQL Editor'e yapıştırıp çalıştırın. Tekrar çalıştırılabilir. Aynısı schema.sql sonunda da var.
+
+-- reminders: bir tarihe bağlı not / yapılacak (Google Takvim'deki not gibi). O gün gelince Gün sayfasında görünür;
+-- yapılmayan geçmiş notlar bugünün listesinde "gecikmiş" olarak kalır.
+create table if not exists public.reminders (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  date date not null,
+  text text not null check (length(btrim(text)) between 1 and 300),
+  done_at timestamptz,
+  created_at timestamptz default now()
+);
+create index if not exists reminders_user_date on public.reminders (user_id, date);
+grant select, insert, update, delete on public.reminders to authenticated;
+alter table public.reminders enable row level security;
+drop policy if exists "reminders_kendi_satirlari" on public.reminders;
+create policy "reminders_kendi_satirlari" on public.reminders
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- habits: günlük hedef / alışkanlık.
+--   kind   'check' (yapıldı / yapılmadı) ya da 'amount' (miktar: sayfa, dakika…; halka dolar)
+--   source 'manual' (elle girilir), 'focus' (o günün Odak net dakikası), 'reading' (o gün okunan sayfa) — son ikisi otomatik ölçülür
+--   cue    bağlam ipucu / uygulama niyeti: "Kahvaltıdan sonra" gibi; "… sonra <başlık>" diye gösterilir
+--   levels hedefin geçmişi: [{"from":"YYYY-MM-DD","target":10}, …]; bir günün hedefi o güne kadarki son kayıttır
+--          (hedef artınca eski günler eski hedefle değerlendirilir)
+--   step   kademeli artış adımı (progressive overload); null ise artış önerilmez
+--   max_target  tavan: hedef buna ulaşınca artış önerilmez ("koruma"); null ise tavan yok
+--   suggest_after  artış/azaltma önerisi bu tarihten önce tekrar gösterilmez ("şimdilik kalsın")
+create table if not exists public.habits (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  title text not null check (length(btrim(title)) between 1 and 80),
+  kind text not null default 'amount' check (kind in ('check', 'amount')),
+  unit text check (unit is null or length(unit) <= 20),
+  source text not null default 'manual' check (source in ('manual', 'focus', 'reading')),
+  cue text check (cue is null or length(cue) <= 120),
+  weekdays smallint[] not null default '{1,2,3,4,5,6,7}', -- 1 = Pazartesi … 7 = Pazar
+  levels jsonb not null default '[]'::jsonb check (jsonb_typeof(levels) = 'array'),
+  step numeric check (step is null or step > 0),
+  max_target numeric check (max_target is null or max_target > 0),
+  start_date date not null,
+  suggest_after date,
+  archived_at timestamptz,
+  position integer not null default 0,
+  created_at timestamptz default now()
+);
+create index if not exists habits_user on public.habits (user_id);
+grant select, insert, update, delete on public.habits to authenticated;
+alter table public.habits enable row level security;
+drop policy if exists "habits_kendi_satirlari" on public.habits;
+create policy "habits_kendi_satirlari" on public.habits
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- habit_logs: elle girilen hedeflerin günlük değeri (check: 1 = yapıldı; amount: miktar). Otomatik hedeflerde kullanılmaz.
+create table if not exists public.habit_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  habit_id uuid not null references public.habits on delete cascade,
+  date date not null,
+  value numeric not null check (value >= 0),
+  created_at timestamptz default now(),
+  unique (habit_id, date)
+);
+create index if not exists habit_logs_user_date on public.habit_logs (user_id, date);
+grant select, insert, update, delete on public.habit_logs to authenticated;
+alter table public.habit_logs enable row level security;
+drop policy if exists "habit_logs_kendi_satirlari" on public.habit_logs;
+create policy "habit_logs_kendi_satirlari" on public.habit_logs
+  for all
+  using (
+    user_id = auth.uid()
+    and exists (select 1 from public.habits h where h.id = habit_id and h.user_id = auth.uid())
+  )
+  with check (
+    user_id = auth.uid()
+    and exists (select 1 from public.habits h where h.id = habit_id and h.user_id = auth.uid())
+  );
+
+
+-- ---------------------------------------------------------------------------
+-- Su takibi (water_logs)
+-- ---------------------------------------------------------------------------
+-- Su takibi (Yemek sayfasındaki "Su" kartı ve Gün sayfasındaki su satırı).
+-- Supabase panelinde SQL Editor'e yapıştırıp çalıştırın. Tekrar çalıştırılabilir. Aynısı schema.sql sonunda da var.
+
+-- water_logs: o gün içilen her bir ekleme (mL). Günün toplamı = o günün satırlarının toplamı. Yalnızca içecekten gelen su.
+create table if not exists public.water_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  date date not null,
+  ml integer not null check (ml > 0 and ml <= 3000),
+  created_at timestamptz default now()
+);
+create index if not exists water_logs_user_date on public.water_logs (user_id, date);
+grant select, insert, update, delete on public.water_logs to authenticated;
+alter table public.water_logs enable row level security;
+drop policy if exists "water_logs_kendi_satirlari" on public.water_logs;
+create policy "water_logs_kendi_satirlari" on public.water_logs
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- Ders planı: Çalışma > Durum sekmesinde dersin sınav tarihi ve hedef saati.
+-- Supabase panelinde SQL Editor'e yapıştırıp çalıştırın. Tekrar çalıştırılabilir.
+
+-- course_plans: ders başına bir satır. course_key = course_id ya da course_title (study_sessions'taki ders anahtarı).
+create table if not exists public.course_plans (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  course_key text not null,
+  exam_date date,
+  target_hours numeric(5,1) check (target_hours > 0),
+  updated_at timestamptz default now(),
+  unique (user_id, course_key)
+);
+grant select, insert, update, delete on public.course_plans to authenticated;
+alter table public.course_plans enable row level security;
+drop policy if exists "course_plans_kendi_satirlari" on public.course_plans;
+create policy "course_plans_kendi_satirlari" on public.course_plans
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- Uyku kaydı (Gün sayfasındaki "Uyku" kartı ve Haftalık özet).
+-- Supabase panelinde SQL Editor'e yapıştırıp çalıştırın. Tekrar çalıştırılabilir.
+
+-- sleep_logs: uyanılan güne ait bir gecelik uyku. date = uyanılan gün; bed_time önceki akşam/gece, wake_time o sabah.
+create table if not exists public.sleep_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  date date not null,
+  bed_time time not null,
+  wake_time time not null,
+  quality smallint null check (quality between 1 and 5),
+  created_at timestamptz default now(),
+  unique (user_id, date)
+);
+grant select, insert, update, delete on public.sleep_logs to authenticated;
+alter table public.sleep_logs enable row level security;
+drop policy if exists "sleep_logs_kendi_satirlari" on public.sleep_logs;
+create policy "sleep_logs_kendi_satirlari" on public.sleep_logs
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());

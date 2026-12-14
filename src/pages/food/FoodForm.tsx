@@ -3,7 +3,7 @@ import { supabase, type Food } from '../../supabase'
 import { parseNum, toInput } from '../../format'
 import { rowToFood } from './foodData'
 
-const COLS = 'id,user_id,name,unit,kcal,protein,carb,fat,portions,approx,source'
+const COLS = 'id,user_id,name,unit,kcal,protein,carb,fat,fiber,portions,approx,source'
 
 // Besin formu. food verilirse: kendi besini ise güncellenir; herkese açık ise kopya olarak yeni besin eklenir.
 export default function FoodForm({ food, onSaved, onCancel }: { food?: Food; onSaved: (f: Food) => void; onCancel: () => void }) {
@@ -14,6 +14,7 @@ export default function FoodForm({ food, onSaved, onCancel }: { food?: Food; onS
   const [protein, setProtein] = useState(toInput(food?.protein))
   const [carb, setCarb] = useState(toInput(food?.carb))
   const [fat, setFat] = useState(toInput(food?.fat))
+  const [fiber, setFiber] = useState(toInput(food?.fiber))
   const [portions, setPortions] = useState((food?.portions ?? []).map((p) => ({ ad: p.ad, g: toInput(p.g) })))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -30,6 +31,8 @@ export default function FoodForm({ food, onSaved, onCancel }: { food?: Food; onS
     if (k == null || !(k >= 0 && k <= 950)) return setError('Kalori 0 ile 950 arasında olmalı (100 ' + unit + ' başına).')
     const macros = [protein, carb, fat].map((s) => parseNum(s) ?? 0)
     if (macros.some((v) => !(v >= 0 && v <= 100))) return setError('Protein, karbonhidrat ve yağ 0 ile 100 arasında olmalı.')
+    const fb = parseNum(fiber) // boş = bilinmiyor (null)
+    if (fb != null && !(fb >= 0 && fb <= 100)) return setError('Lif 0 ile 100 arasında olmalı.')
     const ps = []
     for (const p of portions) {
       const ad = p.ad.trim()
@@ -38,7 +41,7 @@ export default function FoodForm({ food, onSaved, onCancel }: { food?: Food; onS
       if (!ad || g == null || !(g > 0 && g <= 5000)) return setError(`Porsiyon için ad ve 0 ile 5000 arası ${unit} gir.`)
       ps.push({ ad, g })
     }
-    const rec = { name: n, unit, kcal: k, protein: macros[0], carb: macros[1], fat: macros[2], portions: ps }
+    const rec = { name: n, unit, kcal: k, protein: macros[0], carb: macros[1], fat: macros[2], fiber: fb, portions: ps }
     setBusy(true)
     setError('')
     const res = editing
@@ -75,6 +78,9 @@ export default function FoodForm({ food, onSaved, onCancel }: { food?: Food; onS
         </label>
         <label>Yağ (g)
           <input inputMode="decimal" value={fat} onChange={(e) => setFat(e.target.value)} placeholder="0" />
+        </label>
+        <label>Lif (g, isteğe bağlı)
+          <input inputMode="decimal" value={fiber} onChange={(e) => setFiber(e.target.value)} />
         </label>
       </div>
       <fieldset className="portions">

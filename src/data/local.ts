@@ -44,6 +44,7 @@ export function useGuest(): boolean {
 export const LOCAL_TABLES = [
   'profiles', 'weights', 'measurements', 'day_flags', 'foods', 'meal_entries',
   'meal_templates', 'meal_template_items', 'books', 'reading_logs', 'book_notes',
+  'reminders', 'habits', 'habit_logs', 'water_logs', 'sleep_logs', 'course_plans',
 ] as const
 
 export function readLocal(table: string): Row[] {
@@ -104,11 +105,18 @@ const SPEC: Record<string, Spec> = {
   books: { def: () => ({ ...own(), start_page: 0, status: 'okunuyor', liked: false }), pk: ['id'] },
   reading_logs: { def: own, pk: ['id'], unique: [['book_id', 'date']] },
   book_notes: { def: () => ({ ...own(), kind: 'not' }), pk: ['id'] },
+  reminders: { def: own, pk: ['id'] },
+  habits: { def: () => ({ ...own(), kind: 'amount', source: 'manual', weekdays: [1, 2, 3, 4, 5, 6, 7], levels: [], position: 0 }), pk: ['id'] },
+  habit_logs: { def: own, pk: ['id'], unique: [['habit_id', 'date']] },
+  water_logs: { def: own, pk: ['id'] },
+  sleep_logs: { def: own, pk: ['id'], unique: [['user_id', 'date']] },
+  course_plans: { def: own, pk: ['id'], unique: [['user_id', 'course_key']] },
 }
 
 // Silme sırasında ON DELETE CASCADE / SET NULL karşılığı.
 const CASCADE: Record<string, { table: string; col: string; nullify?: boolean }[]> = {
   books: [{ table: 'reading_logs', col: 'book_id' }, { table: 'book_notes', col: 'book_id' }],
+  habits: [{ table: 'habit_logs', col: 'habit_id' }],
   meal_templates: [{ table: 'meal_template_items', col: 'template_id' }],
   foods: [{ table: 'meal_entries', col: 'food_id', nullify: true }, { table: 'meal_template_items', col: 'food_id', nullify: true }],
 }
@@ -429,6 +437,7 @@ function rpcLocal(fn: string, args: Row): any {
       protein: it.protein ?? 0,
       carb: it.carb ?? 0,
       fat: it.fat ?? 0,
+      fiber: it.fiber ?? null,
       approx: it.approx ?? false,
     }))
     writeLocal('meal_template_items', [...readLocal('meal_template_items'), ...rows])

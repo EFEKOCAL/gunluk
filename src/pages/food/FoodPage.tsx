@@ -2,19 +2,20 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase, type Food, type MealEntry } from '../../supabase'
-import { addDays } from '../../date'
+import { addDays, parseDate, todayStr } from '../../date'
 import { computeTrend, trendAt } from '../../trend'
 import { fmt, parseNum, toInput } from '../../format'
-import { fmtAmount, measuredExpenditure, targetsFor } from '../../nutrition'
+import { BREAK_DAYS, breakSuggestion, fiberTarget, fiberTotals, fmtAmount, measuredExpenditure, targetsFor, weeklyRateFromGoal } from '../../nutrition'
 import Progress from '../../Progress'
 import DateBar from '../../components/DateBar'
 import { useSelectedDate } from '../../selectedDate'
-import { useProfile } from '../../data/profile'
+import { PROFILE_KEY, useProfile } from '../../data/profile'
 import { useWeightWindow } from '../../data/weights'
 import { INTAKE_KEY, useDayIncomplete, useIntake } from '../../data/intake'
 import { FOODS_KEY, USAGE_KEY, useFoodUsage, useFoods } from '../../data/foods'
 import { DAY_KEY } from '../../data/day'
 import { TEMPLATES_KEY, useTemplates, type MealTemplate } from '../../data/templates'
+import WaterCard from '../../components/WaterCard'
 import AddPanel from './AddPanel'
 import TemplateNameForm from './TemplateNameForm'
 import { ENTRY_COLS, MAX_MEAL, mealLabel, rowToEntry, type LastAmount } from './foodData'
@@ -22,6 +23,8 @@ import { ENTRY_COLS, MAX_MEAL, mealLabel, rowToEntry, type LastAmount } from './
 const k0 = (n: number) => fmt(n, 0)
 const sum = (rows: MealEntry[], key: 'kcal' | 'protein' | 'carb' | 'fat') => rows.reduce((s, r) => s + r[key], 0)
 const round2 = (n: number) => Math.round(n * 100) / 100
+
+const BREAK_HIDE_KEY = 'molaOnerisiGizli' // "Şimdi değil": bu tarihe kadar gizli
 
 const NO_FOODS: Food[] = []
 const NO_FREQ = new Map<string, number>()
@@ -150,7 +153,7 @@ export default function FoodPage() {
   async function saveTemplate(name: string, rows: MealEntry[]): Promise<boolean> {
     const items = rows.map((r) => ({
       food_id: r.food_id, name: r.name, amount: r.amount, unit_label: r.unit_label,
-      grams: r.grams, kcal: r.kcal, protein: r.protein, carb: r.carb, fat: r.fat, approx: r.approx,
+      grams: r.grams, kcal: r.kcal, protein: r.protein, carb: r.carb, fat: r.fat, fiber: r.fiber, approx: r.approx,
     }))
     const { error } = await supabase.rpc('save_meal_template', { p_name: name, p_items: items })
     if (error) { setError('Şablon kaydedilemedi: ' + error.message); return false }
@@ -163,7 +166,22 @@ export default function FoodPage() {
   const ready = loadedDate === date && !loadError
   const profileReady = !profileQ.isPending && !wQ.isPending && !intakeQ.isPending
   const shown = ready ? entries : [] // eski günün toplamları gösterilmesin
-  const t = targetsFor(profile, ana, measure)
+  const t = targetsFor(profile, ana, measure, date)
+  const fiber = fiberTotals(shown)
+  const fiberT = fiberTarget(t.kcal)
+  // Diyet molası: yalnızca bugün için öneri/bitirme; hedef hesabı seçili güne göre (targetsFor).
+  const today = todayStr()
+  const breakUntil = profile?.break_until ?? null
+  const onBreak = breakUntil != null && breakUntil >= today
+  const mode = ana != null ? weeklyRateFromGoal(ana, profile?.goal_kg ?? null, profile?.pace_pct ?? null).mode : null
+  const suggest = date === today && !onBreak && breakSuggestion(mode, trend, breakUntil, today) && (localStorage.getItem(BREAK_HIDE_KEY) ?? '') < today
+  const [, bumpHide] = useState(0)
+  async function setBreak(until: string) {
+    const { error } = await supabase.from('profiles').upsert({ break_until: until, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+    if (error) return setError('Mola kaydedilemedi: ' + error.message)
+    setError('')
+    qc.invalidateQueries({ queryKey: PROFILE_KEY })
+  }
   const kcal = sum(shown, 'kcal')
   const protein = sum(shown, 'protein')
   const approxKcal = shown.filter((e) => e.approx).reduce((s, e) => s + e.kcal, 0)
@@ -203,6 +221,14 @@ export default function FoodPage() {
             {t.kcal != null && kcal > t.kcal && <p style={{ color: 'var(--warn)', margin: 0 }}><small>+{k0(kcal - t.kcal)} kcal fazla</small></p>}
             <p className="stat-line">Protein {k0(protein)}{t.protein != null && ` / ${k0(t.protein)}`} g</p>
             <Progress kind="floor" value={protein} target={t.protein} label="Protein" />
+            {shown.length > 0 && (
+              <>
+                <p className="stat-line" title="Lif: her 1000 kcal için 14 g (IOM 2005); kalori hedefi yoksa 25 g (EFSA 2010).">Lif {k0(fiber.total)} / {fiberT} g</p>
+                <Progress kind="floor" value={fiber.total} target={fiberT} label="Lif" />
+                {fiber.unknown > 0 && <p className="muted"><small>{fiber.unknown} kalemin lif bilgisi yok</small></p>}
+                <p className="muted"><small>Lif: her 1000 kcal için 14 g (IOM 2005); kalori hedefi yoksa 25 g (EFSA 2010).</small></p>
+              </>
+            )}
             <label className="muted" style={{ display: 'flex', alignItems: 'center', gap: '.5rem', margin: '.5rem 0' }}>
               <input type="checkbox" checked={flagQ.data === true} disabled={flagQ.isPending} onChange={(e) => toggleIncomplete(e.target.checked)} />
               <small>Bu günün kaydı eksik (ölçülen harcamaya katılmasın)</small>
@@ -212,6 +238,24 @@ export default function FoodPage() {
           </>
         )}
       </section>
+
+      {profileReady && onBreak && (
+        <p className="muted">
+          Diyet molası: {parseDate(breakUntil!).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} dahil koruma kalorisi{' '}
+          <button className="small" onClick={() => setBreak(addDays(today, -1))}>Bitir</button>
+        </p>
+      )}
+      {profileReady && suggest && (
+        <section className="card">
+          <p>8 haftadır düzenli kilo veriyorsun. İstersen 2 hafta koruma kalorisine geçebilirsin; aralıklı verme, sürekli açığa göre daha iyi sonuç verdi (MATADOR, Byrne 2018).</p>
+          <div className="row2">
+            <button className="primary" onClick={() => setBreak(addDays(today, BREAK_DAYS - 1))}>2 hafta mola ver</button>
+            <button onClick={() => { localStorage.setItem(BREAK_HIDE_KEY, addDays(today, 14)); bumpHide((n) => n + 1) }}>Şimdi değil</button>
+          </div>
+        </section>
+      )}
+
+      {profileReady && <WaterCard date={date} kg={ana ?? wQ.data?.[wQ.data.length - 1]?.kg ?? null} heightCm={profile?.height_cm ?? null} sex={profile?.sex ?? null} />}
 
       {ready && nums.map((n) => {
         const rows = entries.filter((e) => e.meal === n)
@@ -309,7 +353,7 @@ function EntryEdit({ entry, onDone }: { entry: MealEntry; onDone: (changed: bool
     if (busy) return
     const parsed = parseNum(a)
     const v = parsed != null && !Number.isNaN(parsed) ? (manual ? parsed : round2(parsed)) : null
-    let patch: Record<string, number>
+    let patch: Record<string, number | null>
     if (manual) {
       const pv = parseNum(p) ?? 0
       if (v == null || !(v >= 0 && v <= 9999)) return setError('Kalori 0 ile 9999 arasında olmalı.')
@@ -319,8 +363,8 @@ function EntryEdit({ entry, onDone }: { entry: MealEntry; onDone: (changed: bool
       if (v == null || !(v > 0 && v <= 100000)) return setError('Geçerli bir miktar gir.')
       const f = v / entry.amount!
       const r = (n: number) => Math.round(n * f * 10) / 10
-      patch = { amount: v, grams: r(entry.grams ?? 0), kcal: r(entry.kcal), protein: r(entry.protein), carb: r(entry.carb), fat: r(entry.fat) }
-      if (patch.grams > 99999 || patch.kcal > 99999) return setError('Miktar çok büyük.')
+      patch = { amount: v, grams: r(entry.grams ?? 0), kcal: r(entry.kcal), protein: r(entry.protein), carb: r(entry.carb), fat: r(entry.fat), fiber: entry.fiber == null ? null : r(entry.fiber) }
+      if (patch.grams! > 99999 || patch.kcal! > 99999) return setError('Miktar çok büyük.')
     }
     setBusy(true)
     setError('')

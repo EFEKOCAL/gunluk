@@ -33,6 +33,7 @@ export type Food = {
   protein: number
   carb: number
   fat: number
+  fiber: number | null // null = bilinmiyor
   portions: Portion[]
   approx: boolean
   source: string | null
@@ -52,6 +53,7 @@ export type MealEntry = {
   protein: number
   carb: number
   fat: number
+  fiber: number | null // null = bilinmiyor
   approx: boolean
 }
 

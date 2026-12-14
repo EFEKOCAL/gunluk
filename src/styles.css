@@ -177,3 +177,57 @@ textarea { resize: vertical; }
 .modal-back { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(0, 0, 0, .5); }
 .modal { max-width: 360px; width: 100%; margin: 0; }
 .modal-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* Hedefler: Gün sayfasındaki "Bugün" kartı ve /hedefler */
+.goals { display: flex; flex-direction: column; gap: .7rem; margin-bottom: .5rem; }
+.goal { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); text-align: left; font: inherit; }
+button.goal { cursor: pointer; }
+.goal-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.goal-val { font-size: .9rem; color: var(--muted); white-space: nowrap; }
+.goal-check { color: var(--accent); }
+.goal-sub { display: block; font-size: .75rem; color: var(--muted); opacity: .8; }
+.goal .progress { margin: .3rem 0 0; }
+.goal .progress .fill { transition: width .5s ease; }
+@media (prefers-reduced-motion: reduce) { .goal .progress .fill { transition: none; } }
+.today-links { margin: .5rem 0 0; }
+.today-links .linkbtn { font-size: inherit; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.chips button { padding: .25rem .7rem; font-size: .85rem; background: transparent; color: var(--muted); }
+.chips button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+/* Yaklaşan: geniş ekranda orta sütunun sağında sabit kutu, dar ekranda kartın içindeki katlanır satır */
+.upcoming-side { display: none; }
+@media (min-width: 1100px) {
+  .upcoming-side { display: block; position: fixed; top: 7.5rem; left: calc(50% + 320px + 1.5rem); width: 220px; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+  .upcoming-side > div + div { margin-top: .6rem; }
+  .upcoming-side .k { font-family: var(--mono); font-size: .66rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .upcoming-side p { margin: .1rem 0 0; font-size: .85rem; color: var(--muted); display: flex; justify-content: space-between; gap: .4rem; }
+  .upcoming-side .link-del { background: none; border: 0; padding: 0 .1rem; color: var(--muted); opacity: 0; cursor: pointer; }
+  .upcoming-side p:hover .link-del, .upcoming-side .link-del:focus-visible { opacity: 1; }
+  .today-card .upcoming { display: none; }
+}
+.today-amount, .today-add { margin: .5rem 0; }
+.rem-done { text-decoration: line-through; }
+.suggest { border-top: 1px solid var(--border); padding-top: .5rem; margin-top: .5rem; }
+.suggest p { margin: 0 0 .4rem; font-size: .9rem; }
+.habit-list li { align-items: flex-start; }
+.habit-main { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.dots { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; margin-top: .15rem; }
+.dots small { margin-left: .4rem; }
+.dots .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--muted); }
+.dots .dot.done { background: var(--accent); border-color: var(--accent); }
+.dots .dot.off { width: 4px; height: 4px; margin: 0 2px; border: 0; background: var(--border); }
+
+.today-add { display: flex; flex-direction: column; gap: .5rem; }
+.today-add input[type="date"] { width: 10.5rem; }
+.upcoming { margin-top: .5rem; }
+.today-add input:first-child { width: 100%; }
+
+/* Su kartı */
+.water-body { display: flex; gap: 1rem; align-items: flex-start; }
+.water-main { flex: 1; min-width: 0; }
+.pitcher { width: 4.5rem; flex-shrink: 0; }
+.pitcher-line { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pitcher-water { fill: var(--cat-4); fill-opacity: .55; transition: transform .6s ease; }
+.pitcher-check { fill: var(--text); font-size: 18px; }
+@media (prefers-reduced-motion: reduce) { .pitcher-water { transition: none; } }
+.water-quick { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }

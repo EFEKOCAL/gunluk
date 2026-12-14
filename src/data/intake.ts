@@ -27,3 +27,11 @@ export function useDayIncomplete(date: string) {
     },
   })
 }
+
+// Günü "kayıt eksik" işaretler ya da işareti kaldırır (day_flags). Misafir modunda supabase katmanı yerel depoya yazar.
+export async function setDayIncomplete(date: string, on: boolean): Promise<string> {
+  const { error } = on
+    ? await supabase.from('day_flags').upsert({ date, incomplete: true }, { onConflict: 'user_id,date' })
+    : await supabase.from('day_flags').delete().eq('date', date)
+  return error ? error.message : ''
+}

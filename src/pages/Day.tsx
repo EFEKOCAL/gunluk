@@ -2,11 +2,15 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { addDays, daysBetween, formatKg, nextMeasureDate } from '../date'
 import { computeTrend, trendAt } from '../trend'
-import { fmt, fmtDuration, fmtMin } from '../format'
+import { fmt, fmtDuration, fmtMin, fmtNum } from '../format'
 import WeightForm from '../WeightForm'
-import { measuredExpenditure, targetsFor } from '../nutrition'
+import { fiberTarget, fiberTotals, measuredExpenditure, targetsFor } from '../nutrition'
 import Progress from '../Progress'
 import DateBar from '../components/DateBar'
+import TodayCard from '../components/TodayCard'
+import UpcomingSide from '../components/UpcomingSide'
+import EksikKayit from '../components/EksikKayit'
+import SleepCard from '../components/SleepCard'
 import { useSelectedDate } from '../selectedDate'
 import { mealLabel } from './food/foodData'
 import { fmtKm, sportLabel } from '../strava'
@@ -15,6 +19,8 @@ import { useWeightWindow } from '../data/weights'
 import { useIntake } from '../data/intake'
 import { useStravaStatus } from '../data/strava'
 import { useDayData } from '../data/day'
+import { useWater } from '../data/water'
+import { waterTarget } from '../water'
 import { useGuest } from '../data/local'
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -44,6 +50,7 @@ export default function Day() {
   const intakeQ = useIntake(addDays(date, -28), addDays(date, -1))
   const dayQ = useDayData(date, today)
   const stravaQ = useStravaStatus()
+  const waterQ = useWater(date)
   const guest = useGuest()
 
   const profile = profileQ.data ?? null
@@ -56,7 +63,7 @@ export default function Day() {
   const last = wQ.data?.[wQ.data.length - 1]
   const weight = last && last.date === date ? last : null
   const measure = useMemo(() => measuredExpenditure(intakeQ.data ?? [], trend, date), [intakeQ.data, trend, date])
-  const targets = targetsFor(profile, ana, measure)
+  const targets = targetsFor(profile, ana, measure, date)
 
   const ready = !dayQ.isPending && !wQ.isPending && !profileQ.isPending && !intakeQ.isPending
   const meals = d?.meals ?? []
@@ -66,9 +73,14 @@ export default function Day() {
   const review = d?.review ?? null
   const totalKcal = meals.reduce((s, r) => s + r.kcal, 0)
   const totalProtein = meals.reduce((s, r) => s + r.protein, 0)
+  const fiber = fiberTotals(meals)
+  const fiberT = fiberTarget(targets.kcal)
   const sportSec = activities.reduce((s, a) => s + (a.moving_time_s ?? 0), 0)
   const focusMin = studies.reduce((s, r) => s + r.minutes, 0)
   const pages = readings.reduce((s, r) => s + r.pages, 0)
+  const waterMl = (waterQ.data ?? []).reduce((s, w) => s + w.ml, 0)
+  const waterKg = ana ?? last?.kg ?? null
+  const waterT = waterKg != null ? waterTarget(waterKg, profile?.height_cm ?? null, profile?.sex ?? null).target : null
   const mealError = d?.mealError || (intakeQ.error ? msg(intakeQ.error) : '')
 
   // Sonraki ölçüm tarihi kurala bağlı (date.ts). Kart: bugün ya da tam ölçüm günü ve henüz geldiyse.
@@ -83,7 +95,12 @@ export default function Day() {
   return (
     <>
       <DateBar />
+      <p style={{ margin: '-.5rem 0 .75rem', textAlign: 'right' }}><small><Link to="/hafta">Haftalık özet →</Link></small></p>
       {dayQ.isError && <p className="error">{'Yüklenemedi: ' + msg(dayQ.error)}</p>}
+
+      <UpcomingSide />
+      <TodayCard key={date} />
+      {ready && date === today && intakeQ.data && <EksikKayit days={intakeQ.data} today={today} />}
 
       <section className="card summary" aria-label="Günün özeti">
         <Cell
@@ -158,10 +175,18 @@ export default function Day() {
             {retry(() => { dayQ.refetch(); intakeQ.refetch() })}
           </>
         ) : meals.length === 0 ? (
-          <div className="emptyrow">
-            <p className="muted">Henüz yemek girilmedi</p>
-            <Link to="/yemek?ekle=1">Yemek ekle</Link>
-          </div>
+          <>
+            <div className="emptyrow">
+              <p className="muted">Henüz yemek girilmedi</p>
+              <Link to="/yemek?ekle=1">Yemek ekle</Link>
+            </div>
+      <div>
+        <Link to="/yemek" className="stat-line" style={{ display: 'block', marginTop: '.25rem', color: 'var(--text)' }}>
+          Su {fmtNum(waterMl / 1000)}{waterT != null && ` / ${fmtNum(waterT / 1000)}`} L
+        </Link>
+        <Progress thin kind="floor" value={waterMl} target={waterT} label="Su" />
+      </div>
+          </>
         ) : (
           <>
             <p className="stat-line" style={{ marginTop: 0 }}>
@@ -176,6 +201,19 @@ export default function Day() {
               Protein {fmt(totalProtein, 0)}{targets.protein != null && ` / ${fmt(targets.protein, 0)}`} g
             </p>
             <Progress thin kind="floor" value={totalProtein} target={targets.protein} label="Protein" />
+            {meals.length > 0 && (
+              <>
+                <p className="stat-line" style={{ marginTop: '.25rem' }}>Lif {fmt(fiber.total, 0)} / {fiberT} g</p>
+                <Progress thin kind="floor" value={fiber.total} target={fiberT} label="Lif" />
+                {fiber.unknown > 0 && <p className="muted"><small>{fiber.unknown} kalemin lif bilgisi yok</small></p>}
+              </>
+            )}
+      <div>
+        <Link to="/yemek" className="stat-line" style={{ display: 'block', marginTop: '.25rem', color: 'var(--text)' }}>
+          Su {fmtNum(waterMl / 1000)}{waterT != null && ` / ${fmtNum(waterT / 1000)}`} L
+        </Link>
+        <Progress thin kind="floor" value={waterMl} target={waterT} label="Su" />
+      </div>
             <ul className="list">
               {[...new Set(meals.map((r) => r.meal))].sort((a, b) => a - b).map((n) => (
                 <li key={n}>
@@ -188,6 +226,8 @@ export default function Day() {
           </>
         )}
       </section>
+
+      <SleepCard date={date} />
 
       <section className="card compact">
         <h2>Spor</h2>

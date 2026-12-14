@@ -5,7 +5,7 @@ import { parseNum, toInput } from '../format'
 import { addDays, parseDate, todayStr } from '../date'
 import { computeTrend, trendAt } from '../trend'
 import { fmt } from '../format'
-import { PACE_AL, PACE_VER, measuredExpenditure, targetsFor, weeklyRateFromGoal, type Measurement } from '../nutrition'
+import { PACE_AL, PACE_VER, PROTEIN_PRESETS, effectiveWeight, measuredExpenditure, targetsFor, weeklyRateFromGoal, type Measurement } from '../nutrition'
 import { PROFILE_KEY, useProfile } from '../data/profile'
 import { useWeightWindow } from '../data/weights'
 import { useIntake } from '../data/intake'
@@ -154,7 +154,10 @@ export default function Profil() {
   const goalNum = parseNum(goal)
   const goalKg = goalNum != null && goalNum > 20 && goalNum < 400 ? goalNum : null
   const pacePct = pace === '' ? null : Number(pace)
-  const t = targetsFor({ goal_kg: goalKg, pace_pct: pacePct, kcal_target: null, protein_target: null, sex }, ana, measure)
+  const hNum = parseNum(height)
+  const heightCm = hNum != null && hNum >= 100 && hNum <= 250 ? hNum : null
+  const t = targetsFor({ goal_kg: goalKg, pace_pct: pacePct, kcal_target: null, protein_target: null, sex, height_cm: heightCm }, ana, measure)
+  const refW = ana != null ? effectiveWeight(ana, heightCm) : null
   const dir = ana != null ? weeklyRateFromGoal(ana, goalKg, pacePct) : null
   const mode = dir?.mode ?? 'koru'
   const paceOpts = mode === 'al' ? PACE_AL : PACE_VER
@@ -271,6 +274,26 @@ export default function Profil() {
           <label>Protein hedefi (g, boş = önerilen)
             <input inputMode="numeric" placeholder={t.sugProtein != null ? String(t.sugProtein) : ''} value={proteinT} onChange={(e) => setProteinT(e.target.value)} />
           </label>
+          {refW && (
+            <>
+              <div className="ranges wrap">
+                {PROTEIN_PRESETS.map((o) => {
+                  const g = Math.round(o.perKg * refW.kg)
+                  return (
+                    <button key={o.perKg} type="button" className={proteinT === String(g) ? 'active' : ''} onClick={() => setProteinT(String(g))}>
+                      {o.label} · {g} g
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="muted">
+                <small>
+                  {PROTEIN_PRESETS.map((o) => `${o.label} ${o.perKg.toLocaleString('tr-TR')} g/kg${o.note ? ` (${o.note})` : ''}`).join(' · ')}.
+                  {' '}Hesap {refW.adjusted ? `düzeltilmiş kiloyla yapıldı: ${fmt(refW.kg, 1)} kg (BKİ 25 üstünde fazla kilonun üçte biri sayılır).` : `ana kiloyla yapıldı: ${fmt(refW.kg, 1)} kg.`}
+                </small>
+              </p>
+            </>
+          )}
           {error && <p className="error">{error}</p>}
           {ok && <p className="ok">{ok}</p>}
           <button className="primary" disabled={busy}>Kaydet</button>
