@@ -16,6 +16,9 @@ import { useGuest } from '../data/local'
 const ZONE_NAMES = ['Z1 Toparlanma', 'Z2 Dayanıklılık', 'Z3 Tempo', 'Z4 Eşik', 'Z5 Anaerobik']
 
 const RANGES = [
+  { key: '1H', label: '1H' },
+  { key: '2H', label: '2H' },
+  { key: '3H', label: '3H' },
   { key: '1A', label: '1A' },
   { key: '3A', label: '3A' },
   { key: '1Y', label: '1Y' },
@@ -25,6 +28,9 @@ type RangeKey = (typeof RANGES)[number]['key']
 
 function rangeStart(key: RangeKey): string | null {
   const t = todayStr()
+  if (key === '1H') return addDays(t, -7)
+  if (key === '2H') return addDays(t, -14)
+  if (key === '3H') return addDays(t, -21)
   if (key === '1A') return addMonths(t, -1)
   if (key === '3A') return addMonths(t, -3)
   if (key === '1Y') return addMonths(t, -12)
