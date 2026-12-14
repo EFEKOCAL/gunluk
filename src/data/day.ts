@@ -8,7 +8,7 @@ import { ACTIVITY_COLUMNS, toActivity, type Activity } from '../strava'
 export const DAY_KEY = ['day'] as const
 
 export type DayData = {
-  meals: { meal: number; kcal: number; protein: number }[]
+  meals: { meal: number; kcal: number; protein: number; fiber: number | null }[]
   mealError: string
   activities: Activity[]
   sportError: string
@@ -34,7 +34,7 @@ export function useDayData(d: string, today: string) {
         supabase.from('measurements').select('id').eq('date', d).maybeSingle(),
         // "Son ölçüm": bugünden ileri tarihli kayıtlar sayılmaz
         supabase.from('measurements').select('date').lte('date', today).order('date', { ascending: false }).limit(1).maybeSingle(),
-        supabase.from('meal_entries').select('meal,kcal,protein').eq('date', d),
+        supabase.from('meal_entries').select('meal,kcal,protein,fiber').eq('date', d),
         // start_date_local yerel saattir: o günün [00:00, ertesi gün 00:00) aralığı
         supabase.from('activities').select(ACTIVITY_COLUMNS).gte('start_date_local', d).lt('start_date_local', addDays(d, 1)).order('start_date_local'),
         // started_at timestamptz: yerel günün [00:00, ertesi gün 00:00) aralığı
@@ -75,7 +75,7 @@ export function useDayData(d: string, today: string) {
       const studyErr = ss.error?.message ?? rl.error?.message ?? prevError
 
       return {
-        meals: (me.data ?? []).map((r) => ({ meal: Number(r.meal), kcal: Number(r.kcal), protein: Number(r.protein) })),
+        meals: (me.data ?? []).map((r) => ({ meal: Number(r.meal), kcal: Number(r.kcal), protein: Number(r.protein), fiber: r.fiber == null ? null : Number(r.fiber) })),
         mealError: me.error ? 'Yemek yüklenemedi: ' + me.error.message : '',
         activities: (ac.data ?? []).map(toActivity),
         sportError: ac.error ? 'Spor yüklenemedi: ' + ac.error.message : '',

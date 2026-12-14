@@ -13,6 +13,8 @@ const Vucut = lazy(() => import('./pages/Vucut'))
 const Profil = lazy(() => import('./pages/Profil'))
 const FoodPage = lazy(() => import('./pages/food/FoodPage'))
 const MyFoods = lazy(() => import('./pages/food/MyFoods'))
+const Hedefler = lazy(() => import('./pages/Hedefler'))
+const Hafta = lazy(() => import('./pages/Hafta'))
 const Spor = lazy(() => import('./pages/Spor'))
 const Calisma = lazy(() => import('./pages/Calisma'))
 const Kalici = lazy(() => import('./pages/study/Kalici'))
@@ -67,6 +69,8 @@ export default function App() {
             <Route path="/calisma/kalici" element={<Kalici />} />
             <Route path="/calisma/odak" element={<Odak />} />
             <Route path="/calisma/kitap/:id" element={<BookDetail />} />
+            <Route path="/hafta" element={<Hafta />} />
+            <Route path="/hedefler" element={<Hedefler />} />
             <Route path="/profil" element={<Profil />} />
             <Route path="/kilo" element={<Navigate to="/vucut" replace />} />
           </Routes>

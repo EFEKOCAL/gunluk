@@ -12,6 +12,9 @@ import {
 } from '../strava'
 import { clearStravaReturn, useStravaReturn } from '../stravaReturn'
 import { useGuest } from '../data/local'
+import { IntensityChart, LoadCard, RunCards, WhoCard } from '../components/SporKartlari'
+
+const WHO_KEY = 'spor_dso_goster'
 
 const ZONE_NAMES = ['Z1 Toparlanma', 'Z2 Dayanıklılık', 'Z3 Tempo', 'Z4 Eşik', 'Z5 Anaerobik']
 
@@ -75,6 +78,7 @@ export default function Spor() {
   const [sel, setSel] = useState('all')
   const [range, setRange] = useState<RangeKey>('3A')
   const [shown, setShown] = useState(30)
+  const [who, setWho] = useState(() => localStorage.getItem(WHO_KEY) === '1') // DSÖ kartı varsayılan kapalı
 
   const reqId = useRef(0) // yalnızca en son yükleme isteğinin yanıtı yazılır
   const load = useCallback(async () => {
@@ -280,6 +284,8 @@ export default function Spor() {
       </section>
       )}
 
+      <LoadCard acts={acts} start={start} />
+
       <section className="card">
         <div className="ranges wrap">
           <button className={sel === 'all' ? 'active' : ''} onClick={() => { setSel('all'); setShown(30) }}>Tümü</button>
@@ -379,6 +385,8 @@ export default function Spor() {
               </>
             )}
 
+            <IntensityChart rows={rows} fmtW={fmtW} />
+
             {kind && points.length > 0 && pointAxis && (
               <>
                 <h2 style={{ fontSize: '1rem', marginTop: '1rem' }}>{kind === 'pace' ? 'Tempo (dk/km)' : 'Ortalama hız (km/sa)'}</h2>
@@ -431,7 +439,18 @@ export default function Spor() {
             </dl>
           </>
         )}
+        <label className="muted" style={{ display: 'block', marginTop: '1rem', fontSize: '.85rem' }}>
+          <input
+            type="checkbox"
+            checked={who}
+            onChange={(e) => { setWho(e.target.checked); localStorage.setItem(WHO_KEY, e.target.checked ? '1' : '0') }}
+          />{' '}
+          DSÖ önerisini göster
+        </label>
       </section>
+
+      {who && <WhoCard acts={acts} />}
+      <RunCards acts={acts} />
 
       <section className="card">
         <h2>Aktiviteler</h2>

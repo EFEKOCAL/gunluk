@@ -13,11 +13,12 @@ export type TemplateItem = {
   protein: number
   carb: number
   fat: number
+  fiber: number | null
   approx: boolean
 }
 export type MealTemplate = { id: string; name: string; items: TemplateItem[]; kcal: number; protein: number }
 
-const ITEM_COLS = 'position,food_id,name,amount,unit_label,grams,kcal,protein,carb,fat,approx'
+const ITEM_COLS = 'position,food_id,name,amount,unit_label,grams,kcal,protein,carb,fat,fiber,approx'
 const n = (x: unknown) => (x == null ? null : Number(x))
 
 // Kayıtlı öğün şablonları ve kalemleri (tek istek).
@@ -42,6 +43,7 @@ export function useTemplates() {
           protein: Number(r.protein),
           carb: Number(r.carb),
           fat: Number(r.fat),
+          fiber: n(r.fiber),
           approx: Boolean(r.approx),
         }))
         return { id: t.id as string, name: t.name as string, items, kcal: items.reduce((s, i) => s + i.kcal, 0), protein: items.reduce((s, i) => s + i.protein, 0) }

@@ -51,6 +51,18 @@ export async function transferGuestData(): Promise<TransferResult> {
     await insertRows(table, fresh.map(mapRow))
   }
 
+  // Başka bir sütunla (course_key gibi) tekil tablolar: hesapta olmayanlar eklenir.
+  async function byKey(table: string, key: string) {
+    const local = readLocal(table)
+    if (!local.length) return
+    const r = await fetchAllPages<Row>(() => supabase.from(table).select(key).order(key, { ascending: true }))
+    if (r.error) throw new Error(`${table}: ${r.error.message}`)
+    const have = new Set(r.data.map((x) => String(x[key])))
+    const fresh = local.filter((x) => !have.has(String(x[key])))
+    skipped += local.length - fresh.length
+    await insertRows(table, fresh.map((x) => strip(x)))
+  }
+
   try {
     // profiles: hesapta profil varsa hesabınki kalır
     const prof = readLocal('profiles')[0]
@@ -64,6 +76,8 @@ export async function transferGuestData(): Promise<TransferResult> {
     await byDate('weights')
     await byDate('measurements')
     await byDate('day_flags')
+    await byDate('sleep_logs')
+    await byKey('course_plans', 'course_key')
 
     // foods: hesapta aynı adlı (büyük/küçük harf fark etmez) kendi besini varsa atlanır; referanslar onun id'sine bağlanır.
     const idMap = new Map<string, string>()
@@ -116,6 +130,25 @@ export async function transferGuestData(): Promise<TransferResult> {
     const remap = (r: Row) => ({ ...strip(r), id: crypto.randomUUID(), book_id: bookMap.get(r.book_id) })
     await insertRows('reading_logs', readLocal('reading_logs').filter((r) => bookMap.has(r.book_id)).map(remap))
     await insertRows('book_notes', readLocal('book_notes').filter((r) => bookMap.has(r.book_id)).map(remap))
+
+    // reminders: doğrudan eklenir, id yenilenir
+    await insertRows('reminders', readLocal('reminders').map((r) => ({ ...strip(r), id: crypto.randomUUID() })), true)
+
+    // water_logs: doğrudan eklenir, id yenilenir
+    await insertRows('water_logs', readLocal('water_logs').map((r) => ({ ...strip(r), id: crypto.randomUUID() })), true)
+
+    // habits (+ habit_logs): hepsi eklenir; habit_id yeniden eşlenir
+    const habitMap = new Map<string, string>()
+    const habits = readLocal('habits').map((h) => {
+      const id = crypto.randomUUID()
+      habitMap.set(h.id, id)
+      return { ...strip(h), id }
+    })
+    await insertRows('habits', habits, true)
+    await insertRows(
+      'habit_logs',
+      readLocal('habit_logs').filter((l) => habitMap.has(l.habit_id)).map((l) => ({ ...strip(l), id: crypto.randomUUID(), habit_id: habitMap.get(l.habit_id) })),
+    )
 
     clearLocalData()
     return { inserted, skipped, error: '' }

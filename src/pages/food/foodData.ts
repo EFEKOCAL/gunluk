@@ -4,7 +4,7 @@ import { fetchAllPages } from '../../lib/fetchAll'
 export const MAX_MEAL = 20
 export const mealLabel = (n: number) => `${n}. öğün`
 
-export const ENTRY_COLS = 'id,date,meal,food_id,name,amount,unit_label,grams,kcal,protein,carb,fat,approx'
+export const ENTRY_COLS = 'id,date,meal,food_id,name,amount,unit_label,grams,kcal,protein,carb,fat,fiber,approx'
 
 const num = (x: unknown) => (x == null ? null : Number(x))
 
@@ -31,6 +31,7 @@ export function rowToFood(r: FoodRow): Food {
     protein: Number(r.protein),
     carb: Number(r.carb),
     fat: Number(r.fat),
+    fiber: num(r.fiber),
     portions: portions.map((p) => ({ ad: String(p.ad), g: Number(p.g) })),
     approx: Boolean(r.approx),
     source: (r.source as string | null) ?? null,
@@ -51,6 +52,7 @@ export function rowToEntry(r: FoodRow): MealEntry {
     protein: Number(r.protein),
     carb: Number(r.carb),
     fat: Number(r.fat),
+    fiber: num(r.fiber),
     approx: Boolean(r.approx),
   }
 }
@@ -60,7 +62,7 @@ export async function loadFoods(): Promise<{ foods: Food[]; error: string }> {
   const { data, error } = await fetchAllPages<FoodRow>(() =>
     supabase
       .from('foods')
-      .select('id,user_id,name,unit,kcal,protein,carb,fat,portions,approx,source')
+      .select('id,user_id,name,unit,kcal,protein,carb,fat,fiber,portions,approx,source')
       .order('name', { ascending: true })
       .order('id', { ascending: true }),
   )

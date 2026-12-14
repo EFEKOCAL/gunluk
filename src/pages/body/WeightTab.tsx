@@ -3,7 +3,7 @@ import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Too
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase, type Weight } from '../../supabase'
-import { addDays, addMonths, formatDate, formatKg, parseDate, toDateStr, todayStr, weekStart } from '../../date'
+import { addDays, addMonths, daysBetween, formatDate, formatKg, parseDate, toDateStr, todayStr, weekStart } from '../../date'
 import { computeTrend, weeklyRate } from '../../trend'
 import { fmt, signed } from '../../format'
 import { useProfile } from '../../data/profile'
@@ -17,6 +17,15 @@ const RANGES = [
   { key: 'all', label: 'Tümü' },
 ] as const
 type RangeKey = (typeof RANGES)[number]['key']
+
+// Kova uzunluğu (hafta). 2 haftalıkta kovalar kaymasın diye sabit bir Pazartesi'ye (2000-01-03) göre hizalanır.
+const BUCKET_ANCHOR = '2000-01-03'
+const CHART_BUCKETS = 12
+function bucketStart(date: string, k: number): string {
+  const ws = weekStart(date)
+  const w = daysBetween(BUCKET_ANCHOR, ws) / 7
+  return addDays(ws, -7 * (((w % k) + k) % k))
+}
 
 function rangeStart(key: RangeKey): string | null {
   const t = todayStr()
@@ -33,6 +42,7 @@ export default function WeightTab() {
   const [range, setRange] = useState<RangeKey>('all')
   const [actionError, setActionError] = useState('')
   const [showAllWeeks, setShowAllWeeks] = useState(false)
+  const [bucketWeeks, setBucketWeeks] = useState<1 | 2>(1)
 
   const rows = useMemo<Weight[]>(() => weightsQ.data ?? [], [weightsQ.data])
   const profile = profileQ.data ?? null
@@ -124,27 +134,58 @@ export default function WeightTab() {
     }
   }
 
-  // Haftalık ortalamalar: Pazartesi–Pazar, seçili grafik aralığından bağımsız.
-  const weeks = useMemo(() => {
+  // Kova ortalamaları (1 ya da 2 hafta, Pazartesi başlangıçlı): ham ölçümlerin ortalaması, seçili grafik aralığından bağımsız.
+  const span = bucketWeeks * 7
+  const bucketMap = useMemo(() => {
     const m = new Map<string, { sum: number; n: number }>()
     rows.forEach((r) => {
-      const k = weekStart(r.date)
+      const k = bucketStart(r.date, bucketWeeks)
       const e = m.get(k) ?? { sum: 0, n: 0 }
       e.sum += r.kg
       e.n++
       m.set(k, e)
     })
-    return [...m.entries()]
-      .sort((a, b) => b[0].localeCompare(a[0]))
-      .map(([start, e]) => {
-        const avg = e.sum / e.n
-        const prev = m.get(addDays(start, -7))
-        return { start, avg, n: e.n, diff: prev ? avg - prev.sum / prev.n : null }
-      })
-  }, [rows])
+    return m
+  }, [rows, bucketWeeks])
+
+  const weeks = useMemo(
+    () =>
+      [...bucketMap.entries()]
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .map(([start, e]) => {
+          const avg = e.sum / e.n
+          const prev = bucketMap.get(addDays(start, -span))
+          return { start, avg, n: e.n, diff: prev ? avg - prev.sum / prev.n : null }
+        }),
+    [bucketMap, span],
+  )
+
+  // Grafik: bugünün kovasında biten son 12 kova. Bitmemiş (içinde bulunulan) kova soluk ve kesikli.
+  const bucketChart = useMemo(() => {
+    const cur = bucketStart(today, bucketWeeks)
+    const out: { start: string; avg: number | null; cur: number | null; partial: boolean; n: number; diff: number | null }[] = []
+    for (let i = CHART_BUCKETS - 1; i >= 0; i--) {
+      const start = addDays(cur, -span * i)
+      const e = bucketMap.get(start)
+      const avg = e ? e.sum / e.n : null
+      const prev = bucketMap.get(addDays(start, -span))
+      const partial = i === 0
+      out.push({ start, avg: partial ? null : avg, cur: null, partial, n: e?.n ?? 0, diff: e && prev ? avg! - prev.sum / prev.n : null })
+    }
+    // Kesikli parça: son tam kovadan içinde bulunulan kovaya.
+    const last = out[out.length - 1]
+    const lastAvg = bucketMap.get(last.start)
+    if (lastAvg) {
+      last.cur = lastAvg.sum / lastAvg.n
+      const before = out[out.length - 2]
+      if (before.avg != null) before.cur = before.avg
+    }
+    return out
+  }, [bucketMap, bucketWeeks, span, today])
+  const hasBucketData = bucketChart.some((b) => b.avg != null || b.cur != null)
 
   function weekLabel(start: string): string {
-    const end = addDays(start, 6)
+    const end = addDays(start, span - 1)
     const a = parseDate(start)
     const b = parseDate(end)
     const mon = (d: Date) => d.toLocaleDateString('tr-TR', { month: 'short' })
@@ -272,7 +313,62 @@ export default function WeightTab() {
       </section>
 
       <section className="card">
-        <h2>Haftalık ortalamalar</h2>
+        <h2>{bucketWeeks === 1 ? 'Haftalık' : '2 haftalık'} ortalamalar</h2>
+        <div className="ranges">
+          {([1, 2] as const).map((k) => (
+            <button key={k} className={k === bucketWeeks ? 'active' : ''} onClick={() => setBucketWeeks(k)}>
+              {k} hafta
+            </button>
+          ))}
+        </div>
+        {hasBucketData && (
+          <div className="chart">
+            <ResponsiveContainer width="100%" height={200}>
+              <LineChart data={bucketChart} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
+                <CartesianGrid vertical={false} stroke="var(--border)" />
+                <XAxis
+                  dataKey="start"
+                  tickFormatter={(v: string) => parseDate(v).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}
+                  interval="preserveStartEnd"
+                  minTickGap={24}
+                  stroke="var(--border)" tick={{ fill: 'var(--muted)' }}
+                  fontSize={12}
+                />
+                <YAxis
+                  domain={[(m: number) => Math.floor(m - 0.5), (m: number) => Math.ceil(m + 0.5)]}
+                  allowDecimals={false}
+                  tickFormatter={(v: number) => `${v} kg`}
+                  stroke="var(--border)" tick={{ fill: 'var(--muted)' }}
+                  fontSize={12}
+                  width={56}
+                />
+                <Tooltip
+                  content={({ active, payload }) => {
+                    const b = payload?.[0]?.payload as (typeof bucketChart)[number] | undefined
+                    const v = b ? b.avg ?? (b.partial ? b.cur : null) : null
+                    if (!active || !b || v == null) return null
+                    return (
+                      <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }}>
+                        <div style={{ marginBottom: 2 }}>{weekLabel(b.start)}{b.partial && ' (devam ediyor)'}</div>
+                        <div>Ortalama: {kg1(v)} kg</div>
+                        <div>Önceki döneme göre: {b.diff != null ? `${signed(b.diff)} kg` : '—'}</div>
+                        <div>{b.n} ölçüm</div>
+                      </div>
+                    )
+                  }}
+                />
+                <Line dataKey="avg" type="monotone" stroke="var(--chart-avg)" strokeWidth={2.5} connectNulls={false} isAnimationActive={false}
+                  dot={{ r: 3.5, fill: 'var(--chart-avg)', fillOpacity: 1, stroke: 'none' }} activeDot={{ r: 5, fill: 'var(--chart-avg)', stroke: 'var(--card)', strokeWidth: 1.5 }} />
+                <Line dataKey="cur" type="monotone" stroke="var(--chart-avg)" strokeWidth={2.5} strokeOpacity={0.45} strokeDasharray="4 4" connectNulls={false} isAnimationActive={false}
+                  dot={(p: { cx?: number; cy?: number; payload?: { partial: boolean }; index?: number }) =>
+                    p.payload?.partial && p.cx != null && p.cy != null
+                      ? <circle key={p.index} cx={p.cx} cy={p.cy} r={3.5} fill="var(--chart-avg)" fillOpacity={0.45} />
+                      : <g key={p.index} />}
+                  activeDot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        )}
         <ul className="list">
           {(showAllWeeks ? weeks : weeks.slice(0, 8)).map((w) => (
             <li key={w.start}>

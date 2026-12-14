@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../supabase'
 import { formatDate } from '../../date'
 import { DAY_KEY } from '../../data/day'
+import { AUTO_KEY } from '../../data/habits'
 import { LOG_COLS, NOTE_COLS, STATUS_LABEL, statusPatch, toBook, withDeltas, type Book, type BookNote, type BookStatus, type ReadingLog } from '../../study'
 import { BookForm, FinishPrompt, int } from './bookforms'
 import { Cover, HeartButton, StarInput } from './bookui'
@@ -151,6 +152,7 @@ export default function BookDetail() {
     const { error } = await supabase.from('reading_logs').delete().eq('id', l.id)
     if (error) return setError('Silinemedi: ' + error.message)
     qc.invalidateQueries({ queryKey: DAY_KEY }) // Gün özeti
+    qc.invalidateQueries({ queryKey: AUTO_KEY })
     load()
   }
 
@@ -185,7 +187,7 @@ export default function BookDetail() {
 
       <section className="card">
         {editing ? (
-          <BookForm book={book} onDone={(deleted) => { if (deleted) navigate(BACK); else { setEditing(false); load() } }} onCancel={() => setEditing(false)} />
+          <BookForm book={book} onDone={(deleted) => { qc.invalidateQueries({ queryKey: AUTO_KEY }); if (deleted) navigate(BACK); else { setEditing(false); load() } }} onCancel={() => setEditing(false)} />
         ) : (
           <>
             <div className="bookhead">

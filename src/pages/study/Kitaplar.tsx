@@ -9,6 +9,7 @@ import { fetchAllPages } from '../../lib/fetchAll'
 import DateBar from '../../components/DateBar'
 import { useSelectedDate } from '../../selectedDate'
 import { DAY_KEY } from '../../data/day'
+import { AUTO_KEY } from '../../data/habits'
 import { BOOK_COLS, LOG_COLS, statusPatch, toBook, withDeltas, type Book, type BookStatus, type LogDelta, type ReadingLog } from '../../study'
 import { BookForm, FinishPrompt, int } from './bookforms'
 import { Cover, Stars } from './bookui'
@@ -124,6 +125,7 @@ export default function Kitaplar() {
   const inTab = books.filter((b) => b.status === alt.status)
 
   function formDone() {
+    qc.invalidateQueries({ queryKey: AUTO_KEY }) // kitap düzenleme/silme okunan sayfayı değiştirebilir
     setEditingId(null)
     setAdding(false)
     load()
@@ -185,7 +187,7 @@ export default function Kitaplar() {
             editingId === b.id ? (
               <section className="card" key={b.id}><BookForm book={b} onDone={formDone} onCancel={() => setEditingId(null)} /></section>
             ) : (
-              <BookCard key={`${b.id}-${date}`} book={b} logs={logsOf(b.id)} date={date} onSaved={() => { qc.invalidateQueries({ queryKey: DAY_KEY }); load() }} onEdit={() => { setEditingId(b.id); setAdding(false) }} />
+              <BookCard key={`${b.id}-${date}`} book={b} logs={logsOf(b.id)} date={date} onSaved={() => { qc.invalidateQueries({ queryKey: DAY_KEY }); qc.invalidateQueries({ queryKey: AUTO_KEY }); load() }} onEdit={() => { setEditingId(b.id); setAdding(false) }} />
             ),
           )}
 
