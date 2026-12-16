@@ -1,10 +1,12 @@
 // Spor sayfası kartları: yük ve form, yoğunluk dağılımı, DSÖ, koşu tahmini ve sınırı.
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { formatDate, parseDate } from '../date'
+import { useKneePain } from '../data/habits'
+import { formatDate, parseDate, todayStr } from '../date'
 import { fmt } from '../format'
 import type { Activity } from '../strava'
-import { fmtClock, formLabel, intensityWeekly, loadSeries, runLimit, runPredictions, whoWeek } from '../sport'
+import type { ReturnPlan } from '../sport'
+import { FREQ_NOTE, defaultFreq, fmtClock, formLabel, intensityWeekly, loadSeries, nextWorkout, runLimit, runPredictions, runRecency, returnPlan, whoWeek } from '../sport'
 
 const tipStyle = { background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }
 const note = { margin: '.5rem 0 0', fontSize: '.8rem' } as const
@@ -154,9 +156,7 @@ export function WhoCard({ acts }: { acts: Activity[] }) {
 
 export function RunCards({ acts }: { acts: Activity[] }) {
   const preds = useMemo(() => runPredictions(acts), [acts])
-  const lim = useMemo(() => runLimit(acts), [acts])
   const shown = preds.filter((p) => p.s != null)
-  if (!shown.length && !lim) return null
   return (
     <>
       {shown.length > 0 && (
@@ -180,23 +180,143 @@ export function RunCards({ acts }: { acts: Activity[] }) {
           </p>
         </section>
       )}
-      {lim && (
-        <section className="card">
-          <h2 style={{ fontSize: '1rem' }}>Koşu yükü sınırı</h2>
-          <p style={{ margin: 0 }}>Bir sonraki koşunu en fazla <strong>{fmt(lim.limitKm, 1)} km</strong> tut.</p>
-          <p className="muted" style={note}>
-            Son 30 günün en uzun koşusu {fmt(lim.longestKm, 1)} km. Tek koşuda, son 30 günün en uzun koşusunu %10'dan fazla aşmak sakatlık riskini artırıyor (Frandsen ve ark. 2025, BJSM, 5200+ koşucu).
-          </p>
-          <p style={{ margin: '.5rem 0 0', fontSize: '.9rem' }}>
-            Bu hafta {fmt(lim.weekKm, 1)} km · son 4 tam hafta ortalaması {fmt(lim.avgKm, 1)} km
-          </p>
-          {lim.over && (
-            <p className="muted" style={note}>
-              Bu hafta ortalamanın %30'undan fazla üstünde; haftalık yükü ani artırmak sakatlık riskini yükseltebilir (Nielsen 2014).
-            </p>
-          )}
-        </section>
-      )}
+      <RunLoadCard acts={acts} />
     </>
+  )
+}
+
+function RunLoadCard({ acts }: { acts: Activity[] }) {
+  const lim = useMemo(() => runLimit(acts), [acts])
+  const rec = useMemo(() => runRecency(acts), [acts])
+  const today = todayStr()
+  // Aktif = günü gelmiş ve tiklenmemiş not (Gün sayfasındaki "Not ya da yapılacak").
+  const painQ = useKneePain(today)
+  const pains = painQ.data?.active ?? []
+  // Plan sürerken de sınır gizli: 3. kısa koşudan sonra eski uzun koşu yüksek sınırı geri getirmesin.
+  const inPlan = useMemo(() => returnPlan(acts, 1) != null, [acts])
+  if (!rec) return null
+  return (
+    <section className="card">
+      <h2 style={{ fontSize: '1rem' }}>Koşu yükü sınırı</h2>
+      {pains.length > 0 && (
+        <div role="alert" style={{ margin: '0 0 .75rem', paddingLeft: '.7rem', borderLeft: '3px solid var(--warn)' }}>
+          <strong style={{ color: 'var(--warn)' }}>Aktif diz ağrısı notun var</strong>
+          {pains.map((r) => <div key={r.id} style={{ fontSize: '.9rem' }}>“{r.text}” <span className="muted">· {formatDate(r.date)}</span></div>)}
+          <small className="muted">Ağrı sürerken buradaki hesap geçerli değil. Geçtiyse notu Gün sayfasında tikle, uyarı kalkar.</small>
+        </div>
+      )}
+      {painQ.error && <p className="error">Diz ağrısı notu kontrol edilemedi.</p>}
+      {inPlan || !lim ? (
+        <p style={{ margin: 0 }}>Koşuya dönüş dönemi: kısa ve kolay başla, 30 günlük sınır şu an geçerli bir referans değil.</p>
+      ) : (
+        <>
+          <p style={{ margin: 0 }}><strong>{fmt(lim.limitKm, 1)} km</strong> üstünde risk artıyor, bu bir hedef değil.</p>
+          <p className="muted" style={note}>
+            Son 30 günün en uzun koşusu {fmt(lim.longestKm, 1)} km. Tek koşuda, son 30 günün en uzun koşusunu %10'dan fazla aşmak sakatlık riskini artırıyor (Frandsen ve ark. 2025, BJSM, 5200+ koşucu). Daha küçük artışlar da risk taşıyabilir.
+          </p>
+        </>
+      )}
+      <p style={{ margin: '.5rem 0 0', fontSize: '.9rem' }}>
+        Son koşu: {formatDate(rec.lastDate)} · {rec.gapDays <= 0 ? 'bugün' : `${rec.gapDays} gün önce`} · son 4 haftada {rec.runs28} koşu
+      </p>
+      {lim && (
+        <p style={{ margin: '.25rem 0 0', fontSize: '.9rem' }}>
+          Bu hafta {fmt(lim.weekKm, 1)} km · son 4 tam hafta ortalaması {fmt(lim.avgKm, 1)} km
+        </p>
+      )}
+      {lim?.over && (
+        <p className="muted" style={note}>
+          Bu hafta ortalamanın %30'undan fazla üstünde; haftalık yükü ani artırmak sakatlık riskini yükseltebilir (Nielsen 2014).
+        </p>
+      )}
+    </section>
+  )
+}
+
+function ReturnPlanView({ plan, freq }: { plan: ReturnPlan; freq: number }) {
+  const [next, ...rest] = plan.steps
+  const isToday = next.date === todayStr()
+  return (
+    <>
+      <p style={{ margin: '.75rem 0 0' }}>
+        <strong>{plan.started ? 'Sıradaki dönüş koşusu' : 'İlk dönüş koşusu'}: {plan.walkRun ? '~' : 'en fazla '}{fmt(next.km, 1)} km</strong>
+        {' · '}{isToday ? 'bugün koşabilirsin' : `bugün dinlen, en erken ${formatDate(next.date)}`}
+      </p>
+      <p style={{ margin: '.25rem 0 0' }}>
+        {plan.walkRun ? '20–25 dk yürüyüş-koşu; koşu bölümleri kolay tempo.' : 'Kolay tempo (Z1–Z2), konuşabilecek kadar rahat. Zorlanırsan yürüyüş-koşu yap.'}
+      </p>
+      <p className="muted" style={note}>
+        {plan.held
+          ? 'Diz ağrısı notunu yeni kapattın; bu koşuda mesafe artmıyor.'
+          : plan.started
+            ? 'Dönüşten beri yaptığın en uzun koşunun en fazla %10 fazlası.'
+            : plan.gapDays > 14 ? `Son koşun ${plan.gapDays} gün önceydi.` : `Son 4 haftada yalnızca ${plan.runs28} koşu var.`}
+      </p>
+      {rest.length > 0 && (
+        <>
+          <p style={{ margin: '.75rem 0 0', fontSize: '.9rem' }}>Sonrası</p>
+          <ul className="list">
+            {rest.map((s) => <li key={s.date}><span className="muted">{formatDate(s.date)}</span><span>{fmt(s.km, 1)} km</span></li>)}
+          </ul>
+        </>
+      )}
+      <p className="muted" style={note}>
+        Hedef {fmt(plan.targetKm, 1)} km ({plan.baseKnown ? 'aradan önceki 8 haftanın ortanca koşusu' : 'önceki 8 haftada 3\'ten az koşu olduğu için varsayılan'}), yaklaşık {plan.left} koşu. Ulaşınca normal öneriler döner.
+        {freq > 3 && ' Dönüş planında haftada en fazla 3 koşu var.'}
+      </p>
+      <details>
+        <summary>Bu nasıl hesaplanıyor?</summary>
+        <p className="muted" style={{ fontSize: '.85rem' }}>
+          İlk koşu, ortanca mesafenin %70'i (ara yok ama koşular seyrek), %50'si (15–28 gün ara) ya da %35'idir (29–56 gün); en fazla 6 km. Daha uzun arada ya da 3'ten az koşuda ~3 km yürüyüş-koşu. Koşular arasında en az 1 boş gün bırakılır. Plan gerçek koşularına göre yenilenir; 14 günden uzun arada baştan kurulur. Yüzdeler temkinli varsayımlardır, kanıtlanmış eşikler değildir. Ağrın varsa plandan bağımsız olarak koşma.
+        </p>
+      </details>
+    </>
+  )
+}
+
+const FREQ_KEY = 'spor_haftalik_kosu'
+
+// Sıradaki antrenman: sıralı kurallar, ilk tutan belirler; nedeni her zaman yazılır.
+export function NextWorkoutCard({ acts }: { acts: Activity[] }) {
+  const [freq, setFreq] = useState(() => {
+    const v = Number(localStorage.getItem(FREQ_KEY))
+    return v >= 1 && v <= 4 ? v : defaultFreq(acts)
+  })
+  const painQ = useKneePain(todayStr())
+  const clearedOn = painQ.data?.clearedOn ?? null
+  const plan = useMemo(() => returnPlan(acts, freq, clearedOn), [acts, freq, clearedOn])
+  const w = useMemo(() => nextWorkout(acts, freq), [acts, freq])
+  if (!w || painQ.isPending) return null
+  const pain = (painQ.data?.active.length ?? 0) > 0
+  return (
+    <section className="card">
+      <h2 style={{ fontSize: '1rem' }}>Sıradaki antrenman</h2>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem', flexWrap: 'wrap' }}>
+        <span className="muted">Haftada kaç gün koşacaksın?</span>
+        {[1, 2, 3, 4].map((n) => (
+          <button key={n} type="button" className={n === freq ? 'small primary' : 'small'} onClick={() => { setFreq(n); localStorage.setItem(FREQ_KEY, String(n)) }}>{n}</button>
+        ))}
+      </div>
+      {painQ.error && <p className="error">Diz ağrısı notu kontrol edilemedi.</p>}
+      {pain ? (
+        <>
+          <p style={{ margin: '.75rem 0 0' }}><strong>Koşu önerisi durduruldu</strong></p>
+          <p style={{ margin: '.25rem 0 0' }}>Aktif diz ağrısı notun var. Ağrı sürüyor ya da artıyorsa hekime veya fizyoterapiste danış.</p>
+          <p className="muted" style={note}>Geçtiyse notu Gün sayfasında tikle, öneri geri gelir.</p>
+        </>
+      ) : plan ? (
+        <ReturnPlanView plan={plan} freq={freq} />
+      ) : (
+        <>
+          <p className="muted" style={note}>{FREQ_NOTE[freq]}</p>
+          <p style={{ margin: '.75rem 0 0' }}><strong>{w.title}</strong></p>
+          <p style={{ margin: '.25rem 0 0' }}>{w.detail}</p>
+          <p className="muted" style={note}>{w.why}</p>
+          <p className="muted" style={note}>
+            Kurallar sırayla kontrol edilir, ilk tutan öneriyi belirler: dönüş planı → aradan sonraki ilk 2 hafta → ani yük artışı → sert günden sonra kolay gün → haftalık plan. Ağrın varsa öneriden bağımsız olarak koşma. Nabız aralıkları Strava'daki bölgelerinden.
+          </p>
+        </>
+      )}
+    </section>
   )
 }
