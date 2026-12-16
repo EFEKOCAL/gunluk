@@ -12,7 +12,7 @@ import {
 } from '../strava'
 import { clearStravaReturn, useStravaReturn } from '../stravaReturn'
 import { useGuest } from '../data/local'
-import { IntensityChart, LoadCard, RunCards, WhoCard } from '../components/SporKartlari'
+import { IntensityChart, LoadCard, NextWorkoutCard, RunCards, WhoCard } from '../components/SporKartlari'
 
 const WHO_KEY = 'spor_dso_goster'
 
@@ -284,6 +284,7 @@ export default function Spor() {
       </section>
       )}
 
+      <NextWorkoutCard acts={acts} />
       <LoadCard acts={acts} start={start} />
 
       <section className="card">

@@ -4,6 +4,7 @@ import { supabase } from '../supabase'
 import { addDays, parseDate } from '../date'
 import { fetchAllPages } from '../lib/fetchAll'
 import { LOG_COLS, SESSION_COLS, isBlock, localDate, netOf, toSession, withDeltas, type ReadingLog } from '../study'
+import { isKneePain } from '../sport'
 import { WINDOW_DAYS, type Auto, type Habit, type HabitLog, type Level, type Reminder } from '../habits'
 
 export const HABITS_KEY = ['habits'] as const
@@ -75,6 +76,22 @@ export function useReminders(date: string, today: string) {
       })
       if (error) throw new Error('Hatırlatmalar yüklenemedi: ' + error.message)
       return date === today ? data.filter((r) => !r.done_at || r.date === today || localDate(r.done_at) === today) : data
+    },
+  })
+}
+
+// Diz ağrısından söz eden notlar (günü gelmiş olanlar). active: tiklenmemiş; clearedOn: en son tiklenen gün.
+export function useKneePain(today: string) {
+  return useQuery({
+    queryKey: [...REM_KEY, 'knee', today],
+    queryFn: async (): Promise<{ active: Reminder[]; clearedOn: string | null }> => {
+      const { data, error } = await fetchAllPages<Reminder>(() =>
+        supabase.from('reminders').select('id,date,text,done_at,created_at').lte('date', today).order('date', { ascending: true }).order('id', { ascending: true }),
+      )
+      if (error) throw new Error('Diz ağrısı notu kontrol edilemedi: ' + error.message)
+      const pains = data.filter((r) => isKneePain(r.text))
+      const done = pains.filter((r) => r.done_at).map((r) => localDate(r.done_at!)).sort()
+      return { active: pains.filter((r) => !r.done_at), clearedOn: done.length ? done[done.length - 1] : null }
     },
   })
 }
