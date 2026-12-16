@@ -1,32 +1,16 @@
 import { useMemo, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { supabase } from '../../supabase'
-import { fetchAllPages } from '../../lib/fetchAll'
 import { addDays, formatDate, todayStr, weekStart } from '../../date'
 import { fmtNum, parseNum, toInput } from '../../format'
-import { SESSION_COLS, toSession, type Session } from '../../study'
 import { buildMemory, curve, examPlan, lostTime, type CourseMemory, type LostTime } from '../../studyMemory'
 import { useCoursePlans, useDeleteCoursePlan, useSaveCoursePlan, type CoursePlan } from '../../data/coursePlans'
+import { useAllSessions } from '../../data/plan'
+import DersPlani from './DersPlani'
 
 const pct = (r: number) => Math.round(r * 100)
 const shortDate = (s: string) => formatDate(s).replace(/\s?\d{4}$/, '')
 const hours = (min: number) => fmtNum(Math.round(min / 6) / 10)
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
-
-function useAllSessions() {
-  return useQuery({
-    queryKey: ['study_sessions', 'durum'],
-    staleTime: 0, // Kendine Gel dışarıdan blok ekler
-    queryFn: async (): Promise<Session[]> => {
-      const { data, error } = await fetchAllPages<Record<string, unknown>>(() =>
-        supabase.from('study_sessions').select(SESSION_COLS).order('started_at', { ascending: true }).order('id', { ascending: true }),
-      )
-      if (error) throw new Error('Oturumlar yüklenemedi: ' + error.message)
-      return data.map(toSession)
-    },
-  })
-}
 
 function LostLine({ t, label }: { t: LostTime; label: string }) {
   if (t.total === 0) return <p className="muted" style={{ margin: '.2rem 0' }}>{label}: odak bloğu yok.</p>
@@ -152,10 +136,13 @@ export default function Durum() {
 
   if (q.isPending) return <p className="muted">Yükleniyor…</p>
   if (q.error) return <p className="error" role="alert">{msg(q.error)}</p>
-  if (sessions.length === 0) return <section className="card"><p className="muted" style={{ margin: 0 }}>Henüz ders oturumu yok. Dersler sekmesinden bir odak bloğu başlat.</p></section>
+  const plan = plansQ.data && <DersPlani sessions={sessions} plans={plansQ.data} today={today} />
+  if (sessions.length === 0) return <>{plan}<section className="card"><p className="muted" style={{ margin: 0 }}>Henüz ders oturumu yok. Dersler sekmesinden bir odak bloğu başlat.</p></section></>
 
   return (
     <>
+      {plan}
+      {plansQ.error && <p className="error" role="alert">{msg(plansQ.error)}</p>}
       {memory.map((m) => (
         <CourseCard
           key={m.key} m={m} plan={plansQ.data?.get(m.key)} today={today}

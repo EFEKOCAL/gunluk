@@ -77,6 +77,9 @@ export default function TodayCard() {
 
   const valueFn = (h: Habit) => (d: string) => valueOn(h, d, logs, auto)
   const scheduled = habits.filter((h) => scheduledOn(h, date))
+  // Bugünün okuma hedefi üstteki öneri kartında gösterilir (OneriCard); burada yinelenmez.
+  const inAdvice = date === today ? scheduled.find((h) => h.source === 'reading') : undefined
+  const shown = scheduled.filter((h) => h !== inAdvice)
   const suggestions = date === today
     ? habits.flatMap((h) => {
         const s = suggestion(h, today, valueFn(h))
@@ -154,9 +157,9 @@ export default function TodayCard() {
             </p>
           ) : (
             <>
-              {scheduled.length > 0 && (
+              {shown.length > 0 && (
                 <div className="goals">
-                  {scheduled.map((h) => (
+                  {shown.map((h) => (
                     <Goal
                       key={h.id}
                       habit={h}
