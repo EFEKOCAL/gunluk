@@ -10,9 +10,10 @@ import {
   ACTIVITY_COLUMNS, PACE_TYPES, SPEED_TYPES, activityDate, callStrava, connectUrl, fetchStravaStatus, fmtKm, fmtPace, kmhOf,
   paceOf, sportLabel, stravaClientId, toActivity, type Activity, type StravaStatus,
 } from '../strava'
+import { TAG_HINTS, trainingTags, zoneBounds } from '../sport'
 import { clearStravaReturn, useStravaReturn } from '../stravaReturn'
 import { useGuest } from '../data/local'
-import { IntensityChart, LoadCard, NextWorkoutCard, RunCards, WhoCard } from '../components/SporKartlari'
+import { IntensityChart, LoadCard, NextWorkoutCard, ReadinessCard, RunCards, WhoCard } from '../components/SporKartlari'
 
 const WHO_KEY = 'spor_dso_goster'
 
@@ -131,6 +132,7 @@ export default function Spor() {
     setBusy(false)
   }
 
+  const bounds = useMemo(() => zoneBounds(acts), [acts])
   const types = useMemo(() => {
     const m = new Map<string, number>()
     acts.forEach((a) => m.set(a.sport_type, (m.get(a.sport_type) ?? 0) + 1))
@@ -452,11 +454,23 @@ export default function Spor() {
 
       {who && <WhoCard acts={acts} />}
       <RunCards acts={acts} />
+      <ReadinessCard acts={acts} />
 
       <section className="card">
         <h2>Aktiviteler</h2>
+        <details style={{ marginBottom: '.5rem' }}>
+          <summary>Etiketler ne anlatıyor?</summary>
+          <ul className="muted" style={{ fontSize: '.85rem', margin: '.25rem 0', paddingLeft: '1.1rem' }}>
+            {TAG_HINTS.map(([l, h]) => <li key={l}><strong>{l}</strong>: {h}</li>)}
+          </ul>
+          <p className="muted" style={{ fontSize: '.85rem', margin: 0 }}>
+            Noktalar o bölgede geçen sürenin payıdır (● %10+, ●● %30+, ●●● %60+); faydayı değil, zamanın nereye harcandığını gösterir. "tahmini": bölge verisi yok, ortalama nabızdan. Nabzı olmayan aktivitelerde yalnızca mesafe, yokuş ve türden çıkan etiketler görünür. Elektrikli bisiklette motor desteği yüzünden "Aerobik taban" verilmez.
+          </p>
+        </details>
         <ul className="list">
-          {rows.slice(0, shown).map((a) => (
+          {rows.slice(0, shown).map((a) => {
+            const t = trainingTags(a, bounds)
+            return (
             <li key={a.id}>
               <span>
                 <strong>{formatDate(activityDate(a))}</strong> · {a.name ?? sportLabel(a.sport_type)}
@@ -469,9 +483,16 @@ export default function Spor() {
                     a.calories ? `${fmt(a.calories, 0)} kcal` : '',
                   ].filter(Boolean).join(' · ')}
                 </small>
+                {t.tags.length > 0 && (
+                  <small style={{ display: 'block', color: 'var(--accent)' }}>
+                    {t.tags.map((x) => x.dots ? `${x.label} ${'●'.repeat(x.dots)}` : x.label).join(' · ')}
+                    {t.estimated && <span className="muted"> (tahmini)</span>}
+                  </small>
+                )}
               </span>
             </li>
-          ))}
+            )
+          })}
           {rows.length === 0 && <li className="muted">Aktivite yok.</li>}
         </ul>
         {rows.length > shown && <button onClick={() => setShown(shown + 30)}>Daha fazla</button>}

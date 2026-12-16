@@ -75,6 +75,14 @@ export function formLabel(form: number, ctlPrev: number): string | null {
   return 'Aşırı yük, toparlanmaya öncelik ver'
 }
 
+// Durum etiketinin altındaki küçük açıklama.
+export const FORM_HINT: Record<string, string> = {
+  'Dinç': 'son günlerde yük azaldı, vücut dinlenmiş; yarış ya da zorlu antrenman için uygun',
+  'Dengeli': 'yükle toparlanma birbirini karşılıyor',
+  'Yükleniyor (verimli aralık)': 'yük kondisyonun biraz üstünde; gelişmenin olduğu yer',
+  'Aşırı yük, toparlanmaya öncelik ver': 'son haftanın yükü kondisyonunun çok üstünde; sakatlık ve yorgunluk riski',
+}
+
 // ---- 2) Yoğunluk dağılımı ----
 
 export type Intensity = { w: string; low: number; mid: number; high: number }
@@ -210,9 +218,70 @@ export function isKneePain(text: string): boolean {
   return /(^|[^\p{L}])diz/u.test(t) && /ağr[ıi]|acı|sızı|sızl|sakat|incin/.test(t)
 }
 
-// ---- 6) Antrenman etiketleri ----
+// ---- 6) Hedefe hazırlık ----
+
+export type ReadinessMetrics = { weeklyKm: number; longestKm: number; weeklyVert: number; gapDays: number; paused: boolean }
+export type GoalReadiness = { label: string; pct: number; weeks: number; limiter: string | null }
+
+// Hedef koşular için kaba antrenör eşikleri (rahat bitirmek için)
+export const GOALS = [
+  { label: '10 km', km: 15, longest: 8, vert: 0 },
+  { label: 'Yarı maraton (yol)', km: 30, longest: 16, vert: 0 },
+  { label: 'Yarı maraton (trail)', km: 30, longest: 16, vert: 500 },
+]
+
+export function goalReadiness(acts: Activity[]): { m: ReadinessMetrics; goals: GoalReadiness[] } | null {
+  const today = todayStr()
+  const runs = acts.filter((a) => ALL_RUN_TYPES.includes(a.sport_type) && (a.distance_m ?? 0) > 0)
+  if (!runs.some((a) => daysBetween(activityDate(a), today) < 84)) return null
+  const age = (a: Activity) => daysBetween(activityDate(a), today)
+  const lastDate = runs.map((a) => activityDate(a)).reduce((a, b) => (b > a ? b : a))
+  const gapDays = daysBetween(lastDate, today)
+  const paused = gapDays > 14
+  // Amatör varsayımı, alt sınır: haftalık km ve tırmanış = son 2 ve son 4 haftanın ortalamasından düşük olan
+  const sum = (days: number, f: (a: Activity) => number) => runs.filter((a) => age(a) < days).reduce((s, a) => s + f(a), 0)
+  const weeklyKm = Math.min(sum(14, (a) => a.distance_m!) / 1000 / 2, sum(28, (a) => a.distance_m!) / 1000 / 4)
+  const weeklyVert = Math.min(sum(14, (a) => a.elevation_gain_m ?? 0) / 2, sum(28, (a) => a.elevation_gain_m ?? 0) / 4)
+  // Son 6 hafta: en uzun tek koşu; 2 haftadan uzun arada sayılmaz
+  const longestKm = paused ? 0 : Math.max(0, ...runs.filter((a) => age(a) < 42).map((a) => a.distance_m! / 1000))
+  const m = { weeklyKm, longestKm, weeklyVert, gapDays, paused }
+
+  const goals = GOALS.map((g) => {
+    // Her bileşen: ad, mevcut, gereken, kaç haftada ulaşılır
+    const comps: { name: string; pct: number; weeks: number }[] = []
+    let w = weeklyKm, n = 0
+    while (w < g.km) { w += Math.max(0.1 * w, 3); n++ }
+    comps.push({ name: 'haftalık km', pct: Math.min(1, weeklyKm / g.km), weeks: n })
+    let L = longestKm
+    n = 0
+    while (L < g.longest) { L += 1.5; n++ }
+    comps.push({ name: 'en uzun koşu', pct: Math.min(1, longestKm / g.longest), weeks: n })
+    if (g.vert > 0) {
+      let v = weeklyVert
+      n = 0
+      while (v < g.vert) { v += Math.max(0.15 * v, 50); n++ }
+      comps.push({ name: 'haftalık tırmanış', pct: Math.min(1, weeklyVert / g.vert), weeks: n })
+    }
+    // En zayıf halka belirler, ortalama değil
+    const pct = Math.min(...comps.map((c) => c.pct))
+    const worst = comps.reduce((a, b) => (b.weeks > a.weeks ? b : a))
+    return { label: g.label, pct, weeks: worst.weeks, limiter: worst.weeks === 0 ? null : worst.name }
+  })
+  return { m, goals }
+}
+
+// ---- 7) Antrenman etiketleri ----
 
 export type TrainingTag = { label: string; dots: number } // dots 0 = nokta gösterilmez
+
+export const TAG_HINTS: [string, string][] = [
+  ['Aerobik taban', 'zamanın çoğu rahat tempoda (Z1–Z2); kalp, damar ve kasların yakıt kullanımı, yıllar içinde birikir'],
+  ['Eşik', 'zorlayan ama sürdürülebilir tempo (Z3); haftalar içinde gelişir'],
+  ['VO2max', 'konuşamadığın yüksek tempo (Z4–Z5); oksijen kapasitesi, haftalar içinde gelişir ama hızlı kaybolur'],
+  ['Süreklilik', 'uzun koşu (≥75 dk ya da ≥15 km); mesafeyi bitirebilme'],
+  ['Kuvvet', 'ağırlık çalışması ya da dik yokuş (km başına ≥25 m tırmanış); kas ve tendon gücü'],
+  ['Esneklik', 'yoga ya da pilates; hareket açıklığı'],
+]
 
 // Sürenin payına göre nokta: %60+ → 3, %30+ → 2, %10+ → 1
 function dotsOf(frac: number): number {
@@ -251,7 +320,7 @@ export function trainingTags(a: Activity, bounds: Zones | null): { tags: Trainin
   return { tags, estimated }
 }
 
-// ---- 7) Dönüş planı ----
+// ---- 8) Dönüş planı ----
 
 export type ReturnPlan = {
   steps: { date: string; km: number }[] // sıradaki koşu ve devamı (en fazla 5)
@@ -330,7 +399,7 @@ export function returnPlan(acts: Activity[], freq: number, painClearedOn: string
   return { steps, left, targetKm: start.targetKm, baseKnown: start.baseKnown, started: !!active, walkRun: !active && start.walkRun, held, gapDays: rec.gapDays, runs28: rec.runs28 }
 }
 
-// ---- 8) Sıradaki antrenman ----
+// ---- 9) Sıradaki antrenman ----
 
 export type NextWorkout = { title: string; detail: string; why: string }
 export const FREQ_NOTE: Record<number, string> = {
