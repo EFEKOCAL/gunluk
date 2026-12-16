@@ -7,6 +7,7 @@ import WeightForm from '../WeightForm'
 import { fiberTarget, fiberTotals, measuredExpenditure, targetsFor } from '../nutrition'
 import Progress from '../Progress'
 import DateBar from '../components/DateBar'
+import OneriCard from '../components/OneriCard'
 import TodayCard from '../components/TodayCard'
 import UpcomingSide from '../components/UpcomingSide'
 import EksikKayit from '../components/EksikKayit'
@@ -99,6 +100,7 @@ export default function Day() {
       {dayQ.isError && <p className="error">{'Yüklenemedi: ' + msg(dayQ.error)}</p>}
 
       <UpcomingSide />
+      {date === today && <OneriCard today={today} />}
       <TodayCard key={date} />
       {ready && date === today && intakeQ.data && <EksikKayit days={intakeQ.data} today={today} />}
 

@@ -182,6 +182,8 @@ textarea { resize: vertical; }
 .goals { display: flex; flex-direction: column; gap: .7rem; margin-bottom: .5rem; }
 .goal { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); text-align: left; font: inherit; }
 button.goal { cursor: pointer; }
+.card .goal.oneri { color: var(--text); text-decoration: none; }
+.oneri-goal { font-family: var(--serif); font-size: 1.15rem; text-align: right; }
 .goal-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
 .goal-val { font-size: .9rem; color: var(--muted); white-space: nowrap; }
 .goal-check { color: var(--accent); }
