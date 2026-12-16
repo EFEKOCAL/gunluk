@@ -6,7 +6,7 @@ import { formatDate, parseDate, todayStr } from '../date'
 import { fmt } from '../format'
 import type { Activity } from '../strava'
 import type { ReturnPlan } from '../sport'
-import { FREQ_NOTE, defaultFreq, fmtClock, formLabel, intensityWeekly, loadSeries, nextWorkout, runLimit, runPredictions, runRecency, returnPlan, whoWeek } from '../sport'
+import { FORM_HINT, FREQ_NOTE, defaultFreq, fmtClock, formLabel, goalReadiness, intensityWeekly, loadSeries, nextWorkout, runLimit, runPredictions, runRecency, returnPlan, whoWeek } from '../sport'
 
 const tipStyle = { background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }
 const note = { margin: '.5rem 0 0', fontSize: '.8rem' } as const
@@ -24,11 +24,12 @@ export function LoadCard({ acts, start }: { acts: Activity[]; start: string | nu
     <section className="card">
       <h2 style={{ fontSize: '1rem' }}>Yük ve form</h2>
       <dl className="stats" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
-        <div><dt>Kondisyon</dt><dd>{fmt(t.ctl, 0)}</dd></div>
-        <div><dt>Yorgunluk</dt><dd>{fmt(t.atl, 0)}</dd></div>
-        <div><dt>Form</dt><dd>{fmt(t.form, 0)}</dd></div>
+        <div><dt>Kondisyon</dt><dd>{fmt(t.ctl, 0)}</dd><small className="muted">son ~6 haftada biriken antrenman yükü; antrenman yoksa her gün ~%2,4 azalır</small></div>
+        <div><dt>Yorgunluk</dt><dd>{fmt(t.atl, 0)}</dd><small className="muted">son ~1 haftanın yükü</small></div>
+        <div><dt>Form</dt><dd>{fmt(t.form, 0)}</dd><small className="muted">kondisyon − yorgunluk; artıysa dinç</small></div>
       </dl>
       <p style={{ margin: '.5rem 0 0' }}>{label ?? <span className="muted">Henüz yeterli veri yok</span>}</p>
+      {label && FORM_HINT[label] && <p className="muted" style={{ margin: 0, fontSize: '.8rem' }}>{FORM_HINT[label]}</p>}
       {data.length > 1 && (
         <>
           <div className="legend">
@@ -94,6 +95,9 @@ export function IntensityChart({ rows, fmtW }: { rows: Activity[]; fmtW: (w: str
       <p style={{ margin: '0 0 .5rem', fontSize: '.9rem' }}>
         Düşük %{fmt(pct.low, 0)} · Eşik %{fmt(pct.mid, 0)} · Yüksek %{fmt(pct.high, 0)}
       </p>
+      <p className="muted" style={{ margin: '-.25rem 0 .5rem', fontSize: '.8rem' }}>
+        Düşük: rahat konuşabildiğin tempo (Z1–Z2) · Eşik: kısa cümlelerle konuşabildiğin, zorlayan ama sürdürülebilir tempo (Z3) · Yüksek: konuşamadığın, uzun sürdüremediğin tempo (Z4–Z5)
+      </p>
       {weeks.length < 3 ? (
         <div style={{ display: 'flex', height: 14, borderRadius: 99, overflow: 'hidden' }}>
           <div style={{ width: `${pct.low}%`, background: INT_COLORS.low }} />
@@ -140,9 +144,11 @@ export function WhoCard({ acts }: { acts: Activity[] }) {
   return (
     <section className="card">
       <h2 style={{ fontSize: '1rem' }}>DSÖ önerisi · bu hafta</h2>
+      <p className="muted" style={{ margin: '-.25rem 0 .5rem', fontSize: '.8rem' }}>Dünya Sağlık Örgütü'nün yetişkinler için haftalık hareket önerisi</p>
       <p style={{ margin: 0 }}>
         Orta yoğunluk eşdeğeri: {fmt(w.minutes, 0)} dk <span className="muted">/ hedef 150–300 dk</span>
       </p>
+      <p className="muted" style={{ margin: 0, fontSize: '.8rem' }}>yüksek yoğunluklu dakikalar iki kat sayılır</p>
       <div className="progress"><div className="fill" style={{ width: `${pct}%` }} /></div>
       <p style={{ margin: 0 }}>
         Kuvvet günü: {w.strengthDays} <span className="muted">/ hedef en az 2</span>
@@ -229,6 +235,41 @@ function RunLoadCard({ acts }: { acts: Activity[] }) {
           Bu hafta ortalamanın %30'undan fazla üstünde; haftalık yükü ani artırmak sakatlık riskini yükseltebilir (Nielsen 2014).
         </p>
       )}
+    </section>
+  )
+}
+
+export function ReadinessCard({ acts }: { acts: Activity[] }) {
+  const r = useMemo(() => goalReadiness(acts), [acts])
+  if (!r) return null
+  const { m, goals } = r
+  return (
+    <section className="card">
+      <h2 style={{ fontSize: '1rem' }}>Hedefe hazırlık</h2>
+      <p className="muted" style={{ margin: '-.25rem 0 .5rem', fontSize: '.8rem' }}>Bu koşuları rahat bitirmeye ne kadar hazırsın</p>
+      {m.paused && (
+        <>
+          <p style={{ margin: '0 0 .25rem' }}><strong>Antrenmana hazır değilsin</strong> <span className="muted">· son koşu {m.gapDays} gün önce</span></p>
+          <p className="muted" style={{ margin: '0 0 .5rem', fontSize: '.8rem' }}>2 haftadan uzun aralardan sonra en uzun koşu sayılmaz ve süreler sıfırdan hesaplanır.</p>
+        </>
+      )}
+      <dl className="stats" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
+        <div><dt>Haftalık km</dt><dd>{fmt(m.weeklyKm, 1)} km</dd><small className="muted">son 2 ve 4 haftanın düşük olanı; tendon, diz ve kemiklerin alıştığı yük</small></div>
+        <div><dt>En uzun koşu</dt><dd>{fmt(m.longestKm, 1)} km</dd><small className="muted">son 6 hafta; 2 haftadan uzun arada sayılmaz</small></div>
+        <div><dt>Haftalık tırmanış</dt><dd>{fmt(m.weeklyVert, 0)} m</dd><small className="muted">son 2 ve 4 haftanın düşük olanı; trail için yokuş ve iniş alışkanlığı</small></div>
+      </dl>
+      <ul className="list">
+        {goals.map((g) => (
+          <li key={g.label}>
+            <strong>{g.label}: {g.weeks === 0 ? 'hazır' : `~${g.weeks} hafta`}</strong>
+            <div className="progress"><div className="fill" style={{ width: `${g.pct * 100}%` }} /></div>
+            {g.limiter && <small className="muted">sınırlayan: {g.limiter}</small>}
+          </li>
+        ))}
+      </ul>
+      <p className="muted" style={note}>
+        Rahat bitirmek için kaba antrenör kuralları (10 km: haftada 15 km, en uzun 8 km; yarı maraton: haftada 30 km, en uzun 16 km; trail ayrıca haftada 500 m tırmanış). Hazırlık en zayıf bileşendir, ortalama değil. Süre, haftalık km'yi en fazla %10 (en az 3 km), uzun koşuyu haftada 1,5 km, tırmanışı %15 (en az 50 m) artırarak tahmin edilir. Amatör varsayımıyla alt sınırdan hesaplanır. Tahmindir; ağrıyı ve sakatlığı ölçemez.
+      </p>
     </section>
   )
 }
