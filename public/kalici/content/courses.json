@@ -4,7 +4,8 @@
       "id": "isletim-sistemleri",
       "title": "İşletim Sistemleri",
       "code": "BLM3003",
-      "maps": ["ch01/harita-1", "ch07/harita-1", "ch07/harita-2"]
+      "maps": ["ch01/harita-1", "ch07/harita-1", "ch07/harita-2"],
+      "readings": ["ch04", "ch06", "ch07", "ch08", "ch09", "ch10"]
     },
     { "id": "algoritma-analizi", "title": "Algoritma Analizi", "maps": [] },
     { "id": "sinyaller-ve-sistemler", "title": "Sinyaller ve Sistemler", "maps": [] },

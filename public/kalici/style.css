@@ -166,6 +166,30 @@ textarea.inp { resize: vertical; }
 .c-t { font-weight: 600; font-size: 17px; }
 .tip { background: var(--accent-soft); border-radius: var(--radius); padding: 10px 14px; }
 
+/* Anlatım (kaynak okuma) */
+.readings { margin-bottom: 18px; }
+.reading { max-width: 760px; margin: 0 auto; overflow-wrap: break-word; }
+.rd-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 12px 0; }
+.rd-nav > * { min-width: 96px; text-align: center; }
+.rd-nav a { text-decoration: none; }
+.rd-u + .rd-u { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+.rd-src { float: right; margin: 0 0 6px 10px; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 1px 8px; white-space: nowrap; }
+.rd-u h2, .rd-u h3, .rd-u h4 { margin: 18px 0 10px; }
+.rd-src + h2, .rd-src + h3, .rd-src + h4, .rd-u > :first-child { margin-top: 0; }
+.rd-u > :last-child, .rd-u > hr:last-child { margin-bottom: 0; }
+.rd-u > hr:last-child { display: none; }
+.rd-u hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+.rd-u ul, .rd-u ol { margin: 0 0 12px; padding-left: 22px; }
+.rd-u li > ul, .rd-u li > ol, .rd-u li > p { margin: 0; }
+.rd-u code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88em; background: var(--bg); border-radius: 4px; padding: 0 3px; }
+.rd-u pre { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-x: auto; margin: 0 0 12px; line-height: 1.5; }
+.rd-u pre code { padding: 0; background: none; }
+.rd-u blockquote { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--accent-mid); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.rd-u blockquote > :last-child { margin-bottom: 0; }
+.rd-table { overflow-x: auto; margin: 0 0 12px; }
+.rd-table table { border-collapse: collapse; font-size: .9em; }
+.rd-table th, .rd-table td { border: 1px solid var(--line); padding: 5px 9px; text-align: left; vertical-align: top; }
+
 /* Geniş ekranlar */
 @media (min-width: 1000px) {
   body { font-size: 19px; line-height: 1.65; }

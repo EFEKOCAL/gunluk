@@ -1,8 +1,8 @@
 /*
  * app.js — Ders menüsü, harita, oturum akışı ve soru ekranları.
  *
- * Adresler: #/ ders menüsü · #/<ders> haritalar · #/<ders>/<chNN>/<harita-N> harita.
- * Dersler ve haritaları content/courses.json'da listelenir.
+ * Adresler: #/ ders menüsü · #/<ders> haritalar · #/<ders>/<chNN>/<harita-N> harita · #/<ders>/okuma/<chNN>/<sayfa> anlatım.
+ * Dersler, haritaları ve anlatımları (readings) content/courses.json'da listelenir.
  *
  * Oturum (2–5 dakika):
  *   1. Bugün açılacak kavramlar merak sorularıyla gösterilir.
@@ -662,7 +662,7 @@
         const due = keys.reduce((s, k) => s + mapCounts(k).due, 0);
         const open = keys.reduce((s, k) => s + mapCounts(k).open, 0);
         const info = !c.maps.length ? 'İçerik hazırlanıyor'
-          : `${c.maps.length} harita · ${open} kavram açık${due ? ` · <b>${due} tekrar bekliyor</b>` : ''}`;
+          : `${c.readings ? c.readings.length + ' anlatım · ' : ''}${c.maps.length} harita · ${open} kavram açık${due ? ` · <b>${due} tekrar bekliyor</b>` : ''}`;
         return `<li><a class="course${c.maps.length ? '' : ' empty'}" href="#/${c.id}">
           <span class="c-t">${esc(c.title)}</span><span class="small muted">${info}</span></a></li>`;
       }).join('')}</ul></div>`;
@@ -671,6 +671,8 @@
   async function renderCourse(c) {
     const keys = c.maps.map((m) => c.id + '/' + m);
     const maps = await Promise.all(keys.map(loadMap));
+    const readings = c.readings || [];
+    const texts = await Promise.all(readings.map((r) => loadMap(c.id + '/okuma/' + r)));
     app.innerHTML = `
       <div class="narrow">
       <header class="top">
@@ -679,6 +681,10 @@
       </header>
       <p class="tip small"><b>Önerilen sıra:</b> Önce kaynaktan çalış ve kitabı kapatıp hatırladıklarını deftere yaz.
         Sonra haritayı aç: site, yazdıklarını hatırlatarak ve aralıklı tekrarla kalıcı yapar.</p>
+      ${texts.length ? `<ul class="courses readings">${texts.map((r, i) => `<li><a class="course" href="#/${c.id}/okuma/${readings[i]}">
+          <span><span class="chip">Anlatım</span></span>
+          <span class="c-t">${esc(r.title)}</span>
+          <span class="small muted">${r.note ? `<b>${esc(r.note)}</b> · ` : ''}${esc(r.name.replace(/^Bölüm \d+: /, ''))} · ${r.pages.length} sayfa</span></a></li>`).join('')}</ul>` : ''}
       ${maps.length ? `<ul class="courses">${maps.map((m, i) => {
         const k = keys[i];
         const n = mapCounts(k);
@@ -687,6 +693,29 @@
           <span class="c-t">${esc(m.title)}</span>
           <span class="small muted">${n.open}/${m.nodes.length} kavram açık${n.due ? ` · <b>${n.due} tekrar bekliyor</b>` : ''}</span></a></li>`;
       }).join('')}</ul>` : '<p class="muted">Bu dersin içeriği hazırlanıyor.</p>'}</div>`;
+  }
+
+  /* ---------- ekranlar: anlatım (kaynak okuma) ---------- */
+  function renderReading(c, key, r, page) {
+    const total = r.pages.length;
+    const i = Math.min(Math.max(parseInt(page, 10) || 1, 1), total);
+    const href = (n) => `#/${c.id}/okuma/${key}/${n}`;
+    const nav = `<nav class="rd-nav">
+        ${i > 1 ? `<a class="btn" data-prev href="${href(i - 1)}">← Önceki</a>` : '<span></span>'}
+        <span class="small muted">sayfa ${i} / ${total}</span>
+        ${i < total ? `<a class="btn primary" data-forward href="${href(i + 1)}">Sonraki →</a>` : '<span></span>'}
+      </nav>`;
+    app.innerHTML = `
+      <div class="reading">
+      <header class="top">
+        <a class="back small" href="#/${c.id}">← ${esc(c.title)}</a>
+        <div class="muted small">${esc(r.name)}</div>
+      </header>
+      ${nav}
+      <article class="card">${r.pages[i - 1].map((u) => `<section class="rd-u">
+        ${u.slides ? `<div class="rd-src">${esc(r.source)} · slayt ${esc(u.slides)}</div>` : ''}${u.html}</section>`).join('')}</article>
+      ${nav}
+      </div>`;
   }
 
   /* ---------- yükleme ve yönlendirme ---------- */
@@ -727,17 +756,23 @@
       document.title = COURSE ? 'Kalıcı · ' + COURSE.title : 'Kalıcı';
       if (!COURSE) return renderMenu();
       const mk = parts.length > 1 ? parts.join('/') : null;
-      if (!mk || !COURSE.maps.includes(parts.slice(1).join('/'))) return renderCourse(COURSE);
+      if (parts[1] === 'okuma' && (COURSE.readings || []).includes(parts[2])) {
+        return renderReading(COURSE, parts[2], await loadMap(COURSE.id + '/okuma/' + parts[2]), parts[3]);
+      }
+      if (!mk || !COURSE.maps.includes(parts.slice(1).join('/'))) return await renderCourse(COURSE);
       openMap(mk, await loadMap(mk));
     } catch (e) { fail(); }
   }
 
   /* Klavye: 1–4 seçeneği seçer, Enter görünen [data-next] düğmesine basar (tek dinleyici). */
   document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     const tag = e.target && e.target.tagName;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
-    if (e.key >= '1' && e.key <= '4') {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const a = app.querySelector(e.key === 'ArrowLeft' ? '[data-prev]' : '[data-forward]');
+      if (a && !(e.target.closest && e.target.closest('pre, .rd-table'))) a.click();
+    } else if (e.key >= '1' && e.key <= '4') {
       const b = app.querySelectorAll('[data-choice] .opt')[+e.key - 1];
       if (b && !b.disabled) b.click();
     } else if (e.key === 'Enter' && !/^(BUTTON|A|SUMMARY)$/.test(tag)) {

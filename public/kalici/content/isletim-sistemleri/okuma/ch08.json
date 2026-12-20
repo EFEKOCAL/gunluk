@@ -1,0 +1,240 @@
+{
+ "title": "Bölüm 8 (ch08_TR.pdf)",
+ "name": "Bölüm 8: Kilitlenmeler (Deadlocks)",
+ "note": "",
+ "source": "ch08_TR.pdf",
+ "pages": [
+  [
+   {
+    "slides": "",
+    "html": "<h2>Öğrenme hedefleri</h2><p>Bu bölümün sonunda şunları yapabileceksin:</p><ol><li>Kilitlenmenin dört gerekli koşulunu saymak ve her birinin nasıl kırılacağını anlatmak.</li><li>Kaynak tahsis grafını okuyup kilitlenme olup olmadığını söylemek.</li><li>Kilitlenmeyi ele alma yöntemlerini karşılaştırmak.</li><li>Banker algoritmasıyla güvenli sıra bulmak.</li><li>Tespit algoritmasını uygulamak ve kurtarma yollarını açıklamak.</li></ol>"
+   },
+   {
+    "slides": "",
+    "html": "<h2>Önceki bilgin</h2><p>Bölüm 6 ve 7'de mutex, semafor ve yemek yiyen filozofları gördün. Beş filozof aynı anda sol çubuğu alırsa herkes sağ çubuğu bekler ve kimse yemek yiyemez.</p><p><strong>Kilitlenme (deadlock):</strong> Bir kümedeki her işlemin, yalnızca aynı kümedeki başka bir işlemin bırakabileceği bir şeyi beklemesidir. Sonuçta hiçbiri ilerleyemez.</p><p><strong>Benzetme:</strong> Dört yönlü kavşağa dört yönden aynı anda araba girer. Her biri önündekini bekler ve trafik donar.</p><hr>"
+   }
+  ],
+  [
+   {
+    "slides": "8.3",
+    "html": "<h2>1. Sistem modeli (8.3)</h2><p>Sistem, <strong>kaynak tiplerinden (resource types)</strong> oluşur: R1, R2, …, Rm. CPU zamanı, bellek ve G/Ç aygıtları örnektir. Her Ri tipinin Wi tane <strong>örneği (instance)</strong> vardır. İki özdeş yazıcı, \"yazıcı\" tipinin iki örneğidir.</p><p>İşlem bir kaynağı hep şu sırayla kullanır:</p><ol><li><strong>İstek (request):</strong> Kaynağı ister. Boşta yoksa bekler.</li><li><strong>Kullanım (use):</strong> Kaynağı kullanır.</li><li><strong>Bırakma (release):</strong> Kaynağı geri verir.</li></ol>"
+   }
+  ],
+  [
+   {
+    "slides": "8.4",
+    "html": "<h2>2. Dört gerekli koşul (8.4)</h2><p>Kilitlenme, ancak şu dört koşul <strong>aynı anda</strong> sağlanırsa ortaya çıkabilir.</p><div class=\"rd-table\"><table><thead><tr><th>Koşul</th><th>Tanım</th><th>Örnek</th></tr></thead><tbody><tr><td><strong>Karşılıklı dışlama</strong> (mutual exclusion)</td><td>Kaynağı aynı anda yalnız bir işlem kullanır.</td><td>Tek yazıcı</td></tr><tr><td><strong>Tut ve bekle</strong> (hold and wait)</td><td>İşlem en az bir kaynağı tutarken başkasındaki bir kaynağı bekler.</td><td>Sol çubuk elde, sağ çubuk bekleniyor</td></tr><tr><td><strong>Geri alınamazlık</strong> (no preemption)</td><td>Kaynak zorla alınamaz; yalnız tutan işlem gönüllü bırakır.</td><td>Filozofun elinden çubuk çekilemez</td></tr><tr><td><strong>Dairesel bekleme</strong> (circular wait)</td><td>P0 → P1'i, P1 → P2'yi, …, Pn → P0'ı bekler.</td><td>Masadaki halka</td></tr></tbody></table></div><p><strong>Sınav notu:</strong> Koşullardan biri bile yoksa kilitlenme olamaz. Dairesel bekleme tut ve bekleyi zaten içerir, ama sınavda dördünü de say.</p><p><strong>Dur ve düşün:</strong> Bütün dosyalar salt okunursa bu dosyalar yüzünden kilitlenme olur mu? <strong>Cevap:</strong> Hayır. Dosyalar paylaşılabildiği için karşılıklı dışlama yoktur.</p><hr>"
+   }
+  ],
+  [
+   {
+    "slides": "8.5",
+    "html": "<h2>3. Kaynak tahsis grafı (8.5)</h2><p><strong>Tanım:</strong> İşlemlerle kaynaklar arasındaki isteme ve verilme ilişkisini gösteren yönlü graftır (resource-allocation graph).</p><ul><li>Düğümlerin (V) iki türü vardır: işlemler (P, slayt şekillerinde T) ve kaynak tipleri (R). Kaynağın içindeki noktalar örnek sayısıdır.</li><li><strong>İstek kenarı (request edge):</strong> <code>Pi → Rj</code>. İşlem kaynağı bekliyor.</li><li><strong>Atama kenarı (assignment edge):</strong> <code>Rj → Pi</code>. Kaynağın bir örneği işleme verilmiş.</li></ul><p><strong>Sınav notu:</strong> Ok yönünü karıştırma. İstek işlemden çıkar, atama kaynaktan çıkar.</p>"
+   }
+  ],
+  [
+   {
+    "slides": "8.6",
+    "html": "<h3>Döngüsüz graf (8.6)</h3><p>R1'in 1, R2'nin 2, R3'ün 1, R4'ün 3 örneği var.</p><pre><code>T1 → R1 → T2 → R3 → T3\nR2 → T1\nR2 → T2\nR4: hiç kenarı yok</code></pre><p>Döngü yoktur. T3 biter, sonra T2, sonra T1. <strong>Kilitlenme yok.</strong></p>"
+   },
+   {
+    "slides": "8.7",
+    "html": "<h3>Kilitlenmeli graf (8.7)</h3><p>Aynı grafa <code>T3 → R2</code> eklenir. İki döngü oluşur:</p><pre><code>T1 → R1 → T2 → R3 → T3 → R2 → T1\nT2 → R3 → T3 → R2 → T2</code></pre><p>R2'nin iki örneği de dolu ve tutanlar da bekliyor. <strong>T1, T2, T3 kilitlidir.</strong></p>"
+   }
+  ],
+  [
+   {
+    "slides": "8.8",
+    "html": "<h3>Döngülü ama kilitlenmesiz graf (8.8)</h3><p>R1 ve R2'nin ikişer örneği var.</p><pre><code>T1 → R1 → T3 → R2 → T1     (döngü)\nR1 → T2                    (T2 bir şey beklemiyor)\nR2 → T4                    (T4 bir şey beklemiyor)</code></pre><p>T4 işini bitirip R2'yi bırakır. Bu örnek T3'e verilir ve döngü kırılır. <strong>Kilitlenme yok.</strong></p>"
+   },
+   {
+    "slides": "8.9",
+    "html": "<h3>Döngü kuralları (8.9)</h3><div class=\"rd-table\"><table><thead><tr><th>Graf</th><th>Sonuç</th></tr></thead><tbody><tr><td>Döngü yok</td><td>Kilitlenme <strong>yok</strong></td></tr><tr><td>Döngü var, her kaynağın tek örneği</td><td>Kilitlenme <strong>var</strong></td></tr><tr><td>Döngü var, birden çok örnek</td><td>Kilitlenme <strong>olabilir</strong></td></tr></tbody></table></div><p><strong>Sık yapılan hata:</strong> \"Döngü varsa kilitlenme vardır.\" Bu yalnızca tek örnekli kaynaklarda doğrudur.</p><p><strong>Dur ve düşün:</strong> 8.8'deki grafa <code>T2 → R2</code> ve <code>T4 → R1</code> eklenirse ne olur? <strong>Cevap:</strong> Kaynak bırakabilecek işlem kalmaz. Sistem kilitlenir.</p><hr>"
+   }
+  ],
+  [
+   {
+    "slides": "8.10",
+    "html": "<h2>4. Kilitlenmeyi ele alma yöntemleri (8.10)</h2><div class=\"rd-table\"><table><thead><tr><th>Yöntem</th><th>Temel fikir</th><th>Kilitlenme olur mu?</th><th>Bedeli</th></tr></thead><tbody><tr><td><strong>Önleme</strong> (prevention)</td><td>Dört koşuldan birini baştan imkânsız kıl.</td><td>Hayır</td><td>Kısıtlayıcı kurallar</td></tr><tr><td><strong>Kaçınma</strong> (avoidance)</td><td>Ön bilgiyle her tahsisi denetle.</td><td>Hayır</td><td>Maksimum talebi bilmek gerekir</td></tr><tr><td><strong>Tespit ve kurtarma</strong></td><td>İzin ver, sonra bul ve çöz.</td><td>Olur, çözülür</td><td>Tespit ve kurtarma yükü</td></tr><tr><td><strong>Yok sayma</strong> (ignore)</td><td>Kilitlenme olmuyormuş gibi davran.</td><td>Olabilir</td><td>Müdahale yok</td></tr></tbody></table></div>"
+   }
+  ],
+  [
+   {
+    "slides": "8.11–8.13",
+    "html": "<h2>5. Önleme (8.11 – 8.13)</h2><p><strong>Tanım:</strong> Dört gerekli koşuldan en az birinin hiç oluşmamasını sağlayan yöntemdir.</p>"
+   }
+  ],
+  [
+   {
+    "slides": "8.11",
+    "html": "<h3>Karşılıklı dışlamayı kırmak (8.11)</h3><p>Salt okunur dosya gibi paylaşılabilir kaynaklarda dışlama gerekmez. Ama yazıcı ya da mutex doğası gereği paylaşılamaz. Bu yüzden bu koşul genel olarak kırılamaz.</p>"
+   },
+   {
+    "slides": "8.11",
+    "html": "<h3>Tut ve bekleyi kırmak (8.11)</h3><p>İşlem kaynak isterken elinde başka kaynak olmamalıdır. İki yolu var:</p><ul><li>Çalışmaya başlamadan bütün kaynakları tek seferde istemek.</li><li>Yalnızca elinde hiç kaynak yokken istek yapmak.</li></ul><p>Bedeli: <strong>düşük kaynak kullanımı</strong> ve <strong>açlık (starvation)</strong>.</p>"
+   },
+   {
+    "slides": "8.12",
+    "html": "<h3>Geri alınamazlığı kırmak (8.12)</h3><ol><li>Kaynak tutan işlem, hemen verilemeyen bir kaynak isterse elindekilerin hepsi bırakılır.</li><li>Bırakılan kaynaklar, işlemin beklediği listeye eklenir.</li><li>İşlem, eskileri ve yenileri birlikte alabilince yeniden başlar.</li></ol>"
+   }
+  ],
+  [
+   {
+    "slides": "8.12–8.13",
+    "html": "<h3>Dairesel beklemeyi kırmak (8.12 – 8.13)</h3><p>Bütün kaynak tiplerine bir <strong>toplam sıralama (total ordering)</strong> verilir. İşlemler kaynakları yalnızca <strong>artan numara sırasıyla</strong> ister. Böylece büyük numarayı tutan biri küçük numarayı bekleyemez ve halka kapanamaz.</p><p><strong>Sınav notu:</strong> Uygulamada en yaygın kırılan koşul budur.</p>"
+   },
+   {
+    "slides": "8.13",
+    "html": "<h3>Kod örneği (8.13)</h3><p>Kilitlerin numaraları: <code>first_mutex = 1</code>, <code>second_mutex = 5</code>.</p><pre><code>/* thread_one: kurala uygun (1, sonra 5) */\nvoid *do_work_one(void *param)\n{\n    pthread_mutex_lock(&amp;first_mutex);\n    pthread_mutex_lock(&amp;second_mutex);\n    /** Do some work */\n    pthread_mutex_unlock(&amp;second_mutex);\n    pthread_mutex_unlock(&amp;first_mutex);\n    pthread_exit(0);\n}\n\n/* thread_two: kurala AYKIRI (5, sonra 1) */\nvoid *do_work_two(void *param)\n{\n    pthread_mutex_lock(&amp;second_mutex);\n    pthread_mutex_lock(&amp;first_mutex);\n    /** Do some work */\n    pthread_mutex_unlock(&amp;first_mutex);\n    pthread_mutex_unlock(&amp;second_mutex);\n    pthread_exit(0);\n}</code></pre><p>Kilitlenme şöyle oluşur:</p><ol><li>thread_one, <code>first_mutex</code>'i alır.</li><li>thread_two, <code>second_mutex</code>'i alır.</li><li>thread_one, <code>second_mutex</code>'i bekler.</li><li>thread_two, <code>first_mutex</code>'i bekler.</li></ol><p><strong>Çözüm:</strong> thread_two da önce <code>first_mutex</code>'i almalıdır.</p>"
+   }
+  ],
+  [
+   {
+    "slides": "",
+    "html": "<h3>Dört koşul ve kırılma yolları</h3><div class=\"rd-table\"><table><thead><tr><th>Koşul</th><th>Nasıl kırılır?</th><th>Bedeli / sınırı</th></tr></thead><tbody><tr><td>Karşılıklı dışlama</td><td>Kaynağı paylaşılabilir yap.</td><td>Paylaşılamaz kaynakta mümkün değil</td></tr><tr><td>Tut ve bekle</td><td>Hepsini baştan al ya da elin boşken iste.</td><td>Düşük kullanım, açlık</td></tr><tr><td>Geri alınamazlık</td><td>Bekleyecekse elindekileri bıraksın.</td><td>İşlem beklemede kalır, sonra yeniden başlar</td></tr><tr><td>Dairesel bekleme</td><td>Kaynakları numarala, artan sırada istet.</td><td>Herkes sıraya uymak zorunda</td></tr></tbody></table></div><p><strong>Dur ve düşün:</strong> Kaynakların tamamını baştan istetmek hangi koşulu kırar? <strong>Cevap:</strong> Tut ve bekleyi. Bedeli düşük kaynak kullanımı ve açlıktır.</p><hr>"
+   }
+  ],
+  [
+   {
+    "slides": "8.14",
+    "html": "<h2>6. Kaçınma (8.14)</h2><p><strong>Tanım:</strong> İşlemlerin gelecekteki ihtiyaçlarına dair ön bilgiyle her tahsise o anda karar veren yöntemdir.</p><ul><li>En basit modelde her işlem, her kaynak tipinden isteyebileceği <strong>maksimum</strong> sayıyı bildirir.</li><li>Sistem; boştaki kaynaklara, verilenlere ve maksimum taleplere bakar. Amaç, dairesel beklemenin hiç oluşmamasıdır.</li></ul><p>Slayt 8.14'te \"önleme algoritması\" yazıyor. Kastedilen <strong>kaçınma</strong> algoritmasıdır.</p>"
+   },
+   {
+    "slides": "8.15–8.17",
+    "html": "<h2>7. Güvenli durum (8.15 – 8.17)</h2><p><strong>Güvenli durum (safe state):</strong> Bütün işlemlerin bitebileceği en az bir sıranın bulunduğu durumdur. Bu sıraya <strong>güvenli sıra (safe sequence)</strong> denir.</p><p><code>&lt;P1, P2, …, Pn&gt;</code> sırasında her Pi'nin kalan ihtiyacı şununla karşılanabilmelidir:</p><blockquote><p>boştaki kaynaklar + kendisinden önceki bütün Pj'lerin (j &lt; i) tuttukları</p></blockquote><p>İhtiyacı hemen karşılanmazsa Pi, öncekiler bitene kadar bekler. Sonra kaynaklarını alır, çalışır, hepsini bırakır ve sıra Pi+1'e geçer.</p><p><strong>Güvensiz durum (unsafe state):</strong> Böyle bir sıranın bulunamadığı durumdur.</p><pre><code>┌───────────────────────────────┐\n│ GÜVENSİZ   ┌──────────────┐   │\n│            │ KİLİTLENME   │   │\n│            └──────────────┘   │\n├───────────────────────────────┤\n│ GÜVENLİ                       │\n└───────────────────────────────┘</code></pre><ul><li>Güvenli durumda kilitlenme <strong>yoktur</strong>.</li><li>Güvensiz durumda kilitlenme <strong>olabilir</strong>.</li><li>Kaçınma, sistemin güvensiz duruma <strong>hiç girmemesini</strong> sağlar.</li></ul><p><strong>Sınav notu / sık hata:</strong> \"Güvensiz = kilitlenmiş\" <strong>yanlıştır</strong>. Kilitlenme, güvensiz durumların bir alt kümesidir.</p>"
+   }
+  ],
+  [
+   {
+    "slides": "8.18",
+    "html": "<h2>8. Algoritma seçimi (8.18)</h2><div class=\"rd-table\"><table><thead><tr><th>Kaynak yapısı</th><th>Kullanılan</th></tr></thead><tbody><tr><td>Her tipin tek örneği</td><td>Kaynak tahsis grafı</td></tr><tr><td>Birden çok örnek</td><td>Banker algoritması</td></tr></tbody></table></div>"
+   },
+   {
+    "slides": "8.19–8.21",
+    "html": "<h2>9. Talep kenarlı graf (8.19 – 8.21)</h2><p><strong>Talep kenarı (claim edge):</strong> <code>Pi ⇢ Rj</code> (kesikli ok). Pi'nin ileride Rj'yi isteyebileceğini gösterir.</p><ol><li>Olası talepler baştan kesikli ok olarak bildirilir.</li><li>İşlem gerçekten isteyince ok, istek kenarına dönüşür.</li><li>Kaynak verilince atama kenarı olur.</li><li>Bırakılınca yeniden talep kenarı olur.</li></ol><p><strong>Kural:</strong> İstek, atamaya çevrilince döngü oluşmuyorsa kabul edilir.</p><pre><code>8.20 (güvenli)          8.21 (güvensiz)\nR1 → T1                 R1 → T1\nT2 → R1                 T2 → R1\nT1 ⇢ R2                 T1 ⇢ R2\nT2 ⇢ R2                 R2 → T2</code></pre><p>8.21'de <code>T1 ⇢ R2 → T2 → R1 → T1</code> döngüsü vardır. T1 henüz R2'yi gerçekten istemediği için kilitlenme yoktur. İsterse olacaktır. Bu yüzden kaçınma, R2 boşta olsa bile T2'ye <strong>vermez</strong>.</p><hr>"
+   }
+  ],
+  [
+   {
+    "slides": "8.22",
+    "html": "<h2>10. Banker algoritması (8.22)</h2><p><strong>Tanım:</strong> Kaynakların birden çok örneği olan sistemlerde kullanılan kaçınma algoritmasıdır.</p><p><strong>Benzetme:</strong> Bankacı parayı öyle dağıtır ki en az bir müşterinin kalan limitini karşılayabilsin. O müşteri ödeyince kasa büyür ve sıradakine yeter.</p><p>Koşulları:</p><ul><li>Her işlem maksimum ihtiyacını önceden bildirir.</li><li>İstek yapan işlem beklemek zorunda kalabilir.</li><li>Bütün kaynaklarını alan işlem, onları sınırlı sürede geri verir.</li></ul>"
+   },
+   {
+    "slides": "8.23",
+    "html": "<h2>11. Veri yapıları (8.23)</h2><p>n işlem sayısı, m kaynak tipi sayısıdır.</p><div class=\"rd-table\"><table><thead><tr><th>Yapı</th><th>Boyut</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Available</strong></td><td>m</td><td>Boştaki örnekler</td></tr><tr><td><strong>Max</strong></td><td>n × m</td><td>İşlemin isteyebileceği en çok miktar</td></tr><tr><td><strong>Allocation</strong></td><td>n × m</td><td>Şu an tuttuğu</td></tr><tr><td><strong>Need</strong></td><td>n × m</td><td>Daha ihtiyaç duyabileceği</td></tr></tbody></table></div><p><strong>Need = Max − Allocation</strong></p><p>Vektör karşılaştırmasında <strong>her bileşen</strong> sağlanmalıdır. <code>(4,0,0) ≤ (3,9,9)</code> yanlıştır.</p>"
+   }
+  ],
+  [
+   {
+    "slides": "8.24",
+    "html": "<h2>12. Güvenlik algoritması (8.24)</h2><p>\"Şu anki durum güvenli mi?\" sorusunu yanıtlar.</p><ol><li><code>Work = Available</code>, her i için <code>Finish[i] = false</code>.</li><li><code>Finish[i] == false</code> ve <code>Need_i ≤ Work</code> olan bir i bul. Yoksa 4'e git.</li><li><code>Work = Work + Allocation_i</code>, <code>Finish[i] = true</code>. 2'ye dön.</li><li>Hepsi <code>true</code> ise durum <strong>güvenli</strong>, değilse <strong>güvensiz</strong>.</li></ol><p><strong>Sınav notu:</strong> Work'e <code>Need</code> ya da <code>Max</code> değil, <strong><code>Allocation</code></strong> eklenir. Güvenli bir sonuçta son Work, toplam kaynak sayısına eşit çıkar.</p>"
+   },
+   {
+    "slides": "8.25",
+    "html": "<h2>13. Kaynak istek algoritması (8.25)</h2><p>Pi, <code>Request_i</code> istediğinde:</p><ol><li><code>Request_i ≤ Need_i</code> değilse <strong>hata</strong>: bildirdiği maksimumu aşmıştır.</li><li><code>Request_i ≤ Available</code> değilse Pi <strong>bekler</strong>.</li><li>Vermiş gibi yap:<ul><li><code>Available −= Request_i</code></li><li><code>Allocation_i += Request_i</code></li><li><code>Need_i −= Request_i</code></li></ul></li><li>Güvenlik algoritmasını çalıştır. Güvenliyse ver. Güvensizse Pi bekler ve <strong>eski durum geri yüklenir</strong>.</li></ol>"
+   }
+  ],
+  [
+   {
+    "slides": "8.26–8.28",
+    "html": "<h2>14. Çözümlü örnek (8.26 – 8.28)</h2><p>A = 10, B = 5, C = 7 örnek. Vektörler (A, B, C) sırasındadır. Available = (3,3,2).</p><div class=\"rd-table\"><table><thead><tr><th>İşlem</th><th>Allocation</th><th>Max</th><th>Need</th></tr></thead><tbody><tr><td>P0</td><td>0 1 0</td><td>7 5 3</td><td>7 4 3</td></tr><tr><td>P1</td><td>2 0 0</td><td>3 2 2</td><td>1 2 2</td></tr><tr><td>P2</td><td>3 0 2</td><td>9 0 2</td><td>6 0 0</td></tr><tr><td>P3</td><td>2 1 1</td><td>2 2 2</td><td>0 1 1</td></tr><tr><td>P4</td><td>0 0 2</td><td>4 3 3</td><td>4 3 1</td></tr></tbody></table></div><p><strong>Güvenlik kontrolü:</strong></p><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>Work</th><th>Seçilen (Need ≤ Work)</th><th>Yeni Work</th></tr></thead><tbody><tr><td>1</td><td>3 3 2</td><td>P1 (1 2 2)</td><td>5 3 2</td></tr><tr><td>2</td><td>5 3 2</td><td>P3 (0 1 1)</td><td>7 4 3</td></tr><tr><td>3</td><td>7 4 3</td><td>P4 (4 3 1)</td><td>7 4 5</td></tr><tr><td>4</td><td>7 4 5</td><td>P2 (6 0 0)</td><td>10 4 7</td></tr><tr><td>5</td><td>10 4 7</td><td>P0 (7 4 3)</td><td>10 5 7</td></tr></tbody></table></div><p>Güvenli sıra <code>&lt;P1, P3, P4, P2, P0&gt;</code>. Tek güvenli sıra bu değildir.</p>"
+   },
+   {
+    "slides": "8.28",
+    "html": "<h3>P1, (1,0,2) isterse</h3><ul><li><code>(1,0,2) ≤ Need (1,2,2)</code> ✓</li><li><code>(1,0,2) ≤ Available (3,3,2)</code> ✓</li><li>Geçici durum: Available = (2,3,0), P1'in Allocation'ı (3,0,2), Need'i (0,2,0).</li></ul><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>Work</th><th>Seçilen</th><th>Yeni Work</th></tr></thead><tbody><tr><td>1</td><td>2 3 0</td><td>P1 (0 2 0)</td><td>5 3 2</td></tr><tr><td>2</td><td>5 3 2</td><td>P3 (0 1 1)</td><td>7 4 3</td></tr><tr><td>3</td><td>7 4 3</td><td>P4 (4 3 1)</td><td>7 4 5</td></tr><tr><td>4</td><td>7 4 5</td><td>P0 (7 4 3)</td><td>7 5 5</td></tr><tr><td>5</td><td>7 5 5</td><td>P2 (6 0 0)</td><td>10 5 7</td></tr></tbody></table></div><p><code>&lt;P1, P3, P4, P0, P2&gt;</code> güvenlidir, <strong>istek verilir.</strong> Sonraki iki soru bu yeni durumdan çözülür.</p>"
+   }
+  ],
+  [
+   {
+    "slides": "8.28",
+    "html": "<h3>P4, (3,3,0) isteyebilir mi?</h3><p><code>(3,3,0) ≤ Need (4,3,1)</code> ✓, ama <code>(3,3,0) ≤ (2,3,0)</code> ✗. A'dan yalnız 2 boşta. <strong>P4 bekler.</strong></p>"
+   },
+   {
+    "slides": "8.28",
+    "html": "<h3>P0, (0,2,0) isteyebilir mi?</h3><p>İlk iki adım geçer. Geçici durum: Available = (2,1,0), P0'ın Allocation'ı (0,3,0), Need'i (7,2,3).</p><div class=\"rd-table\"><table><thead><tr><th>İşlem</th><th>Need</th><th>(2,1,0)'a sığar mı?</th></tr></thead><tbody><tr><td>P0</td><td>7 2 3</td><td>Hayır</td></tr><tr><td>P1</td><td>0 2 0</td><td>Hayır (B)</td></tr><tr><td>P2</td><td>6 0 0</td><td>Hayır (A)</td></tr><tr><td>P3</td><td>0 1 1</td><td>Hayır (C)</td></tr><tr><td>P4</td><td>4 3 1</td><td>Hayır</td></tr></tbody></table></div><p>Durum <strong>güvensiz</strong>. İstek reddedilir, eski durum geri yüklenir.</p><p><strong>Sınav notu:</strong> P4 kaynak yetmediği için, P0 ise kaynak olduğu hâlde durum güvensiz olacağı için bekler.</p>"
+   }
+  ],
+  [
+   {
+    "slides": "",
+    "html": "<h3>Alıştırma 1 (Banker)</h3><p>A = 8, B = 6, C = 5. Available = (2,2,1).</p><div class=\"rd-table\"><table><thead><tr><th>İşlem</th><th>Allocation</th><th>Max</th></tr></thead><tbody><tr><td>P0</td><td>1 0 1</td><td>5 4 3</td></tr><tr><td>P1</td><td>2 1 0</td><td>4 2 1</td></tr><tr><td>P2</td><td>1 1 2</td><td>3 3 2</td></tr><tr><td>P3</td><td>2 2 1</td><td>6 3 3</td></tr></tbody></table></div><ol><li>Need matrisini bul. Sistem güvenli mi?</li><li>P2, (1,1,0) isterse verilir mi?</li><li>Bu istek verildikten sonra P0, (1,0,1) isterse verilir mi?</li></ol><p><strong>Dur ve düşün:</strong> <code>Request &gt; Need</code> olursa işlem bekletilir mi? <strong>Cevap:</strong> Hayır, hata verilir.</p><p><strong>Dur ve düşün:</strong> Work'e neden Allocation eklenir? <strong>Cevap:</strong> Pi önce Need kadarını ödünç alır. Bitince hem onu hem Allocation'ı geri verir. Net artış Allocation'dır.</p><hr>"
+   }
+  ],
+  [
+   {
+    "slides": "8.29",
+    "html": "<h2>15. Tespit yaklaşımı (8.29)</h2><p><strong>Tanım:</strong> Sistemin kilitlenmesine izin verip, oluşunca bunu bulan ve çözen yaklaşımdır. İki parçası vardır: <strong>tespit algoritması</strong> ve <strong>kurtarma şeması</strong>.</p>"
+   },
+   {
+    "slides": "8.30–8.31",
+    "html": "<h2>16. Tek örnek: bekleme grafı (8.30 – 8.31)</h2><p><strong>Bekleme grafı (wait-for graph):</strong> Yalnızca işlemlerden oluşan graftır. <code>Pi → Pj</code>, Pi'nin Pj'yi beklediğini gösterir. Kaynak grafındaki <code>Pi → R → Pj</code> yolu tek oka indirilir.</p><p>8.31'deki örnek:</p><pre><code>Kaynak grafı            Bekleme grafı\nT1 → R1 → T2            T1 → T2\nT2 → R3 → T5            T2 → T5\nT2 → R4 → T3            T2 → T3\nT2 → R5 → T4            T2 → T4\nT3 → R5 → T4            T3 → T4\nT4 → R2 → T1            T4 → T1</code></pre><p>Döngüler <code>T1 → T2 → T4 → T1</code> ve <code>T1 → T2 → T3 → T4 → T1</code>. <strong>Kilitlenme var.</strong></p><ul><li>Döngü arayan algoritma <strong>periyodik</strong> çalışır.</li><li>Karmaşıklığı <strong>O(n²)</strong>'dir.</li><li>Yalnızca <strong>tek örnekli</strong> kaynaklarda döngü, kesin kilitlenme demektir.</li></ul>"
+   }
+  ],
+  [
+   {
+    "slides": "8.32",
+    "html": "<h2>17. Çok örnek: veri yapıları (8.32)</h2><div class=\"rd-table\"><table><thead><tr><th>Yapı</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Available</strong> (m)</td><td>Boştaki örnekler</td></tr><tr><td><strong>Allocation</strong> (n × m)</td><td>İşlemlerin tuttukları</td></tr><tr><td><strong>Request</strong> (n × m)</td><td>İşlemlerin <strong>şu anki</strong> istekleri</td></tr></tbody></table></div><p>Max ve Need burada gerekmez.</p>"
+   },
+   {
+    "slides": "8.33–8.34",
+    "html": "<h2>18. Tespit algoritması (8.33 – 8.34)</h2><ol><li><code>Work = Available</code>. <code>Allocation_i ≠ 0</code> ise <code>Finish[i] = false</code>, <strong><code>0</code> ise <code>true</code></strong>.</li><li><code>Finish[i] == false</code> ve <code>Request_i ≤ Work</code> olan bir i bul. Yoksa 4'e git.</li><li><code>Work += Allocation_i</code>, <code>Finish[i] = true</code>. 2'ye dön.</li><li><code>false</code> kalan varsa sistem kilitlidir. <strong><code>false</code> kalan işlemler kilitli olanlardır.</strong></li></ol><p>Karmaşıklığı <strong>O(m × n²)</strong>'dir.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Güvenlik (Banker)</th><th>Tespit</th></tr></thead><tbody><tr><td>Karşılaştırılan</td><td>Need</td><td>Request</td></tr><tr><td>Başlangıç Finish</td><td>Hepsi false</td><td>Allocation'ı 0 olanlar true</td></tr><tr><td><code>false</code> kalırsa</td><td>Güvensiz</td><td>Kilitlenmiş</td></tr></tbody></table></div>"
+   }
+  ],
+  [
+   {
+    "slides": "8.35–8.36",
+    "html": "<h2>19. Çözümlü örnek (8.35 – 8.36)</h2><p>A = 7, B = 2, C = 6. Available = (0,0,0).</p><div class=\"rd-table\"><table><thead><tr><th>İşlem</th><th>Allocation</th><th>Request</th></tr></thead><tbody><tr><td>P0</td><td>0 1 0</td><td>0 0 0</td></tr><tr><td>P1</td><td>2 0 0</td><td>2 0 2</td></tr><tr><td>P2</td><td>3 0 3</td><td>0 0 0</td></tr><tr><td>P3</td><td>2 1 1</td><td>1 0 0</td></tr><tr><td>P4</td><td>0 0 2</td><td>0 0 2</td></tr></tbody></table></div><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>Work</th><th>Seçilen (Request ≤ Work)</th><th>Yeni Work</th></tr></thead><tbody><tr><td>1</td><td>0 0 0</td><td>P0 (0 0 0)</td><td>0 1 0</td></tr><tr><td>2</td><td>0 1 0</td><td>P2 (0 0 0)</td><td>3 1 3</td></tr><tr><td>3</td><td>3 1 3</td><td>P3 (1 0 0)</td><td>5 2 4</td></tr><tr><td>4</td><td>5 2 4</td><td>P1 (2 0 2)</td><td>7 2 4</td></tr><tr><td>5</td><td>7 2 4</td><td>P4 (0 0 2)</td><td>7 2 6</td></tr></tbody></table></div><p><code>&lt;P0, P2, P3, P1, P4&gt;</code> ile hepsi biter. <strong>Kilitlenme yok.</strong></p>"
+   },
+   {
+    "slides": "8.36",
+    "html": "<h3>P2, C'den 1 örnek daha isterse (8.36)</h3><p>P2'nin Request'i (0,0,1) olur.</p><ul><li>P0 biter ve Work = (0,1,0) olur.</li><li>P1 (2,0,2), P2 (0,0,1), P3 (1,0,0), P4 (0,0,2) isteklerinin hiçbiri karşılanamaz.</li></ul><p><strong>P1, P2, P3, P4 kilitlidir.</strong> P0 kilitli değildir.</p>"
+   },
+   {
+    "slides": "",
+    "html": "<h3>Alıştırma 2 (Tespit)</h3><p>A = 6, B = 4, C = 5. Available = (0,1,0).</p><div class=\"rd-table\"><table><thead><tr><th>İşlem</th><th>Allocation</th><th>Request</th></tr></thead><tbody><tr><td>P0</td><td>0 0 0</td><td>0 0 0</td></tr><tr><td>P1</td><td>1 1 0</td><td>0 1 0</td></tr><tr><td>P2</td><td>2 0 2</td><td>1 2 1</td></tr><tr><td>P3</td><td>1 2 1</td><td>2 0 1</td></tr><tr><td>P4</td><td>2 0 2</td><td>0 2 1</td></tr></tbody></table></div><ol><li>Kilitlenme var mı? Varsa hangi işlemler kilitli?</li><li>P4'ün isteği (0,2,0) olsaydı ne olurdu?</li></ol>"
+   }
+  ],
+  [
+   {
+    "slides": "8.37",
+    "html": "<h2>20. Algoritma ne sıklıkla çağrılmalı? (8.37)</h2><p>İki şeye bağlıdır:</p><ul><li>Kilitlenme ne sıklıkla olabilir?</li><li>Kaç işlemin geri alınması gerekir? (Her ayrık döngü için bir.)</li></ul><p>Algoritma rastgele aralıklarla çalıştırılırsa grafta birçok döngü birikebilir. O zaman kilitlenmeye hangi işlemin <strong>neden olduğu</strong> söylenemez.</p><hr>"
+   }
+  ],
+  [
+   {
+    "slides": "8.38",
+    "html": "<h2>21. Kurtarma: işlem sonlandırma (8.38)</h2><p><strong>Tanım:</strong> Döngüyü kırmak için kilitli işlemleri iptal etmektir. İki seçenek vardır:</p><ul><li>Kilitli işlemlerin <strong>hepsini</strong> iptal etmek.</li><li>Döngü kalkana kadar <strong>birer birer</strong> iptal etmek.</li></ul><p>Kimin önce iptal edileceğini belirleyenler:</p><ul><li>İşlemin önceliği</li><li>Ne kadar çalıştığı ve bitmesine ne kadar kaldığı</li><li>Kullandığı kaynaklar</li><li>Kaç işlemin sonlandırılması gerekeceği</li><li>Etkileşimli (interactive) mi, toplu (batch) mi olduğu</li></ul>"
+   },
+   {
+    "slides": "8.39",
+    "html": "<h2>22. Kurtarma: kaynak geri alma (8.39)</h2><p><strong>Tanım:</strong> Bazı işlemlerden kaynakları zorla alıp başkalarına vererek döngüyü kırmaktır (resource preemption). Üç konu vardır:</p><div class=\"rd-table\"><table><thead><tr><th>Konu</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Kurban seçimi</strong> (selecting a victim)</td><td>Maliyeti en düşük olacak şekilde seç.</td></tr><tr><td><strong>Geri alma</strong> (rollback)</td><td>İşlemi güvenli bir duruma döndür ve oradan yeniden başlat.</td></tr><tr><td><strong>Açlık</strong> (starvation)</td><td>Hep aynı işlem kurban olabilir. <strong>Maliyete geri alma sayısını ekle.</strong></td></tr></tbody></table></div><p><strong>Dur ve düşün:</strong> Kaynak geri almada açlık nasıl önlenir? <strong>Cevap:</strong> Geri alma sayısı maliyet hesabına katılır.</p><hr>"
+   }
+  ],
+  [
+   {
+    "slides": "",
+    "html": "<h2>Özet</h2><ul><li>Kilitlenme için dört koşul birlikte gerekir.</li><li><strong>Önleme</strong> bir koşulu kırar.</li><li><strong>Kaçınma</strong> sistemi güvenli durumda tutar: tek örnekte talep kenarlı graf, çok örnekte Banker.</li><li><strong>Tespit:</strong> tek örnekte bekleme grafı, O(n²); çok örnekte tespit algoritması, O(m × n²).</li><li><strong>Kurtarma:</strong> işlem sonlandırma ya da kaynak geri alma.</li></ul><hr>"
+   }
+  ],
+  [
+   {
+    "slides": "",
+    "html": "<h2>Kendini yokla</h2><ol><li><strong>D/Y:</strong> Güvensiz duruma giren sistem kesin kilitlenmiştir.</li><li><strong>D/Y:</strong> Kesikli kenar içeren bir döngü, sistemin o an kilitli olduğunu gösterir.</li><li><strong>Kavram:</strong> <code>Request ≤ Need</code> sağlanmazsa ne olur? <code>Request ≤ Available</code> sağlanmazsa?</li><li><strong>Hesap:</strong> Max = (6,4,5), Allocation = (2,1,3), Available = (3,2,2). Need nedir? (3,2,2) isteği ilk iki adımı geçer mi?</li><li><strong>Kavram:</strong> Bekleme grafında döngü aramanın ve çok örnekli tespitin karmaşıklığı nedir?</li><li><strong>Hesap:</strong> Available = (1,0). Kim kilitli?<ul><li>P0: Allocation (0,0), Request (2,1)</li><li>P1: Allocation (1,1), Request (1,0)</li><li>P2: Allocation (0,2), Request (2,2)</li></ul></li><li><strong>D/Y:</strong> Tespit algoritması, Max bilgisinin önceden verilmesini gerektirir.</li><li><strong>Kavram:</strong> Kaynak geri almada açlık neden doğar?</li></ol><hr>"
+   }
+  ],
+  [
+   {
+    "slides": "",
+    "html": "<h2>Cevaplar (önce kendin çöz)</h2><h3>Alıştırma 1</h3><p><strong>1.</strong> Need: P0 (4,4,2), P1 (2,1,1), P2 (2,2,0), P3 (4,1,2).</p><p>Work (2,2,1) → P1 → (4,3,1) → P2 → (5,4,3) → P3 → (7,6,4) → P0 → (8,6,5). <strong>Güvenli:</strong> <code>&lt;P1, P2, P3, P0&gt;</code>.</p><p><strong>2.</strong> İki kontrol de geçer. Geçici durum: Available (1,1,1), P2'nin Allocation'ı (2,2,2), Need'i (1,1,0).</p><p>Work (1,1,1) → P2 → (3,3,3) → P1 → (5,4,3) → P3 → (7,6,4) → P0 → (8,6,5). <strong>Verilir.</strong></p><p><strong>3.</strong> İki kontrol de geçer. Geçici durum: Available (0,1,0), P0'ın Allocation'ı (2,0,2), Need'i (3,4,1). Her işlem en az 1 tane A istiyor, ama boşta A yok. <strong>Güvensiz, verilmez.</strong></p>"
+   },
+   {
+    "slides": "",
+    "html": "<h3>Alıştırma 2</h3><p><strong>1.</strong> P0 hiçbir şey tutmadığı için baştan <code>true</code>. Work (0,1,0) → P1 → (1,2,0). P2, P3 ve P4'ün istekleri sığmaz. <strong>P2, P3, P4 kilitli.</strong></p><p><strong>2.</strong> Work (0,1,0) → P1 → (1,2,0) → P4 → (3,2,2) → P2 → (5,2,4) → P3 → (6,4,5). <strong>Kilitlenme yok.</strong></p>"
+   },
+   {
+    "slides": "",
+    "html": "<h3>Kendini yokla</h3><ol><li><strong>Yanlış.</strong> Yalnızca kilitlenme ihtimali vardır.</li><li><strong>Yanlış.</strong> Bu durum güvensizdir, henüz kilitli değildir.</li><li>İlkinde <strong>hata</strong> verilir, ikincisinde işlem <strong>bekler</strong>.</li><li>Need = (4,3,2). İki adımı da geçer, sıra güvenlik kontrolüne gelir.</li><li>O(n²) ve O(m × n²).</li><li>P0 baştan <code>true</code>. P1 biter ve Work (2,1) olur. P2'nin (2,2) isteği sığmaz. <strong>Yalnız P2 kilitli.</strong></li><li><strong>Yanlış.</strong> Yalnızca Available, Allocation ve Request kullanır.</li><li>En düşük maliyetli işlem hep aynı çıkabilir. Geri alma sayısı maliyete eklenerek önlenir.</li></ol>"
+   }
+  ]
+ ]
+}
