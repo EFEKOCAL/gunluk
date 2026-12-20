@@ -18,7 +18,7 @@ import { TEMPLATES_KEY, useTemplates, type MealTemplate } from '../../data/templ
 import WaterCard from '../../components/WaterCard'
 import AddPanel from './AddPanel'
 import TemplateNameForm from './TemplateNameForm'
-import { ENTRY_COLS, MAX_MEAL, mealLabel, rowToEntry, type LastAmount } from './foodData'
+import { ENTRY_COLS, MAX_MEAL, mealLabel, rowToEntry, type LastAmount, unitName } from './foodData'
 
 const k0 = (n: number) => fmt(n, 0)
 const sum = (rows: MealEntry[], key: 'kcal' | 'protein' | 'carb' | 'fat') => rows.reduce((s, r) => s + r[key], 0)
@@ -287,7 +287,7 @@ export default function FoodPage() {
                       <button className="linkrow" aria-label={`${en.name} düzenle`} onClick={() => setEditingId(en.id)}>
                         <span>
                           {en.name}
-                          {en.amount != null && <small className="muted"> · {fmtAmount(en.amount)} {en.unit_label}</small>}
+                          {en.amount != null && <small className="muted"> · {fmtAmount(en.amount)} {unitName(en.unit_label)}</small>}
                           <small className="muted"> · {en.approx && '~'}{k0(en.kcal)} kcal</small>
                         </span>
                       </button>
@@ -378,7 +378,7 @@ function EntryEdit({ entry, onDone }: { entry: MealEntry; onDone: (changed: bool
     <form className="form entry-edit" onSubmit={submit}>
       <strong>{entry.name}</strong>
       <div className="row2">
-        <label>{manual ? 'Kalori (kcal)' : `Miktar (${entry.unit_label})`}
+        <label>{manual ? 'Kalori (kcal)' : `Miktar (${unitName(entry.unit_label)})`}
           <input inputMode="decimal" autoFocus value={a} onChange={(e) => setA(e.target.value)} />
         </label>
         {manual && (

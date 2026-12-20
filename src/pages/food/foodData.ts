@@ -98,10 +98,16 @@ export async function loadIntakeDays(from: string, to: string): Promise<{ days: 
   return { days: ((rpc.data ?? []) as { date: string; kcal: number | string }[]).map((r) => ({ date: r.date, kcal: Number(r.kcal), incomplete: bad.has(r.date) })), error: '' }
 }
 
+// Adı boş ya da yalnızca sayı olan porsiyon ("1") ekranda "adet" olarak görünür.
+export function unitName(label: string | null | undefined): string {
+  const s = (label ?? '').trim()
+  return !s || /^[\d.,\s]+$/.test(s) ? 'adet' : s
+}
+
 // Porsiyon seçenekleri: temel birim (1) ve besinin porsiyonları.
 export function unitOptions(food: Food): { label: string; unitLabel: string; per: number }[] {
   return [
     { label: food.unit, unitLabel: food.unit, per: 1 },
-    ...food.portions.map((p) => ({ label: `${p.ad} (${p.g.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} ${food.unit})`, unitLabel: p.ad, per: p.g })),
+    ...food.portions.map((p) => ({ label: `${unitName(p.ad)} (${p.g.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} ${food.unit})`, unitLabel: p.ad, per: p.g })),
   ]
 }
