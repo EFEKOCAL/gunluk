@@ -1205,13 +1205,15 @@ function viewGecmis() {
   });
   $app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
     if (!confirm("Bu kayıt silinecek ve net süreden düşülecek. Emin misin?")) return;
-    Store.update(s => s.entries = s.entries.filter(x => x.id !== b.dataset.del)); viewGecmis();
+    // Silinen id, odak-db.js tarafından veritabanından da silinir.
+    Store.update(s => { s.entries = s.entries.filter(x => x.id !== b.dataset.del); s.deletedIds = [...(s.deletedIds || []), b.dataset.del]; }); viewGecmis();
   });
   document.getElementById("exp").onclick = () => { exportData(); };
   document.getElementById("impBtn").onclick = () => document.getElementById("imp").click();
+  const oturumVar = () => { try { return !!JSON.parse(localStorage.getItem("sb-jaqqapwfmhfjdkdipijw-auth-token"))?.user; } catch { return false; } };
   document.getElementById("wipe").onclick = () => {
     const n = Store.get().entries.length;
-    if (!confirm(`Bu tarayıcıdaki ${n} kayıt, ayarlar ve rehber ilerlemesi kalıcı olarak silinecek. Geri alınamaz. Önce dışa aktarmak istersen İptal'e bas.`)) return;
+    if (!confirm(`Bu tarayıcıdaki ${n} kayıt, ayarlar ve rehber ilerlemesi kalıcı olarak silinecek. Geri alınamaz.${oturumVar() ? " Hesabındaki kayıtlar silinmez, sonraki açılışta geri yüklenir." : ""} Önce dışa aktarmak istersen İptal'e bas.`)) return;
     if (!confirm("Son onay: tüm veriler silinsin mi?")) return;
     Store.replace(Store.parseImport('{"entries":[]}').data);
     location.hash = "#/";
