@@ -17,6 +17,7 @@
   const INDEX = 'content/courses.json';
   const KEY = 'ogrenme.v2';
   const OLD_KEY = 'ogrenme.v1';   // tek haritalı ilk sürüm: İS ch01/harita-1
+  const READ_KEY = 'okuma.v1';    // anlatımlarda son okunan sayfa: { '<ders>/<chNN>': sayfa }; tekrar kayıtlarından ayrı
   const LV = ['pretest', 'recognize', 'cued', 'recall', 'apply', 'why', 'errorhunt', 'explain'];
   const LV_TR = { pretest: 'Ön tahmin', recognize: 'Tanıma', cued: 'Hatırlama', recall: 'Serbest hatırlama', apply: 'Uygulama', why: 'Neden?', errorhunt: 'Hata avı', explain: 'Anlat' };
   const CONF = [['high', 'Eminim'], ['mid', 'Sanırım'], ['low', 'Tahmin']];
@@ -681,10 +682,13 @@
       </header>
       <p class="tip small"><b>Önerilen sıra:</b> Önce kaynaktan çalış ve kitabı kapatıp hatırladıklarını deftere yaz.
         Sonra haritayı aç: site, yazdıklarını hatırlatarak ve aralıklı tekrarla kalıcı yapar.</p>
-      ${texts.length ? `<ul class="courses readings">${texts.map((r, i) => `<li><a class="course" href="#/${c.id}/okuma/${readings[i]}">
+      ${texts.length ? `<ul class="courses readings">${texts.map((r, i) => {
+        const at = Math.min(lastRead()[c.id + '/' + readings[i]] || 0, r.pages.length);
+        return `<li><a class="course" href="#/${c.id}/okuma/${readings[i]}/${at || 1}">
           <span><span class="chip">Anlatım</span></span>
           <span class="c-t">${esc(r.title)}</span>
-          <span class="small muted">${r.note ? `<b>${esc(r.note)}</b> · ` : ''}${esc(r.name.replace(/^Bölüm \d+: /, ''))} · ${r.pages.length} sayfa</span></a></li>`).join('')}</ul>` : ''}
+          <span class="small muted">${esc(r.name.replace(/^Bölüm \d+: /, ''))} · ${at ? `<b>kaldığın yer: sayfa ${at} / ${r.pages.length}</b>` : r.pages.length + ' sayfa'}</span></a></li>`;
+      }).join('')}</ul>` : ''}
       ${maps.length ? `<ul class="courses">${maps.map((m, i) => {
         const k = keys[i];
         const n = mapCounts(k);
@@ -696,10 +700,17 @@
   }
 
   /* ---------- ekranlar: anlatım (kaynak okuma) ---------- */
+  function lastRead() {
+    try { return JSON.parse(localStorage.getItem(READ_KEY)) || {}; } catch (e) { return {}; }
+  }
+
   function renderReading(c, key, r, page) {
     const total = r.pages.length;
     const i = Math.min(Math.max(parseInt(page, 10) || 1, 1), total);
     const href = (n) => `#/${c.id}/okuma/${key}/${n}`;
+    try { localStorage.setItem(READ_KEY, JSON.stringify({ ...lastRead(), [c.id + '/' + key]: i })); } catch (e) { /* kayıt yoksa okuma sürer */ }
+    const toc = r.pages.map((p, k) => p.toc.map(([level, title]) =>
+      `<li class="l${level}"><a href="${href(k + 1)}"${k + 1 === i ? ' aria-current="page"' : ''}><span>${title}</span><span class="muted">${k + 1}</span></a></li>`).join('')).join('');
     const nav = `<nav class="rd-nav">
         ${i > 1 ? `<a class="btn" data-prev href="${href(i - 1)}">← Önceki</a>` : '<span></span>'}
         <span class="small muted">sayfa ${i} / ${total}</span>
@@ -711,11 +722,12 @@
         <a class="back small" href="#/${c.id}">← ${esc(c.title)}</a>
         <div class="muted small">${esc(r.name)}</div>
       </header>
+      <details class="rd-toc"><summary>İçindekiler</summary><ul>${toc}</ul></details>
       ${nav}
-      <article class="card">${r.pages[i - 1].map((u) => `<section class="rd-u">
-        ${u.slides ? `<div class="rd-src">${esc(r.source)} · slayt ${esc(u.slides)}</div>` : ''}${u.html}</section>`).join('')}</article>
+      <article class="card">${r.pages[i - 1].html}</article>
       ${nav}
       </div>`;
+    app.querySelector('.rd-toc ul').onclick = (e) => { if (e.target.closest('a')) app.querySelector('.rd-toc').open = false; };
   }
 
   /* ---------- yükleme ve yönlendirme ---------- */

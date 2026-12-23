@@ -1,360 +1,589 @@
 {
  "title": "Bölüm 10 (ch10_TR.pdf)",
  "name": "Bölüm 10: Sanal Bellek (Virtual Memory)",
- "note": "",
- "source": "ch10_TR.pdf",
  "pages": [
-  [
-   {
-    "slides": "",
-    "html": "<h2>Bu bölümün sonunda</h2><ul><li>Belleğe tamamı sığmayan bir programın nasıl çalıştığını açıklayacaksın.</li><li>Sayfa hatasının adımlarını sayacak, etkin erişim süresini (EAT) hesaplayacaksın.</li><li>FIFO, OPT ve LRU ile sayfa hatası sayacaksın.</li><li>Çerçeve tahsisini, thrashing'i ve çözümlerini anlatacaksın.</li><li>Çekirdek belleği tahsisini ve diğer tasarım etkenlerini tanıyacaksın.</li></ul><p><strong>Bölüm 9'dan köprü:</strong> Sayfalamayı, sayfa tablosunu, TLB'yi ve EAT'yi öğrendin. Orada sürecin bütün sayfaları bellekte olmalıydı. <strong>Ya sürecin tamamı belleğe sığmıyorsa?</strong></p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "10.3",
-    "html": "<h2>1. Arka Plan</h2><h3>Programın tamamı bellekte olmak zorunda mı? (10.3)</h3><p>Bir kodun çalışması için bellekte olması gerekir. Ama programın tamamı nadiren kullanılır. Hata kodları, seyrek çağrılan rutinler ve büyük veri yapıları buna örnektir. Programın her parçası aynı anda da gerekmez.</p><p><strong>Benzetme:</strong> Makarna yaparken bütün tencereleri tezgâha dizmezsin. Yalnızca kullanacağını çıkarırsın.</p><p>Programı kısmen yükleyerek çalıştırabilirsek:</p><ul><li>Program fiziksel belleğin boyutuyla sınırlı kalmaz.</li><li>Her program daha az bellek tutar, aynı anda daha çok program çalışır.</li><li>Yanıt ve tamamlanma süresi artmadan CPU kullanımı ve iş çıkarma hızı (throughput) artar.</li><li>Yükleme ve <strong>takas (swapping)</strong> için daha az G/Ç gerekir, programlar daha hızlı çalışır.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "10.4–10.5",
-    "html": "<h3>Sanal bellek nedir? (10.4–10.5)</h3><p><strong>Sanal bellek (virtual memory)</strong>, kullanıcının mantıksal belleğinin fiziksel bellekten ayrılmasıdır.</p><p>Programın yalnızca gereken kısmı bellekte durur. Geri kalanı diskteki <strong>yedek depolamada (backing store)</strong> bekler. Böylece mantıksal adres uzayı fiziksel olandan çok daha büyük olabilir. 10.5'teki şekil bunu gösterir: Sayfaların bir kısmı çerçevelere, kalanı diske eşlenir.</p><p>Başka yararları da vardır: Süreçler adres uzayı paylaşabilir, süreç oluşturma verimlileşir, G/Ç azalır.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.6",
-    "html": "<h3>Sanal adres uzayı (10.6)</h3><p><strong>Sanal adres uzayı</strong>, sürecin bellekte nasıl durduğunun mantıksal görünümüdür.</p><ul><li><strong>Yığın (stack)</strong> en büyük mantıksal adresten başlar ve <strong>aşağı</strong> büyür.</li><li><strong>Öbek (heap)</strong> <strong>yukarı</strong> büyür.</li><li>Aradaki kullanılmayan alana <strong>delik (hole)</strong> denir.</li></ul><p>Öbek ya da yığın oraya büyüyene kadar delik için fiziksel bellek ayrılmaz. Böyle boşluklu yapıya <strong>seyrek adres uzayı (sparse address space)</strong> denir. Boşluklar büyümeye ve dinamik bağlanan kütüphanelere yer bırakır.</p>"
-   },
-   {
-    "slides": "10.6–10.7",
-    "html": "<h3>Paylaşım (10.6–10.7)</h3><ul><li><strong>Sistem kütüphaneleri:</strong> Fiziksel bellekte tek kopya durur. Her süreç onu kendi adres uzayına eşler.</li><li><strong>Paylaşılan bellek:</strong> Aynı sayfalar süreçlere okuma-yazma izniyle eşlenir.</li><li><strong><code>fork()</code>:</strong> Sayfalar paylaşılır, süreç oluşturma hızlanır.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "10.8",
-    "html": "<h3>Nasıl gerçeklenir? (10.8)</h3><p>Süreç, adres uzayını genellikle 0'dan başlayan bitişik bir alan olarak görür. Fiziksel bellek ise <strong>çerçevelere (frame)</strong> bölünmüştür. Eşlemeyi <strong>MMU</strong> yapar.</p><p>Sanal bellek iki yolla gerçeklenebilir: <strong>talep sayfalama (demand paging)</strong> ve <strong>talep bölütleme (demand segmentation)</strong>. Bu bölüm ilkini anlatır.</p><p><strong>Dur ve düşün:</strong> Öbek ile yığın arasında 500 MB delik varsa RAM'de ne kadar yer kaplar? <strong>Cevap:</strong> Hiç. O sayfalar kullanılana kadar çerçeve ayrılmaz.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "10.9–10.10",
-    "html": "<h2>2. Talep Sayfalama</h2><h3>Talep sayfalama nedir? (10.9–10.10)</h3><p><strong>Talep sayfalama</strong>, bir sayfayı yalnızca ona ihtiyaç duyulduğunda belleğe getirmektir. Diğer seçenek, bütün süreci yükleme anında getirmektir.</p><p><strong>Benzetme:</strong> Kütüphaneden yalnızca o an okuyacağın kitabı almak.</p><p><strong>Yararları:</strong> Gereksiz G/Ç olmaz, daha az bellek harcanır, yanıt hızlanır, daha çok kullanıcıya hizmet verilir.</p><p><strong>Nasıl çalışır?</strong> Takaslı sayfalamaya benzer. Bir sayfaya başvurulduğunda:</p><ul><li>Başvuru geçersizse süreç sonlandırılır (abort).</li><li>Sayfa bellekte değilse belleğe getirilir.</li></ul><p><strong>Tembel takasçı (lazy swapper)</strong>, gerekmeyen sayfayı hiç belleğe almaz. Sayfalarla çalışan takasçıya <strong>sayfalayıcı (pager)</strong> denir.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.11–10.12",
-    "html": "<h3>Geçerli-geçersiz biti (10.11–10.12)</h3><p>Her sayfa tablosu girdisinde bir <strong>geçerli-geçersiz biti (valid-invalid bit)</strong> vardır.</p><ul><li><strong>v:</strong> Sayfa bellektedir.</li><li><strong>i:</strong> Sayfa bellekte değildir.</li></ul><p>Başta bütün girdiler <strong>i</strong>'dir. MMU çeviri sırasında <strong>i</strong> görürse <strong>sayfa hatası (page fault)</strong> oluşur.</p><p><strong>Örnek (10.12):</strong> Mantıksal bellekte A'dan H'ye 8 sayfa var. Tabloda A → çerçeve 4, C → 6, F → 9 ve bunlar <strong>v</strong>. Diğerleri <strong>i</strong>. A, C ya da F'ye erişim sorunsuzdur. B'ye erişim sayfa hatası verir.</p><p><strong>Sık hata:</strong> Sayfa hatası bir program hatası ya da kilitlenme değildir. Talep sayfalamanın normal işleyişidir.</p><p><strong>Sınav notu:</strong> <strong>i</strong> iki anlama gelebilir: adres geçersizdir, ya da geçerlidir ama sayfa diskte bekliyordur. İşletim sistemi bunu başka bir tabloya bakarak ayırır.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.13–10.14",
-    "html": "<h3>Sayfa hatası nasıl işlenir? (10.13–10.14)</h3><p><strong>Sayfa hatası</strong>, bellekte olmayan bir sayfaya başvurulunca donanımın işletim sistemine attığı tuzaktır (trap).</p><ol><li>Sayfaya ilk başvuru işletim sistemine tuzak atar.</li><li>İşletim sistemi başka bir tabloya bakar. Başvuru geçersizse süreci sonlandırır. Sayfa yalnızca bellekte değilse devam eder.</li><li>Boş bir çerçeve bulur.</li><li>Sayfayı zamanlanmış bir disk işlemiyle o çerçeveye okur.</li><li>Tabloları günceller, biti <strong>v</strong> yapar.</li><li>Hataya yol açan komutu <strong>yeniden başlatır</strong>.</li></ol>"
-   }
-  ],
-  [
-   {
-    "slides": "10.15",
-    "html": "<h3>Komutu yeniden başlatma (10.15)</h3><p>Bazı komutlar birden fazla konuma dokunur. Yarıda hata verirlerse baştan çalıştırmak sorun çıkarabilir.</p><ul><li><strong>Blok taşıma:</strong> Kaynak ve hedef örtüşüyorsa kaynağın bir kısmı ezilmiş olabilir.</li><li><strong>Otomatik artırma/azaltma:</strong> Adres yazmacı zaten değişmiş olabilir.</li></ul><p><strong>Çözümler (ders kitabı):</strong> Komut başlamadan bloğun iki ucu yoklanır. Ya da üzerine yazılan değerler geçici yazmaçlarda saklanır ve hata olursa geri yüklenir.</p>"
-   },
-   {
-    "slides": "10.16",
-    "html": "<h3>Boş çerçeve listesi (10.16)</h3><p><strong>Boş çerçeve listesi (free-frame list)</strong>, sayfa hatalarını karşılamak için hazır tutulan çerçeve havuzudur. Sistem açılırken bütün kullanılabilir bellek bu listeye konur.</p><p>Çerçeve verilmeden önce içi sıfırlanır (<strong>zero-fill-on-demand</strong>). Böylece yeni süreç, eski sahibinin verisini göremez.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.17–10.18",
-    "html": "<h3>En kötü durumda aşamalar (10.17–10.18)</h3><ol><li>İşletim sistemine tuzak.</li><li>Yazmaçları ve süreç durumunu kaydet.</li><li>Kesmenin sayfa hatası olduğunu belirle.</li><li>Başvurunun yasal olduğunu denetle, sayfanın diskteki yerini bul.</li><li>Diskten boş çerçeveye okuma başlat:<ul><li>aygıt kuyruğunda bekle,</li><li>arama (seek) ve dönme gecikmesini bekle,</li><li>aktarımı başlat.</li></ul></li><li>Beklerken CPU'yu başka bir kullanıcıya ver.</li><li>Disk \"G/Ç bitti\" kesmesi gönderir.</li><li>Diğer kullanıcının yazmaçlarını ve durumunu kaydet.</li><li>Kesmenin diskten geldiğini belirle.</li><li>Sayfa tablosunu ve diğer tabloları düzelt.</li><li>CPU'nun bu sürece yeniden verilmesini bekle.</li><li>Yazmaçları, durumu ve yeni sayfa tablosunu geri yükle, komuta devam et.</li></ol><p><em>10.78 bu listenin tekrarıdır.</em></p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.19",
-    "html": "<h3>Performans ve EAT (10.19)</h3><p>Sayfa hatasında üç ana iş vardır:</p><ol><li>Kesmeye hizmet: birkaç yüz komut.</li><li><strong>Sayfayı okumak: çok uzun.</strong></li><li>Süreci yeniden başlatmak: kısa.</li></ol><p><strong>Sayfa hatası oranı p</strong>, 0 ile 1 arasındadır. p = 0 ise hiç hata yoktur. p = 1 ise her başvuru hatadır.</p><p><strong>Etkin erişim süresi (EAT)</strong>, bir bellek erişiminin ortalama süresidir:</p><blockquote><p><strong>EAT = (1 − p) × bellek erişimi + p × (hata ek yükü + sayfayı dışarı yazma + sayfayı içeri okuma)</strong></p></blockquote><p><strong>Sınav notu:</strong> Birimlere dikkat. 1 ms = 1.000.000 ns.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.20",
-    "html": "<h3>Çözümlü örnek (10.20)</h3><p>Bellek erişimi 200 ns, ortalama hata hizmeti 8 ms = 8.000.000 ns.</p><p><strong>EAT = (1 − p) × 200 + p × 8.000.000 = 200 + p × 7.999.800</strong></p><p><em>Slaytta \"(1 – p x 200\" satırında parantez eksiktir.</em></p><p><strong>a) p = 1/1000:</strong> EAT = 200 + 7.999,8 = 8.199,8 ns ≈ <strong>8,2 µs</strong>. Yaklaşık <strong>40 kat</strong> yavaşlama.</p><p><strong>b) Yavaşlama %10'dan az olsun:</strong></p><ul><li>220 &gt; 200 + 7.999.800 × p</li><li>20 &gt; 7.999.800 × p</li><li><strong>p &lt; 0,0000025</strong>, yani 400.000 erişimde birden az hata.</li></ul>"
-   },
-   {
-    "slides": "",
-    "html": "<h3>Alıştırma A1</h3><p>Bellek erişimi 100 ns, hata hizmeti 10 ms.</p><ul><li>a) p = 0,0001 ise EAT kaçtır? Kaç kat yavaşlar?</li><li>b) Yavaşlama %20'den az olsun. p en çok kaçtır?</li></ul><p><strong>Dur ve düşün:</strong> Bir program 500 sayfa hatası verdi. Kesinlikle bir bug var mı? <strong>Cevap:</strong> Hayır. Sayfaların ihtiyaç oldukça getirildiğini gösterir.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "10.21",
-    "html": "<h2>3. Yazınca Kopyala (Copy-on-Write)</h2><h3>Tanım ve işleyiş (10.21)</h3><p><strong>Yazınca kopyala (copy-on-write, COW)</strong>, ebeveyn ve çocuk sürecin başta aynı sayfaları paylaşmasıdır. Bir sayfa ancak biri ona <strong>yazınca</strong> kopyalanır.</p><p><strong>Benzetme:</strong> Ders notunu ortak kullanırsınız. Biriniz bir sayfaya yazmak isteyince yalnız o sayfanın fotokopisini çekersiniz.</p><p><strong>Neden gerekli?</strong> Çocuk süreç çoğu zaman hemen <code>exec()</code> çağırır. Ebeveynin her şeyini kopyalamak boşa gider. COW yalnızca değiştirilen sayfaları kopyalar.</p><p><strong>Boş sayfalar nereden gelir?</strong> Zero-fill-on-demand havuzundan. Havuzda her zaman boş çerçeve bulunmalıdır. Sayfa hatası anında bir de çerçeve boşaltmakla uğraşmak istenmez.</p><p><strong><code>vfork()</code>:</strong> Ebeveyn askıya alınır, çocuk ebeveynin adres uzayını kullanır. Çocuğun hemen <code>exec()</code> çağırması için tasarlanmıştır, çok verimlidir.</p><p><strong>Dikkat:</strong> Slayt \"çocuk, ebeveynin <strong>copy-on-write</strong> adres uzayını kullanır\" der. Ders kitabı ise <code>vfork</code>'un COW <strong>kullanmadığını</strong> söyler. Çocuk bir sayfayı değiştirirse ebeveyn de değişikliği görür.</p>"
-   },
-   {
-    "slides": "10.22–10.23",
-    "html": "<h3>Örnek: C sayfası değişiyor (10.22–10.23)</h3><ul><li><strong>Önce:</strong> Süreç 1 ve 2; A, B ve C sayfalarını paylaşır.</li><li><strong>Süreç 1, C'ye yazar:</strong> C'nin kopyası çıkarılır.</li><li><strong>Sonra:</strong> Süreç 1 kopyayı, süreç 2 aslını kullanır. A ve B hâlâ ortaktır.</li></ul><p><strong>Dur ve düşün:</strong> 200 sayfalık ebeveynin çocuğu yalnız 3 sayfayı değiştirirse kaç sayfa kopyalanır? <strong>Cevap:</strong> 3.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "10.23–10.24",
-    "html": "<h2>4. Sayfa Değiştirme</h2><h3>Boş çerçeve kalmazsa? (10.23–10.24)</h3><p>Çerçeveleri süreç sayfaları doldurur. Çekirdek ve G/Ç tamponları da çerçeve ister.</p><p><strong>Sayfa değiştirme (page replacement)</strong>, bellekteki pek kullanılmayan bir sayfayı çıkarıp yerine istenen sayfayı almaktır.</p><p><strong>Benzetme:</strong> Masa 3 kitaplık. Yeni kitap için birini rafa kaldırırsın.</p><p>Seçenekler süreci sonlandırmak, süreci takasla çıkarmak ya da bir sayfayı değiştirmektir. Amaç <strong>en az sayfa hatasıdır</strong>. Aynı sayfa belleğe birçok kez getirilebilir.</p>"
-   },
-   {
-    "slides": "10.25",
-    "html": "<h3>Kirli bit (10.25)</h3><p><strong>Kirli bit (dirty / modify bit)</strong>, sayfanın belleğe geldikten sonra değiştirilip değiştirilmediğini gösterir.</p><p><strong>Neden gerekli?</strong> Değişmemiş sayfanın diskte güncel kopyası vardır. Onu yeniden yazmak boşunadır.</p><ul><li>Bit 1 ise sayfa önce diske yazılır.</li><li>Bit 0 ise doğrudan üzerine yazılır.</li></ul><p>Sayfa değiştirme, mantıksal ve fiziksel belleğin ayrımını tamamlar. Küçük fiziksel bellek üzerinde büyük sanal bellek sunulabilir.</p><p><strong>Sık hata:</strong> Her değiştirmede iki disk işlemi olmaz. Kirli bit olmasaydı her kurbanı diske yazmak gerekirdi.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.26–10.28",
-    "html": "<h3>Temel adımlar (10.26–10.28)</h3><p><strong>Kurban çerçeve (victim frame)</strong>, boşaltılmak üzere seçilen çerçevedir. 10.26'daki şekil (10.79'da tekrarlanır) bütün çerçeveler doluyken yeni sayfa istenmesini gösterir.</p><ol><li>İstenen sayfayı diskte bul.</li><li>Boş çerçeve bul. Varsa kullan. Yoksa algoritmayla kurban seç, <strong>kirliyse</strong> diske yaz.</li><li>Sayfayı çerçeveye al, sayfa ve çerçeve tablolarını güncelle.</li><li>Komutu yeniden başlat.</li></ol><p><strong>10.28'deki şekil:</strong></p><ol><li>Kurbanı diske yaz.</li><li>Kurbanı tabloda geçersiz yap.</li><li>İstenen sayfayı içeri al.</li><li>Tabloyu yeni sayfa için güncelle.</li></ol><p><strong>Sınav notu:</strong> Kurban kirliyse tek sayfa hatası <strong>iki sayfa aktarımı</strong> gerektirir. EAT artar.</p><p><strong>Dur ve düşün:</strong> Kurban temizse kaç disk aktarımı olur? <strong>Cevap:</strong> Bir. Yalnız istenen sayfa okunur.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "10.29",
-    "html": "<h2>5. Değiştirme Algoritmaları</h2><h3>Ölçme yöntemi (10.29)</h3><p>İki karar vardır:</p><ul><li><strong>Çerçeve tahsisi algoritması:</strong> Her süreç kaç çerçeve alacak?</li><li><strong>Sayfa değiştirme algoritması:</strong> Hangi sayfa çıkacak?</li></ul><p>Algoritmalar bir <strong>başvuru dizisi (reference string)</strong> üzerinde denenir. Bu, istenen sayfa numaralarının sırasıdır. Sayfa bellekteyken tekrar başvurmak hata vermez.</p><p>Ortak örnek, <strong>3 çerçeve</strong> ile: <code>7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1</code></p><p><em>Slayt şekillerindeki dizide ortadaki bir \"0,3\" çifti eksik görünür. Bu iki başvuru hata vermediği için toplamlar değişmez.</em></p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.30",
-    "html": "<h3>Çerçeve sayısı ve hata (10.30)</h3><p>Grafik, genel beklentiyi gösterir: Çerçeve arttıkça sayfa hatası azalır.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.31",
-    "html": "<h3>FIFO (10.31)</h3><p><strong>FIFO (First-In, First-Out)</strong>, belleğe <strong>en önce giren</strong> sayfayı çıkarır. Sayfaların yaşı bir kuyrukla izlenir.</p><p><strong>Benzetme:</strong> Rafa ilk konan süt ilk çıkar. Sevilip sevilmediğine bakılmaz.</p><p>✱ = sayfa hatası. Parantez içi çıkan sayfadır.</p><div class=\"rd-table\"><table><thead><tr><th>#</th><th>Sayfa</th><th>Ç1</th><th>Ç2</th><th>Ç3</th><th>Hata</th></tr></thead><tbody><tr><td>1</td><td>7</td><td>7</td><td>–</td><td>–</td><td>✱</td></tr><tr><td>2</td><td>0</td><td>7</td><td>0</td><td>–</td><td>✱</td></tr><tr><td>3</td><td>1</td><td>7</td><td>0</td><td>1</td><td>✱</td></tr><tr><td>4</td><td>2</td><td>2</td><td>0</td><td>1</td><td>✱ (7)</td></tr><tr><td>5</td><td>0</td><td>2</td><td>0</td><td>1</td><td></td></tr><tr><td>6</td><td>3</td><td>2</td><td>3</td><td>1</td><td>✱ (0)</td></tr><tr><td>7</td><td>0</td><td>2</td><td>3</td><td>0</td><td>✱ (1)</td></tr><tr><td>8</td><td>4</td><td>4</td><td>3</td><td>0</td><td>✱ (2)</td></tr><tr><td>9</td><td>2</td><td>4</td><td>2</td><td>0</td><td>✱ (3)</td></tr><tr><td>10</td><td>3</td><td>4</td><td>2</td><td>3</td><td>✱ (0)</td></tr><tr><td>11</td><td>0</td><td>0</td><td>2</td><td>3</td><td>✱ (4)</td></tr><tr><td>12</td><td>3</td><td>0</td><td>2</td><td>3</td><td></td></tr><tr><td>13</td><td>0</td><td>0</td><td>2</td><td>3</td><td></td></tr><tr><td>14</td><td>3</td><td>0</td><td>2</td><td>3</td><td></td></tr><tr><td>15</td><td>2</td><td>0</td><td>2</td><td>3</td><td></td></tr><tr><td>16</td><td>1</td><td>0</td><td>1</td><td>3</td><td>✱ (2)</td></tr><tr><td>17</td><td>2</td><td>0</td><td>1</td><td>2</td><td>✱ (3)</td></tr><tr><td>18</td><td>0</td><td>0</td><td>1</td><td>2</td><td></td></tr><tr><td>19</td><td>1</td><td>0</td><td>1</td><td>2</td><td></td></tr><tr><td>20</td><td>7</td><td>7</td><td>1</td><td>2</td><td>✱ (0)</td></tr><tr><td>21</td><td>0</td><td>7</td><td>0</td><td>2</td><td>✱ (1)</td></tr><tr><td>22</td><td>1</td><td>7</td><td>0</td><td>1</td><td>✱ (2)</td></tr></tbody></table></div><p><strong>Toplam: 15 sayfa hatası.</strong></p><ul><li><strong>4. adım:</strong> En eski sayfa 7'dir, o çıkar.</li><li><strong>6. adım:</strong> 0 az önce kullanıldı. Ama belleğe 1 ve 2'den önce girdi, o yüzden çıkar. 7. adımda hemen geri istenir. FIFO'nun zayıflığı budur.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "10.31–10.32",
-    "html": "<h3>Belady anomalisi (10.31–10.32)</h3><p><strong>Belady anomalisi</strong>, çerçeve sayısı artınca sayfa hatasının da <strong>artabilmesidir</strong>.</p><p>Dizi: <code>1,2,3,4,1,2,5,1,2,3,4,5</code>, FIFO.</p><div class=\"rd-table\"><table><thead><tr><th>#</th><th>Sayfa</th><th>3 çerçeve</th><th>Hata</th><th>4 çerçeve</th><th>Hata</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>1 – –</td><td>✱</td><td>1 – – –</td><td>✱</td></tr><tr><td>2</td><td>2</td><td>1 2 –</td><td>✱</td><td>1 2 – –</td><td>✱</td></tr><tr><td>3</td><td>3</td><td>1 2 3</td><td>✱</td><td>1 2 3 –</td><td>✱</td></tr><tr><td>4</td><td>4</td><td>4 2 3</td><td>✱</td><td>1 2 3 4</td><td>✱</td></tr><tr><td>5</td><td>1</td><td>4 1 3</td><td>✱</td><td>1 2 3 4</td><td></td></tr><tr><td>6</td><td>2</td><td>4 1 2</td><td>✱</td><td>1 2 3 4</td><td></td></tr><tr><td>7</td><td>5</td><td>5 1 2</td><td>✱</td><td>5 2 3 4</td><td>✱</td></tr><tr><td>8</td><td>1</td><td>5 1 2</td><td></td><td>5 1 3 4</td><td>✱</td></tr><tr><td>9</td><td>2</td><td>5 1 2</td><td></td><td>5 1 2 4</td><td>✱</td></tr><tr><td>10</td><td>3</td><td>5 3 2</td><td>✱</td><td>5 1 2 3</td><td>✱</td></tr><tr><td>11</td><td>4</td><td>5 3 4</td><td>✱</td><td>4 1 2 3</td><td>✱</td></tr><tr><td>12</td><td>5</td><td>5 3 4</td><td></td><td>4 5 2 3</td><td>✱</td></tr><tr><td></td><td></td><td><strong>Toplam</strong></td><td><strong>9</strong></td><td><strong>Toplam</strong></td><td><strong>10</strong></td></tr></tbody></table></div><p>4 çerçevede 7. adımda 1 çıkarılır ve hemen geri istenir. Sonra 2, ardından 3 için aynı şey olur.</p><p><strong>10.32'deki grafik:</strong></p><div class=\"rd-table\"><table><thead><tr><th>Çerçeve</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5 ve üstü</th></tr></thead><tbody><tr><td>Hata</td><td>12</td><td>12</td><td>9</td><td>10</td><td>5</td></tr></tbody></table></div><p><strong>Alıştırma F:</strong> <code>2,3,2,1,5,2,4,5,3,2,5,2</code> dizisini FIFO ile 3 ve 4 çerçevede çöz.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.33",
-    "html": "<h3>OPT, en iyi algoritma (10.33)</h3><p><strong>OPT (Optimal)</strong>, <strong>en uzun süre kullanılmayacak</strong> sayfayı çıkarır. Bunun için dizinin ilerisine bakar.</p><p><strong>Benzetme:</strong> Sınav takvimini bilip, sınavı en uzak olan dersin kitabını kaldırmak.</p><div class=\"rd-table\"><table><thead><tr><th>#</th><th>Sayfa</th><th>Ç1</th><th>Ç2</th><th>Ç3</th><th>Hata</th></tr></thead><tbody><tr><td>1</td><td>7</td><td>7</td><td>–</td><td>–</td><td>✱</td></tr><tr><td>2</td><td>0</td><td>7</td><td>0</td><td>–</td><td>✱</td></tr><tr><td>3</td><td>1</td><td>7</td><td>0</td><td>1</td><td>✱</td></tr><tr><td>4</td><td>2</td><td>2</td><td>0</td><td>1</td><td>✱ (7)</td></tr><tr><td>5</td><td>0</td><td>2</td><td>0</td><td>1</td><td></td></tr><tr><td>6</td><td>3</td><td>2</td><td>0</td><td>3</td><td>✱ (1)</td></tr><tr><td>7</td><td>0</td><td>2</td><td>0</td><td>3</td><td></td></tr><tr><td>8</td><td>4</td><td>2</td><td>4</td><td>3</td><td>✱ (0)</td></tr><tr><td>9</td><td>2</td><td>2</td><td>4</td><td>3</td><td></td></tr><tr><td>10</td><td>3</td><td>2</td><td>4</td><td>3</td><td></td></tr><tr><td>11</td><td>0</td><td>2</td><td>0</td><td>3</td><td>✱ (4)</td></tr><tr><td>12</td><td>3</td><td>2</td><td>0</td><td>3</td><td></td></tr><tr><td>13</td><td>0</td><td>2</td><td>0</td><td>3</td><td></td></tr><tr><td>14</td><td>3</td><td>2</td><td>0</td><td>3</td><td></td></tr><tr><td>15</td><td>2</td><td>2</td><td>0</td><td>3</td><td></td></tr><tr><td>16</td><td>1</td><td>2</td><td>0</td><td>1</td><td>✱ (3)</td></tr><tr><td>17</td><td>2</td><td>2</td><td>0</td><td>1</td><td></td></tr><tr><td>18</td><td>0</td><td>2</td><td>0</td><td>1</td><td></td></tr><tr><td>19</td><td>1</td><td>2</td><td>0</td><td>1</td><td></td></tr><tr><td>20</td><td>7</td><td>7</td><td>0</td><td>1</td><td>✱ (2)</td></tr><tr><td>21</td><td>0</td><td>7</td><td>0</td><td>1</td><td></td></tr><tr><td>22</td><td>1</td><td>7</td><td>0</td><td>1</td><td></td></tr></tbody></table></div><p><strong>Toplam: 9 sayfa hatası.</strong></p><ul><li><strong>4. adım:</strong> 0 hemen, 1 16. adımda, 7 ise 20. adımda gerekecek. 7 çıkar.</li><li><strong>11. adım:</strong> Bellekte 2, 4, 3 var. 4 bir daha hiç istenmeyecek. O çıkar.</li></ul><p><strong>Sık hata:</strong> OPT <strong>gerçeklenemez</strong>, çünkü gelecek bilinemez. Diğer algoritmaları ölçmek için <strong>ölçüt</strong> olarak kullanılır.</p><p><strong>Alıştırma O:</strong> Aynı kısa diziyi OPT ile 3 ve 4 çerçevede çöz.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.34",
-    "html": "<h3>LRU (10.34)</h3><p><strong>LRU (Least Recently Used)</strong>, <strong>en uzun süredir kullanılmamış</strong> sayfayı çıkarır. Her sayfanın son kullanım zamanı tutulur. Geleceğe değil geçmişe bakar.</p><p><strong>Benzetme:</strong> En uzun süredir kapağını açmadığın kitabı kaldırmak.</p><div class=\"rd-table\"><table><thead><tr><th>#</th><th>Sayfa</th><th>Ç1</th><th>Ç2</th><th>Ç3</th><th>Hata</th></tr></thead><tbody><tr><td>1</td><td>7</td><td>7</td><td>–</td><td>–</td><td>✱</td></tr><tr><td>2</td><td>0</td><td>7</td><td>0</td><td>–</td><td>✱</td></tr><tr><td>3</td><td>1</td><td>7</td><td>0</td><td>1</td><td>✱</td></tr><tr><td>4</td><td>2</td><td>2</td><td>0</td><td>1</td><td>✱ (7)</td></tr><tr><td>5</td><td>0</td><td>2</td><td>0</td><td>1</td><td></td></tr><tr><td>6</td><td>3</td><td>2</td><td>0</td><td>3</td><td>✱ (1)</td></tr><tr><td>7</td><td>0</td><td>2</td><td>0</td><td>3</td><td></td></tr><tr><td>8</td><td>4</td><td>4</td><td>0</td><td>3</td><td>✱ (2)</td></tr><tr><td>9</td><td>2</td><td>4</td><td>0</td><td>2</td><td>✱ (3)</td></tr><tr><td>10</td><td>3</td><td>4</td><td>3</td><td>2</td><td>✱ (0)</td></tr><tr><td>11</td><td>0</td><td>0</td><td>3</td><td>2</td><td>✱ (4)</td></tr><tr><td>12</td><td>3</td><td>0</td><td>3</td><td>2</td><td></td></tr><tr><td>13</td><td>0</td><td>0</td><td>3</td><td>2</td><td></td></tr><tr><td>14</td><td>3</td><td>0</td><td>3</td><td>2</td><td></td></tr><tr><td>15</td><td>2</td><td>0</td><td>3</td><td>2</td><td></td></tr><tr><td>16</td><td>1</td><td>1</td><td>3</td><td>2</td><td>✱ (0)</td></tr><tr><td>17</td><td>2</td><td>1</td><td>3</td><td>2</td><td></td></tr><tr><td>18</td><td>0</td><td>1</td><td>0</td><td>2</td><td>✱ (3)</td></tr><tr><td>19</td><td>1</td><td>1</td><td>0</td><td>2</td><td></td></tr><tr><td>20</td><td>7</td><td>1</td><td>0</td><td>7</td><td>✱ (2)</td></tr><tr><td>21</td><td>0</td><td>1</td><td>0</td><td>7</td><td></td></tr><tr><td>22</td><td>1</td><td>1</td><td>0</td><td>7</td><td></td></tr></tbody></table></div><p><strong>Toplam: 12 sayfa hatası.</strong> FIFO'dan iyi, OPT'den kötü.</p><ul><li><strong>6. adım:</strong> 0 yeni kullanıldı, korunur. En eski kullanılan 1 çıkar. FIFO burada 0'ı atmıştı.</li><li><strong>8. adım:</strong> 0 ve 3 daha yakın zamanda kullanıldı. 2 çıkar.</li></ul><p><strong>Alıştırma L:</strong> Aynı kısa diziyi LRU ile 3 ve 4 çerçevede çöz.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.35",
-    "html": "<h3>LRU nasıl gerçeklenir? (10.35)</h3><p><strong>Sayaç yöntemi:</strong></p><ul><li>Her başvuruda saat değeri sayfanın sayacına kopyalanır.</li><li>Kurban, en küçük sayaçlı sayfadır.</li><li>Bunu bulmak için tabloyu aramak gerekir.</li></ul><p><strong>Yığın yöntemi:</strong></p><ul><li>Sayfa numaraları çift bağlı listeyle bir yığında tutulur.</li><li>Başvurulan sayfa en üste taşınır. Bu, <strong>6 işaretçi</strong> değiştirir.</li><li>Güncelleme pahalıdır, ama arama yoktur. Kurban en alttadır.</li></ul>"
-   },
-   {
-    "slides": "10.36",
-    "html": "<h3>Yığın algoritmaları (10.36)</h3><p><strong>Yığın algoritmasında (stack algorithm)</strong>, n çerçevede bellekte olan sayfalar, n+1 çerçevede de bellektedir. Bu yüzden çerçeve eklemek hatayı artıramaz.</p><p><strong>Şekil:</strong> Dizi <code>4,7,0,7,1,0,1,2,1,2,7,1,2</code>. Yığın üstten alta:</p><ul><li><strong>a</strong> noktasında: 2, 1, 0, 7, 4</li><li><strong>b</strong> noktasında (7'ye başvurduktan sonra): 7, 2, 1, 0, 4</li></ul><p><strong>Sık hata:</strong> LRU ve OPT yığın algoritmasıdır. <strong>Belady anomalisi göstermezler.</strong></p>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h3>Karşılaştırma</h3><div class=\"rd-table\"><table><thead><tr><th></th><th>FIFO</th><th>OPT</th><th>LRU</th></tr></thead><tbody><tr><td>Kimi çıkarır?</td><td>En önce gireni</td><td>En uzun süre kullanılmayacak olanı</td><td>En uzun süredir kullanılmamış olanı</td></tr><tr><td>Gerçeklenebilir mi?</td><td>Evet, kolay</td><td><strong>Hayır</strong></td><td>Evet, ama donanım ister</td></tr><tr><td>Belady anomalisi</td><td><strong>Olur</strong></td><td>Olmaz</td><td>Olmaz</td></tr><tr><td>Örnekteki hata</td><td>15</td><td>9</td><td>12</td></tr></tbody></table></div><p><strong>Dur ve düşün:</strong> LRU 3 çerçevede 11 hata verdi. 4 çerçevede 12 verebilir mi? <strong>Cevap:</strong> Hayır. LRU yığın algoritmasıdır.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "10.37",
-    "html": "<h2>6. LRU Yaklaşımları ve Diğer Yöntemler</h2><h3>Başvuru biti (10.37)</h3><p>LRU özel donanım ister ve yine de yavaştır. Bu yüzden ona <strong>yaklaşan</strong> yöntemler kullanılır.</p><p><strong>Başvuru biti (reference bit)</strong> her sayfada bulunur.</p><ul><li>Başta 0'dır.</li><li>Sayfaya erişilince 1 olur.</li><li>Biti 0 olan bir sayfa varsa o çıkarılır.</li></ul><p>Eksiği şudur: Kullanım <strong>sırasını</strong> bilemeyiz.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.38–10.39",
-    "html": "<h3>İkinci şans (10.38–10.39)</h3><p><strong>İkinci şans (second-chance)</strong> algoritması, FIFO'ya başvuru biti eklenmiş halidir. <strong>Saat (clock)</strong> algoritması da denir.</p><p>Sayfalar dairesel kuyrukta durur, bir ibre sıradaki adayı gösterir:</p><ul><li>Bit 0 ise sayfa çıkarılır.</li><li>Bit 1 ise bit 0 yapılır, sayfa kalır, ibre ilerler.</li></ul><p><strong>Örnek (10.39):</strong> Sıradaki iki sayfanın biti 1, üçüncünün 0. İbre ilk ikisinin bitini sıfırlar ve üçüncüyü kurban seçer.</p><p><strong>Sınav notu:</strong> Bütün bitler 1 ise ibre tam tur atar. Algoritma <strong>FIFO gibi</strong> davranır.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.40",
-    "html": "<h3>Geliştirilmiş ikinci şans (10.40)</h3><p>Başvuru ve kirli biti <strong>(başvuru, kirli)</strong> ikilisi olarak birlikte kullanır.</p><div class=\"rd-table\"><table><thead><tr><th>Sınıf</th><th>Anlamı</th><th>Kurban adayı olarak</th></tr></thead><tbody><tr><td>(0,0)</td><td>Kullanılmamış, temiz</td><td>En iyi</td></tr><tr><td>(0,1)</td><td>Kullanılmamış, kirli</td><td>Önce diske yazılmalı</td></tr><tr><td>(1,0)</td><td>Kullanılmış, temiz</td><td>Büyük olasılıkla yine gerekecek</td></tr><tr><td>(1,1)</td><td>Kullanılmış, kirli</td><td>En kötü</td></tr></tbody></table></div><p>Boş olmayan <strong>en düşük sınıftan</strong> sayfa seçilir. Kuyruğu birkaç kez dolaşmak gerekebilir.</p><p><strong>Sınav notu:</strong> Sıra: (0,0), (0,1), (1,0), (1,1).</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.41",
-    "html": "<h3>Sayma tabanlı algoritmalar (10.41)</h3><p>Her sayfa için başvuru sayısı tutulur. Yaygın değildir.</p><ul><li><strong>LFU (Least Frequently Used):</strong> Sayacı <strong>en küçük</strong> sayfayı çıkarır.</li><li><strong>MFU (Most Frequently Used):</strong> Sayacı <strong>en büyük</strong> sayfayı çıkarır. Gerekçesi, az sayılan sayfanın yeni gelmiş ve henüz kullanılmamış olabileceğidir.</li></ul>"
-   },
-   {
-    "slides": "10.42",
-    "html": "<h3>Sayfa tamponlama (10.42)</h3><p><strong>Sayfa tamponlama (page buffering)</strong>, her zaman hazır boş çerçeve tutmaktır.</p><ul><li>Sayfa hemen boş çerçeveye okunur. Kurban uygun bir zamanda çıkarılır.</li><li>Disk boşken kirli sayfalar yazılır ve temiz işaretlenir.</li><li>Boşalan çerçevenin içeriği hatırlanır. O sayfa yeniden istenirse diskten okunmaz.</li></ul><p><strong>Benzetme:</strong> Otelde hazır bekleyen yedek oda.</p>"
-   },
-   {
-    "slides": "10.43",
-    "html": "<h3>Uygulamalar ve ham disk (10.43)</h3><p>Bu algoritmalarda işletim sistemi geleceği <strong>tahmin eder</strong>. Veritabanı gibi bazı uygulamalar kendi erişimlerini daha iyi bilir.</p><p>Ayrıca <strong>çift tamponlama (double buffering)</strong> olabilir: Aynı sayfanın bir kopyasını işletim sistemi, bir kopyasını uygulama tutar.</p><p>Çözüm <strong>ham disk modudur (raw disk mode)</strong>. Uygulama diske doğrudan erişir, tamponlama ve kilitleme katmanlarını atlar.</p><p><strong>Dur ve düşün:</strong> Elde yalnız (0,1) ve (1,0) sayfaları var. Hangisi çıkar? <strong>Cevap:</strong> (0,1), çünkü daha düşük sınıftır.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "10.44",
-    "html": "<h2>7. Çerçeve Tahsisi</h2><h3>Sınırlar (10.44)</h3><p><strong>Çerçeve tahsisi (frame allocation)</strong>, çerçeveleri süreçlere paylaştırmaktır.</p><ul><li><strong>Üst sınır:</strong> Sistemdeki toplam çerçeve sayısı.</li><li><strong>Alt sınır:</strong> Her sürecin ihtiyaç duyduğu en az çerçeve sayısı. Bunu <strong>mimari</strong> belirler, çünkü tek komutun dokunduğu bütün sayfalar aynı anda bellekte olmalıdır.</li></ul><p><strong>Örnek, IBM 370 SS MOVE: 6 çerçeve.</strong></p><ul><li>Komut 6 bayttır, 2 sayfaya yayılabilir.</li><li>Kaynak için 2 sayfa.</li><li>Hedef için 2 sayfa.</li></ul><p>İki ana yöntem <strong>sabit tahsis</strong> ve <strong>öncelikli tahsistir</strong>.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.45",
-    "html": "<h3>Sabit tahsis (10.45)</h3><p><strong>Eşit tahsis (equal allocation):</strong> Her sürece aynı sayıda çerçeve verilir. 100 çerçeve ve 5 süreç varsa her biri 20 alır. Bir kısım boş çerçeve havuzu olarak tutulabilir.</p><p><strong>Orantılı tahsis (proportional allocation):</strong> Süreç boyutuyla orantılı verilir. Süreç sayısı ya da boyutu değiştikçe yeniden hesaplanır.</p><blockquote><p><strong>a_i = (s_i / S) × m</strong> s_i: sürecin boyutu, S: toplam boyut, m: toplam çerçeve</p></blockquote><p><strong>Slayttaki örnek:</strong> s1 = 10, s2 = 127.</p><ol><li>S = 137</li><li>a1 = 10/137 × 62 ≈ 4,5, yani <strong>4</strong></li><li>a2 = 127/137 × 62 ≈ 57,5, yani <strong>57</strong></li></ol><p><strong>Sınav notu:</strong> Slaytta <strong>m = 64</strong> yazıyor ama hesap <strong>62</strong> ile yapılmış. Kitaptaki örnekte 62 boş çerçeve vardır. Soruda \"m = 64 boş çerçeve\" verilirse sonuç 4 ve 59 olur.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Eşit</th><th>Orantılı</th></tr></thead><tbody><tr><td>Kural</td><td>m / n</td><td>(s_i / S) × m</td></tr><tr><td>Boyutu dikkate alır mı?</td><td>Hayır</td><td>Evet</td></tr><tr><td>Artısı</td><td>Basit</td><td>Daha dengeli</td></tr><tr><td>Eksisi</td><td>Küçük süreçte israf, büyükte çok hata</td><td>Değişimde yeniden hesap</td></tr></tbody></table></div><p><strong>Alıştırma T:</strong> m = 80, süreç boyutları 15, 45 ve 100 sayfa. Eşit ve orantılı tahsisi hesapla. Aşağı yuvarla.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.46",
-    "html": "<h3>Global ve yerel değiştirme (10.46)</h3><p>Kurbanın nereden seçileceğini belirler.</p><ul><li><strong>Global:</strong> Bütün çerçevelerden seçilir. Bir süreç başkasının çerçevesini alabilir.</li><li><strong>Yerel:</strong> Süreç yalnız kendi çerçevelerinden seçer.</li></ul><div class=\"rd-table\"><table><thead><tr><th></th><th>Global</th><th>Yerel</th></tr></thead><tbody><tr><td>Havuz</td><td>Tüm çerçeveler</td><td>Sürecin kendi çerçeveleri</td></tr><tr><td>Süreç performansı</td><td>Çok değişken</td><td>Tutarlı</td></tr><tr><td>İş çıkarma hızı</td><td>Daha yüksek, <strong>daha yaygın</strong></td><td>Daha düşük</td></tr><tr><td>Bellek kullanımı</td><td>Verimli</td><td>Atıl kalabilir</td></tr></tbody></table></div>"
-   }
-  ],
-  [
-   {
-    "slides": "10.47–10.48",
-    "html": "<h3>Sayfa geri alma (10.47–10.48)</h3><p><strong>Sayfa geri alma (reclaiming pages)</strong>, global değiştirmeyi uygulama yollarından biridir. Liste sıfırlanmadan, belli bir eşiğin altına inince sayfa değiştirme başlar. İstekler boş çerçeve listesinden karşılanır.</p><p><strong>Şekil:</strong></p><ul><li>Boş bellek <strong>minimum eşiğin</strong> altına inince çekirdek geri almaya başlar (a, c).</li><li><strong>Maksimum eşiğe</strong> ulaşınca durur (b, d).</li></ul><p><strong>Benzetme:</strong> Market rafta 20 şişe kalınca doldurmaya başlar, 100 olunca durur.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.49–10.50",
-    "html": "<h3>NUMA (10.49–10.50)</h3><p><strong>NUMA (Non-Uniform Memory Access)</strong> sistemlerde bellek erişim hızı her yerde aynı değildir. CPU kendi kartındaki belleğe daha hızlı erişir.</p><p>En iyi performans için:</p><ul><li>Bellek, iş parçacığının çalıştığı CPU'ya <strong>yakın</strong> ayrılır.</li><li>Zamanlayıcı, iş parçacığını mümkünse aynı kartta çalıştırır.</li></ul><p>Solaris bunun için <strong>lgroup</strong> kullanır. Bu, birbirine düşük gecikmeli CPU ve bellekleri izleyen yapıdır. Zamanlayıcı ve sayfalayıcı onu kullanır. Sürecin iş parçacıkları ve belleği mümkünse aynı lgroup'ta tutulur.</p><p><strong>Dur ve düşün:</strong> Süresi öngörülebilir olması gereken bir süreç için global mi, yerel mi? <strong>Cevap:</strong> Yerel. Başkaları onun çerçevelerini alamaz.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "10.51–10.52",
-    "html": "<h2>8. Thrashing</h2><h3>Thrashing nedir? (10.51–10.52)</h3><p><strong>Thrashing</strong>, bir sürecin zamanını iş yapmak yerine sürekli sayfa alıp vermekle geçirmesidir.</p><p><strong>Benzetme:</strong> Masada sürekli kitap değiştirip hiç okuyamamak.</p><p><strong>Zincir:</strong></p><ol><li>Süreç yeterli çerçeveye sahip değildir.</li><li>Sayfa hatası verir, bir sayfayı çıkarır.</li><li>Çıkardığı sayfa hemen yeniden gerekir.</li><li>Süreçler diski bekler, <strong>CPU kullanımı düşer</strong>.</li><li>İşletim sistemi işin azaldığını sanır, <strong>çoklu programlama derecesini</strong> artırır.</li><li>Yeni süreç çerçeveleri daha da azaltır.</li></ol><p><strong>Grafik:</strong> CPU kullanımı süreç sayısıyla önce artar. Bir noktadan sonra <strong>dik biçimde düşer</strong>.</p><p><strong>Sık hata:</strong> Süreç eklemek durumu <strong>kötüleştirir</strong>. Çözüm, derecesini <strong>düşürmektir</strong>.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.53–10.54",
-    "html": "<h3>Yerellik modeli (10.53–10.54)</h3><p><strong>Yerellik (locality)</strong>, sürecin belli bir dönemde birlikte kullandığı sayfa kümesidir.</p><ul><li>Süreç bir yerellikten diğerine geçer.</li><li>Yerellikler örtüşebilir.</li></ul><p><strong>Talep sayfalama neden işe yarar?</strong> O anki yerellik belleğe sığarsa hata azdır.</p><p><strong>Thrashing neden olur?</strong></p><blockquote><p><strong>Σ yerellik boyutları &gt; toplam bellek</strong></p></blockquote><p>10.54'teki grafikte erişimlerin zaman içinde belli sayfa bantlarında yoğunlaştığı görülür.</p><p>Etkiyi sınırlamak için <strong>yerel</strong> ya da <strong>öncelikli</strong> değiştirme kullanılır.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.55–10.56",
-    "html": "<h3>Çalışma kümesi (10.55–10.56)</h3><p><strong>Çalışma kümesi (working set)</strong>, son <strong>Δ</strong> başvuruda kullanılan <strong>farklı</strong> sayfalardır. Δ'ya <strong>pencere</strong> denir (örneğin 10.000 komut).</p><ul><li><strong>WSS_i:</strong> Sürecin çalışma kümesinin boyutu.</li><li>Δ çok küçükse yerelliği kapsamaz.</li><li>Δ çok büyükse birkaç yerelliği kapsar.</li><li>Δ = ∞ ise bütün programı kapsar.</li></ul><blockquote><p><strong>D = Σ WSS_i</strong> (toplam çerçeve talebi) <strong>D &gt; m ise thrashing.</strong> Bir süreç askıya alınır ya da takasla çıkarılır.</p></blockquote><p><strong>Örnek (Δ = 10):</strong></p><div class=\"rd-table\"><table><thead><tr><th>An</th><th>Penceredeki başvurular</th><th>Çalışma kümesi</th><th>WSS</th></tr></thead><tbody><tr><td>t1</td><td>2 6 1 5 7 7 7 7 5 1</td><td>{1,2,5,6,7}</td><td>5</td></tr><tr><td>t2</td><td>3 4 4 4 3 4 3 4 4 4</td><td>{3,4}</td><td>2</td></tr></tbody></table></div><p><strong>Sınav notu:</strong> Tekrarlanan sayfa bir kez sayılır.</p><p><strong>Alıştırma W:</strong> Dizi <code>1,2,3,2,1,4,5,4,5,5,4,6</code>, Δ = 6.</p><ul><li>a) 6. başvurudan sonra çalışma kümesi nedir?</li><li>b) 11. başvurudan sonra nedir?</li><li>c) m = 5 ve ikinci sürecin WSS'i 2 ise hangi anda thrashing riski var?</li></ul>"
-   },
-   {
-    "slides": "10.57",
-    "html": "<h3>Çalışma kümesini izlemek (10.57)</h3><p>Pencereyi her başvuruda izlemek pahalıdır. <strong>Aralık zamanlayıcısı</strong> ve <strong>başvuru biti</strong> ile yaklaşık izlenir.</p><p><strong>Δ = 10.000 için:</strong></p><ol><li>Zamanlayıcı her 5.000 birimde kesme üretir.</li><li>Her sayfa için bellekte 2 geçmiş biti tutulur.</li><li>Her kesmede başvuru bitleri kopyalanır ve 0 yapılır.</li><li>Bitlerden biri 1 ise sayfa çalışma kümesindedir.</li></ol><p><strong>Neden tam doğru değil?</strong> Erişimin 5.000'lik aralığın neresinde olduğu bilinmez. <strong>İyileştirme:</strong> 10 bit tutmak ve her 1.000 birimde kesme üretmek.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.58",
-    "html": "<h3>Sayfa hatası sıklığı (10.58)</h3><p><strong>PFF (Page-Fault Frequency)</strong>, doğrudan sayfa hatası oranına bakar. Kabul edilebilir bir aralık belirlenir ve yerel değiştirme kullanılır.</p><ul><li>Oran <strong>çok yüksekse</strong> sürece çerçeve <strong>verilir</strong>.</li><li>Oran <strong>çok düşükse</strong> süreçten çerçeve <strong>alınır</strong>.</li></ul><div class=\"rd-table\"><table><thead><tr><th></th><th>Çalışma kümesi</th><th>PFF</th></tr></thead><tbody><tr><td>Neyi izler?</td><td>Son Δ başvurudaki sayfaları</td><td>Sayfa hatası oranını</td></tr><tr><td>Karar</td><td>D ile m karşılaştırılır</td><td>Alt ve üst eşik</td></tr><tr><td>Kolaylık</td><td>Yaklaşık izleme gerekir</td><td>Daha doğrudan</td></tr></tbody></table></div>"
-   },
-   {
-    "slides": "10.59",
-    "html": "<h3>Çalışma kümesi ve hata oranı (10.59)</h3><p>İkisi doğrudan ilişkilidir. Süreç yeni yerelliğe geçince hata oranı <strong>tepe</strong> yapar. Sayfalar yerleşince <strong>düşer</strong>.</p><p><em>Bellek eşlemeli dosyalar (memory-mapped files) içindekiler listesinde var ama bu slaytlarda işlenmiyor.</em></p><p><strong>Dur ve düşün:</strong> Δ çok küçük seçilirse ne olur? <strong>Cevap:</strong> İhtiyaç olduğundan az hesaplanır, az çerçeve verilir ve thrashing olabilir.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "10.60",
-    "html": "<h2>9. Çekirdek Belleği</h2><h3>Neden farklı yönetilir? (10.60)</h3><p>Çekirdek belleği çoğu zaman ayrı bir <strong>boş bellek havuzundan</strong> verilir.</p><ul><li>Çekirdek çok farklı boyutlarda yapılar ister.</li><li>Bazı bellek <strong>fiziksel olarak bitişik</strong> olmalıdır (örneğin aygıt G/Ç'si için).</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "10.61–10.62",
-    "html": "<h3>Buddy sistemi (10.61–10.62)</h3><p><strong>Buddy sistemi</strong>, bitişik sayfalardan oluşan sabit bir bölümden <strong>2'nin kuvveti</strong> boyutunda bloklar verir.</p><ul><li>İstek bir üst 2 kuvvetine yuvarlanır.</li><li>Büyük blok, uygun boyut bulunana kadar iki eşe (<strong>buddy</strong>) bölünür.</li></ul><p><strong>Örnek: 256 KB'tan 21 KB isteği.</strong> 21 KB, 32 KB'a yuvarlanır.</p><ol><li>256 → A_L (128) ve A_R (128)</li><li>A_L → B_L (64) ve B_R (64)</li><li>B_L → C_L (32) ve C_R (32)</li><li>İstek C_L'den karşılanır. İsraf 11 KB.</li></ol><ul><li><strong>Artısı:</strong> Boş eşler hızla birleşir (coalescing).</li><li><strong>Eksisi:</strong> <strong>Parçalanma</strong> yapar.</li></ul><p><strong>Alıştırma B:</strong> 512 KB'lık bölümden 70 KB istenirse hangi blok verilir? Ne kadar israf olur? Hangi boş bloklar kalır?</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.63–10.64",
-    "html": "<h3>Slab tahsisi (10.63–10.64)</h3><ul><li><strong>Slab:</strong> Bir ya da birkaç bitişik fiziksel sayfa.</li><li><strong>Önbellek (cache):</strong> Bir ya da birkaç slab. Her çekirdek veri yapısının <strong>kendi</strong> önbelleği vardır.</li><li><strong>Nesne (object):</strong> O veri yapısının bir örneği.</li></ul><p><strong>İşleyiş:</strong></p><ol><li>Önbellek, \"boş\" işaretli nesnelerle doldurulur.</li><li>İstek gelince bir nesne \"kullanımda\" yapılır.</li><li>Slab dolarsa boş slab kullanılır. O da yoksa yeni slab ayrılır.</li></ol><p><strong>Artıları:</strong> Parçalanma yoktur, istekler hızlı karşılanır.</p><p><strong>Şekil:</strong> 3 KB'lık ve 7 KB'lık nesneler ayrı önbelleklerde durur.</p>"
-   },
-   {
-    "slides": "10.65–10.66",
-    "html": "<h3>Linux'ta slab (10.65–10.66)</h3><p>Süreç tanımlayıcısı <code>task_struct</code> yaklaşık 1,7 KB'tır. Yeni görev için önbellekten hazır bir yapı alınır.</p><p><strong>Slab durumları:</strong> dolu (full), boş (empty), kısmi (partial).</p><p><strong>Arama sırası:</strong> kısmi slab, sonra boş slab, sonra yeni slab.</p><ul><li>Slab, Solaris'te başladı.</li><li>Linux 2.2'de SLAB vardı. Şimdi <strong>SLOB</strong> ve <strong>SLUB</strong> var.</li><li><strong>SLOB:</strong> Az bellekli sistemler için. Küçük, orta ve büyük nesnelere 3 liste.</li><li><strong>SLUB:</strong> Performans için iyileştirilmiş SLAB. CPU başına kuyruklar kaldırılmış, üstveri sayfa yapısında tutulur.</li></ul><p><strong>Dur ve düşün:</strong> 3 KB için buddy kaç KB ayırır? <strong>Cevap:</strong> 4 KB, 1 KB israf olur. Slab'da bu israf yoktur.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "10.67",
-    "html": "<h2>10. Diğer Etkenler</h2><h3>Liste (10.67)</h3><p>Ön sayfalama, sayfa boyutu, TLB erişimi, ters sayfa tablosu, program yapısı, G/Ç kilitleme. Ters sayfa tablosu yalnız listede geçiyor.</p>"
-   },
-   {
-    "slides": "10.68",
-    "html": "<h3>Ön sayfalama (10.68)</h3><p><strong>Ön sayfalama (prepaging)</strong>, gerekecek sayfaları henüz istenmeden getirmektir. Amaç, başlangıçtaki çok sayıda hatayı azaltmaktır.</p><p>s sayfa getirilsin, α oranı kullanılsın.</p><ul><li><strong>Kazanç:</strong> s × α sayfa hatasından kurtulmak.</li><li><strong>Kayıp:</strong> s × (1 − α) gereksiz sayfa.</li></ul><p>α sıfıra yakınsa ön sayfalama <strong>zarar eder</strong>.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.69",
-    "html": "<h3>Sayfa boyutu (10.69)</h3><div class=\"rd-table\"><table><thead><tr><th>Etken</th><th>Küçük sayfa</th><th>Büyük sayfa</th></tr></thead><tbody><tr><td>İç parçalanma</td><td>Az</td><td>Çok</td></tr><tr><td>Sayfa tablosu</td><td>Büyük</td><td>Küçük</td></tr><tr><td>Yerelliği yakalama (çözünürlük)</td><td>İyi</td><td>Kaba</td></tr><tr><td>G/Ç ek yükü</td><td>Fazla</td><td>Az</td></tr><tr><td>TLB'nin kapsadığı alan</td><td>Dar</td><td>Geniş</td></tr></tbody></table></div><p>Sayfa hatası sayısı ve yerellik de hesaba katılır. Boyut her zaman 2'nin kuvvetidir, genellikle 4 KB ile 4 MB arasındadır. Zamanla büyümektedir.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.70",
-    "html": "<h3>TLB erişimi (10.70)</h3><p><strong>TLB erişimi (TLB reach)</strong>, TLB üzerinden ulaşılabilen bellek miktarıdır.</p><blockquote><p><strong>TLB erişimi = TLB girdi sayısı × sayfa boyutu</strong></p></blockquote><p>İdeal olan, çalışma kümesinin TLB'ye sığmasıdır. Slayt, sığmazsa \"çok sayfa hatası\" olur der. Aslında doğrudan artan şey <strong>TLB ıskasıdır</strong>.</p><p><strong>Artırma yolları:</strong></p><ul><li>Sayfayı büyütmek (parçalanma artabilir).</li><li>Birden fazla sayfa boyutu sunmak.</li></ul><p><strong>Örnek:</strong> 64 girdi × 4 KB = 256 KB.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.71",
-    "html": "<h3>Program yapısı (10.71)</h3><p><code>int data[128][128]</code>; her satır bir sayfada. Çerçeve sayısı 128'den az.</p><pre><code>// Program 1: sütun sütun gezer\nfor (j = 0; j &lt; 128; j++)\n    for (i = 0; i &lt; 128; i++)\n        data[i][j] = 0;     // 128 × 128 = 16.384 hata\n\n// Program 2: satır satır gezer\nfor (i = 0; i &lt; 128; i++)\n    for (j = 0; j &lt; 128; j++)\n        data[i][j] = 0;     // 128 hata</code></pre><p>Program 1'de her adım başka sayfaya atlar. Program 2 bir sayfayı bitirip sonrakine geçer.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "10.72",
-    "html": "<h3>G/Ç kilitleme (10.72)</h3><p><strong>G/Ç kilitleme (I/O interlock)</strong>, G/Ç'de kullanılan sayfayı bellekte kilitlemektir. Buna <strong>pinning</strong> denir.</p><p><strong>Neden?</strong> Aygıt sayfaya yazarken o çerçeve başkasına verilirse veri yanlış yere yazılır.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "10.73–10.74",
-    "html": "<h2>11. İşletim Sistemi Örnekleri</h2><h3>Windows (10.73–10.74)</h3><ul><li><strong>Kümelemeli (clustering) talep sayfalama:</strong> Hatalı sayfanın komşuları da getirilir.</li><li><strong>Çalışma kümesi alt sınırı:</strong> Sürece garanti edilen sayfa sayısı.</li><li><strong>Üst sınır:</strong> Sürecin alabileceği en çok sayfa.</li><li>Boş bellek eşiğin altına inince <strong>kırpma (trimming)</strong> yapılır. Alt sınırından fazla sayfası olan süreçlerden sayfa alınır.</li></ul>"
-   },
-   {
-    "slides": "10.75–10.76",
-    "html": "<h3>Solaris (10.75–10.76)</h3><p>Hata veren süreçler için boş sayfa listesi tutulur.</p><div class=\"rd-table\"><table><thead><tr><th>Eşik</th><th>Altına inince</th></tr></thead><tbody><tr><td><code>lotsfree</code></td><td>Sayfalama başlar</td></tr><tr><td><code>desfree</code></td><td>Sayfalama sıklaşır</td></tr><tr><td><code>minfree</code></td><td>Takas başlar</td></tr></tbody></table></div><ul><li><strong>pageout</strong> süreci, değiştirilmiş saat algoritmasıyla sayfaları tarar.</li><li>Tarama hızı <code>slowscan</code> ile <code>fastscan</code> arasındadır.</li><li><strong>Öncelikli sayfalama:</strong> Kod sayfalarına öncelik verir.</li></ul><p><strong>Grafik:</strong> <code>lotsfree</code>'de 100 (slowscan). Boş bellek azaldıkça doğrusal artar, <code>minfree</code>'ye doğru 8192 (fastscan) olur.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "10.80",
-    "html": "<h2>Ek Slaytlar</h2><h3>Öncelikli tahsis (10.80)</h3><p>Orantılı tahsisin boyut yerine <strong>önceliğe</strong> göre yapılanıdır. P_i sayfa hatası verirse kurban iki yerden seçilebilir:</p><ul><li>kendi çerçeveleri,</li><li><strong>daha düşük öncelikli</strong> bir sürecin çerçeveleri.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "10.81–10.82",
-    "html": "<h3>Bellek sıkıştırma (10.81–10.82)</h3><p><strong>Bellek sıkıştırma (memory compression)</strong>, kirli çerçeveleri takas alanına yazmak yerine birkaçını <strong>tek çerçeveye</strong> sıkıştırmaktır.</p><p><strong>Örnek:</strong></p><ol><li>Boş çerçeve listesinde 6 çerçeve kalır ve eşiğin altına inilir.</li><li>Algoritma 15, 3, 35 ve 26'yı seçer, \"değiştirilmiş listesine\" koyar.</li><li>15, 3 ve 35 sıkıştırılıp 7 numaralı çerçeveye konur.</li><li><strong>Boş liste:</strong> 2, 9, 21, 27, 16, 15, 3, 35.</li><li><strong>Değiştirilmiş liste:</strong> 26. <strong>Sıkıştırılmış liste:</strong> 7.</li></ol><p>Net kazanç 2 çerçevedir.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Özet</h2><ul><li><strong>Sanal bellek:</strong> Programın yalnız gereken kısmı bellektedir.</li><li><strong>Sayfa hatası:</strong> Sayfa diskten getirilir, komut yeniden başlar.</li><li><strong>COW:</strong> Sayfa ancak yazılınca kopyalanır.</li><li><strong>Değiştirme:</strong> Kirli kurban diske yazılır.</li><li><strong>Algoritmalar:</strong> FIFO basittir, Belady gösterebilir. OPT ölçüttür. LRU iyidir, yaklaşımlarıyla uygulanır.</li><li><strong>Tahsis:</strong> Eşit, orantılı, öncelikli; global ya da yerel.</li><li><strong>Thrashing:</strong> Σ yerellik &gt; bellek. Çözüm çalışma kümesi ya da PFF.</li><li><strong>Çekirdek:</strong> Buddy ve slab.</li></ul><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Alıştırma Cevapları</h2><p><strong>A1:</strong> EAT = 100 + p × 9.999.900</p><ul><li>a) EAT ≈ <strong>1.100 ns</strong>, yaklaşık <strong>11 kat</strong> yavaşlama.</li><li>b) 20 &gt; 9.999.900 × p, yani <strong>p &lt; 0,000002</strong> (500.000'de birden az).</li></ul><p><strong>F, O, L</strong> (<code>2,3,2,1,5,2,4,5,3,2,5,2</code>):</p><div class=\"rd-table\"><table><thead><tr><th>Algoritma</th><th>3 çerçeve</th><th>Sırayla çıkanlar</th><th>Son durum</th><th>4 çerçeve</th></tr></thead><tbody><tr><td>FIFO</td><td><strong>9</strong> hata</td><td>2, 3, 1, 5, 2, 4</td><td>3, 5, 2</td><td><strong>6</strong></td></tr><tr><td>OPT</td><td><strong>6</strong> hata</td><td>1, 2, 3</td><td>4, 2, 5</td><td><strong>5</strong></td></tr><tr><td>LRU</td><td><strong>7</strong> hata</td><td>3, 1, 2, 4</td><td>3, 5, 2</td><td><strong>6</strong></td></tr></tbody></table></div><p><strong>T:</strong></p><ul><li>Eşit: her biri <strong>26</strong>, boşta 2.</li><li>Orantılı (S = 160): <strong>7, 22, 50</strong>, boşta 1.</li></ul><p><strong>W:</strong></p><ul><li>a) {1,2,3,4}, WSS = 4</li><li>b) {4,5}, WSS = 2</li><li>c) a anında D = 6 &gt; 5, <strong>risk var</strong>. b anında D = 4, yok.</li></ul><p><strong>B:</strong> 70 KB, <strong>128 KB</strong>'a yuvarlanır. 512 → 256 + 256, sonra 256 → 128 + 128. İsraf <strong>58 KB</strong>. Boşta 128 KB ve 256 KB kalır.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Kendini Yokla</h2><ol><li><strong>D/Y:</strong> Sayfa hatası süreci sonlandıran bir hatadır.</li><li><strong>Hesap:</strong> Erişim 200 ns, hizmet 8 ms, p = 0,001. EAT?</li><li><strong>Kavram:</strong> COW'da fiziksel kopya ne zaman çıkar?</li><li><strong>D/Y:</strong> LRU Belady anomalisi gösterebilir.</li><li><strong>Kavram:</strong> Kirli bit ne kazandırır?</li><li><strong>Hesap:</strong> 64 girdili TLB ve 8 KB sayfa. 1 MB'lık çalışma kümesi sığar mı?</li><li><strong>Kavram:</strong> CPU kullanımı düşük, disk çok yoğun. Yeni süreç eklemek doğru mu?</li><li><strong>Kavram:</strong> Buddy sisteminin eksiği nedir, slab nasıl çözer?</li></ol><p><strong>Cevaplar</strong></p><ol><li><strong>Yanlış.</strong> Geçerli bir sayfa bellekte değilse getirilir ve süreç devam eder. Yalnız geçersiz başvuru sonlandırır.</li><li>0,999 × 200 + 0,001 × 8.000.000 = <strong>8.199,8 ns</strong>.</li><li>Süreçlerden biri paylaşılan sayfaya <strong>yazınca</strong>, yalnız o sayfa için.</li><li><strong>Yanlış.</strong> LRU yığın algoritmasıdır.</li><li>Temiz kurban diske yazılmaz. O hata için iki yerine bir aktarım yapılır.</li><li>64 × 8 KB = 512 KB. <strong>Sığmaz.</strong></li><li><strong>Hayır.</strong> Bu thrashing'dir. Süreç sayısı azaltılmalıdır.</li><li>Parçalanma yapar. Slab, her nesne türüne uygun boyutta hazır nesneler tutar.</li></ol>"
-   }
-  ]
+  {
+   "toc": [
+    [
+     2,
+     "Bu bölümde ne öğreneceksin?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Bu bölümde ne öğreneceksin?</h2><p>Bölümün sonunda şunları yapabileceksin:</p><ol><li>Tamamı belleğe sığmayan bir programın nasıl çalıştığını açıklamak.</li><li>Sayfa hatasının adımlarını saymak ve talep sayfalamanın etkin erişim süresini (EAT) hesaplamak.</li><li>FIFO, OPT ve LRU ile sayfa hatası saymak, Belady anomalisini açıklamak.</li><li>Çerçeve tahsisini, thrashing'i ve çalışma kümesini anlatmak.</li><li>Çekirdek belleğinin buddy ve slab yöntemleriyle nasıl verildiğini açıklamak.</li></ol><p><strong>Önceki bölümden köprü:</strong> Bölüm 9'da sayfalama sayesinde sürecin bellekte bitişik durması gerekmediğini gördük. Ama bir varsayımımız vardı: Sürecin <strong>bütün</strong> sayfaları bellekteydi. Bu bölüm o varsayımı da kaldırıyor. <strong>Sayfaların yalnızca bir kısmı bellekteyken program çalışabilir mi?</strong> Cevap evet. Bunun ardından şu sorular sırayla geliyor:</p><ul><li>Eksik bir sayfaya erişilince ne olur? → sayfa hatası</li><li>Yeni sayfaya yer yoksa hangisi atılır? → sayfa değiştirme</li><li>Her sürece kaç çerçeve verilir? → tahsis</li><li>Çerçeveler yetmezse ne olur? → thrashing</li></ul><blockquote><p><strong>Slayta dikkat:</strong> Bu bölümün slaytları çoğunlukla İngilizce. Sınavda İngilizce terimler çıkabileceği için her terimin İngilizcesini yanına yazdım.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Sanal bellek fikri"
+    ],
+    [
+     3,
+     "Programın tamamı bellekte olmak zorunda mı?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.3–10.8</div><h2>1. Sanal bellek fikri</h2><div class=\"rd-src\">ch10_TR.pdf · slayt 10.3</div><h3>Programın tamamı bellekte olmak zorunda mı?</h3><p>Bir komutun çalışması için bellekte olması gerekir. Ama bir programın <strong>tamamı</strong> nadiren kullanılır:</p><ul><li>Hata işleyen kodlar çoğu zaman hiç çalışmaz.</li><li>Seyrek kullanılan rutinler vardır.</li><li>Büyük diziler ve tablolar çoğunlukla olduğundan geniş ayrılır, küçük bir kısmı kullanılır.</li></ul><p>Program parçalarının hepsi kullanılsa bile hepsi <strong>aynı anda</strong> gerekmez. O hâlde programı yalnızca kısmen yükleyip çalıştırabilirsek ne kazanırız?</p><ul><li>Program artık fiziksel belleğin boyutuyla sınırlı değildir.</li><li>Her program daha az bellek tutar, bu yüzden aynı anda daha çok program çalışır. Yanıt süresi ve tamamlanma süresi uzamadan CPU kullanımı ve iş çıkarma hızı (throughput) artar.</li><li>Programı yüklemek ya da takas etmek için daha az G/Ç gerekir, bu yüzden her program daha hızlı çalışır.</li></ul><p><strong>Benzetme:</strong> Yemek yaparken mutfaktaki bütün malzemeleri tezgâha dizmezsin. O an gerekeni çıkarırsın, gerisi dolapta bekler. Böylece küçük bir tezgâhta büyük yemekler yapılabilir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sanal bellek nedir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.4–10.5</div><h3>Sanal bellek nedir?</h3><p><strong>Sanal bellek (virtual memory)</strong>, programcının gördüğü mantıksal belleğin gerçek fiziksel bellekten <strong>ayrılmasıdır</strong>. Program büyük ve kesintisiz bir bellek görür; bunun ne kadarının gerçekten bellekte olduğunu bilmez.</p><p>Programın yalnızca o an gereken kısmı bellekte durur, geri kalanı diskteki <strong>yedek depoda (backing store)</strong> bekler. 10.5'teki şekil bunu gösterir: Sanal bellekteki sayfalar bir eşleme tablosundan geçer; bir kısmı fiziksel bellekteki çerçevelere, bir kısmı diske bağlıdır.</p><p>Bu ayrımın sonuçları:</p><ul><li>Mantıksal adres uzayı fiziksel bellekten <strong>çok daha büyük</strong> olabilir.</li><li>Süreçler bazı bellek bölgelerini paylaşabilir.</li><li>Süreç oluşturmak (<code>fork</code>) ucuzlar.</li><li>Aynı anda daha çok program çalışır ve daha az G/Ç yapılır.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sanal adres uzayı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.6, 10.8</div><h3>Sanal adres uzayı</h3><p><strong>Sanal adres uzayı (virtual address space)</strong>, sürecin bellekte nasıl durduğunun mantıksal görünümüdür. Genellikle 0'dan başlar ve kesintisizdir. En altta kod ve veri bulunur. Üstlerinde iki büyüyen bölge vardır:</p><ul><li><strong>Yığın (stack)</strong> en büyük adresten başlar ve <strong>aşağı</strong> doğru büyür.</li><li><strong>Öbek (heap)</strong> verinin üstünden başlar ve <strong>yukarı</strong> doğru büyür.</li></ul><p>İkisinin arasındaki kullanılmayan alana <strong>boşluk (hole)</strong> denir. Neden karşı uçlara konmuşlar? Çünkü hangisinin ne kadar büyüyeceği bilinmez. Ortadaki alanı böyle paylaşınca ikisi de olabildiğince büyüyebilir.</p><p>Bu boşluk çok geniş olabilir ama <strong>hiç fiziksel bellek harcamaz</strong>. Öbek ya da yığın yeni bir sayfaya uzandığında o sayfaya çerçeve verilir. Arasında boşluklar bulunan böyle bir uzaya <strong>seyrek adres uzayı (sparse address space)</strong> denir. Boşluklar büyümeye ve dinamik bağlanan kütüphanelere yer bırakır.</p><blockquote><p><strong>Dur ve düşün:</strong> Öbek ile yığın arasında 500 MB'lık boşluk varsa bu, RAM'de ne kadar yer tutar?</p><p><strong>Cevap:</strong> Hiç. O adresler kullanılana kadar çerçeve ayrılmaz.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sayfa paylaşımı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.6–10.7</div><h3>Sayfa paylaşımı</h3><p>Sayfa tablosu sayesinde iki sürecin sanal adresleri aynı çerçeveyi gösterebilir. Bundan üç yerde yararlanılır:</p><ul><li><strong>Sistem kütüphaneleri:</strong> Kütüphanenin fiziksel bellekte tek kopyası durur, her süreç onu kendi adres uzayına eşler. 10.7'deki şekilde iki sürecin yığını ile öbeği arasındaki kütüphane bölgesi aynı sayfaları gösteriyor.</li><li><strong>Paylaşılan bellek:</strong> Aynı sayfalar iki sürece de okuma-yazma izniyle eşlenir. Biri yazar, öbürü okur.</li><li><strong><code>fork()</code>:</strong> Çocuk süreç, ebeveynin sayfalarını paylaşarak başlar. Kopyalama beklenmediği için süreç oluşturma hızlanır (3. kısımda ayrıntısı var).</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sanal bellek nasıl gerçekleştirilir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.8</div><h3>Sanal bellek nasıl gerçekleştirilir?</h3><p>Süreç kendi adres uzayını 0'dan sona kadar kesintisiz görür. Fiziksel bellek ise çerçevelere bölünmüştür ve sayfalar oraya dağılmıştır. Aradaki çeviriyi Bölüm 9'daki gibi <strong>MMU</strong> yapar.</p><p>Sanal bellek iki yolla gerçekleştirilebilir:</p><ul><li><strong>Talep sayfalama (demand paging):</strong> Sayfalar gerektikçe getirilir.</li><li><strong>Talep segmentasyonu (demand segmentation):</strong> Segmentler gerektikçe getirilir.</li></ul><p>Bu bölüm birincisini anlatıyor, çünkü yaygın olan odur.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Talep sayfalama"
+    ],
+    [
+     3,
+     "Talep sayfalama nedir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.9–10.20</div><h2>2. Talep sayfalama</h2><div class=\"rd-src\">ch10_TR.pdf · slayt 10.9–10.10</div><h3>Talep sayfalama nedir?</h3><p><strong>Talep sayfalama (demand paging)</strong>, bir sayfayı ancak <strong>ona ihtiyaç duyulduğunda</strong> belleğe getirmektir. Öbür seçenek, bütün süreci yükleme anında belleğe almaktır; ama hiç kullanılmayacak sayfalar için hem zaman hem bellek harcanmış olur.</p><p><strong>Benzetme:</strong> Kütüphaneye gidip \"belki lazım olur\" diye bütün rafı eve taşımazsın. Okuyacağın kitabı, okuyacağın zaman alırsın.</p><p>Kazançları: Gereksiz G/Ç yapılmaz, daha az bellek kullanılır, süreç daha çabuk yanıt verir ve sisteme daha çok kullanıcı sığar.</p><p>Takaslı sayfalamaya (9.64) benzer. Bir sayfaya ihtiyaç duyulması, o sayfaya <strong>başvurulması</strong> (reference) demektir. Başvuru olduğunda:</p><ul><li>Adres geçersizse (süreç o adresi kullanamazsa) süreç sonlandırılır (abort).</li><li>Adres geçerli ama sayfa bellekte değilse sayfa belleğe getirilir.</li></ul><p>İki terim daha: <strong>Tembel takasçı (lazy swapper)</strong>, gerekmedikçe hiçbir sayfayı belleğe almayan takasçıdır. Bütün süreçlerle değil tek tek sayfalarla çalıştığı için ona <strong>sayfalayıcı (pager)</strong> denir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Geçerli/geçersiz biti (valid–invalid bit)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.11–10.12</div><h3>Geçerli/geçersiz biti (valid–invalid bit)</h3><p>MMU'nun bir sayfanın bellekte olup olmadığını anlaması gerekir. Bunun için sayfa tablosunun her satırında bir <strong>geçerli/geçersiz biti</strong> bulunur:</p><ul><li><strong>v:</strong> Sayfa bellektedir (memory resident).</li><li><strong>i:</strong> Sayfa bellekte değildir.</li></ul><p>Başlangıçta bütün satırlar <strong>i</strong>'dir, çünkü henüz hiçbir sayfa getirilmemiştir. MMU adres çevirirken <strong>i</strong> görürse <strong>sayfa hatası (page fault)</strong> oluşur.</p><p><strong>Slayt 10.12'deki örnek:</strong> Sürecin A'dan H'ye 8 sayfası var. Tabloda A → çerçeve 4, C → çerçeve 6 ve F → çerçeve 9 satırları <strong>v</strong>, kalanlar <strong>i</strong>. A, C ya da F'ye erişim sorunsuzdur. B'ye erişilirse sayfa hatası oluşur ve B diskten getirilir.</p><blockquote><p><strong>Sınav notu:</strong> Bu bitin anlamı Bölüm 9'dakinden geniştir. Orada <strong>i</strong> \"bu sayfa sürece ait değil\" demekti. Burada <strong>i</strong> iki şeyden biri olabilir: Ya adres gerçekten geçersizdir ya da adres geçerlidir ama sayfa henüz diskte bekliyordur. Hangisi olduğunu işletim sistemi kendi tuttuğu başka bir tabloya bakarak anlar.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sayfa hatası nasıl işlenir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.13–10.14</div><h3>Sayfa hatası nasıl işlenir?</h3><p><strong>Sayfa hatası (page fault)</strong>, bellekte olmayan bir sayfaya başvurulduğunda donanımın işletim sistemine gönderdiği tuzaktır (trap). Adında \"hata\" geçse de çoğu zaman bir yanlışlık değildir; \"bu sayfa eksik, getir\" isteğidir.</p><ol><li><strong>Başvuru ve tuzak:</strong> Süreç bir sayfaya başvurur. Tabloda <strong>i</strong> yazdığı için işletim sistemine tuzak gider.</li><li><strong>Denetim:</strong> İşletim sistemi başka bir tabloya bakar. Adres geçersizse süreci sonlandırır. Geçerli ama bellekte değilse devam eder.</li><li><strong>Yer bulma:</strong> Boş bir çerçeve bulunur.</li><li><strong>Getirme:</strong> Sayfa, diske verilen bir okuma işlemiyle o çerçeveye alınır.</li><li><strong>Güncelleme:</strong> Tablolara sayfanın yeri yazılır, bit <strong>v</strong> yapılır.</li><li><strong>Yeniden başlatma:</strong> Hataya yol açan komut <strong>baştan</strong> çalıştırılır. Bu kez sayfa bellektedir ve komut sorunsuz tamamlanır.</li></ol><blockquote><p><strong>Slayta dikkat:</strong> 10.14'teki şeklin numaraları 10.13'teki listeyle bire bir örtüşmez. Örneğin şekilde tuzak 2, \"sayfa diskte\" bilgisi 3 numaradır. Sıra aynıdır, yalnızca adımlar farklı bölünmüştür. Yazılı cevapta 10.13'teki altı adımı kullan.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Komutu yeniden başlatmak neden zor olabilir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.15</div><h3>Komutu yeniden başlatmak neden zor olabilir?</h3><p>Altıncı adım kolay görünür, ama bazı komutlar <strong>birden çok bellek yerine</strong> dokunur. Komutun yarısı yapılmışken sayfa hatası çıkarsa baştan başlamak sorun yaratabilir:</p><ul><li><strong>Blok taşıma (block move):</strong> Bir blok bellekte başka yere kopyalanıyor. Kaynak ve hedef <strong>örtüşüyorsa</strong>, hata çıkana kadar yazılan kısım kaynağın bir bölümünü ezmiş olabilir. Baştan başlarsak artık bozuk veriyi kopyalarız.</li><li><strong>Otomatik artırma/azaltma (auto increment/decrement):</strong> Komut, adres yazmacını da değiştiriyor. Yeniden çalışınca yazmaç ikinci kez değişir.</li></ul><p>Çözüm olarak ya komut başlamadan önce bloğun iki ucuna erişilir, böylece hata olacaksa baştan olur; ya da üzerine yazılan değerler geçici yazmaçlarda saklanıp hata çıkınca geri konur (ek bilgi).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Boş çerçeve listesi (free-frame list)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.16</div><h3>Boş çerçeve listesi (free-frame list)</h3><p><strong>Boş çerçeve listesi</strong>, sayfa hatalarını hemen karşılayabilmek için hazır tutulan boş çerçevelerin havuzudur. Sistem açılırken kullanılabilir belleğin tamamı bu listeye konur, süreçler çalıştıkça liste kısalır.</p><p>Çerçeve bir sürece verilmeden önce içi sıfırlarla doldurulur. Buna <strong>zero-fill-on-demand</strong> (istenince sıfırla) denir. Neden? Çerçevede bir önceki sahibinin verisi, belki de şifresi duruyor olabilir. Sıfırlanmazsa yeni süreç onu okuyabilirdi.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sayfa hatasının en kötü durumdaki aşamaları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.17–10.18</div><h3>Sayfa hatasının en kötü durumdaki aşamaları</h3><p>10.13'teki altı adım özetti. Boş çerçeve hazır olsa bile disk beklenirken CPU başka işe verilir ve araya bir kesme daha girer. Bütün aşamalar şöyledir:</p><ol><li>İşletim sistemine tuzak gider.</li><li>Yazmaçlar ve sürecin durumu kaydedilir.</li><li>Kesmenin bir sayfa hatası olduğu anlaşılır.</li><li>Başvurunun yasal olduğu denetlenir, sayfanın diskteki yeri bulunur.</li><li>Diskten boş çerçeveye okuma başlatılır:<ul><li>aygıtın kuyruğunda sıra beklenir,</li><li>arama (seek) ve dönme gecikmesi beklenir,</li><li>aktarım başlar.</li></ul></li><li>Beklerken CPU başka bir kullanıcıya verilir.</li><li>Disk \"G/Ç bitti\" kesmesi gönderir.</li><li>O sırada çalışan öbür sürecin yazmaçları ve durumu kaydedilir.</li><li>Kesmenin diskten geldiği anlaşılır.</li><li>Sayfa tablosu ve diğer tablolar güncellenir, sayfa artık bellektedir.</li><li>CPU'nun yeniden bu sürece verilmesi beklenir.</li><li>Yazmaçlar, durum ve yeni sayfa tablosu geri yüklenir, yarım kalan komut devam eder.</li></ol><p>Listeyi ezberlemek yerine üç parçaya böl: <strong>hatayı anla (1–4), diskten getir (5–9), sürece dön (10–12)</strong>. Slayt 10.78 aynı listenin tekrarıdır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Talep sayfalamanın performansı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.19</div><h3>Talep sayfalamanın performansı</h3><p>On iki adımın hepsi aynı ölçüde pahalı değildir. Üç ana iş vardır:</p><ol><li><strong>Kesmeye hizmet etmek:</strong> Dikkatli yazılırsa birkaç yüz komut, yani kısa.</li><li><strong>Sayfayı diskten okumak:</strong> <strong>Çok uzun.</strong> Sürenin neredeyse tamamı budur.</li><li><strong>Süreci yeniden başlatmak:</strong> Kısa.</li></ol><p><strong>Sayfa hatası oranı p (page-fault rate)</strong>, bir bellek erişiminin sayfa hatasına yol açma olasılığıdır ve 0 ≤ p ≤ 1'dir. p = 0 ise hiç hata olmaz, p = 1 ise her erişim hatadır.</p><p><strong>Etkin erişim süresi (effective access time, EAT)</strong>, bir bellek erişiminin ortalama süresidir:</p><p><strong>EAT = (1 − p) × bellek erişimi + p × (hata ek yükü + sayfayı dışarı yazma + sayfayı içeri okuma)</strong></p><p>Bölüm 9'daki EAT ile aynı mantık: hızlı durumun payı artı yavaş durumun payı. Orada \"yavaş\" ikinci bir bellek erişimiydi, burada ise disk. Aradaki fark on binlerce kattır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Çözümlü örnek: talep sayfalamada EAT"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.20</div><h3>Çözümlü örnek: talep sayfalamada EAT</h3><p>Bellek erişimi 200 ns, ortalama sayfa hatası hizmet süresi 8 ms olsun.</p><p><strong>Önce birimleri eşitle.</strong> 1 ms = 1.000.000 ns, yani 8 ms = 8.000.000 ns.</p><p>EAT = (1 − p) × 200 + p × 8.000.000 = <strong>200 + 7.999.800 × p</strong></p><p><strong>a) Her 1000 erişimden biri sayfa hatasıysa (p = 0,001):</strong></p><p>EAT = 200 + 7.999,8 = 8.199,8 ns ≈ <strong>8,2 µs</strong></p><p>200 ns'lik erişim 8200 ns oldu, yani bilgisayar yaklaşık <strong>40 kat yavaşladı</strong> (tam bölersen 41, slayt 40 diyor). Binde bir gibi küçük görünen bir oran bile felakettir.</p><p><strong>b) Yavaşlama %10'dan az olsun istersek p hangi değerin altında kalmalı?</strong></p><ul><li>EAT 220 ns'den az olmalı: 220 &gt; 200 + 7.999.800 × p</li><li>20 &gt; 7.999.800 × p</li><li><strong>p &lt; 0,0000025</strong>, yani 400.000 erişimde birden az sayfa hatası.</li></ul><blockquote><p><strong>Slayta dikkat:</strong> 10.20'de \"(1 – p x 200 + p x 8,000,000\" satırında kapama parantezi unutulmuş. Doğrusu (1 − p) × 200 + p × 8.000.000.</p></blockquote><p><strong>Alıştırma 1:</strong> Bellek erişimi 100 ns, sayfa hatası hizmet süresi 10 ms.</p><ul><li>a) p = 0,0001 ise EAT kaçtır? Kaç kat yavaşlama olur?</li><li>b) Yavaşlama %20'den az olsun isteniyor. p hangi değerin altında kalmalı?</li></ul><p><em>(Cevaplar bölümün sonunda.)</em></p><blockquote><p><strong>Dur ve düşün:</strong> Bir program çalışırken 500 sayfa hatası oluştu. Programda bir bug mı var?</p><p><strong>Cevap:</strong> Hayır. Talep sayfalamada bu normaldir; 500 sayfanın gerektikçe getirildiğini gösterir. Süreci sonlandıran yalnızca <strong>geçersiz</strong> adrese yapılan başvurudur.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Yazınca kopyala (copy-on-write)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.21–10.23</div><h2>3. Yazınca kopyala (copy-on-write)</h2><p><strong>Yazınca kopyala (copy-on-write, COW)</strong>, <code>fork()</code> sonrasında ebeveyn ile çocuğun aynı sayfaları <strong>paylaşarak</strong> başlaması ve bir sayfanın ancak ikisinden biri ona <strong>yazdığında</strong> kopyalanmasıdır.</p><p>Neden gerekli? <code>fork()</code> çocuğa ebeveynin belleğinin bir kopyasını vermelidir. Ama çocuk çoğu zaman hemen <code>exec()</code> çağırıp bambaşka bir program yükler ve kopyalanan her şey çöpe gider. COW bu israfı önler: Yalnızca gerçekten değişen sayfalar kopyalanır, süreç oluşturma hızlanır.</p><p><strong>Benzetme:</strong> Arkadaşınla tek ders notunu ortak kullanıyorsunuz. Okuduğunuz sürece bir sorun yok. Biriniz bir sayfaya kendi notunu yazmak isteyince yalnız o sayfanın fotokopisi çekilir.</p><p><strong>Slaytlardaki örnek (10.22–10.23):</strong></p><ul><li><strong>Önce:</strong> Süreç 1 ve süreç 2, A, B ve C sayfalarını paylaşıyor.</li><li><strong>Süreç 1, C sayfasına yazmak istiyor:</strong> İşletim sistemi C'nin bir kopyasını çıkarır.</li><li><strong>Sonra:</strong> Süreç 1 kopyayı, süreç 2 asıl C'yi kullanır. A ve B hâlâ ortaktır.</li></ul><p><strong>Kopya için çerçeve nereden gelir?</strong> Zero-fill-on-demand havuzundan. Havuzda her zaman boş çerçeve bulundurmak gerekir. Yoksa zaten uzun süren sayfa hatasının ortasında bir de çerçeve boşaltmakla uğraşılır.</p><p><strong><code>vfork()</code></strong>, <code>fork()</code>'un bir başka çeşididir. Ebeveyn askıya alınır, çocuk ebeveynin adres uzayını doğrudan kullanır. Çocuğun hemen <code>exec()</code> çağıracağı durumlar için tasarlanmıştır. Hiçbir şey kopyalanmadığı için çok hızlıdır.</p><blockquote><p><strong>Slayta dikkat:</strong> 10.21, vfork için \"çocuk, ebeveynin <strong>copy-on-write</strong> adres uzayını kullanır\" diyor. Ders kitabına göre <code>vfork()</code> COW <strong>kullanmaz</strong>: Çocuk bir sayfayı değiştirirse ebeveyn devam ettiğinde o değişikliği görür. Bu yüzden vfork dikkatli kullanılmalıdır.</p></blockquote><blockquote><p><strong>Dur ve düşün:</strong> 200 sayfalık bir süreç <code>fork()</code> çağırdı. Çocuk yalnız 3 sayfaya yazdı, ebeveyn hiçbirine yazmadı. Kaç sayfa kopyalanır?</p><p><strong>Cevap:</strong> Yalnızca 3. COW olmasaydı 200 sayfa kopyalanacaktı.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Sayfa değiştirme (page replacement)"
+    ],
+    [
+     3,
+     "Boş çerçeve kalmazsa ne olur?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.24–10.28</div><h2>4. Sayfa değiştirme (page replacement)</h2><div class=\"rd-src\">ch10_TR.pdf · slayt 10.24, 10.26</div><h3>Boş çerçeve kalmazsa ne olur?</h3><p>Bellekte gereğinden çok süreç çalıştırınca bir an gelir, bütün çerçeveler dolar. Çerçeveleri yalnızca süreçler değil, çekirdek ve G/Ç tamponları da kullanır. Tam o sırada bir sayfa hatası oluşursa yeni sayfayı koyacak yer yoktur.</p><p>Slayt 10.26'daki şekil bu anı gösteriyor: Süreç 1, B sayfasını istiyor. B diskte, ama fiziksel bellekte çekirdek ve D, C, F, H, A, E sayfaları var; boş çerçeve yok. (10.79 aynı durumun başka bir çizimidir.)</p><p>Ne yapılabilir? Süreci sonlandırmak kullanıcıya haksızlıktır. Bütün bir süreci takasla dışarı almak pahalıdır. En iyi seçenek <strong>sayfa değiştirmedir</strong>: Bellekte duran ama o an pek kullanılmayan <strong>tek bir sayfayı</strong> dışarı alıp yerine istenen sayfayı koymak. Sayfa hatası hizmet yordamına bu adımı eklemek, belleğin <strong>aşırı tahsis edilmesinin (over-allocation)</strong> yarattığı sorunu çözer (10.25).</p><p><strong>Amaç</strong> en az sayfa hatasına yol açan seçimi yapmaktır. Aynı sayfa belleğe birden çok kez getirilebilir; kötü seçim bunu sıklaştırır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Temel sayfa değiştirme adımları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.27–10.28</div><h3>Temel sayfa değiştirme adımları</h3><p>Dışarı atılmak üzere seçilen çerçeveye <strong>kurban çerçeve (victim frame)</strong> denir. Sayfa hatası işleminin \"boş çerçeve bul\" adımı şöyle genişler:</p><ol><li>İstenen sayfanın diskteki yerini bul.</li><li>Boş çerçeve bul:<ul><li>Varsa onu kullan.</li><li>Yoksa değiştirme algoritmasıyla bir <strong>kurban</strong> seç. Kurban değişmişse (kirliyse) diske yaz.</li></ul></li><li>İstenen sayfayı boşalan çerçeveye oku, sayfa ve çerçeve tablolarını güncelle.</li><li>Tuzağa yol açan komutu yeniden başlatarak sürece devam et.</li></ol><p>10.28'deki şekil 2. ve 3. adımın içini dört hareketle gösterir: (1) kurbanı diske yaz, (2) kurbanın tablodaki bitini <strong>i</strong> yap, (3) istenen sayfayı içeri al, (4) tabloyu yeni sayfa için güncelle.</p><blockquote><p><strong>Sınav notu:</strong> Sayfa değiştirme gerekiyorsa tek bir sayfa hatası <strong>iki sayfa aktarımına</strong> yol açabilir: biri dışarı, biri içeri. Bu, EAT'yi yükseltir.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kirli bit (dirty / modify bit)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.25</div><h3>Kirli bit (dirty / modify bit)</h3><p>İki aktarımdan birinden kurtulabilir miyiz? Çoğu zaman evet. Kurban sayfa belleğe geldiğinden beri hiç değişmediyse diskteki kopyası hâlâ günceldir. Onu yeniden yazmak boşunadır.</p><p><strong>Kirli bit</strong>, sayfanın belleğe geldikten sonra <strong>değiştirilip değiştirilmediğini</strong> tutan bittir. Sayfaya yazıldığında donanım onu 1 yapar.</p><ul><li>Bit <strong>1</strong> (kirli): Önce diske yazılır, sonra çerçeve kullanılır. İki aktarım.</li><li>Bit <strong>0</strong> (temiz): Doğrudan üzerine yazılır. Bir aktarım.</li></ul><p>Kod gibi salt okunur sayfalar hiç kirlenmez, bu yüzden kurban olduklarında hep ucuzdurlar.</p><p>Sayfa değiştirme, mantıksal bellekle fiziksel belleğin ayrılmasını tamamlar: Küçük bir fiziksel bellek üzerinde büyük bir sanal bellek sunulabilir.</p><blockquote><p><strong>Sık yapılan hata:</strong> \"Her sayfa değiştirmede iki disk işlemi olur\" demek. Kurban temizse yalnızca <strong>bir</strong> aktarım olur.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Sayfa değiştirme algoritmaları"
+    ],
+    [
+     3,
+     "Algoritmaları nasıl karşılaştırırız?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.29–10.36</div><h2>5. Sayfa değiştirme algoritmaları</h2><div class=\"rd-src\">ch10_TR.pdf · slayt 10.29–10.30</div><h3>Algoritmaları nasıl karşılaştırırız?</h3><p>Talep sayfalamada iki ayrı karar vardır:</p><ul><li><strong>Çerçeve tahsisi algoritması (frame-allocation):</strong> Her süreç kaç çerçeve alacak? (7. kısım)</li><li><strong>Sayfa değiştirme algoritması (page-replacement):</strong> Kurban hangi sayfa olacak? (bu kısım)</li></ul><blockquote><p><strong>Slayta dikkat:</strong> 10.29 \"hangi çerçeveler değiştirilecek\" maddesini çerçeve tahsisinin altına yazmış. Tahsis, kurbanın hangi süreçlerin çerçeveleri arasından aranacağını belirler (global ya da yerel, 7. kısım); o çerçevelerden hangisinin çıkacağını değiştirme algoritması seçer.</p></blockquote><p>Değiştirme algoritmasından hem ilk erişimde hem yeniden erişimde en düşük sayfa hatası oranını isteriz. Ölçmek için algoritmayı bir <strong>başvuru dizisi (reference string)</strong> üzerinde çalıştırıp hataları sayarız. Bu dizi, programın sırayla istediği <strong>sayfa numaralarıdır</strong>. Tam adreslere gerek yoktur, çünkü sayfa bellekteyken aynı sayfaya yeniden başvurmak hata vermez.</p><p>Sonuç çerçeve sayısına da bağlıdır. 10.30'daki grafik beklenen davranışı gösterir: Çerçeve arttıkça hata <strong>azalır</strong>, bir yerden sonra pek değişmez. Birazdan bu beklentinin her zaman tutmadığını göreceğiz.</p><p>Üç algoritmayı da aynı dizi üzerinde, <strong>3 çerçeveyle</strong> deneyeceğiz:</p><p><code>7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1</code></p><blockquote><p><strong>Slayta dikkat:</strong> Metinde yazan dizide 22 başvuru var, ama 10.31, 10.33 ve 10.34'teki şekillerin dizisinde 20 başvuru var (ortadaki bir \"0,3\" çifti eksik). Eksik ikili hiçbir algoritmada hata üretmediği için toplamlar aynı kalır: 15, 9, 12.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "FIFO (first-in, first-out)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.31</div><h3>FIFO (first-in, first-out)</h3><p><strong>FIFO</strong>, belleğe <strong>en önce giren</strong> sayfayı çıkarır. Uygulaması en kolay algoritmadır: Sayfalar bir kuyruğa girer, kurban hep kuyruğun başındakidir.</p><p><strong>Benzetme:</strong> Buzdolabına ilk koyduğun süt ilk atılır. Onu her gün içiyor olman bir şey değiştirmez.</p><p>Aşağıdaki tabloda ✱ sayfa hatasını, parantez içi çıkarılan sayfayı gösterir. Ç1–Ç3 çerçevelerdir.</p><div class=\"rd-table\"><table><thead><tr><th>#</th><th>Sayfa</th><th>Ç1</th><th>Ç2</th><th>Ç3</th><th>Hata</th></tr></thead><tbody><tr><td>1</td><td>7</td><td>7</td><td>–</td><td>–</td><td>✱</td></tr><tr><td>2</td><td>0</td><td>7</td><td>0</td><td>–</td><td>✱</td></tr><tr><td>3</td><td>1</td><td>7</td><td>0</td><td>1</td><td>✱</td></tr><tr><td>4</td><td>2</td><td>2</td><td>0</td><td>1</td><td>✱ (7)</td></tr><tr><td>5</td><td>0</td><td>2</td><td>0</td><td>1</td><td></td></tr><tr><td>6</td><td>3</td><td>2</td><td>3</td><td>1</td><td>✱ (0)</td></tr><tr><td>7</td><td>0</td><td>2</td><td>3</td><td>0</td><td>✱ (1)</td></tr><tr><td>8</td><td>4</td><td>4</td><td>3</td><td>0</td><td>✱ (2)</td></tr><tr><td>9</td><td>2</td><td>4</td><td>2</td><td>0</td><td>✱ (3)</td></tr><tr><td>10</td><td>3</td><td>4</td><td>2</td><td>3</td><td>✱ (0)</td></tr><tr><td>11</td><td>0</td><td>0</td><td>2</td><td>3</td><td>✱ (4)</td></tr><tr><td>12</td><td>3</td><td>0</td><td>2</td><td>3</td><td></td></tr><tr><td>13</td><td>0</td><td>0</td><td>2</td><td>3</td><td></td></tr><tr><td>14</td><td>3</td><td>0</td><td>2</td><td>3</td><td></td></tr><tr><td>15</td><td>2</td><td>0</td><td>2</td><td>3</td><td></td></tr><tr><td>16</td><td>1</td><td>0</td><td>1</td><td>3</td><td>✱ (2)</td></tr><tr><td>17</td><td>2</td><td>0</td><td>1</td><td>2</td><td>✱ (3)</td></tr><tr><td>18</td><td>0</td><td>0</td><td>1</td><td>2</td><td></td></tr><tr><td>19</td><td>1</td><td>0</td><td>1</td><td>2</td><td></td></tr><tr><td>20</td><td>7</td><td>7</td><td>1</td><td>2</td><td>✱ (0)</td></tr><tr><td>21</td><td>0</td><td>7</td><td>0</td><td>2</td><td>✱ (1)</td></tr><tr><td>22</td><td>1</td><td>7</td><td>0</td><td>1</td><td>✱ (2)</td></tr></tbody></table></div><p><strong>Toplam: 15 sayfa hatası.</strong> İki adıma dikkat et:</p><ul><li><strong>4. adım:</strong> 2 geliyor, çerçeveler dolu. En önce giren 7'dir, o çıkar.</li><li><strong>6. adım:</strong> 3 geliyor. 0'a bir adım önce başvurulmuştu, ama belleğe 1 ve 2'den önce girdiği için yine de o çıkar. Ne yazık ki 7. adımda 0 hemen geri isteniyor. FIFO'nun zayıflığı budur: Sayfanın <strong>ne zaman girdiğine</strong> bakar, <strong>ne kadar kullanıldığına</strong> bakmaz.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Belady anomalisi (Belady's anomaly)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.31–10.32</div><h3>Belady anomalisi (Belady's anomaly)</h3><p><strong>Belady anomalisi</strong>, çerçeve sayısı <strong>artırıldığı hâlde</strong> sayfa hatasının da <strong>artmasıdır</strong>. Sezgiye aykırıdır; daha çok bellek verince işlerin kötüleşmesi beklenmez.</p><p>Örnek dizi <code>1,2,3,4,1,2,5,1,2,3,4,5</code>, algoritma FIFO:</p><div class=\"rd-table\"><table><thead><tr><th>#</th><th>Sayfa</th><th>3 çerçeve</th><th>Hata</th><th>4 çerçeve</th><th>Hata</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>1 – –</td><td>✱</td><td>1 – – –</td><td>✱</td></tr><tr><td>2</td><td>2</td><td>1 2 –</td><td>✱</td><td>1 2 – –</td><td>✱</td></tr><tr><td>3</td><td>3</td><td>1 2 3</td><td>✱</td><td>1 2 3 –</td><td>✱</td></tr><tr><td>4</td><td>4</td><td>4 2 3</td><td>✱</td><td>1 2 3 4</td><td>✱</td></tr><tr><td>5</td><td>1</td><td>4 1 3</td><td>✱</td><td>1 2 3 4</td><td></td></tr><tr><td>6</td><td>2</td><td>4 1 2</td><td>✱</td><td>1 2 3 4</td><td></td></tr><tr><td>7</td><td>5</td><td>5 1 2</td><td>✱</td><td>5 2 3 4</td><td>✱</td></tr><tr><td>8</td><td>1</td><td>5 1 2</td><td></td><td>5 1 3 4</td><td>✱</td></tr><tr><td>9</td><td>2</td><td>5 1 2</td><td></td><td>5 1 2 4</td><td>✱</td></tr><tr><td>10</td><td>3</td><td>5 3 2</td><td>✱</td><td>5 1 2 3</td><td>✱</td></tr><tr><td>11</td><td>4</td><td>5 3 4</td><td>✱</td><td>4 1 2 3</td><td>✱</td></tr><tr><td>12</td><td>5</td><td>5 3 4</td><td></td><td>4 5 2 3</td><td>✱</td></tr><tr><td></td><td></td><td><strong>Toplam</strong></td><td><strong>9</strong></td><td><strong>Toplam</strong></td><td><strong>10</strong></td></tr></tbody></table></div><p>4 çerçevede ne ters gitti? 7. adımda 5 gelince en eski sayfa olan 1 çıkarıldı, ama bir sonraki başvuru 1'di. 1'i almak için 2 çıkarıldı, sıradaki başvuru 2'ydi. FIFO her seferinde tam da birazdan gerekecek sayfayı attı.</p><p>10.32'deki grafik aynı diziyi 1'den 7'ye kadar çerçeveyle dener:</p><div class=\"rd-table\"><table><thead><tr><th>Çerçeve</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5 ve üstü</th></tr></thead><tbody><tr><td>Hata</td><td>12</td><td>12</td><td><strong>9</strong></td><td><strong>10</strong></td><td>5</td></tr></tbody></table></div><blockquote><p><strong>Sınav notu:</strong> Belady anomalisi FIFO'da <strong>görülebilir</strong>; her dizide görülmez. LRU ve OPT'de ise <strong>hiç</strong> görülmez (nedeni 10.36'da).</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Optimal algoritma (OPT)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.33</div><h3>Optimal algoritma (OPT)</h3><p><strong>OPT</strong>, <strong>en uzun süre kullanılmayacak</strong> sayfayı çıkarır. Bunun için dizinin ilerisine bakar: \"Bellektekilerden hangisine en geç ihtiyaç duyacağım?\" Bir daha hiç istenmeyecek sayfa varsa en iyi aday odur.</p><p><strong>Benzetme:</strong> Sınav takvimini biliyorsun. Masada yer açmak için sınavı en uzak olan dersin kitabını kaldırırsın.</p><div class=\"rd-table\"><table><thead><tr><th>#</th><th>Sayfa</th><th>Ç1</th><th>Ç2</th><th>Ç3</th><th>Hata</th></tr></thead><tbody><tr><td>1</td><td>7</td><td>7</td><td>–</td><td>–</td><td>✱</td></tr><tr><td>2</td><td>0</td><td>7</td><td>0</td><td>–</td><td>✱</td></tr><tr><td>3</td><td>1</td><td>7</td><td>0</td><td>1</td><td>✱</td></tr><tr><td>4</td><td>2</td><td>2</td><td>0</td><td>1</td><td>✱ (7)</td></tr><tr><td>5</td><td>0</td><td>2</td><td>0</td><td>1</td><td></td></tr><tr><td>6</td><td>3</td><td>2</td><td>0</td><td>3</td><td>✱ (1)</td></tr><tr><td>7</td><td>0</td><td>2</td><td>0</td><td>3</td><td></td></tr><tr><td>8</td><td>4</td><td>2</td><td>4</td><td>3</td><td>✱ (0)</td></tr><tr><td>9</td><td>2</td><td>2</td><td>4</td><td>3</td><td></td></tr><tr><td>10</td><td>3</td><td>2</td><td>4</td><td>3</td><td></td></tr><tr><td>11</td><td>0</td><td>2</td><td>0</td><td>3</td><td>✱ (4)</td></tr><tr><td>12</td><td>3</td><td>2</td><td>0</td><td>3</td><td></td></tr><tr><td>13</td><td>0</td><td>2</td><td>0</td><td>3</td><td></td></tr><tr><td>14</td><td>3</td><td>2</td><td>0</td><td>3</td><td></td></tr><tr><td>15</td><td>2</td><td>2</td><td>0</td><td>3</td><td></td></tr><tr><td>16</td><td>1</td><td>2</td><td>0</td><td>1</td><td>✱ (3)</td></tr><tr><td>17</td><td>2</td><td>2</td><td>0</td><td>1</td><td></td></tr><tr><td>18</td><td>0</td><td>2</td><td>0</td><td>1</td><td></td></tr><tr><td>19</td><td>1</td><td>2</td><td>0</td><td>1</td><td></td></tr><tr><td>20</td><td>7</td><td>7</td><td>0</td><td>1</td><td>✱ (2)</td></tr><tr><td>21</td><td>0</td><td>7</td><td>0</td><td>1</td><td></td></tr><tr><td>22</td><td>1</td><td>7</td><td>0</td><td>1</td><td></td></tr></tbody></table></div><p><strong>Toplam: 9 sayfa hatası.</strong> Bu dizi için 3 çerçeveyle bundan azı mümkün değildir.</p><ul><li><strong>4. adım:</strong> Bellekte 7, 0, 1 var. Sayfa 0 bir sonraki adımda, sayfa 1 16. adımda, sayfa 7 ise ancak 20. adımda gerekecek. 7 çıkar.</li><li><strong>11. adım:</strong> Bellekte 2, 4, 3 var. 4 bir daha hiç istenmiyor, o çıkar.</li></ul><blockquote><p><strong>Sınav notu:</strong> OPT <strong>uygulanamaz</strong>, çünkü programın gelecekte ne isteyeceğini bilemeyiz. Ama işe yaramaz değildir: Diğer algoritmaların ne kadar iyi olduğunu ölçmek için <strong>ölçüt</strong> olarak kullanılır.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "LRU (least recently used)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.34</div><h3>LRU (least recently used)</h3><p>Geleceği bilemiyorsak geçmişe bakarız. <strong>LRU</strong>, <strong>en uzun süredir kullanılmamış</strong> sayfayı çıkarır. Varsayımı şudur: Yakın zamanda kullanılan sayfa büyük olasılıkla yakında yine kullanılacaktır. Bunun için her sayfanın <strong>son kullanım zamanı</strong> tutulur.</p><p><strong>Benzetme:</strong> Sınav takvimini bilmiyorsan, en uzun süredir kapağını açmadığın kitabı kaldırırsın.</p><div class=\"rd-table\"><table><thead><tr><th>#</th><th>Sayfa</th><th>Ç1</th><th>Ç2</th><th>Ç3</th><th>Hata</th></tr></thead><tbody><tr><td>1</td><td>7</td><td>7</td><td>–</td><td>–</td><td>✱</td></tr><tr><td>2</td><td>0</td><td>7</td><td>0</td><td>–</td><td>✱</td></tr><tr><td>3</td><td>1</td><td>7</td><td>0</td><td>1</td><td>✱</td></tr><tr><td>4</td><td>2</td><td>2</td><td>0</td><td>1</td><td>✱ (7)</td></tr><tr><td>5</td><td>0</td><td>2</td><td>0</td><td>1</td><td></td></tr><tr><td>6</td><td>3</td><td>2</td><td>0</td><td>3</td><td>✱ (1)</td></tr><tr><td>7</td><td>0</td><td>2</td><td>0</td><td>3</td><td></td></tr><tr><td>8</td><td>4</td><td>4</td><td>0</td><td>3</td><td>✱ (2)</td></tr><tr><td>9</td><td>2</td><td>4</td><td>0</td><td>2</td><td>✱ (3)</td></tr><tr><td>10</td><td>3</td><td>4</td><td>3</td><td>2</td><td>✱ (0)</td></tr><tr><td>11</td><td>0</td><td>0</td><td>3</td><td>2</td><td>✱ (4)</td></tr><tr><td>12</td><td>3</td><td>0</td><td>3</td><td>2</td><td></td></tr><tr><td>13</td><td>0</td><td>0</td><td>3</td><td>2</td><td></td></tr><tr><td>14</td><td>3</td><td>0</td><td>3</td><td>2</td><td></td></tr><tr><td>15</td><td>2</td><td>0</td><td>3</td><td>2</td><td></td></tr><tr><td>16</td><td>1</td><td>1</td><td>3</td><td>2</td><td>✱ (0)</td></tr><tr><td>17</td><td>2</td><td>1</td><td>3</td><td>2</td><td></td></tr><tr><td>18</td><td>0</td><td>1</td><td>0</td><td>2</td><td>✱ (3)</td></tr><tr><td>19</td><td>1</td><td>1</td><td>0</td><td>2</td><td></td></tr><tr><td>20</td><td>7</td><td>1</td><td>0</td><td>7</td><td>✱ (2)</td></tr><tr><td>21</td><td>0</td><td>1</td><td>0</td><td>7</td><td></td></tr><tr><td>22</td><td>1</td><td>1</td><td>0</td><td>7</td><td></td></tr></tbody></table></div><p><strong>Toplam: 12 sayfa hatası.</strong> FIFO'dan (15) iyi, OPT'den (9) kötü. Genel olarak iyi bir algoritmadır ve sık kullanılır.</p><ul><li><strong>6. adım:</strong> Bellekte 2, 0, 1 var. 0 bir adım önce, 2 iki adım önce, 1 ise üç adım önce kullanılmış. 1 çıkar. FIFO burada 0'ı atıp hemen pişman olmuştu.</li><li><strong>8. adım:</strong> 4 geliyor. 0 ve 3 daha yakın zamanda kullanıldı. En eski kullanım 2'nin, o çıkar.</li></ul><blockquote><p><strong>Elle çözerken:</strong> FIFO'da sayfaya <strong>isabet olması sırayı değiştirmez</strong>. LRU'da ise her isabet o sayfayı \"en yeni\" yapar. Karışıklığın çoğu bu farkı unutmaktan çıkar.</p></blockquote><p><strong>Alıştırma 2:</strong> <code>2,3,2,1,5,2,4,5,3,2,5,2</code> dizisini FIFO, OPT ve LRU ile hem 3 hem 4 çerçevede çöz. Her birinde kaç sayfa hatası olur?</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "LRU nasıl gerçekleştirilir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.35</div><h3>LRU nasıl gerçekleştirilir?</h3><p>LRU'nun zor yanı \"en son ne zaman kullanıldı?\" bilgisini tutmaktır, çünkü bu bilgi <strong>her bellek erişiminde</strong> değişir. İki yol var:</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Sayaç (counter)</th><th>Yığın (stack)</th></tr></thead><tbody><tr><td>Fikir</td><td>Her sayfa tablosu girdisinde bir sayaç bulunur. Sayfaya başvurulunca saatin o anki değeri sayaca yazılır.</td><td>Sayfa numaraları çift bağlı listeyle bir yığında tutulur. Başvurulan sayfa <strong>en üste</strong> taşınır.</td></tr><tr><td>Kurban</td><td>Sayacı <strong>en küçük</strong> olan sayfa</td><td>Yığının <strong>en altındaki</strong> sayfa</td></tr><tr><td>Bedeli</td><td>Kurbanı bulmak için bütün tabloyu <strong>aramak</strong> gerekir.</td><td>Arama yoktur, ama her güncelleme pahalıdır: <strong>6 işaretçi</strong> değişebilir.</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Yığın algoritmaları ve Belady"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.36</div><h3>Yığın algoritmaları ve Belady</h3><p><strong>Yığın algoritması (stack algorithm)</strong>, n çerçeveyle bellekte bulunan sayfaların, n + 1 çerçeveyle de <strong>mutlaka</strong> bellekte bulunduğu algoritmadır (tanım ek bilgi).</p><p>Bunun sonucu şudur: Çerçeve eklemek bellekteki sayfalara yenisini ekler, eskilerden hiçbirini eksiltmez. Dolayısıyla önceden isabet olan başvuru yine isabet olur ve hata <strong>artamaz</strong>. LRU'da n çerçeve \"en son kullanılan n sayfayı\", n + 1 çerçeve \"en son kullanılan n + 1 sayfayı\" tutar; ikincisi birincisini içerir. <strong>LRU ve OPT yığın algoritmasıdır, Belady anomalisi göstermezler.</strong> FIFO yığın algoritması değildir.</p><p><strong>Slayttaki şekil:</strong> Dizi <code>4,7,0,7,1,0,1,2,1,2,7,1,2</code>. Yığın, üstten alta en yeniden en eskiye doğru sıralıdır:</p><ul><li><strong>a</strong> anında (10. başvuru olan 2'den sonra): 2, 1, 0, 7, 4</li><li><strong>b</strong> anında (hemen ardından 7'ye başvurulunca): 7, 2, 1, 0, 4</li></ul><p>7, yığının ortasından çıkarılıp en üste kondu. Diğerlerinin kendi arasındaki sırası bozulmadı. En altta duran 4, kurban olmaya en yakın sayfadır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "FIFO, OPT ve LRU'nun karşılaştırması"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.31–10.36</div><h3>FIFO, OPT ve LRU'nun karşılaştırması</h3><div class=\"rd-table\"><table><thead><tr><th></th><th>FIFO</th><th>OPT</th><th>LRU</th></tr></thead><tbody><tr><td>Kimi çıkarır?</td><td>En önce <strong>gireni</strong></td><td>En uzun süre <strong>kullanılmayacak</strong> olanı</td><td>En uzun süredir <strong>kullanılmamış</strong> olanı</td></tr><tr><td>Neye bakar?</td><td>Giriş zamanına</td><td>Geleceğe</td><td>Geçmişe</td></tr><tr><td>Uygulanabilir mi?</td><td>Evet, kolay</td><td><strong>Hayır</strong></td><td>Evet, ama donanım desteği ister (10.37)</td></tr><tr><td>Belady anomalisi</td><td><strong>Olabilir</strong></td><td>Olmaz</td><td>Olmaz</td></tr><tr><td>Örnek dizide hata</td><td>15</td><td>9</td><td>12</td></tr></tbody></table></div><blockquote><p><strong>Dur ve düşün:</strong> LRU bir dizide 3 çerçeveyle 11 hata verdi. Aynı dizide 4 çerçeveyle 12 hata verebilir mi? FIFO olsaydı?</p><p><strong>Cevap:</strong> LRU'da veremez, çünkü yığın algoritmasıdır; en çok 11 olur. FIFO'da verebilirdi, bu Belady anomalisi olurdu.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. LRU'ya yaklaşan ve diğer algoritmalar"
+    ],
+    [
+     3,
+     "Başvuru biti (reference bit)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.37–10.43</div><h2>6. LRU'ya yaklaşan ve diğer algoritmalar</h2><div class=\"rd-src\">ch10_TR.pdf · slayt 10.37</div><h3>Başvuru biti (reference bit)</h3><p>Gerçek LRU özel donanım ister, o donanımla bile yavaştır. Bu yüzden sistemler LRU'nun kendisini değil, ona <strong>yaklaşan</strong> ucuz yöntemleri kullanır. Çoğu donanım bunun için tek bir bit sunar.</p><p><strong>Başvuru biti</strong>, sayfanın yakın zamanda kullanılıp kullanılmadığını gösterir. Başta 0'dır. Sayfaya her başvurulduğunda donanım onu 1 yapar. Kurban gerekince, varsa biti <strong>0</strong> olan bir sayfa seçilir.</p><p>Eksiği şudur: \"Kullanıldı mı?\" sorusunu cevaplar, ama \"hangisi daha önce kullanıldı?\" sorusunu cevaplayamaz. <strong>Sıra bilgisi yoktur.</strong></p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "İkinci şans algoritması (second-chance / clock)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.38–10.39</div><h3>İkinci şans algoritması (second-chance / clock)</h3><p><strong>İkinci şans algoritması</strong>, FIFO'ya başvuru bitinin eklenmiş hâlidir. FIFO'nun kusuru, sık kullanılan bir sayfayı sırf eski diye atmasıydı. Burada eski ama yakın zamanda kullanılmış sayfaya bir şans daha verilir.</p><p>Sayfalar dairesel bir kuyrukta durur ve saat ibresi gibi bir işaretçi sıradaki adayı gösterir. Bu yüzden <strong>saat algoritması (clock)</strong> da denir. Kurban gerekince ibre ilerler:</p><ul><li>Adayın biti <strong>0</strong> ise o sayfa çıkarılır.</li><li>Adayın biti <strong>1</strong> ise bit 0 yapılır, sayfa bellekte <strong>kalır</strong>, ibre sonrakine geçer ve aynı kural uygulanır.</li></ul><p><strong>Slayt 10.39'daki örnek:</strong> İbrenin gösterdiği sayfanın biti 1, sıfırlanır ve geçilir. Sonrakinin biti de 1, o da sıfırlanır. Üçüncünün biti 0, kurban odur.</p><p>Şans verilen sayfa, ibre tam tur atıp yeniden gelene kadar kullanılırsa biti yine 1 olur ve kurtulur. Kullanılmazsa bu kez çıkarılır.</p><blockquote><p><strong>Sınav notu:</strong> Bütün bitler 1 ise ibre tam bir tur atıp hepsini sıfırlar ve başladığı sayfayı çıkarır. Bu durumda ikinci şans, <strong>FIFO gibi</strong> davranır.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Geliştirilmiş ikinci şans (enhanced second-chance)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.40</div><h3>Geliştirilmiş ikinci şans (enhanced second-chance)</h3><p>Kirli kurbanın fazladan bir disk yazması gerektirdiğini görmüştük. Bu algoritma başvuru biti ile kirli biti <strong>birlikte</strong> kullanır. Her sayfa (başvuru, kirli) ikilisiyle dört sınıftan birine düşer:</p><div class=\"rd-table\"><table><thead><tr><th>Sınıf</th><th>Anlamı</th><th>Kurban olarak</th></tr></thead><tbody><tr><td>(0, 0)</td><td>Yakın zamanda kullanılmamış, temiz</td><td><strong>En iyi</strong> aday</td></tr><tr><td>(0, 1)</td><td>Yakın zamanda kullanılmamış, kirli</td><td>O kadar iyi değil, önce diske yazılmalı</td></tr><tr><td>(1, 0)</td><td>Yakın zamanda kullanılmış, temiz</td><td>Büyük olasılıkla yine gerekecek</td></tr><tr><td>(1, 1)</td><td>Yakın zamanda kullanılmış, kirli</td><td><strong>En kötü</strong>: hem gerekecek hem yazılmalı</td></tr></tbody></table></div><p>Boş olmayan <strong>en düşük</strong> sınıftan bir sayfa seçilir. Saat düzeni yine kullanılır, ama aranan sınıfı bulmak için kuyruğu birkaç kez dolaşmak gerekebilir.</p><blockquote><p><strong>Dur ve düşün:</strong> Bellekte yalnızca (0, 1) ve (1, 0) sınıfından sayfalar var. Hangisi çıkar?</p><p><strong>Cevap:</strong> (0, 1). Diske yazmak gerekecek ama daha düşük sınıftır. Yakın zamanda kullanılmış sayfayı atmak büyük olasılıkla yeni bir sayfa hatası demektir, o daha pahalıdır.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sayma tabanlı algoritmalar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.41</div><h3>Sayma tabanlı algoritmalar</h3><p>Bunlar her sayfaya <strong>kaç kez</strong> başvurulduğunu sayar. İkisi de yaygın değildir.</p><ul><li><strong>LFU (least frequently used):</strong> Sayacı <strong>en küçük</strong> olan sayfayı çıkarır. Mantığı: Çok kullanılan sayfa önemlidir, kalmalıdır.</li><li><strong>MFU (most frequently used):</strong> Sayacı <strong>en büyük</strong> olan sayfayı çıkarır. Mantığı: Sayacı küçük olan sayfa büyük olasılıkla yeni gelmiştir ve henüz kullanılmaya başlanmamıştır, ona dokunulmamalıdır.</li></ul><blockquote><p><strong>Sık yapılan hata:</strong> LRU ile LFU'yu karıştırmak. LRU \"<strong>en son ne zaman</strong>\" sorusuna, LFU \"<strong>kaç kez</strong>\" sorusuna bakar. (Slayt 10.41'de \"Lease Frequently Used\" yazıyor, doğrusu <strong>Least</strong>.)</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sayfa tamponlama (page buffering)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.42</div><h3>Sayfa tamponlama (page buffering)</h3><p><strong>Sayfa tamponlama</strong>, değiştirme algoritmasını destekleyen bir tekniktir: <strong>Her zaman</strong> hazır birkaç boş çerçeve tutulur. Böylece sayfa hatası anında çerçeve aranmaz.</p><ul><li>Sayfa hatası olunca istenen sayfa hemen boş bir çerçeveye okunur. Kurban seçilir ama diske yazılması beklenmez, uygun bir zamanda çıkarılır ve çerçevesi havuza eklenir.</li><li>Kirli sayfaların listesi tutulabilir. Disk boş kaldıkça bunlar yazılır ve temiz olarak işaretlenir. Kurban olduklarında artık beklemeye yol açmazlar.</li><li>Havuzdaki çerçevelerin eski içeriği silinmeyip içinde ne olduğu not edilebilir. O sayfa yeniden istenirse ve çerçeve henüz kullanılmadıysa diskten okumaya gerek kalmaz. Bu, yanlış kurban seçmenin cezasını azaltır.</li></ul><p><strong>Benzetme:</strong> Geri dönüşüm kutusu gibi. Dosya kutudayken fikrini değiştirirsen hemen geri alabilirsin.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Uygulamalar ve sayfa değiştirme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.43</div><h3>Uygulamalar ve sayfa değiştirme</h3><p>Gördüğümüz algoritmaların hepsinde işletim sistemi, programın gelecekte ne isteyeceğini <strong>tahmin eder</strong>. Veritabanı gibi bazı uygulamalar ise kendi erişim düzenini işletim sisteminden iyi bilir.</p><p>Ayrıca bellek yoğun uygulamalarda <strong>çift tamponlama (double buffering)</strong> israfı doğar: Aynı sayfanın bir kopyasını işletim sistemi G/Ç tamponunda, bir kopyasını uygulama kendi belleğinde tutar.</p><p>Bu uygulamalar için işletim sistemi aradan çekilebilir. <strong>Ham disk modunda (raw disk mode)</strong> uygulama diske doğrudan erişir; işletim sisteminin tamponlama ve kilitleme gibi katmanları atlanır.</p><blockquote><p><strong>Slayta dikkat:</strong> \"Double buffering\" 9.62'de başka bir şey için kullanılmıştı: takas sırasında verinin önce çekirdeğe, sonra sürece aktarılması. Orada bilinçli bir çözümdü, burada istenmeyen bir israftır.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Çerçeve tahsisi (allocation of frames)"
+    ],
+    [
+     3,
+     "Bir süreç en az ve en çok kaç çerçeve alır?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.44–10.50</div><h2>7. Çerçeve tahsisi (allocation of frames)</h2><div class=\"rd-src\">ch10_TR.pdf · slayt 10.44</div><h3>Bir süreç en az ve en çok kaç çerçeve alır?</h3><p><strong>Çerçeve tahsisi</strong>, eldeki çerçeveleri süreçler arasında paylaştırmaktır. İki sınır vardır:</p><ul><li><strong>Üst sınır:</strong> Sistemdeki toplam çerçeve sayısı.</li><li><strong>Alt sınır:</strong> Bir komutun tamamlanabilmesi için gereken en az çerçeve sayısı. Bunu <strong>işlemci mimarisi</strong> belirler. Tek bir komutun dokunduğu bütün sayfalar aynı anda bellekte olmalıdır, yoksa komut her yeniden başlatıldığında başka bir sayfası eksik çıkar ve hiç bitmez.</li></ul><p><strong>Slayttaki örnek (IBM 370, SS MOVE komutu):</strong> En az <strong>6 çerçeve</strong> gerekir.</p><ul><li>Komutun kendisi 6 bayttır, sayfa sınırına denk gelirse <strong>2</strong> sayfaya yayılır.</li><li>Taşınacak verinin kaynağı <strong>2</strong> sayfaya yayılabilir.</li><li>Hedef de <strong>2</strong> sayfaya yayılabilir.</li></ul><p>Alt ve üst sınır arasında paylaştırmanın iki ana yolu vardır: <strong>sabit tahsis</strong> ve <strong>öncelikli tahsis</strong> (10.80).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sabit tahsis: eşit ve orantılı (fixed allocation)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.45</div><h3>Sabit tahsis: eşit ve orantılı (fixed allocation)</h3><p><strong>Eşit tahsis (equal allocation):</strong> Herkes aynı sayıda çerçeve alır. İşletim sisteminin payı ayrıldıktan sonra 100 çerçeve ve 5 süreç varsa her biri 20 alır. Bir kısmı boş çerçeve havuzu olarak ayrılabilir.</p><p>Basittir ama adil olmayabilir. 10 sayfalık küçük süreç 20 çerçevenin yarısını boş tutarken büyük süreç yetersizlikten sürekli sayfa hatası verir.</p><p><strong>Orantılı tahsis (proportional allocation):</strong> Her sürece <strong>boyutuyla orantılı</strong> çerçeve verilir. Süreç sayısı ya da boyutlar değiştikçe pay yeniden hesaplanır.</p><p><strong>a<sub>i</sub> = (s<sub>i</sub> / S) × m</strong></p><ul><li>s<sub>i</sub>: i. sürecin boyutu</li><li>S: bütün süreçlerin toplam boyutu</li><li>m: dağıtılacak toplam çerçeve sayısı</li></ul><p><strong>Slayttaki örnek:</strong> s<sub>1</sub> = 10, s<sub>2</sub> = 127, dağıtılacak 62 çerçeve.</p><ol><li>S = 10 + 127 = 137</li><li>a<sub>1</sub> = 10/137 × 62 = 4,53 → <strong>4</strong></li><li>a<sub>2</sub> = 127/137 × 62 = 57,47 → <strong>57</strong></li></ol><p>Çerçeve bölünemediği için aşağı yuvarlanır. 4 + 57 = 61 olduğundan 1 çerçeve havuzda kalır.</p><blockquote><p><strong>Slayta dikkat:</strong> 10.45'te <strong>m = 64</strong> yazıyor ama hesap <strong>62</strong> ile yapılmış. İkisi birden doğru olamaz. Ders kitabındaki örnekte 62 çerçeve vardır, sonuçlar (4 ve 57) da ona uyar. Soruda m = 64 verilirse sonuç 4 ve <strong>59</strong> çıkar (4,67 ve 59,33).</p></blockquote><p><strong>Alıştırma 3:</strong> m = 80, süreç boyutları 15, 45 ve 100 sayfa. Eşit ve orantılı tahsisi hesapla, aşağı yuvarla.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Global ve yerel değiştirme (global vs. local)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.46</div><h3>Global ve yerel değiştirme (global vs. local)</h3><p>Bir sürecin çerçevesi yetmediğinde kurban <strong>kimin</strong> çerçevelerinden seçilecek?</p><ul><li><strong>Global değiştirme:</strong> Kurban bütün çerçeveler arasından seçilir. Bir süreç başkasının çerçevesini alabilir.</li><li><strong>Yerel değiştirme:</strong> Süreç yalnızca <strong>kendi</strong> çerçeveleri arasından seçer.</li></ul><div class=\"rd-table\"><table><thead><tr><th></th><th>Global</th><th>Yerel</th></tr></thead><tbody><tr><td>Sürecin çalışma süresi</td><td>Çok değişebilir, başka süreçlerin davranışına bağlıdır</td><td>Daha tutarlıdır</td></tr><tr><td>Bellek kullanımı</td><td>Boş duran çerçeveler ihtiyacı olana gider</td><td>Bir süreçte çerçeve boş dururken başkası sıkışabilir</td></tr><tr><td>İş çıkarma hızı</td><td>Daha yüksek, bu yüzden <strong>daha yaygın</strong></td><td>Daha düşük</td></tr></tbody></table></div><blockquote><p><strong>Dur ve düşün:</strong> Süresinin öngörülebilir olması gereken bir süreç için hangisi daha uygundur?</p><p><strong>Cevap:</strong> Yerel. Başka süreçler onun çerçevelerini alamaz, sayfa hatası sayısı yalnızca kendi davranışına bağlı kalır.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sayfaların geri kazanılması (reclaiming pages)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.47–10.48</div><h3>Sayfaların geri kazanılması (reclaiming pages)</h3><p><strong>Sayfa geri kazanma</strong>, global değiştirmeyi uygulamanın bir yoludur. Bütün bellek istekleri boş çerçeve listesinden karşılanır. Ama listenin <strong>sıfıra inmesi beklenmez</strong>; belli bir eşiğin altına inince sayfa değiştirme başlatılır. Amaç, yeni istekler için her zaman yeterli boş bellek bulundurmaktır.</p><p>10.48'deki grafik boş belleğin zamanla değişimini gösterir:</p><ul><li>Boş bellek <strong>alt eşiğin</strong> altına inince (a ve c noktaları) çekirdek sayfa toplamaya başlar, boş bellek artar.</li><li><strong>Üst eşiğe</strong> ulaşınca (b ve d noktaları) toplamayı bırakır, boş bellek yeniden azalır.</li></ul><p><strong>Benzetme:</strong> Marketteki raf 20 şişeye düşünce doldurulmaya başlanır, 100 olunca bırakılır. Rafın tamamen boşalması beklenmez.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "NUMA sistemler (non-uniform memory access)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.49–10.50</div><h3>NUMA sistemler (non-uniform memory access)</h3><p>Şimdiye kadar belleğin her yerine aynı sürede erişildiğini varsaydık. <strong>NUMA</strong> sistemlerde bu doğru değildir: Her CPU'nun kendine yakın belleği vardır. CPU kendi belleğine hızlı, bir ara bağlantı üzerinden eriştiği öbür CPU'ların belleğine yavaş erişir.</p><p>En iyi performans için iki şey yapılır:</p><ul><li>Bellek, thread'in çalıştığı CPU'ya <strong>yakın</strong> yerden ayrılır.</li><li>Zamanlayıcı thread'i mümkün oldukça <strong>aynı</strong> sistem kartındaki CPU'larda çalıştırır. Yoksa belleği arkada kalır.</li></ul><p><strong>Solaris</strong> bunun için <strong>lgroup</strong> kullanır. Her lgroup, birbirine düşük gecikmeyle erişen CPU'ları ve bellekleri bir arada tutar. Hem zamanlayıcı hem sayfalayıcı bu bilgiyi kullanır: Bir sürecin bütün thread'leri ve bütün belleği mümkünse tek bir lgroup'a yerleştirilir.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Thrashing"
+    ],
+    [
+     3,
+     "Thrashing nedir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.51–10.59</div><h2>8. Thrashing</h2><div class=\"rd-src\">ch10_TR.pdf · slayt 10.51–10.52</div><h3>Thrashing nedir?</h3><p><strong>Thrashing</strong>, bir sürecin zamanını iş yapmak yerine <strong>sürekli sayfa alıp vermekle</strong> geçirmesidir.</p><p><strong>Benzetme:</strong> Masan tek kitaplık ama ödev için üç kitap birden gerekiyor. Birini açmak için öbürünü rafa kaldırıyorsun, hemen ardından o kaldırdığın gerekiyor. Bütün gün rafa gidip geliyorsun, tek satır yazamıyorsun.</p><p>Bu durumun nasıl <strong>kendi kendini büyüttüğüne</strong> dikkat et:</p><ol><li>Sürecin yeterli çerçevesi yoktur, sayfa hatası verir.</li><li>Yer açmak için bir sayfasını çıkarır, ama o sayfa hemen yeniden gerekir. Yine sayfa hatası.</li><li>Süreçler diski beklerken CPU boş kalır, <strong>CPU kullanımı düşer</strong>.</li><li>İşletim sistemi \"CPU boş, demek ki iş az\" diye düşünür ve <strong>çoklu programlama derecesini</strong> (bellekteki süreç sayısını) artırır.</li><li>Yeni süreç de çerçeve ister, eskilerin payı daha da azalır. Başa dönülür, her turda durum kötüleşir.</li></ol><p>10.52'deki grafik bunu gösterir: Süreç sayısı arttıkça CPU kullanımı önce yükselir, tepeye ulaşır, sonra bir noktada <strong>dik biçimde düşer</strong>. O nokta thrashing'in başladığı yerdir.</p><blockquote><p><strong>Sık yapılan hata:</strong> \"CPU kullanımı düşükse süreç ekleyelim.\" Thrashing varsa bu yangına benzin dökmektir. Yapılması gereken süreç sayısını <strong>azaltmaktır</strong>.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Yerellik modeli (locality model)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.53–10.54</div><h3>Yerellik modeli (locality model)</h3><p><strong>Yerellik (locality)</strong>, sürecin belli bir dönemde birlikte kullandığı sayfaların kümesidir. Örneğin bir fonksiyon çalışırken onun kodu, yerel değişkenleri ve kullandığı dizi bir yerellik oluşturur. Program ilerledikçe süreç bir yerellikten ötekine geçer. Yerellikler örtüşebilir.</p><p>10.54'teki grafik gerçek bir programın bellek erişimlerini gösterir. Yatay eksen zaman, dikey eksen sayfa numarasıdır. Noktalar her yere dağılmaz; belli dönemlerde belli sayfa bantlarında toplanır.</p><p>Bu model iki soruyu birden cevaplar:</p><ul><li><strong>Talep sayfalama neden işe yarar?</strong> Sürecin o anki yerelliği belleğe sığıyorsa, sayfalar bir kez getirildikten sonra yeni yerelliğe geçene kadar pek hata olmaz.</li><li><strong>Thrashing neden olur?</strong> Yerellikler belleğe sığmadığında olur: <strong>Σ yerellik boyutları &gt; toplam bellek boyutu</strong></li></ul><p>Yerel ya da öncelikli değiştirme kullanmak thrashing'in etkisini <strong>sınırlar</strong>: Yerel değiştirmede thrashing'e giren süreç başkalarının çerçevelerini alamaz, onları da peşinden sürükleyemez. Öncelikli değiştirmede ise yalnızca kendinden düşük öncelikli süreçlerden çerçeve alabilir, yüksek öncelikliler korunur.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Çalışma kümesi modeli (working-set model)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.55–10.56</div><h3>Çalışma kümesi modeli (working-set model)</h3><p>Yerelliği ölçebilirsek her sürece ne kadar çerçeve gerektiğini de biliriz. <strong>Çalışma kümesi</strong>, sürecin <strong>son Δ başvurusunda</strong> kullandığı <strong>farklı</strong> sayfaların kümesidir. Δ (delta) sabit bir <strong>pencere</strong> uzunluğudur, örneğin 10.000 komut.</p><p>Küme sürecin o anki yerelliğinin yaklaşık bir ölçüsüdür ve zamanla değişir. <strong>WSS<sub>i</sub> (working-set size)</strong>, P<sub>i</sub>'nin kümesindeki sayfa sayısıdır. Δ'nın seçimi önemlidir:</p><ul><li><strong>Çok küçükse</strong> yerelliğin tamamını kapsamaz.</li><li><strong>Çok büyükse</strong> birkaç yerelliği birden kapsar.</li><li><strong>Sonsuzsa</strong> programın dokunduğu bütün sayfaları kapsar.</li></ul><p><strong>Slayttaki örnek (Δ = 10):</strong></p><div class=\"rd-table\"><table><thead><tr><th>An</th><th>Penceredeki son 10 başvuru</th><th>Çalışma kümesi</th><th>WSS</th></tr></thead><tbody><tr><td>t<sub>1</sub></td><td>2 6 1 5 7 7 7 7 5 1</td><td>{1, 2, 5, 6, 7}</td><td>5</td></tr><tr><td>t<sub>2</sub></td><td>3 4 4 4 3 4 3 4 4 4</td><td>{3, 4}</td><td>2</td></tr></tbody></table></div><p>Bütün süreçlerin kümelerini toplarsak sistemin toplam çerçeve ihtiyacını buluruz:</p><p><strong>D = Σ WSS<sub>i</sub></strong></p><ul><li>D ≤ m ise (m: eldeki çerçeve sayısı) herkesin yerelliği belleğe sığar.</li><li><strong>D &gt; m ise thrashing olur.</strong> Süreçlerden biri askıya alınır ya da takasla dışarı çıkarılır. Çerçeveleri diğerlerine dağıtılır.</li></ul><blockquote><p><strong>Slayta dikkat:</strong> 10.55 WSS için \"son Δ içinde başvurulan <strong>toplam sayfa sayısı</strong>\" diyor. Aynı sayfa tekrar tekrar geçse de <strong>bir kez</strong> sayılır. Şekildeki t<sub>2</sub> bunu gösterir: 10 başvuru var ama WSS = 2.</p></blockquote><p><strong>Alıştırma 4:</strong> Başvuru dizisi <code>1,2,3,2,1,4,5,4,5,5,4,6</code>, Δ = 6.</p><ul><li>a) 6. başvurudan hemen sonra çalışma kümesi nedir?</li><li>b) 11. başvurudan hemen sonra nedir?</li><li>c) Sistemde 5 çerçeve var ve ikinci bir sürecin WSS'i hep 2. Hangi anda thrashing tehlikesi vardır?</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Çalışma kümesini izlemek"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.57</div><h3>Çalışma kümesini izlemek</h3><p>Pencere her başvuruda bir adım kayar. Kümeyi her erişimde güncellemek çok pahalı olurdu. Bunun yerine <strong>aralıklı zamanlayıcı (interval timer)</strong> ve <strong>başvuru biti</strong> ile yaklaşık bir izleme yapılır.</p><p><strong>Slayttaki örnek (Δ = 10.000):</strong></p><ol><li>Zamanlayıcı her 5.000 birimde bir kesme üretir.</li><li>Her sayfa için bellekte 2 bit tutulur.</li><li>Her kesmede sayfanın başvuru biti bu bitlere kopyalanır ve başvuru biti 0 yapılır.</li><li>Bellekteki bitlerden biri 1 ise sayfa yakın zamanda kullanılmıştır, çalışma kümesindedir.</li></ol><p><strong>Neden tam doğru değildir?</strong> Bit yalnızca \"bu 5.000'lik aralıkta kullanıldı\" der, aralığın <strong>neresinde</strong> kullanıldığını söylemez. Hata payını azaltmak için 10 bit tutulup kesme sıklığı 1.000 birime indirilebilir. Karşılığında daha çok kesme işlenir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sayfa hatası sıklığı (page-fault frequency, PFF)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.58</div><h3>Sayfa hatası sıklığı (page-fault frequency, PFF)</h3><p>Çalışma kümesini izlemek dolaylı bir yoldur. <strong>PFF</strong> doğrudan sonuca bakar: Sürecin sayfa hatası oranı ne? Kabul edilebilir bir aralık belirlenir ve yerel değiştirme kullanılır.</p><ul><li>Oran <strong>üst sınırın üstündeyse</strong> süreç sıkışmıştır, ona çerçeve <strong>verilir</strong>.</li><li>Oran <strong>alt sınırın altındaysa</strong> sürecin fazla çerçevesi vardır, bir kısmı <strong>alınır</strong>.</li></ul><div class=\"rd-table\"><table><thead><tr><th></th><th>Çalışma kümesi</th><th>PFF</th></tr></thead><tbody><tr><td>Neyi izler?</td><td>Son Δ başvuruda kullanılan sayfaları</td><td>Sayfa hatası oranını</td></tr><tr><td>Nasıl karar verir?</td><td>D ile m'yi karşılaştırır</td><td>Alt ve üst sınırla karşılaştırır</td></tr><tr><td>Üstünlüğü</td><td>Thrashing'i oluşmadan önleyebilir</td><td>Daha doğrudan ve kolaydır</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Çalışma kümesi ile hata oranı arasındaki ilişki"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.59</div><h3>Çalışma kümesi ile hata oranı arasındaki ilişki</h3><p>Bir sürecin çalışma kümesi ile sayfa hatası oranı doğrudan ilişkilidir ve zamanla iniş çıkış gösterir. Süreç <strong>yeni bir yerelliğe geçince</strong> sayfaları bellekte olmadığı için hata oranı <strong>tepe</strong> yapar. Sayfalar yerleşince oran düşer ve bir sonraki geçişe kadar düşük kalır. Şekilde bir çalışma kümesinin süresi, bir yükselişin <strong>başladığı</strong> andan sonraki yükselişin başladığı ana kadar gösterilmiştir; yani bir tepe ile onu izleyen vadiyi kapsar.</p><p>İçindekiler sayfasında adı geçen bellek eşlemeli dosyalar (memory-mapped files) bu slaytlarda işlenmiyor.</p><blockquote><p><strong>Dur ve düşün:</strong> Δ gereğinden küçük seçilirse sistem ne yapar?</p><p><strong>Cevap:</strong> Her sürecin ihtiyacını olduğundan az görür, D küçük çıkar ve fazla süreç çalıştırır. Süreçler yerelliklerini belleğe sığdıramaz, thrashing olabilir.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Çekirdek belleğinin tahsisi"
+    ],
+    [
+     3,
+     "Çekirdek belleği neden farklı yönetilir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.60–10.66</div><h2>9. Çekirdek belleğinin tahsisi</h2><div class=\"rd-src\">ch10_TR.pdf · slayt 10.60</div><h3>Çekirdek belleği neden farklı yönetilir?</h3><p>Kullanıcı süreçlerine bellek sayfa sayfa verilir. Çekirdeğin kendi ihtiyacı ise çoğu zaman ayrı bir <strong>boş bellek havuzundan</strong> karşılanır. İki nedeni var:</p><ul><li>Çekirdek çok farklı boyutlarda, çoğu bir sayfadan küçük veri yapıları ister. Her birine tam sayfa vermek büyük iç parçalanma olurdu.</li><li>Bazı çekirdek belleğinin <strong>fiziksel olarak bitişik</strong> olması gerekir. Örneğin bazı G/Ç aygıtları belleğe MMU'dan geçmeden, doğrudan fiziksel adresle erişir.</li></ul><p>İki yöntem göreceğiz: buddy ve slab.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Buddy sistemi (buddy system)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.61–10.62</div><h3>Buddy sistemi (buddy system)</h3><p><strong>Buddy sistemi</strong>, bitişik sayfalardan oluşan sabit bir bölümden, boyutu <strong>2'nin kuvveti</strong> olan bloklar veren yöntemdir.</p><ul><li>İstek, bir üstteki 2 kuvvetine <strong>yuvarlanır</strong>.</li><li>Eldeki blok çok büyükse iki eşit yarıya bölünür. Bu yarılara <strong>buddy (eş)</strong> denir. Uygun boyuta gelene kadar bölme sürer.</li></ul><p><strong>Slayttaki örnek:</strong> 256 KB'lık bölümden çekirdek 21 KB istiyor. 21, 16'dan büyük olduğu için 32 KB'a yuvarlanır.</p><ol><li>256 KB → A<sub>L</sub> (128) + A<sub>R</sub> (128)</li><li>A<sub>L</sub> → B<sub>L</sub> (64) + B<sub>R</sub> (64)</li><li>B<sub>L</sub> → C<sub>L</sub> (32) + C<sub>R</sub> (32)</li><li>İstek C'lerden biriyle karşılanır.</li></ol><p>Geriye 32, 64 ve 128 KB'lık boş bloklar kalır.</p><p><strong>Üstünlüğü:</strong> Bırakılan blok, eşi de boşsa hemen onunla birleşip büyür (<strong>coalescing</strong>). Eş her zaman bitişik olduğu için onu bulmak kolaydır.</p><p><strong>Zayıflığı:</strong> Yuvarlama yüzünden <strong>iç parçalanma</strong>. Burada 32 − 21 = 11 KB boşa gitti. 33 KB'lık bir istek 64 KB alırdı.</p><p><strong>Alıştırma 5:</strong> 512 KB'lık bir bölümden 70 KB isteniyor. Hangi boyutta blok verilir? Kaç KB boşa gider? Geride hangi boş bloklar kalır?</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Slab tahsisi (slab allocation)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.63–10.64</div><h3>Slab tahsisi (slab allocation)</h3><p>Çekirdek aynı türden yapıları (süreç tanımlayıcısı, açık dosya, semafor…) sürekli oluşturup siler. <strong>Slab tahsisi</strong>, her yapı türü için <strong>tam o boyutta</strong> hazır yerler bulundurur. Üç kavramı var:</p><ul><li><strong>Slab:</strong> Fiziksel olarak bitişik bir ya da birkaç sayfa.</li><li><strong>Önbellek (cache):</strong> Bir ya da birkaç slab'dan oluşur. Her çekirdek veri yapısının <strong>kendi</strong> önbelleği vardır. (CPU önbelleğiyle ilgisi yoktur, yalnızca adı aynı.)</li><li><strong>Nesne (object):</strong> O veri yapısının bir örneği.</li></ul><p>Nasıl çalışır?</p><ol><li>Önbellek oluşturulunca slab'ları \"boş\" işaretli nesnelerle doldurulur.</li><li>Yapı istenince boş bir nesne \"kullanımda\" diye işaretlenip verilir.</li><li>Slab dolunca sıradaki nesne boş bir slab'dan alınır. Boş slab yoksa yenisi ayrılır.</li></ol><p><strong>Benzetme:</strong> Yumurta kolisi. Gözler yumurtanın boyuna göre yapılmıştır, boşa yer gitmez. Yumurta koymak için ölçüp biçmezsin, boş göze koyarsın.</p><p>10.64'teki şekilde 3 KB'lık nesneler için bir önbellek, 7 KB'lık nesneler için ayrı bir önbellek var. Her biri kendi slab'larına bağlı.</p><p><strong>Üstünlükleri:</strong> Yerler nesneye tam uyduğu için parçalanmadan yer kaybı olmaz. Nesneler önceden hazır olduğu için istek hızlı karşılanır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Linux'ta slab"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.65–10.66</div><h3>Linux'ta slab</h3><p>Linux'ta süreç tanımlayıcısı <code>struct task_struct</code>, yaklaşık 1,7 KB'tır. Yeni bir görev oluşturulunca bu yapı önbellekten hazır alınır.</p><p>Bir slab üç durumdan birindedir: <strong>dolu (full)</strong>, <strong>boş (empty)</strong>, <strong>kısmi (partial)</strong>. İstek gelince şu sıra izlenir:</p><ol><li>Kısmi slab'daki boş bir nesne kullanılır.</li><li>Kısmi slab yoksa boş bir slab'dan alınır.</li><li>Boş slab da yoksa yeni bir slab oluşturulur.</li></ol><p>Önce kısmi slab'a bakmak, boş slab'ların bütün kalmasını ve gerekirse belleğe geri verilebilmesini sağlar.</p><p>Slab ilk kez Solaris'te kullanıldı, bugün birçok sistemde hem çekirdek hem kullanıcı belleği için yaygındır. Linux'taki türleri:</p><ul><li><strong>SLAB:</strong> Linux 2.2 ile gelen ilk hâli.</li><li><strong>SLOB (Simple List of Blocks):</strong> Belleği az olan sistemler için. Küçük, orta ve büyük nesneler için üç liste tutar.</li><li><strong>SLUB:</strong> SLAB'ın performans için iyileştirilmiş hâli. CPU başına kuyrukları kaldırır, nesne bilgilerini (metadata) sayfa yapısında tutar. Güncel Linux'ta yalnızca SLUB kalmıştır (ek bilgi).</li></ul><blockquote><p><strong>Dur ve düşün:</strong> Çekirdek sürekli 3 KB'lık yapılar istiyor. Buddy sistemi her birine ne verir? Slab ne verir?</p><p><strong>Cevap:</strong> Buddy 4 KB verir, her seferinde 1 KB boşa gider. Slab ise tam 3 KB'lık hazır bir nesne verir.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Diğer tasarım konuları"
+    ],
+    [
+     3,
+     "Ön sayfalama (prepaging)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.67–10.72</div><h2>10. Diğer tasarım konuları</h2><p>Sanal bellek yalnızca değiştirme algoritmasından ibaret değildir. Slayt 10.67 şu başlıkları sıralıyor: ön sayfalama, sayfa boyutu, TLB erişimi, ters sayfa tablosu, program yapısı ve G/Ç kilitleme. Ters sayfa tablosu burada yalnızca listede geçiyor; onu 9.54'te görmüştük.</p></section><section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.68</div><h3>Ön sayfalama (prepaging)</h3><p>Süreç başlarken hiçbir sayfası bellekte olmadığı için art arda sayfa hatası verir. <strong>Ön sayfalama</strong>, gerekeceği tahmin edilen sayfaları <strong>istenmeden önce</strong> getirerek bunu azaltır. Tahmin tutmazsa G/Ç ve bellek boşa harcanır.</p><p>Ne zaman kârlıdır? s sayfa önceden getirilmiş ve bunların α oranı gerçekten kullanılmış olsun (0 ≤ α ≤ 1):</p><ul><li><strong>Kazanç:</strong> s × α sayfa hatasının maliyetinden kurtulduk.</li><li><strong>Kayıp:</strong> s × (1 − α) gereksiz sayfayı getirmenin maliyetini ödedik.</li></ul><p>Karşılaştırılan sayfa sayıları değil, bu iki <strong>maliyettir</strong>.</p><p>α 1'e yakınsa ön sayfalama kazandırır, <strong>0'a yakınsa kaybettirir</strong>. Örneğin 20 sayfadan 15'i kullanıldıysa (α = 0,75) 15 hata önlenmiş, 5 sayfa boşuna okunmuştur.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sayfa boyutu (page size)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.69</div><h3>Sayfa boyutu (page size)</h3><p>Sayfa boyutunu genellikle donanım belirler, ama tasarımcının seçebildiği durumlar vardır. Her zaman 2'nin kuvvetidir ve çoğunlukla 2<sup>12</sup> (4 KB) ile 2<sup>22</sup> (4 MB) arasındadır. Tek doğru cevap yoktur, etkenler birbiriyle çelişir. Slayt yalnızca etkenleri sayar; hangisinin hangi yöne çektiği ek bilgidir:</p><div class=\"rd-table\"><table><thead><tr><th>Etken</th><th>Küçük sayfa</th><th>Büyük sayfa</th><th>Kim kazanır?</th></tr></thead><tbody><tr><td>İç parçalanma</td><td>Az</td><td>Çok</td><td>Küçük</td></tr><tr><td>Çözünürlük (yalnızca gerekeni getirme) ve yerellik</td><td>İyi</td><td>Kaba</td><td>Küçük</td></tr><tr><td>Sayfa tablosunun boyutu</td><td>Büyük</td><td>Küçük</td><td>Büyük</td></tr><tr><td>G/Ç ek yükü (aynı veri için disk erişimi)</td><td>Fazla</td><td>Az</td><td>Büyük</td></tr><tr><td>Sayfa hatası sayısı</td><td>Fazla</td><td>Az (yerellik iyiyse)</td><td>Büyük</td></tr><tr><td>TLB'nin kapsadığı alan</td><td>Dar</td><td>Geniş</td><td>Büyük</td></tr></tbody></table></div><p>Sayfa boyutu zamanla ortalama olarak <strong>büyümektedir</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "TLB erişimi (TLB reach)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.70</div><h3>TLB erişimi (TLB reach)</h3><p><strong>TLB erişimi</strong>, TLB'deki girdilerle ulaşılabilen toplam bellek miktarıdır:</p><p><strong>TLB erişimi = TLB girdi sayısı × sayfa boyutu</strong></p><p>Örneğin 64 girdi ve 4 KB sayfayla 64 × 4 = <strong>256 KB</strong>. İdeali, sürecin çalışma kümesinin bu alana sığmasıdır. Sığmazsa süreç sürekli sayfa tablosuna gitmek zorunda kalır.</p><p>Büyütmenin iki yolu slaytta geçiyor:</p><ul><li><strong>Sayfa boyutunu büyütmek:</strong> Kolaydır, ama büyük sayfaya ihtiyacı olmayan programlarda parçalanma artar.</li><li><strong>Birden çok sayfa boyutu sunmak:</strong> İhtiyacı olan büyük sayfa kullanır, diğerleri küçükle devam eder. Parçalanma artmaz.</li></ul><blockquote><p><strong>Slayta dikkat:</strong> 10.70 \"çalışma kümesi TLB'ye sığmazsa çok <strong>sayfa hatası</strong> olur\" diyor. Doğrusu çok <strong>TLB ıskası</strong> olur. Sayfa bellekte olduğu hâlde TLB'de bulunmayabilir; o zaman diske değil, yalnızca sayfa tablosuna gidilir.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Program yapısı (program structure)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.71</div><h3>Program yapısı (program structure)</h3><p>Programın verisini hangi sırayla gezdiği, sayfa hatası sayısını inanılmaz ölçüde değiştirebilir. 128 × 128'lik bir tamsayı dizisi var ve her <strong>satırı</strong> bir sayfada duruyor. Sürecin çerçeve sayısı 128'den az.</p><pre><code>int data[128][128];\n\n// Program 1: sütun sütun gezer\nfor (j = 0; j &lt; 128; j++)\n    for (i = 0; i &lt; 128; i++)\n        data[i][j] = 0;     // 128 x 128 = 16.384 sayfa hatası\n\n// Program 2: satır satır gezer\nfor (i = 0; i &lt; 128; i++)\n    for (j = 0; j &lt; 128; j++)\n        data[i][j] = 0;     // 128 sayfa hatası</code></pre><p><strong>Program 1</strong>'de içteki döngü <code>i</code>'yi, yani satırı değiştirir. Her adımda başka bir satıra, dolayısıyla başka bir <strong>sayfaya</strong> atlar. 128 sayfayı dolaşıp ilk sayfaya döndüğünde o çoktan atılmıştır. Her erişim bir hatadır.</p><p><strong>Program 2</strong>'de içteki döngü aynı satırda ilerler. Bir sayfa gelir, 128 elemanının hepsi yazılır, sonra bir daha gerekmez. Sayfa başına tek hata olur.</p><p>İki program da aynı işi yapar, ama biri 128 kat fazla sayfa hatası verir. C dizileri satır satır sakladığı için iç döngüde <strong>son indeksi</strong> değiştirmek iyi alışkanlıktır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "G/Ç kilitleme ve sabitleme (I/O interlock, pinning)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.72</div><h3>G/Ç kilitleme ve sabitleme (I/O interlock, pinning)</h3><p><strong>G/Ç kilitleme (I/O interlock)</strong>, G/Ç'de kullanılan sayfaların işlem bitene kadar <strong>bellekte kilitlenmesidir</strong>. Sayfayı böyle kilitlemeye <strong>sabitleme (pinning)</strong> denir.</p><p>Neden gerekli? Bir süreç diskten bir tampona dosya okutuyor ve beklerken CPU başkasına geçiyor. Bu sırada değiştirme algoritması tamponun sayfasını kurban seçip çerçeveyi başka bir sürece verirse, disk veriyi o <strong>yeni sürecin</strong> belleğine yazar. Kilitli sayfa kurban seçilemez, sorun kalkar. (9.62'de takas için gördüğümüz bekleyen G/Ç sorununun aynısıdır.)</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "11. İşletim sistemi örnekleri"
+    ],
+    [
+     3,
+     "Windows"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.73–10.76</div><h2>11. İşletim sistemi örnekleri</h2><div class=\"rd-src\">ch10_TR.pdf · slayt 10.73–10.74</div><h3>Windows</h3><p>Windows, <strong>kümelemeli talep sayfalama (demand paging with clustering)</strong> kullanır: Yalnızca hata veren sayfayı değil, <strong>çevresindeki</strong> sayfaları da getirir. Yerellik sayesinde onların da birazdan gerekmesi beklenir. Bir çeşit ön sayfalamadır.</p><p>Her sürece iki sınır verilir:</p><ul><li><strong>Çalışma kümesi alt sınırı (working-set minimum):</strong> Sürecin bellekte bulunması <strong>garanti edilen</strong> en az sayfa sayısı.</li><li><strong>Çalışma kümesi üst sınırı (working-set maximum):</strong> Sürece verilebilecek en çok sayfa sayısı.</li></ul><p>Boş bellek bir eşiğin altına inince <strong>otomatik çalışma kümesi kırpma (automatic working-set trimming)</strong> devreye girer. Alt sınırından <strong>fazla</strong> sayfası olan süreçlerden sayfa alınarak boş bellek artırılır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Solaris"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.75–10.76</div><h3>Solaris</h3><p>Solaris, hata veren süreçlere vermek için bir boş sayfa listesi tutar ve listenin uzunluğunu üç eşikle izler. Boş bellek azaldıkça önlemler sertleşir:</p><div class=\"rd-table\"><table><thead><tr><th>Eşik</th><th>Boş bellek bunun altına inince</th></tr></thead><tbody><tr><td><code>lotsfree</code> (en yüksek)</td><td>Sayfalama başlar</td></tr><tr><td><code>desfree</code></td><td>Sayfalama sıklaşır</td></tr><tr><td><code>minfree</code> (en düşük)</td><td>Takas başlar, süreçler bütün olarak çıkarılır</td></tr></tbody></table></div><ul><li>Sayfalamayı <strong>pageout</strong> süreci yapar. Sayfaları <strong>değiştirilmiş saat algoritmasıyla</strong> tarar.</li><li><strong>Tarama hızı (scanrate)</strong>, saniyede kaç sayfanın tarandığıdır ve <code>slowscan</code> ile <code>fastscan</code> arasında değişir. 10.76'daki grafikte boş bellek <code>lotsfree</code> iken hız 100'dür (slowscan). Boş bellek azaldıkça doğrusal artar ve 8192'ye (fastscan) çıkar.</li><li>Boş bellek azaldıkça pageout daha sık çağrılır.</li><li><strong>Öncelikli sayfalama (priority paging)</strong>, süreçlerin kod sayfalarına öncelik tanır; onlar daha geç çıkarılır.</li></ul><p>10.47'deki eşikli geri kazanma fikrinin gerçek bir sistemdeki hâli budur.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "12. Ek slaytlar"
+    ],
+    [
+     3,
+     "Öncelikli tahsis (priority allocation)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.78–10.82</div><h2>12. Ek slaytlar</h2><p>Bu slaytlar \"bölüm sonu\" slaydından sonra geliyor. 10.78, sayfa hatası aşamalarının (10.17–10.18), 10.79 ise sayfa değiştirme ihtiyacının (10.26) tekrarıdır. Yeni olan iki konu var.</p></section><section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.80</div><h3>Öncelikli tahsis (priority allocation)</h3><p><strong>Öncelikli tahsis</strong>, orantılı tahsisin boyut yerine sürecin <strong>önceliğine</strong> göre yapılmasıdır. Önemli süreç daha çok çerçeve alır, daha çabuk biter.</p><p>P<sub>i</sub> sayfa hatası verirse kurban iki yerden seçilebilir:</p><ul><li>kendi çerçevelerinden biri,</li><li>ya da <strong>daha düşük öncelikli</strong> bir sürecin çerçevelerinden biri.</li></ul><blockquote><p><strong>Slayta dikkat:</strong> 10.80 \"lower priority number\" (daha düşük öncelik numarası) diyor. Burada kastedilen, önceliği daha düşük olan süreçtir. Bazı sistemlerde küçük numara yüksek öncelik demektir, karıştırma.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Bellek sıkıştırma (memory compression)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch10_TR.pdf · slayt 10.81–10.82</div><h3>Bellek sıkıştırma (memory compression)</h3><p><strong>Bellek sıkıştırma</strong>, değiştirilmiş (kirli) çerçeveleri diske yazmak yerine birkaçını <strong>tek bir çerçeveye sıkıştırmaktır</strong>. Böylece takasa başvurmadan yer açılır. Sıkıştırmak ve açmak, diske yazıp okumaktan çok daha hızlıdır.</p><p><strong>Slayttaki örnek:</strong> Boş çerçeve listesinde 6 çerçeve var (7, 2, 9, 21, 27, 16) ve bu sayı eşiğin altında. Değiştirme algoritması 15, 3, 35 ve 26 numaralı çerçeveleri seçip <strong>değiştirilmiş çerçeve listesine</strong> koyar. Normalde bunlar diske yazılırdı. Bunun yerine:</p><ol><li>Boş listeden 7 numaralı çerçeve alınır.</li><li>15, 3 ve 35'in içeriği sıkıştırılıp 7'ye konur.</li><li>15, 3 ve 35 artık boştur, boş listeye eklenir.</li></ol><div class=\"rd-table\"><table><thead><tr><th>Liste</th><th>Önce</th><th>Sonra</th></tr></thead><tbody><tr><td>Boş</td><td>7, 2, 9, 21, 27, 16</td><td>2, 9, 21, 27, 16, 15, 3, 35</td></tr><tr><td>Değiştirilmiş</td><td>15, 3, 35, 26</td><td>26</td></tr><tr><td>Sıkıştırılmış</td><td>–</td><td>7</td></tr></tbody></table></div><p>Üç çerçeve kazanmak için bir çerçeve harcandı: Boş liste 6'dan 8'e çıktı, <strong>net kazanç 2 çerçeve</strong>. Üstelik diske hiç gidilmedi.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Özet</h2><ul><li><strong>Sanal bellek</strong>, mantıksal belleği fizikselden ayırır. Programın yalnızca gereken sayfaları bellekte durur.</li><li><strong>Talep sayfalamada</strong> eksik sayfaya başvurulunca <strong>sayfa hatası</strong> oluşur, sayfa diskten getirilir ve komut yeniden başlatılır. Disk çok yavaş olduğu için p aşırı küçük olmalıdır.</li><li><strong>Yazınca kopyala</strong>, <code>fork()</code> sonrası sayfaları paylaştırır ve yalnız yazılanı kopyalar.</li><li>Boş çerçeve yoksa <strong>kurban</strong> seçilir. Kurban kirliyse önce diske yazılır.</li><li><strong>FIFO</strong> basittir ama Belady anomalisi gösterebilir. <strong>OPT</strong> uygulanamaz, ölçüttür. <strong>LRU</strong> iyidir ama pahalıdır; yerine ikinci şans gibi yaklaşımlar kullanılır.</li><li>Çerçeveler <strong>eşit</strong>, <strong>orantılı</strong> ya da <strong>öncelikli</strong> dağıtılır; kurban <strong>global</strong> ya da <strong>yerel</strong> seçilir.</li><li>Yerellikler belleğe sığmazsa <strong>thrashing</strong> olur. Çalışma kümesi ve PFF bunu önlemek içindir.</li><li>Çekirdek belleği <strong>buddy</strong> (2'nin kuvvetleri) ya da <strong>slab</strong> (hazır nesneler) ile verilir.</li></ul><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Kendini yokla</h2><ol><li><strong>Doğru/Yanlış:</strong> Sayfa hatası, süreci sonlandıran bir programlama hatasıdır.</li><li>Bellek erişimi 200 ns, sayfa hatası hizmeti 8 ms ve p = 0,0005 ise EAT kaç ns'dir?</li><li>Yazınca kopyala yönteminde bir sayfa tam olarak ne zaman kopyalanır?</li><li><strong>Doğru/Yanlış:</strong> LRU, çerçeve sayısı artınca daha çok sayfa hatası verebilir.</li><li>Kirli bit ne kazandırır?</li><li>64 girdili TLB ve 8 KB sayfa var. Çalışma kümesi 1 MB olan süreç TLB erişimine sığar mı?</li><li>CPU kullanımı çok düşük, disk ise sürekli sayfa taşıyor. Yeni süreç eklemek doğru mudur?</li><li>Buddy sisteminin zayıflığı nedir, slab bunu nasıl çözer?</li></ol><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Cevaplar"
+    ],
+    [
+     3,
+     "Alıştırmaların cevapları"
+    ],
+    [
+     3,
+     "Kendini yokla cevapları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Cevaplar</h2><h3>Alıştırmaların cevapları</h3><p><strong>Alıştırma 1.</strong> 10 ms = 10.000.000 ns. EAT = 100 + 9.999.900 × p.</p><ul><li>a) 100 + 999,99 ≈ <strong>1.100 ns</strong>, yaklaşık <strong>11 kat</strong> yavaşlama.</li><li>b) EAT &lt; 120 olmalı: 20 &gt; 9.999.900 × p → <strong>p &lt; 0,000002</strong>, yani 500.000 erişimde birden az.</li></ul><p><strong>Alıştırma 2.</strong> Dizi <code>2,3,2,1,5,2,4,5,3,2,5,2</code>.</p><div class=\"rd-table\"><table><thead><tr><th>Algoritma</th><th>3 çerçeve</th><th>Sırayla çıkarılanlar (3 çerçeve)</th><th>4 çerçeve</th><th>Sırayla çıkarılanlar (4 çerçeve)</th></tr></thead><tbody><tr><td>FIFO</td><td><strong>9</strong> hata</td><td>2, 3, 1, 5, 2, 4</td><td><strong>6</strong> hata</td><td>2, 3</td></tr><tr><td>OPT</td><td><strong>6</strong> hata</td><td>1, 2, sonra 3 ya da 4</td><td><strong>5</strong> hata</td><td>1</td></tr><tr><td>LRU</td><td><strong>7</strong> hata</td><td>3, 1, 2, 4</td><td><strong>6</strong> hata</td><td>3, 1</td></tr></tbody></table></div><p>Kontrol: İlk dolan çerçeveler de hatadır. Hata sayısı = çerçeve sayısı + çıkarılan sayfa sayısı. OPT'nin 3 çerçevedeki son seçiminde 3 ve 4 bir daha istenmediği için ikisi de doğrudur.</p><p><strong>Alıştırma 3.</strong></p><ul><li>Eşit: 80 / 3 = 26,67 → her biri <strong>26</strong>, 2 çerçeve havuzda kalır.</li><li>Orantılı: S = 160. 15/160 × 80 = 7,5 → <strong>7</strong>. 45/160 × 80 = 22,5 → <strong>22</strong>. 100/160 × 80 = <strong>50</strong>. Toplam 79, 1 çerçeve havuzda kalır.</li></ul><p><strong>Alıştırma 4.</strong></p><ul><li>a) Son 6 başvuru 1,2,3,2,1,4 → {1, 2, 3, 4}, WSS = 4.</li><li>b) Son 6 başvuru 4,5,4,5,5,4 → {4, 5}, WSS = 2.</li><li>c) a anında D = 4 + 2 = 6 &gt; 5, <strong>thrashing tehlikesi var</strong>. b anında D = 2 + 2 = 4 ≤ 5, yok.</li></ul><p><strong>Alıştırma 5.</strong> 70 KB, <strong>128 KB</strong>'a yuvarlanır. 512 → 256 + 256, sonra 256 → 128 + 128. Boşa giden 128 − 70 = <strong>58 KB</strong>. Geride <strong>128 KB</strong> ve <strong>256 KB</strong>'lık birer boş blok kalır.</p></section><section class=\"rd-u\"><h3>Kendini yokla cevapları</h3><ol><li><strong>Yanlış.</strong> Sayfa geçerliyse diskten getirilir ve süreç devam eder. Yalnızca geçersiz adrese başvuru süreci sonlandırır.</li><li>EAT = 200 + 7.999.800 × 0,0005 = 200 + 3.999,9 = <strong>4.199,9 ns</strong> (yaklaşık 21 kat yavaşlama).</li><li>Paylaşan süreçlerden biri o sayfaya <strong>yazmak istediğinde</strong>. Yalnızca o sayfa kopyalanır.</li><li><strong>Yanlış.</strong> LRU bir yığın algoritmasıdır, Belady anomalisi göstermez.</li><li>Kurban temizse diske yazılmaz. O sayfa hatası iki yerine bir aktarımla biter.</li><li>64 × 8 KB = 512 KB &lt; 1 MB. <strong>Sığmaz</strong>, TLB ıskaları artar.</li><li><strong>Hayır.</strong> Bu tablo thrashing'e işaret eder. Yeni süreç durumu kötüleştirir, süreç sayısı azaltılmalıdır.</li><li>İstekleri 2'nin kuvvetine yuvarladığı için iç parçalanma yapar. Slab, her veri yapısı için tam boyutunda hazır nesneler tutar, bu yüzden yuvarlama gerekmez.</li></ol></section>"
+  }
  ]
 }

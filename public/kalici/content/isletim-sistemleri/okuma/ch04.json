@@ -1,102 +1,64 @@
 {
  "title": "Bölüm 4 (ch04_TR.pdf)",
  "name": "Bölüm 4: 4.27'den sona (Thread'ler, ikinci yarı)",
- "note": "Yalnızca 4.27'den sonrası",
- "source": "ch04_TR.pdf",
  "pages": [
-  [
-   {
-    "slides": "",
-    "html": "<p>Bu anlatımı Neon (Gemini) yazdı, ben slayt metniyle karşılaştırarak kontrol ettim. Kod ve şekil içeren slaytlarda PDF'ten metin çıkmadığı için o kısımlar kitabın standart örnekleriyle tamamlandı.</p><p>4.27, önceki kısımdaki Windows C programının devamı, yeni bir şey yok. Yeni konular 4.28'den başlıyor.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "4.28–4.29",
-    "html": "<h2>1. Java Thread'leri (4.28–4.29)</h2><ul><li>Java thread'lerini <strong>JVM</strong> yönetir. JVM bunları genelde işletim sisteminin kendi thread modeliyle gerçekleştirir.</li><li>Thread iki yolla oluşturulur: <code>Thread</code> sınıfını kalıtmak (extends) ya da <strong><code>Runnable</code> arayüzünü uygulamak</strong>. Standart olan <code>Runnable</code>'dır.</li></ul><pre><code>class Task implements Runnable {\n    public void run() { System.out.println(\"Ben bir thread'im.\"); }\n}\nThread worker = new Thread(new Task());\nworker.start();   // yeni thread açar, içinde run() çalışır\nworker.join();    // bitmesini bekler</code></pre><blockquote><p><strong>Sınav notu:</strong> <code>start()</code> yeni bir thread açar. <code>run()</code> doğrudan çağrılırsa yeni thread açılmaz, kod sıradan bir metot gibi aynı thread'de çalışır.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "4.30–4.32",
-    "html": "<h2>2. Executor, Callable, Future (4.30–4.32)</h2><ul><li><strong><code>Executor</code></strong> thread'i elle açmak yerine görevi teslim etmeni sağlar: <code>service.execute(new Task());</code>. Görevin tanımı ile nasıl çalıştırılacağı birbirinden ayrılır.</li><li><strong><code>Runnable</code></strong> değer döndürmez (<code>void run()</code>).</li><li><strong><code>Callable&lt;V&gt;</code></strong> değer döndürür (<code>V call()</code>). <code>submit()</code> ile verilir, geriye bir <strong><code>Future&lt;V&gt;</code></strong> döner.</li><li><strong><code>Future.get()</code></strong> sonuç hazır olana kadar çağıran thread'i <strong>bloke eder</strong>.</li></ul><pre><code>ExecutorService pool = Executors.newSingleThreadExecutor();\nFuture&lt;Integer&gt; result = pool.submit(new Summation(100));\nSystem.out.println(result.get());\npool.shutdown();</code></pre>"
-   }
-  ],
-  [
-   {
-    "slides": "4.33",
-    "html": "<h2>3. Örtük Thread'leme (Implicit Threading) (4.33)</h2><p>Thread sayısı arttıkça thread'leri elle yönetip programı doğru tutmak zorlaşır. Bu yaklaşımda thread'leri <strong>derleyici ve çalışma zamanı kütüphaneleri</strong> oluşturup yönetir, programcı yalnızca paralel çalışabilecek <strong>görevleri</strong> belirler. Beş yöntem işleniyor:</p>"
-   }
-  ],
-  [
-   {
-    "slides": "4.34–4.36",
-    "html": "<h3>3.1 Thread havuzu (Thread Pool) (4.34–4.36)</h3><p>Thread'ler önceden açılır ve havuzda iş bekler. İş biten thread yok edilmez, havuza geri döner. Boş thread yoksa görev kuyrukta bekler.</p><ul><li>Avantajları:<ol><li>Var olan bir thread'i kullanmak, yeni thread açmaktan hızlıdır.</li><li>Toplam thread sayısı havuzun boyutuyla sınırlanır.</li><li>Görev, çalıştırma mekanizmasından ayrılır; örneğin görevler periyodik ya da gecikmeli zamanlanabilir.</li></ol></li><li>Windows: <code>QueueUserWorkItem()</code>.</li><li>Java'daki üç fabrika metodu:<ul><li><code>newSingleThreadExecutor()</code>: tek thread</li><li><code>newFixedThreadPool(n)</code>: sabit sayıda thread</li><li><code>newCachedThreadPool()</code>: gerektikçe büyür, boştaki thread'i yeniden kullanır</li></ul></li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "4.37–4.42",
-    "html": "<h3>3.2 Fork-Join (4.37–4.42)</h3><p>Görev alt görevlere bölünür (<strong>fork</strong>), alt görevlerin sonucu beklenip birleştirilir (<strong>join</strong>). Böl ve yönet algoritmaları için uygundur (dizi toplama, quicksort, mergesort). Java'da <code>ForkJoinPool</code> kullanılır:</p><pre><code>protected Integer compute() {\n    if (end - begin &lt; THRESHOLD) { /* doğrudan topla */ }\n    else {\n        int mid = (begin + end) / 2;\n        SumTask left = new SumTask(begin, mid, array);\n        SumTask right = new SumTask(mid + 1, end, array);\n        left.fork(); right.fork();\n        return right.join() + left.join();\n    }\n}</code></pre><blockquote><p><strong>Sınav notu:</strong> <strong><code>RecursiveTask&lt;V&gt;</code></strong> sonuç döndürür, <strong><code>RecursiveAction</code></strong> döndürmez. İkisi de <code>ForkJoinTask</code>'ın alt sınıfıdır.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "4.43–4.44",
-    "html": "<h3>3.3 OpenMP (4.43–4.44)</h3><p>C, C++ ve Fortran için, paylaşımlı bellekte çalışan derleyici direktifleri:</p><ul><li><code>#pragma omp parallel</code>: işaretlenen bloğu çekirdek sayısı kadar thread'le çalıştırır.</li><li><code>#pragma omp parallel for</code>: döngünün turlarını thread'lere paylaştırır.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "4.45–4.47",
-    "html": "<h3>3.4 Grand Central Dispatch (GCD) (4.45–4.47)</h3><p>Apple'ın macOS ve iOS için geliştirdiği teknoloji.</p><ul><li>Görev bir <strong>blok</strong> olarak yazılır: <code>^{ ... }</code>. Swift'te buna <strong>closure</strong> denir.</li><li>Bloklar bir <strong>dispatch queue</strong>'ya konur, GCD bunları kendi thread havuzundaki thread'lere dağıtır.</li><li><strong>Serial</strong> kuyrukta bloklar FIFO sırasıyla, <strong>tek tek</strong> çalışır. Her sürecin bir <strong>main queue</strong>'su vardır.</li><li><strong>Concurrent</strong> kuyrukta bloklar yine FIFO sırasıyla alınır ama <strong>aynı anda birkaç tanesi</strong> çalışabilir. QoS'a göre 4 sistem kuyruğu vardır:<ul><li><code>USER_INTERACTIVE</code></li><li><code>USER_INITIATED</code></li><li><code>USER_UTILITY</code></li><li><code>USER_BACKGROUND</code></li></ul></li></ul>"
-   },
-   {
-    "slides": "4.48",
-    "html": "<h3>3.5 Intel TBB (4.48)</h3><p>C++ şablon kütüphanesi. Seri bir döngü <code>parallel_for(...)</code> ile paralel hale getirilir.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "4.49–4.50",
-    "html": "<h2>4. Thread Sorunları (Threading Issues) (4.49'dan itibaren)</h2><h3>4.1 <code>fork()</code> ve <code>exec()</code></h3><p>Çok thread'li bir süreçte bir thread <code>fork()</code> çağırırsa çocuk süreç tüm thread'leri mi kopyalamalı, yoksa yalnızca çağıran thread'i mi? Bu yüzden bazı UNIX sistemlerinde <code>fork()</code>'un iki sürümü var. <code>exec()</code> ise tüm süreci, bütün thread'leriyle birlikte yeni programla değiştirir.</p><blockquote><p><strong>Sınav notu:</strong> <code>fork()</code>'tan hemen sonra <code>exec()</code> gelecekse yalnızca çağıran thread'i kopyalamak yeterli, çünkü <code>exec()</code> zaten her şeyi silecek. <code>exec()</code> gelmeyecekse tüm thread'ler kopyalanmalı.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "4.51–4.52",
-    "html": "<h3>4.2 Sinyal işleme (Signal Handling)</h3><ul><li>Sinyalin yaşam döngüsü: <strong>üretilir → sürece teslim edilir → işlenir</strong>.</li><li>İşleyen ya çekirdeğin <strong>varsayılan işleyicisi</strong> (default handler) ya da programcının yazdığı <strong>kullanıcı tanımlı işleyici</strong>dir (user-defined handler).</li><li><strong>Senkron sinyal</strong>, sürecin kendi yaptığı bir işlemden doğar (sıfıra bölme, geçersiz bellek erişimi). <strong>Asenkron sinyal</strong> dışarıdan gelir (Ctrl+C, zamanlayıcının dolması).</li></ul><p>Çok thread'li süreçte sinyalin kime gideceği için 4 seçenek var:</p><ol><li>Sinyalin ilgili olduğu thread'e</li><li>Süreçteki her thread'e</li><li>Süreçteki belirli thread'lere</li><li>Tüm sinyalleri alan özel bir thread'e</li></ol><blockquote><p><strong>Sınav notu:</strong> Senkron sinyal, hatayı yapan thread'e gider (1. seçenek). Asenkron sinyalde 2, 3 ya da 4. seçenek kullanılır; örneğin Ctrl+C genelde tüm thread'lere iletilir.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "4.53–4.55",
-    "html": "<h3>4.3 Thread iptali (Thread Cancellation)</h3><p>İptal edilecek thread'e <strong>hedef thread</strong> (target thread) denir. İki yaklaşım var:</p><ul><li><strong>Asenkron iptal:</strong> hedef thread hemen öldürülür.</li><li><strong>Ertelenmiş iptal (deferred):</strong> hedef thread iptal edilip edilmeyeceğini kendisi periyodik olarak kontrol eder.</li></ul><p>Pthreads'te:</p><ul><li><code>pthread_cancel(tid)</code> yalnızca bir iptal <strong>isteği</strong> gönderir.</li><li>İptal kapalıysa (disabled) istek bekler.</li><li><strong>Varsayılan tür ertelenmiş iptaldir.</strong> İptal ancak thread bir <strong>iptal noktasına</strong> (cancellation point) gelince olur, örneğin <code>pthread_testcancel()</code> çağrıldığında. Ardından kaynakları bırakmak için <strong>cleanup handler</strong> çalışır.</li><li>Linux'ta iptal sinyallerle yapılır.</li></ul><p>Java'da <code>interrupt()</code> thread'in iptal bayrağını ayarlar, thread bunu <code>isInterrupted()</code> ile kontrol eder.</p><blockquote><p><strong>Sınav notu:</strong> Asenkron iptal tehlikelidir. Thread o sırada bir kilit, bellek ya da açık dosya tutuyor olabilir; aniden öldürülürse bu kaynaklar bırakılmaz ve paylaşılan veri tutarsız kalabilir. Bu yüzden ertelenmiş iptal tercih edilir.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "4.56",
-    "html": "<h3>4.4 Thread-yerel depolama (Thread-Local Storage, TLS)</h3><p>Her thread'in bir verinin kendine ait kopyasını tutmasını sağlar. Thread'leri kendin açmadığında (örneğin thread havuzu kullanırken) işe yarar.</p><blockquote><p><strong>Sınav notu:</strong> TLS ile diğer değişken türlerinin farkı:</p><ul><li><strong>Yerel değişken</strong> yalnızca tek bir fonksiyon çağrısı içinde görünür. TLS ise fonksiyon çağrıları boyunca kalır.</li><li><strong>Statik veri</strong> de fonksiyon çağrıları boyunca kalır ama tüm thread'lerce paylaşılır. TLS ise <strong>her thread'e özeldir</strong>.</li></ul></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "4.57",
-    "html": "<h3>4.5 Zamanlayıcı aktivasyonları (Scheduler Activations) ve LWP</h3><ul><li>Çoktan-çoğa (M:M) ve iki düzeyli modellerde kullanıcı thread'leri ile çekirdek thread'leri arasında <strong>LWP (Lightweight Process)</strong> bulunur.</li><li>LWP, thread kütüphanesine bir <strong>sanal işlemci</strong> gibi görünür. Her LWP bir çekirdek thread'ine bağlıdır.</li><li>Scheduler activations, çekirdekten thread kütüphanesine doğru bir <strong>upcall</strong> mekanizmasıdır. Örneğin bir thread G/Ç yüzünden bloke olacaksa çekirdek kütüphaneye haber verir ve yeni bir LWP verir. Kütüphane de o LWP'de başka bir thread'i çalıştırır.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "4.58–4.62",
-    "html": "<h2>5. İşletim Sistemi Örnekleri</h2><p><strong>Windows</strong></p><ul><li><strong>Bire-bir (1:1)</strong> model kullanır.</li><li>Her thread'de thread ID, yazmaç kümesi, kullanıcı yığını, çekirdek yığını ve özel veri alanı bulunur. Yazmaçlar, yığınlar ve özel veri alanı birlikte <strong>thread bağlamını</strong> (context) oluşturur.</li></ul><div class=\"rd-table\"><table><thead><tr><th>Yapı</th><th>Nerede</th><th>İçinde ne var</th></tr></thead><tbody><tr><td><strong>ETHREAD</strong></td><td>Çekirdek alanı</td><td>Ait olduğu süreç, başlangıç adresi, KTHREAD işaretçisi</td></tr><tr><td><strong>KTHREAD</strong></td><td>Çekirdek alanı</td><td>Zamanlama ve senkronizasyon bilgisi, çekirdek yığını, TEB işaretçisi</td></tr><tr><td><strong>TEB</strong></td><td><strong>Kullanıcı alanı</strong></td><td>Thread ID, kullanıcı yığını, TLS</td></tr></tbody></table></div><p><strong>Linux</strong></p><ul><li>Süreç ile thread'i ayırmaz, ikisine de <strong>task</strong> der.</li><li>Thread <strong><code>clone()</code></strong> ile oluşturulur. Bayraklar, çocuk task'ın ebeveynle neyi paylaşacağını belirler:<ul><li><code>CLONE_FS</code>: dosya sistemi bilgisi</li><li><code>CLONE_VM</code>: aynı bellek alanı</li><li><code>CLONE_SIGHAND</code>: sinyal işleyicileri</li><li><code>CLONE_FILES</code>: açık dosyalar</li></ul></li><li><code>struct task_struct</code> verilerin kendisini değil, onlara <strong>işaretçileri</strong> tutar. Paylaşım bu işaretçiler sayesinde olur.</li></ul><blockquote><p><strong>Sınav notu:</strong> Bayrakların hepsi verilirse ortaya bir thread çıkar. Hiçbiri verilmezse <code>fork()</code> gibi ayrı bir süreç oluşur.</p></blockquote><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Kendini yokla</h2><ol><li><strong><code>Runnable</code> ile <code>Callable</code> arasındaki fark nedir?</strong> <code>Runnable</code> değer döndürmez. <code>Callable</code> değer döndürür; sonuç <code>Future.get()</code> ile, hazır olana kadar beklenerek alınır.</li><li><strong>Neden <code>fork()</code>'un iki sürümü var?</strong> Hemen ardından <code>exec()</code> gelecekse yalnızca çağıran thread'i kopyalamak yeter. Gelmeyecekse tüm thread'ler kopyalanmalı.</li><li><strong>Ertelenmiş iptal neden daha güvenli?</strong> Thread ancak iptal noktasında ve cleanup handler ile temizlik yaparak sonlanır. Böylece kilitler ve kaynaklar bırakılır, paylaşılan veri bozulmaz.</li><li><strong>ETHREAD, KTHREAD ve TEB'den hangisi kullanıcı alanında?</strong> TEB. İçinde thread ID, kullanıcı yığını ve TLS var.</li><li><strong><code>clone()</code> hem thread hem süreç nasıl oluşturur?</strong> Paylaşım bayraklarıyla. Hepsi verilirse thread, hiçbiri verilmezse <code>fork()</code> gibi ayrı bir süreç oluşur.</li></ol><p>Bu konular sitende de Türkçe ders olarak var: Bölüm 4'te \"Kütüphaneler\" dersinin Java kısmı, \"Örtük\", \"Sorunlar\" ve \"OS thread\" dersleri. Okuduktan sonra oradaki soruları çözebilirsin. Bundan sonraki durak ch07.pdf.</p>"
-   }
-  ]
+  {
+   "toc": [],
+   "html": "<section class=\"rd-u\"><p>Bu anlatımı Neon (Gemini) yazdı, ben slayt metniyle karşılaştırarak kontrol ettim. Kod ve şekil içeren slaytlarda PDF'ten metin çıkmadığı için o kısımlar kitabın standart örnekleriyle tamamlandı.</p><p>4.27, önceki kısımdaki Windows C programının devamı, yeni bir şey yok. Yeni konular 4.28'den başlıyor.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Java Thread'leri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch04_TR.pdf · slayt 4.28–4.29</div><h2>1. Java Thread'leri</h2><ul><li>Java thread'lerini <strong>JVM</strong> yönetir. JVM bunları genelde işletim sisteminin kendi thread modeliyle gerçekleştirir.</li><li>Thread iki yolla oluşturulur: <code>Thread</code> sınıfını kalıtmak (extends) ya da <strong><code>Runnable</code> arayüzünü uygulamak</strong>. Standart olan <code>Runnable</code>'dır.</li></ul><pre><code>class Task implements Runnable {\n    public void run() { System.out.println(\"Ben bir thread'im.\"); }\n}\nThread worker = new Thread(new Task());\nworker.start();   // yeni thread açar, içinde run() çalışır\nworker.join();    // bitmesini bekler</code></pre><blockquote><p><strong>Sınav notu:</strong> <code>start()</code> yeni bir thread açar. <code>run()</code> doğrudan çağrılırsa yeni thread açılmaz, kod sıradan bir metot gibi aynı thread'de çalışır.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Executor, Callable, Future"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch04_TR.pdf · slayt 4.30–4.32</div><h2>2. Executor, Callable, Future</h2><ul><li><strong><code>Executor</code></strong> thread'i elle açmak yerine görevi teslim etmeni sağlar: <code>service.execute(new Task());</code>. Görevin tanımı ile nasıl çalıştırılacağı birbirinden ayrılır.</li><li><strong><code>Runnable</code></strong> değer döndürmez (<code>void run()</code>).</li><li><strong><code>Callable&lt;V&gt;</code></strong> değer döndürür (<code>V call()</code>). <code>submit()</code> ile verilir, geriye bir <strong><code>Future&lt;V&gt;</code></strong> döner.</li><li><strong><code>Future.get()</code></strong> sonuç hazır olana kadar çağıran thread'i <strong>bloke eder</strong>.</li></ul><pre><code>ExecutorService pool = Executors.newSingleThreadExecutor();\nFuture&lt;Integer&gt; result = pool.submit(new Summation(100));\nSystem.out.println(result.get());\npool.shutdown();</code></pre></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Örtük Thread'leme (Implicit Threading)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch04_TR.pdf · slayt 4.33</div><h2>3. Örtük Thread'leme (Implicit Threading)</h2><p>Thread sayısı arttıkça thread'leri elle yönetip programı doğru tutmak zorlaşır. Bu yaklaşımda thread'leri <strong>derleyici ve çalışma zamanı kütüphaneleri</strong> oluşturup yönetir, programcı yalnızca paralel çalışabilecek <strong>görevleri</strong> belirler. Beş yöntem işleniyor:</p><p><strong>3.1 Thread havuzu (Thread Pool)</strong> (4.34–4.36) Thread'ler önceden açılır ve havuzda iş bekler. İş biten thread yok edilmez, havuza geri döner. Boş thread yoksa görev kuyrukta bekler.</p><ul><li>Avantajları:<ol><li>Var olan bir thread'i kullanmak, yeni thread açmaktan hızlıdır.</li><li>Toplam thread sayısı havuzun boyutuyla sınırlanır.</li><li>Görev, çalıştırma mekanizmasından ayrılır; örneğin görevler periyodik ya da gecikmeli zamanlanabilir.</li></ol></li><li>Windows: <code>QueueUserWorkItem()</code>.</li><li>Java'daki üç fabrika metodu:<ul><li><code>newSingleThreadExecutor()</code>: tek thread</li><li><code>newFixedThreadPool(n)</code>: sabit sayıda thread</li><li><code>newCachedThreadPool()</code>: gerektikçe büyür, boştaki thread'i yeniden kullanır</li></ul></li></ul><p><strong>3.2 Fork-Join</strong> (4.37–4.42) Görev alt görevlere bölünür (<strong>fork</strong>), alt görevlerin sonucu beklenip birleştirilir (<strong>join</strong>). Böl ve yönet algoritmaları için uygundur (dizi toplama, quicksort, mergesort). Java'da <code>ForkJoinPool</code> kullanılır:</p><pre><code>protected Integer compute() {\n    if (end - begin &lt; THRESHOLD) { /* doğrudan topla */ }\n    else {\n        int mid = (begin + end) / 2;\n        SumTask left = new SumTask(begin, mid, array);\n        SumTask right = new SumTask(mid + 1, end, array);\n        left.fork(); right.fork();\n        return right.join() + left.join();\n    }\n}</code></pre><blockquote><p><strong>Sınav notu:</strong> <strong><code>RecursiveTask&lt;V&gt;</code></strong> sonuç döndürür, <strong><code>RecursiveAction</code></strong> döndürmez. İkisi de <code>ForkJoinTask</code>'ın alt sınıfıdır.</p></blockquote><p><strong>3.3 OpenMP</strong> (4.43–4.44) C, C++ ve Fortran için, paylaşımlı bellekte çalışan derleyici direktifleri:</p><ul><li><code>#pragma omp parallel</code>: işaretlenen bloğu çekirdek sayısı kadar thread'le çalıştırır.</li><li><code>#pragma omp parallel for</code>: döngünün turlarını thread'lere paylaştırır.</li></ul><p><strong>3.4 Grand Central Dispatch (GCD)</strong> (4.45–4.47) Apple'ın macOS ve iOS için geliştirdiği teknoloji.</p><ul><li>Görev bir <strong>blok</strong> olarak yazılır: <code>^{ ... }</code>. Swift'te buna <strong>closure</strong> denir.</li><li>Bloklar bir <strong>dispatch queue</strong>'ya konur, GCD bunları kendi thread havuzundaki thread'lere dağıtır.</li><li><strong>Serial</strong> kuyrukta bloklar FIFO sırasıyla, <strong>tek tek</strong> çalışır. Her sürecin bir <strong>main queue</strong>'su vardır.</li><li><strong>Concurrent</strong> kuyrukta bloklar yine FIFO sırasıyla alınır ama <strong>aynı anda birkaç tanesi</strong> çalışabilir. QoS'a göre 4 sistem kuyruğu vardır:<ul><li><code>USER_INTERACTIVE</code></li><li><code>USER_INITIATED</code></li><li><code>USER_UTILITY</code></li><li><code>USER_BACKGROUND</code></li></ul></li></ul><p><strong>3.5 Intel TBB</strong> (4.48) C++ şablon kütüphanesi. Seri bir döngü <code>parallel_for(...)</code> ile paralel hale getirilir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Thread Sorunları (Threading Issues) (4.49'dan itibaren)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>4. Thread Sorunları (Threading Issues) (4.49'dan itibaren)</h2><p><strong>4.1 <code>fork()</code> ve <code>exec()</code></strong> Çok thread'li bir süreçte bir thread <code>fork()</code> çağırırsa çocuk süreç tüm thread'leri mi kopyalamalı, yoksa yalnızca çağıran thread'i mi? Bu yüzden bazı UNIX sistemlerinde <code>fork()</code>'un iki sürümü var. <code>exec()</code> ise tüm süreci, bütün thread'leriyle birlikte yeni programla değiştirir.</p><blockquote><p><strong>Sınav notu:</strong> <code>fork()</code>'tan hemen sonra <code>exec()</code> gelecekse yalnızca çağıran thread'i kopyalamak yeterli, çünkü <code>exec()</code> zaten her şeyi silecek. <code>exec()</code> gelmeyecekse tüm thread'ler kopyalanmalı.</p></blockquote><p><strong>4.2 Sinyal işleme (Signal Handling)</strong></p><ul><li>Sinyalin yaşam döngüsü: <strong>üretilir → sürece teslim edilir → işlenir</strong>.</li><li>İşleyen ya çekirdeğin <strong>varsayılan işleyicisi</strong> (default handler) ya da programcının yazdığı <strong>kullanıcı tanımlı işleyici</strong>dir (user-defined handler).</li><li><strong>Senkron sinyal</strong>, sürecin kendi yaptığı bir işlemden doğar (sıfıra bölme, geçersiz bellek erişimi). <strong>Asenkron sinyal</strong> dışarıdan gelir (Ctrl+C, zamanlayıcının dolması).</li></ul><p>Çok thread'li süreçte sinyalin kime gideceği için 4 seçenek var:</p><ol><li>Sinyalin ilgili olduğu thread'e</li><li>Süreçteki her thread'e</li><li>Süreçteki belirli thread'lere</li><li>Tüm sinyalleri alan özel bir thread'e</li></ol><blockquote><p><strong>Sınav notu:</strong> Senkron sinyal, hatayı yapan thread'e gider (1. seçenek). Asenkron sinyalde 2, 3 ya da 4. seçenek kullanılır; örneğin Ctrl+C genelde tüm thread'lere iletilir.</p></blockquote><p><strong>4.3 Thread iptali (Thread Cancellation)</strong> İptal edilecek thread'e <strong>hedef thread</strong> (target thread) denir. İki yaklaşım var:</p><ul><li><strong>Asenkron iptal:</strong> hedef thread hemen öldürülür.</li><li><strong>Ertelenmiş iptal (deferred):</strong> hedef thread iptal edilip edilmeyeceğini kendisi periyodik olarak kontrol eder.</li></ul><p>Pthreads'te:</p><ul><li><code>pthread_cancel(tid)</code> yalnızca bir iptal <strong>isteği</strong> gönderir.</li><li>İptal kapalıysa (disabled) istek bekler.</li><li><strong>Varsayılan tür ertelenmiş iptaldir.</strong> İptal ancak thread bir <strong>iptal noktasına</strong> (cancellation point) gelince olur, örneğin <code>pthread_testcancel()</code> çağrıldığında. Ardından kaynakları bırakmak için <strong>cleanup handler</strong> çalışır.</li><li>Linux'ta iptal sinyallerle yapılır.</li></ul><p>Java'da <code>interrupt()</code> thread'in iptal bayrağını ayarlar, thread bunu <code>isInterrupted()</code> ile kontrol eder.</p><blockquote><p><strong>Sınav notu:</strong> Asenkron iptal tehlikelidir. Thread o sırada bir kilit, bellek ya da açık dosya tutuyor olabilir; aniden öldürülürse bu kaynaklar bırakılmaz ve paylaşılan veri tutarsız kalabilir. Bu yüzden ertelenmiş iptal tercih edilir.</p></blockquote><p><strong>4.4 Thread-yerel depolama (Thread-Local Storage, TLS)</strong> Her thread'in bir verinin kendine ait kopyasını tutmasını sağlar. Thread'leri kendin açmadığında (örneğin thread havuzu kullanırken) işe yarar.</p><blockquote><p><strong>Sınav notu:</strong> TLS ile diğer değişken türlerinin farkı:</p><ul><li><strong>Yerel değişken</strong> yalnızca tek bir fonksiyon çağrısı içinde görünür. TLS ise fonksiyon çağrıları boyunca kalır.</li><li><strong>Statik veri</strong> de fonksiyon çağrıları boyunca kalır ama tüm thread'lerce paylaşılır. TLS ise <strong>her thread'e özeldir</strong>.</li></ul></blockquote><p><strong>4.5 Zamanlayıcı aktivasyonları (Scheduler Activations) ve LWP</strong></p><ul><li>Çoktan-çoğa (M:M) ve iki düzeyli modellerde kullanıcı thread'leri ile çekirdek thread'leri arasında <strong>LWP (Lightweight Process)</strong> bulunur.</li><li>LWP, thread kütüphanesine bir <strong>sanal işlemci</strong> gibi görünür. Her LWP bir çekirdek thread'ine bağlıdır.</li><li>Scheduler activations, çekirdekten thread kütüphanesine doğru bir <strong>upcall</strong> mekanizmasıdır. Örneğin bir thread G/Ç yüzünden bloke olacaksa çekirdek kütüphaneye haber verir ve yeni bir LWP verir. Kütüphane de o LWP'de başka bir thread'i çalıştırır.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. İşletim Sistemi Örnekleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. İşletim Sistemi Örnekleri</h2><p><strong>Windows</strong></p><ul><li><strong>Bire-bir (1:1)</strong> model kullanır.</li><li>Her thread'de thread ID, yazmaç kümesi, kullanıcı yığını, çekirdek yığını ve özel veri alanı bulunur. Yazmaçlar, yığınlar ve özel veri alanı birlikte <strong>thread bağlamını</strong> (context) oluşturur.</li></ul><div class=\"rd-table\"><table><thead><tr><th>Yapı</th><th>Nerede</th><th>İçinde ne var</th></tr></thead><tbody><tr><td><strong>ETHREAD</strong></td><td>Çekirdek alanı</td><td>Ait olduğu süreç, başlangıç adresi, KTHREAD işaretçisi</td></tr><tr><td><strong>KTHREAD</strong></td><td>Çekirdek alanı</td><td>Zamanlama ve senkronizasyon bilgisi, çekirdek yığını, TEB işaretçisi</td></tr><tr><td><strong>TEB</strong></td><td><strong>Kullanıcı alanı</strong></td><td>Thread ID, kullanıcı yığını, TLS</td></tr></tbody></table></div><p><strong>Linux</strong></p><ul><li>Süreç ile thread'i ayırmaz, ikisine de <strong>task</strong> der.</li><li>Thread <strong><code>clone()</code></strong> ile oluşturulur. Bayraklar, çocuk task'ın ebeveynle neyi paylaşacağını belirler:<ul><li><code>CLONE_FS</code>: dosya sistemi bilgisi</li><li><code>CLONE_VM</code>: aynı bellek alanı</li><li><code>CLONE_SIGHAND</code>: sinyal işleyicileri</li><li><code>CLONE_FILES</code>: açık dosyalar</li></ul></li><li><code>struct task_struct</code> verilerin kendisini değil, onlara <strong>işaretçileri</strong> tutar. Paylaşım bu işaretçiler sayesinde olur.</li></ul><blockquote><p><strong>Sınav notu:</strong> Bayrakların hepsi verilirse ortaya bir thread çıkar. Hiçbiri verilmezse <code>fork()</code> gibi ayrı bir süreç oluşur.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Kendini yokla</h2><ol><li><strong><code>Runnable</code> ile <code>Callable</code> arasındaki fark nedir?</strong> <code>Runnable</code> değer döndürmez. <code>Callable</code> değer döndürür; sonuç <code>Future.get()</code> ile, hazır olana kadar beklenerek alınır.</li><li><strong>Neden <code>fork()</code>'un iki sürümü var?</strong> Hemen ardından <code>exec()</code> gelecekse yalnızca çağıran thread'i kopyalamak yeter. Gelmeyecekse tüm thread'ler kopyalanmalı.</li><li><strong>Ertelenmiş iptal neden daha güvenli?</strong> Thread ancak iptal noktasında ve cleanup handler ile temizlik yaparak sonlanır. Böylece kilitler ve kaynaklar bırakılır, paylaşılan veri bozulmaz.</li><li><strong>ETHREAD, KTHREAD ve TEB'den hangisi kullanıcı alanında?</strong> TEB. İçinde thread ID, kullanıcı yığını ve TLS var.</li><li><strong><code>clone()</code> hem thread hem süreç nasıl oluşturur?</strong> Paylaşım bayraklarıyla. Hepsi verilirse thread, hiçbiri verilmezse <code>fork()</code> gibi ayrı bir süreç oluşur.</li></ol><p>Bu konular sitende de Türkçe ders olarak var: Bölüm 4'te \"Kütüphaneler\" dersinin Java kısmı, \"Örtük\", \"Sorunlar\" ve \"OS thread\" dersleri. Okuduktan sonra oradaki soruları çözebilirsin. Bundan sonraki durak ch07.pdf.</p></section>"
+  }
  ]
 }

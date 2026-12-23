@@ -1,356 +1,564 @@
 {
  "title": "Bölüm 9 (ch09_TR.pdf)",
  "name": "Bölüm 9: Ana Bellek (Main Memory)",
- "note": "",
- "source": "ch09_TR.pdf",
  "pages": [
-  [
-   {
-    "slides": "",
-    "html": "<h2>Öğrenme hedefleri</h2><ul><li>Mantıksal ve fiziksel adresi ayırmak, adres çevirmek.</li><li>First, best ve worst-fit uygulamak; iç ve dış parçalanmayı ayırmak.</li><li>Sayfalamada p, d ve fiziksel adresi bulmak.</li><li>TLB ile etkin erişim süresini (EAT) hesaplamak.</li><li>Sayfa tablosu yapılarını, takası ve Intel/ARM örneklerini karşılaştırmak.</li></ul><p><strong>Önceki konularla köprü:</strong> Süreç, thread ve kilitlenmeyi gördün. İşlemciyi boş bırakmamak için bellekte aynı anda birden çok süreç durur. O zaman iki soru çıkar: Bir süreç diğerinin alanını bozmasın diye ne yapacağız? Boş yeri kime, nasıl vereceğiz?</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "9.3–9.4",
-    "html": "<h2>A. Temel kavramlar</h2><h3>Ana bellek ve hız basamakları (9.3–9.4)</h3><p><strong>Ana bellek (main memory)</strong>, çalışan programların komut ve verilerinin durduğu alandır. Diskteki program doğrudan çalışamaz. Önce belleğe alınır ve bir sürece dönüşür.</p><p>İşlemci (CPU) doğrudan yalnızca <strong>yazmaçlara (registers)</strong> ve ana belleğe erişebilir.</p><div class=\"rd-table\"><table><thead><tr><th>Birim</th><th>Hız</th></tr></thead><tbody><tr><td>Yazmaç</td><td>1 CPU çevrimi ya da daha az</td></tr><tr><td>Önbellek (cache)</td><td>Bellekten hızlı, yazmaçtan yavaş</td></tr><tr><td>Ana bellek</td><td>Birçok çevrim</td></tr></tbody></table></div><p>Bellekte işletim sistemi ve süreçler yan yana durduğu için <strong>bellek koruması</strong> şarttır.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.5–9.7",
-    "html": "<h3>Program adresleri ve yer değiştirme sorunu (9.5–9.7)</h3><p>Kodda değişkenlere, fonksiyonlara ve atlama komutlarına <strong>adreslerle</strong> ulaşılır. Çok eski sistemlerde bunlar doğrudan fiziksel adresti. <strong>Yer değiştirme (relocation)</strong>, yani programı başka bir yere koyabilme imkânı yoktu.</p><p>Slayttaki örnek:</p><ul><li>Program 1, 0 adresinden yüklenir. İçindeki <code>Jump 8</code> doğru yere gider.</li><li>Program 2, 16 adresinden yüklenir. İçinde <code>Jump 12</code> yazar.</li><li>Beklenen hedef 16 + 12 = 28'dir. Ama komut doğrudan 12'ye, yani <strong>Program 1'in içine</strong> atlar.</li></ul>"
-   },
-   {
-    "slides": "9.8",
-    "html": "<h3>Mantıksal adres fikri (9.8)</h3><p><strong>Mantıksal adres (logical address)</strong>, programın kendini 0'dan başlıyormuş gibi görerek kullandığı adrestir. Program 0 ile logic_max arasında yaşar. Bellekte ise <strong>base</strong>'den başlayan, uzunluğu <strong>limit</strong> olan bir bölgeye yerleşir.</p><p>Benzetme: Her apartmanda daire numarası 1'den başlar. Postacının ise sokak ve bina bilgisine de ihtiyacı vardır.</p><blockquote><p><strong>Dur ve düşün:</strong> CPU diskteki programı neden orada çalıştıramaz? <strong>Cevap:</strong> CPU yalnızca yazmaçlara ve ana belleğe doğrudan erişebilir.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "9.9–9.10",
-    "html": "<h3>Adres bağlama (9.9–9.10)</h3><p><strong>Adres bağlama (address binding)</strong>, programdaki komut ve verilerin bellek adresleriyle eşleştirilmesidir. Program yazılırken bir değişkenin bellekte nerede duracağı belli değildir. Bu eşleştirme üç zamanda yapılabilir:</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Derleme zamanı (compile)</th><th>Yükleme zamanı (load)</th><th>Çalışma zamanı (execution)</th></tr></thead><tbody><tr><td>Ne zaman?</td><td>Konum önceden bilinir</td><td>Yüklenirken belirlenir</td><td>Her erişimde hesaplanır</td></tr><tr><td>Kod</td><td>Mutlak (absolute)</td><td>Yer değiştirebilir (relocatable)</td><td>Süreç çalışırken taşınabilir</td></tr><tr><td>Konum değişirse</td><td>Yeniden derlenir</td><td>Yeniden yüklenir</td><td>Sorun yok</td></tr><tr><td>Özel donanım</td><td>Gerekmez</td><td>Gerekmez</td><td><strong>Gerekir</strong></td></tr><tr><td>Mantıksal = fiziksel?</td><td>Evet</td><td>Evet</td><td><strong>Hayır</strong></td></tr></tbody></table></div>"
-   }
-  ],
-  [
-   {
-    "slides": "9.11–9.12",
-    "html": "<h3>Taban ve limit yazmaçları (9.11–9.12)</h3><p><strong>Taban yazmacı (base register)</strong>, sürecin erişebileceği en küçük adresi tutar. <strong>Limit yazmacı (limit register)</strong> ise aralığın <strong>uzunluğunu</strong> tutar. Amaç, sürecin yalnızca kendi alanına erişmesidir.</p><p>CPU kullanıcı modundaki her erişimi kontrol eder. Adres aralığın dışındaysa işletim sistemine <strong>tuzak (trap)</strong> gider.</p><blockquote><p><strong>Sınav notu:</strong> Limit bitiş adresi değildir, boyuttur. Son geçerli mantıksal adres limit − 1'dir. Son geçerli fiziksel adres base + limit − 1'dir.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "9.13",
-    "html": "<h3>Programın belleğe yolculuğu (9.13)</h3><ol><li><strong>Derleyici</strong> kaynak koddan <strong>nesne modülü</strong> üretir (derleme zamanı).</li><li><strong>Bağlayıcı (linker)</strong> modülleri birleştirip <strong>yükleme modülü</strong> oluşturur.</li><li><strong>Yükleyici (loader)</strong> bunu belleğe yerleştirir (yükleme zamanı).</li><li>Bazı kütüphaneler çalışırken eklenir (çalışma zamanı).</li></ol>"
-   }
-  ],
-  [
-   {
-    "slides": "9.14–9.17",
-    "html": "<h3>Mantıksal adres, fiziksel adres, MMU (9.14–9.17)</h3><ul><li><strong>Mantıksal adres:</strong> CPU'nun ürettiği adres. Hepsi birlikte <strong>mantıksal adres uzayını</strong> oluşturur.</li><li><strong>Fiziksel adres:</strong> Bellek biriminin gördüğü adres. Hepsi birlikte <strong>fiziksel adres uzayını</strong> oluşturur.</li><li><strong>MMU (memory-management unit):</strong> Mantıksal adresi fiziksel adrese çeviren donanım.</li></ul><p>En basit MMU'da taban yazmacına <strong>yerleştirme yazmacı (relocation register)</strong> denir. Her adrese bu değer eklenir:</p><p><strong>fiziksel adres = mantıksal adres + yerleştirme yazmacı</strong></p><p>Slayttaki örnek: yazmaç 14000 ise 346 mantıksal adresi <strong>14346</strong> olur.</p><blockquote><p><strong>Sık hata:</strong> \"Program kendi gerçek adresini bilir.\" Bilmez. Çalışma zamanı bağlamada yalnızca mantıksal adres görür.</p></blockquote><p><strong>Çözümlü örnek</strong> (base = 25000, limit = 4000):</p><div class=\"rd-table\"><table><thead><tr><th>Mantıksal adres</th><th>Kontrol</th><th>Sonuç</th></tr></thead><tbody><tr><td>1200</td><td>1200 &lt; 4000</td><td>26200</td></tr><tr><td>3999</td><td>3999 &lt; 4000</td><td>28999</td></tr><tr><td>4000</td><td>4000 &lt; 4000 değil</td><td><strong>trap</strong></td></tr></tbody></table></div><p><strong>Alıştırma 1:</strong> base = 12500, limit = 3200. Şu adresleri çevir: 0, 1850, 3200, 3199, 4500.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.18",
-    "html": "<h3>Dinamik yükleme (9.18)</h3><p><strong>Dinamik yükleme (dynamic loading)</strong>, bir rutinin ancak çağrıldığında belleğe yüklenmesidir. O zamana kadar diskte bekler. Nadir çalışan hata kodları boşuna yer kaplamaz.</p><blockquote><p><strong>Sınav notu:</strong> İşletim sisteminden <strong>özel destek gerekmez</strong>. Program tasarımıyla yapılır.</p></blockquote>"
-   },
-   {
-    "slides": "9.19",
-    "html": "<h3>Dinamik bağlama (9.19)</h3><p><strong>Statik bağlamada (static linking)</strong> kütüphane kodu programla birleştirilir. Her programın kendi kopyası olur.</p><p><strong>Dinamik bağlamada (dynamic linking)</strong> bağlama çalışma zamanına ertelenir:</p><ol><li>Kütüphane çağrısının yerinde <strong>stub</strong> denen küçük bir kod durur.</li><li>Stub, rutini bellekte bulur ya da yükler.</li><li>Kendi yerine rutinin adresini koyar ve rutini çalıştırır.</li></ol><p>Bu kütüphanelere <strong>paylaşılan kütüphaneler (shared libraries)</strong> denir.</p><blockquote><p><strong>Sınav notu:</strong> Dinamik <strong>yükleme</strong> işletim sistemi desteği istemez. Dinamik <strong>bağlama</strong> ister.</p></blockquote><blockquote><p><strong>Dur ve düşün:</strong> base = 10000, limit = 500 iken 500 adresi geçerli mi? <strong>Cevap:</strong> Hayır. Geçerli aralık 0–499'dur.</p></blockquote><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "9.20–9.22",
-    "html": "<h2>B. Takas (kısa giriş)</h2><h3>Takas nedir? (9.20–9.22)</h3><p><strong>Takas (swapping)</strong>, bir sürecin geçici olarak diske çıkarılıp (<strong>swap out</strong>) sonra belleğe geri alınmasıdır (<strong>swap in</strong>). Süreçlerin toplam ihtiyacı belleği aşabildiği için gerekir.</p><ul><li><strong>Yedek depo (backing store):</strong> Bellek görüntülerini tutan büyük ve hızlı disk.</li><li><strong>Roll out, roll in:</strong> Öncelikli zamanlamada düşük öncelikli süreç çıkar, yüksek öncelikli süreç girer.</li><li>Sürenin büyük kısmı <strong>aktarım süresidir</strong> ve taşınan bellek miktarıyla doğru orantılıdır.</li><li>Linux, Unix ve Windows'ta takas normalde kapalıdır. Bellek kullanımı bir eşiği aşınca açılır.</li></ul><p>Aynı konu 9.58–9.64'te ayrıntılı olarak tekrar geliyor (F kısmı).</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "9.23",
-    "html": "<h2>C. Bitişik tahsis ve parçalanma</h2><h3>Bitişik tahsis (9.23)</h3><p><strong>Bitişik tahsis (contiguous allocation)</strong>, her sürecin bellekte tek ve kesintisiz bir blokta durmasıdır. Eski bir yöntemdir. Bellek ikiye ayrılır:</p><ul><li>İşletim sistemi, kesme vektörüyle birlikte genellikle <strong>düşük adreslerde</strong> durur.</li><li>Kullanıcı süreçleri <strong>yüksek adreslerde</strong> durur.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "9.24–9.25",
-    "html": "<h3>Koruma donanımı (9.24–9.25)</h3><ol><li>CPU mantıksal adres üretir.</li><li>Donanım <strong>adres &lt; limit</strong> mi diye bakar. Değilse trap.</li><li>Evetse yerleştirme yazmacını ekler ve belleğe gönderir.</li></ol><p>Bu dinamik eşleme sayesinde çekirdeğin boyutu da çalışma sırasında değişebilir.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.26",
-    "html": "<h3>Değişken bölümler ve boşluklar (9.26)</h3><p>Her sürece ihtiyacı kadar yer verilir. Bellekteki boş bloklara <strong>boşluk (hole)</strong> denir.</p><ul><li>Süreç gelince yeterince büyük bir boşluktan yer ayrılır.</li><li>Süreç çıkınca yeri boşalır. Yan yana boşluklar birleştirilir.</li><li>İşletim sistemi dolu ve boş bölümlerin listesini tutar.</li><li>Çoklu programlama derecesi bölüm sayısıyla sınırlıdır.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "9.27",
-    "html": "<h3>First, best, worst-fit (9.27)</h3><p>\"n boyutunda bir isteği hangi boşluğa koyayım?\" sorusunun üç cevabı vardır:</p><ul><li><strong>First-fit:</strong> Yeterince büyük <strong>ilk</strong> boşluk. Bulunca arama biter.</li><li><strong>Best-fit:</strong> Yeterince büyük <strong>en küçük</strong> boşluk. Liste sıralı değilse tümü taranır. En küçük artığı bırakır.</li><li><strong>Worst-fit:</strong> <strong>En büyük</strong> boşluk. Tümü taranır. En büyük artığı bırakır.</li></ul><blockquote><p><strong>Sınav notu:</strong> Hız ve bellek kullanımında first-fit ile best-fit, worst-fit'ten iyidir.</p></blockquote><p><strong>Çözümlü örnek.</strong> Boşluklar [100, 500, 200, 300, 600] KB. Süreçler sırayla P1 = 212, P2 = 417, P3 = 112, P4 = 426.</p><div class=\"rd-table\"><table><thead><tr><th>Süreç</th><th>First-fit</th><th>Best-fit</th><th>Worst-fit</th></tr></thead><tbody><tr><td>P1 (212)</td><td>500 → 288</td><td>300 → 88</td><td>600 → 388</td></tr><tr><td>P2 (417)</td><td>600 → 183</td><td>500 → 83</td><td>500 → 83</td></tr><tr><td>P3 (112)</td><td>288 → 176</td><td>200 → 88</td><td>388 → 276</td></tr><tr><td>P4 (426)</td><td><strong>bekler</strong></td><td>600 → 174</td><td><strong>bekler</strong></td></tr><tr><td>Son boşluklar</td><td>100, 176, 200, 300, 183</td><td>100, 83, 88, 88, 174</td><td>100, 83, 200, 300, 276</td></tr><tr><td>Toplam boş</td><td>959</td><td>533</td><td>959</td></tr></tbody></table></div><p>First ve worst-fit'te 959 KB boş olduğu hâlde 426 KB'lık süreç sığmıyor.</p><p><strong>Alıştırma 2:</strong> Boşluklar [150, 400, 250, 550]. Süreçler 200, 350, 120, 380. Üç yöntemle yerleştir.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.28",
-    "html": "<h3>İç ve dış parçalanma (9.28)</h3><p><strong>Parçalanma (fragmentation)</strong>, belleğin kullanılamayan parçalar hâlinde boşa gitmesidir.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Dış (external)</th><th>İç (internal)</th></tr></thead><tbody><tr><td>Ne olur?</td><td>Toplam boş yer yeter ama bitişik değil</td><td>İstenenden biraz büyük yer verilir</td></tr><tr><td>Kayıp nerede?</td><td>Bölümlerin <strong>arasında</strong></td><td>Bölümün <strong>içinde</strong></td></tr><tr><td>Çare</td><td>Sıkıştırma, sayfalama</td><td>Daha küçük bloklar</td></tr></tbody></table></div><p>Benzetme: Otoparkta toplamda bir otobüslük boşluk var ama dağınık; bu dış parçalanma. 3 kişiye 4 kişilik masa vermek ise iç parçalanma.</p><p><strong>%50 kuralı:</strong> First-fit analizine göre ayrılmış N blok için yaklaşık 0,5N blok kaybolur.</p><blockquote><p><strong>Sınav notu:</strong> Kaybolan, belleğin yarısı değil <strong>üçte biridir</strong>: 0,5N / 1,5N = 1/3.</p></blockquote>"
-   },
-   {
-    "slides": "9.29",
-    "html": "<h3>Sıkıştırma (9.29)</h3><p><strong>Sıkıştırma (compaction)</strong>, süreçleri bir yöne kaydırıp boşlukları tek büyük blokta toplamaktır. Dış parçalanmayı çözer.</p><blockquote><p><strong>Sınav notu:</strong> Yalnızca yer değiştirme <strong>dinamik ve çalışma zamanında</strong> yapılıyorsa mümkündür.</p></blockquote><blockquote><p><strong>Dur ve düşün:</strong> 50, 80 ve 90 KB boşluk varken 150 KB'lık süreç sığmıyor. Bu hangi parçalanma? <strong>Cevap:</strong> Dış parçalanma.</p></blockquote><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "9.30",
-    "html": "<h2>D. Sayfalama</h2><h3>Sayfalama nedir? (9.30)</h3><p><strong>Sayfalama (paging)</strong>, bir sürecin fiziksel bellekte bitişik olmadan durabilmesini sağlayan yöntemdir. Dış parçalanmayı ortadan kaldırmak için gerekir.</p><ul><li>Fiziksel bellek eşit boyutlu <strong>çerçevelere (frame)</strong> bölünür. Boyut 2'nin kuvvetidir (512 bayt – 16 MB).</li><li>Mantıksal bellek aynı boyutta <strong>sayfalara (page)</strong> bölünür.</li><li>N sayfalık program için herhangi N boş çerçeve yeter.</li><li>Hangi sayfanın hangi çerçevede olduğunu <strong>sayfa tablosu (page table)</strong> tutar.</li></ul><p>Benzetme: Bir kitabın sayfalarını söküp masadaki boş gözlere dağıtırsın. İçindekiler listesi hangi sayfanın hangi gözde olduğunu söyler.</p><blockquote><p><strong>Sık hatalar:</strong></p><ul><li><strong>Sayfa</strong> mantıksal bellektedir, <strong>çerçeve</strong> fiziksel bellektedir. Boyutları eşittir.</li><li>Sayfalamada <strong>dış parçalanma yoktur</strong>, <strong>iç parçalanma vardır</strong>.</li></ul></blockquote>"
-   },
-   {
-    "slides": "9.31",
-    "html": "<h3>Sayfalama modeli (9.31)</h3><p>Slayttaki tablo: sayfa 0 → çerçeve 1, 1 → 4, 2 → 3, 3 → 7. Art arda duran sayfalar bellekte dağınıktır.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.32",
-    "html": "<h3>p ve d (9.32)</h3><p>Mantıksal adres ikiye ayrılır:</p><ul><li><strong>Sayfa numarası (p):</strong> Sayfa tablosunda kaçıncı satıra bakılacağını söyler.</li><li><strong>Ofset (d):</strong> Sayfanın içinde kaçıncı bayt olduğunu söyler.</li></ul><p>Adres <strong>m</strong> bit ve sayfa <strong>2ⁿ</strong> bayt ise: p = üst <strong>m − n</strong> bit, d = alt <strong>n</strong> bit.</p><p>Ofset çeviride <strong>değişmez</strong>. Yalnızca p yerine çerçeve numarası f gelir.</p><blockquote><p><strong>Slayta dikkat:</strong> 9.32 \"sayfa tablosunda hem sayfa hem ofset adresi bulunur\" diyor. Bu yanlış. Tabloda <strong>çerçeve numarası</strong> (ve kontrol bitleri) bulunur. Ofset tabloda durmaz. p ise satırın sıra numarasıdır.</p></blockquote>"
-   },
-   {
-    "slides": "9.33",
-    "html": "<h3>Donanım (9.33)</h3><ol><li>CPU (p, d) üretir.</li><li>p ile sayfa tablosundan f okunur.</li><li>(f, d) fiziksel adres olur.</li></ol><p><strong>fiziksel adres = f × sayfa boyutu + d</strong></p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.34–9.35",
-    "html": "<h3>Çözümlü örnek (9.34–9.35)</h3><p>Sayfa 4 bayt (n = 2), mantıksal adres 4 bit (m = 4), fiziksel bellek 32 bayt (8 çerçeve). Tablo: 0 → 5, 1 → 6, 2 → 1, 3 → 2.</p><div class=\"rd-table\"><table><thead><tr><th>Mantıksal</th><th>İkili</th><th>p</th><th>d</th><th>f</th><th>Fiziksel</th></tr></thead><tbody><tr><td>5</td><td>01|01</td><td>1</td><td>1</td><td>6</td><td>6×4+1 = <strong>25</strong> (11001)</td></tr><tr><td>11</td><td>10|11</td><td>2</td><td>3</td><td>1</td><td>1×4+3 = <strong>7</strong> (00111)</td></tr><tr><td>13</td><td>11|01</td><td>3</td><td>1</td><td>2</td><td>2×4+1 = <strong>9</strong> (01001)</td></tr></tbody></table></div><p><strong>Alıştırma 3:</strong> Mantıksal adres 5 bit, sayfa 8 bayt. Tablo: 0 → 6, 1 → 2, 2 → 7, 3 → 0. 10 ve 29 adreslerinin fiziksel karşılığı nedir?</p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.36",
-    "html": "<h3>Boş çerçeveler (9.36)</h3><p>İşletim sistemi boş çerçevelerin listesini tutar. Slaytta liste 14, 13, 18, 20, 15'tir. 4 sayfalık süreç gelince sayfalar 14, 13, 18, 20'ye yerleşir. Listede yalnızca 15 kalır.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h3>İki temel hesap (ek örnekler)</h3><p><strong>İç parçalanma:</strong> Sayfa 2048 bayt, süreç 72766 bayt.</p><ul><li>72766 = 35 × 2048 + 1086.</li><li><strong>36 çerçeve</strong> gerekir.</li><li>İç parçalanma 2048 − 1086 = <strong>962 bayt</strong>.</li></ul><p>Ortalama kayıp yarım sayfa kadardır.</p><p><strong>Sayfa tablosu boyutu:</strong> 32 bit adres, 4 KB sayfa, girdi 4 bayt.</p><ul><li>Sayfa sayısı 2³² / 2¹² = 2²⁰.</li><li>Tablo 2²⁰ × 4 bayt = <strong>4 MB</strong> (her süreç için).</li></ul><blockquote><p><strong>Sınav notu:</strong> Sayfa büyürse tablo küçülür ama iç parçalanma artar.</p></blockquote><blockquote><p><strong>Dur ve düşün:</strong> 4 KB sayfayla 10 KB'lık süreç kaç çerçeve ister? <strong>Cevap:</strong> 3 çerçeve. İç parçalanma 2 KB.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "9.37",
-    "html": "<h3>Sayfa tablosu bellekte durur (9.37)</h3><p>Tablo büyük olduğu için <strong>ana bellekte</strong> tutulur.</p><ul><li><strong>PTBR:</strong> Tablonun başlangıç adresini tutan yazmaç.</li><li><strong>PTLR:</strong> Tablonun uzunluğunu tutan yazmaç.</li></ul><p>Sorun: Her erişim <strong>iki bellek erişimi</strong> olur. Biri tablo için, biri veri için.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.37–9.38",
-    "html": "<h3>TLB (9.37–9.38)</h3><p><strong>TLB (translation look-aside buffer)</strong>, sık kullanılan sayfa → çerçeve eşleşmelerini tutan küçük ve çok hızlı bir donanım önbelleğidir. İkinci erişimin maliyetini azaltmak için gerekir.</p><p>Benzetme: Sayfa tablosu kütüphane girişindeki büyük katalog, TLB ise cebindeki küçük not kâğıdıdır.</p><ul><li>Genellikle <strong>64–1024 girdi</strong> tutar.</li><li>Bulunamayan eşleşme TLB'ye eklenir. Doluysa bir girdi çıkarılır (değiştirme politikası). Bazı girdiler sabitlenebilir (wired down).</li><li><strong>ASID (address-space identifier):</strong> Girdinin hangi sürece ait olduğunu gösterir. ASID yoksa her bağlam değişiminde TLB <strong>boşaltılır (flush)</strong>.</li></ul>"
-   },
-   {
-    "slides": "9.39–9.40",
-    "html": "<h3>TLB ile çeviri (9.39–9.40)</h3><p>TLB <strong>ilişkisel bellektir (associative memory)</strong>: p, bütün girdilerle <strong>aynı anda</strong> karşılaştırılır.</p><ul><li><strong>İsabet (hit):</strong> f hemen alınır, bellek <strong>1 kez</strong> kullanılır.</li><li><strong>Iska (miss):</strong> f sayfa tablosundan okunur ve TLB'ye yazılır. Bellek <strong>2 kez</strong> kullanılır.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "9.41",
-    "html": "<h3>Etkin erişim süresi, EAT (9.41)</h3><p><strong>EAT (effective access time)</strong>, ortalama bellek erişim süresidir. <strong>İsabet oranı (hit ratio, α)</strong>, sayfanın TLB'de bulunma yüzdesidir.</p><p><strong>EAT = α × isabet süresi + (1 − α) × ıska süresi</strong></p><p>Bellek 10 ns, TLB süresi ihmal ediliyor:</p><div class=\"rd-table\"><table><thead><tr><th>α</th><th>Hesap</th><th>EAT</th><th>Yavaşlama</th></tr></thead><tbody><tr><td>0,80</td><td>0,80×10 + 0,20×20</td><td><strong>12 ns</strong></td><td>%20</td></tr><tr><td>0,99</td><td>0,99×10 + 0,01×20</td><td><strong>10,1 ns</strong></td><td>%1</td></tr></tbody></table></div><blockquote><p><strong>Sınav notu:</strong> Soruda TLB süresi (ε) verilirse isabete de ıskaya da ekle: α(ε + t) + (1 − α)(ε + 2t).</p></blockquote><p><strong>Alıştırma 4:</strong> Bellek 20 ns, TLB süresi ihmal. α = %90 ve %98 için EAT ve yavaşlama nedir?</p><blockquote><p><strong>Dur ve düşün:</strong> TLB yoksa erişim kaç kat yavaşlar? <strong>Cevap:</strong> 2 kat.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "9.42",
-    "html": "<h3>Bellek koruması (9.42)</h3><p>Sayfalı sistemde koruma, sayfa tablosuna eklenen bitlerle sağlanır:</p><ul><li><strong>Koruma biti:</strong> Salt okunur mu, okunur-yazılır mı?</li><li><strong>Geçerli/geçersiz biti (valid-invalid):</strong> <strong>v</strong> ise sayfa sürecin adres alanındadır, <strong>i</strong> ise değildir.</li><li><strong>PTLR</strong> tablo boyunu aşan sayfa numaralarını engeller.</li></ul><p>Her ihlal çekirdeğe <strong>trap</strong> üretir.</p>"
-   },
-   {
-    "slides": "9.43",
-    "html": "<h3>Valid-invalid örneği (9.43)</h3><p>14 bit adres (16384 bayt), sayfa 2 KB, yani 8 sayfa. Program 0–10468 arasını kullanıyor.</p><ul><li>Sayfa 0–5: <strong>v</strong> (çerçeveler 2, 3, 4, 7, 8, 9).</li><li>Sayfa 6–7: <strong>i</strong>.</li></ul><blockquote><p><strong>Sınav notu:</strong> Sayfa 5, 10240–12287 aralığını kapsar. Bu yüzden 11000 adresine erişim <strong>engellenmez</strong>. Koruma sayfa düzeyindedir. Bu, iç parçalanmanın sonucudur.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "9.44–9.45",
-    "html": "<h3>Paylaşılan sayfalar (9.44–9.45)</h3><p><strong>Paylaşılan sayfalar (shared pages)</strong>, aynı kodun bellekte tek kopya durup birçok süreç tarafından kullanılmasıdır. Aynı kodu defalarca yüklemek israftır.</p><ul><li><strong>Paylaşılan kod:</strong> Salt okunur ve <strong>yeniden girilebilir (reentrant)</strong> olmalıdır, yani çalışırken kendini değiştirmez. Örnek: editör, derleyici, pencere sistemi.</li><li><strong>Özel kod ve veri:</strong> Her sürecin kopyası ayrıdır.</li><li>Okunur-yazılır paylaşıma izin verilirse süreçler arası iletişimde de kullanılır.</li></ul><p>Slaytta üç süreç <code>libc</code>'nin 4 sayfasını paylaşıyor. Üçünün tablosu da <strong>3, 4, 6, 1</strong> çerçevelerini gösteriyor. 12 yerine 4 çerçeve yetiyor.</p><blockquote><p><strong>Dur ve düşün:</strong> Kod 100 KB, her kullanıcının verisi 20 KB, 10 kullanıcı var. Ne kadar bellek gerekir? <strong>Cevap:</strong> 100 + 10×20 = <strong>300 KB</strong>. Paylaşım olmasa 1200 KB.</p></blockquote><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "9.46",
-    "html": "<h2>E. Sayfa tablosu yapıları</h2><h3>Neden gerekli? (9.46)</h3><p>32 bit adres ve 4 KB sayfayla tablo 4 MB olur. Bunu bellekte <strong>bitişik</strong> ayırmak istemeyiz. Üç çözüm var: <strong>hiyerarşik</strong>, <strong>hash'li</strong> ve <strong>ters</strong> sayfa tabloları.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.47",
-    "html": "<h3>Hiyerarşik sayfalama (9.47)</h3><p><strong>Hiyerarşik sayfalama</strong>, sayfa tablosunun kendisini de sayfalamaktır. En basiti <strong>iki düzeyli</strong> tablodur. Dış tablo, iç tablo parçalarının yerini gösterir. Kullanılmayan bölgeler için iç tablo tutmak gerekmez.</p><p>Benzetme: Önce hangi cilde bakacağını söyleyen ince bir ana fihrist, sonra o cildin kendi fihristi.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.48–9.49",
-    "html": "<h3>İki düzeyli örnek (9.48–9.49)</h3><p>Adres <strong>p1 | p2 | d</strong> olarak bölünür:</p><ul><li>p1 dış tabloda satır seçer.</li><li>p2 iç tabloda satır seçer ve çerçeveyi verir.</li><li>d ofsettir.</li></ul><p>Buna <strong>ileri eşlemeli (forward-mapped)</strong> tablo denir.</p><p>4 KB sayfa, 4 baytlık girdi için:</p><ul><li>d = 12 bit.</li><li>Bir sayfaya 4096 / 4 = 2¹⁰ girdi sığar, yani p2 = 10 bit.</li><li>p1 = 32 − 12 − 10 = 10 bit.</li></ul><blockquote><p><strong>Slayta dikkat:</strong> 9.48'in metni \"1 KB sayfa, 22 + 10 bit\" diye başlıyor, sonra \"10 bit ve 12 bit\" diye bölüyor. Şekil ise <strong>10 | 10 | 12</strong> gösteriyor, yani 4 KB sayfa. Sınavda ofseti sayfa boyutundan hesapla ve bitlerin toplamını kontrol et.</p></blockquote>"
-   },
-   {
-    "slides": "9.50–9.51",
-    "html": "<h3>64 bitte sorun (9.50–9.51)</h3><p>4 KB sayfayla 2⁵² girdi gerekir.</p><div class=\"rd-table\"><table><thead><tr><th>Yapı</th><th>Bölünme</th><th>En dış tablo</th></tr></thead><tbody><tr><td>2 düzey</td><td>42 | 10 | 12</td><td>2⁴⁴ bayt (16 TB)</td></tr><tr><td>3 düzey</td><td>32 | 10 | 10 | 12</td><td>2³⁴ bayt (16 GB)</td></tr></tbody></table></div><p>Üç düzeyde bir veriye ulaşmak <strong>4 bellek erişimi</strong> ister.</p><blockquote><p><strong>Sınav notu:</strong> k düzeyli tabloda TLB ıskasında <strong>k + 1</strong> erişim olur. Verinin kendi erişimini unutma.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "9.52–9.53",
-    "html": "<h3>Hash'li sayfa tablosu (9.52–9.53)</h3><p><strong>Hash'li sayfa tablosu</strong>, sanal sayfa numarasını bir hash fonksiyonundan geçirip tabloda arayan yapıdır. 32 bitten büyük adres uzaylarında yaygındır.</p><ol><li>p hash'lenir ve bir zincire gidilir.</li><li>Zincirdeki her eleman üç bilgi tutar: sanal sayfa numarası, çerçeve numarası, sonraki elemanın adresi.</li><li>p eşleşince çerçeve alınır ve (r, d) oluşur.</li></ol><p><strong>Kümelenmiş tablo (clustered page table):</strong> Her girdi 1 değil, birkaç sayfayı (örneğin 16) gösterir. <strong>Seyrek (sparse)</strong> adres uzaylarında, yani kullanılan bölgeler dağınık olduğunda yararlıdır.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.54–9.55",
-    "html": "<h3>Ters sayfa tablosu (9.54–9.55)</h3><p><strong>Ters sayfa tablosu (inverted page table)</strong>, bütün sistem için <strong>tek</strong> bir tablodur ve her <strong>fiziksel çerçeveye</strong> bir satır ayırır. Süreç başına büyük tablo tutmamak için kullanılır.</p><ul><li>Satırda <strong>(pid, p)</strong> yazar. pid süreç kimliğidir.</li><li>CPU (pid, p, d) üretir. Eşleşme i. satırdaysa fiziksel adres <strong>(i, d)</strong> olur.</li><li>Artı: Bellekten tasarruf.</li><li>Eksi: Arama yavaştır. <strong>Hash tablosu</strong> ve <strong>TLB</strong> ile hızlandırılır.</li><li>Eksi: <strong>Paylaşılan bellek</strong> zordur, çünkü çerçeve başına tek satır vardır.</li></ul>"
-   },
-   {
-    "slides": "",
-    "html": "<h3>Karşılaştırma</h3><div class=\"rd-table\"><table><thead><tr><th></th><th>Hiyerarşik</th><th>Hash'li</th><th>Ters</th></tr></thead><tbody><tr><td>Tablo</td><td>Süreç başına</td><td>Hash tablosu</td><td>Sistemde tek</td></tr><tr><td>Boyut neye bağlı?</td><td>Kullanılan adres bölgelerine</td><td>Eşlenmiş sayfa sayısına</td><td>Fiziksel çerçeve sayısına</td></tr><tr><td>Arama</td><td>Her düzeye bir erişim</td><td>Zincir gezme</td><td>Arama; hash ile hızlanır</td></tr><tr><td>64 bit</td><td>Zayıf</td><td>İyi</td><td>İyi</td></tr><tr><td>Paylaşım</td><td>Kolay</td><td>Kolay</td><td>Zor</td></tr></tbody></table></div><blockquote><p><strong>Dur ve düşün:</strong> 8 GB bellek ve 4 KB sayfayla ters tabloda kaç satır olur? <strong>Cevap:</strong> 2³³ / 2¹² = <strong>2²¹</strong>. Süreç sayısı bunu değiştirmez.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "9.56",
-    "html": "<h3>Oracle SPARC Solaris (9.56)</h3><p>Donanımla sıkı bütünleşik, 64 bitlik bir sistem örneğidir. Hash'e dayanır:</p><ul><li><strong>İki hash tablosu</strong> vardır: biri çekirdek için, biri bütün kullanıcı süreçleri için.</li><li>Her girdi <strong>bitişik bir bölgeyi</strong> gösterir: <strong>taban adresi + span</strong> (kaç sayfa olduğu).</li><li>Her sayfaya ayrı girdi tutmaktan daha verimlidir.</li></ul>"
-   },
-   {
-    "slides": "9.57",
-    "html": "<h3>TLB, TSB ve çekirdek (9.57)</h3><ul><li><strong>TTE (translation table entry):</strong> Çeviri girdisi.</li><li><strong>TSB (translation storage buffer):</strong> Son erişilen sayfaların TTE'lerini tutan, bellekteki ara önbellek.</li></ul><p>Adım adım:</p><ol><li>Donanım <strong>TLB</strong>'ye bakar.</li><li>Yoksa donanım <strong>TSB</strong>'yi tarar. Bulursa TLB'ye kopyalar.</li><li>Orada da yoksa <strong>çekirdek kesmesi</strong> olur. Çekirdek hash tablosunda arar, TTE oluşturup TSB'ye yazar ve kontrolü MMU'ya verir.</li></ol><p>Benzetme: Masadaki not (TLB), çekmecedeki dosya (TSB), bodrumdaki arşiv (hash tablosu).</p><blockquote><p><strong>Sınav notu:</strong> TSB'yi <strong>donanım</strong>, hash tablosunu <strong>çekirdek</strong> arar. TLB ıskası her zaman çekirdeğe gitmez.</p></blockquote><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "9.58–9.60",
-    "html": "<h2>F. Takas (ayrıntılı)</h2><h3>Temel noktalar (9.58–9.60)</h3><ul><li>Takasla süreçlerin toplam belleği fiziksel belleği aşabilir.</li><li>Sistem, bellek görüntüsü diskte olan hazır süreçleri de hazır kuyruğunda tutar.</li><li><strong>Süreç aynı adrese mi döner?</strong> Bu, adres bağlamaya bağlıdır. Derleme ya da yükleme zamanı bağlamada <strong>evet</strong>. Çalışma zamanı bağlamada <strong>hayır</strong>, herhangi bir yere dönebilir.</li></ul>"
-   },
-   {
-    "slides": "9.61–9.62",
-    "html": "<h3>Bağlam değişimine etkisi (9.61–9.62)</h3><p>100 MB süreç, disk 50 MB/s:</p><ul><li>Swap out 2000 ms.</li><li>Swap in 2000 ms.</li><li>Toplam <strong>4000 ms</strong>.</li></ul><p>Azaltmak için yalnızca gerçekten kullanılan bellek taşınır. Süreç bunu <code>request_memory()</code> ve <code>release_memory()</code> ile bildirir.</p><p><strong>Bekleyen G/Ç sorunu:</strong> Süreç takas edilirse cihaz veriyi o adrese gelen <strong>yanlış sürecin</strong> belleğine yazabilir. İki çözüm var:</p><ul><li>G/Ç bekleyen süreci takas etmemek.</li><li><strong>Çift tamponlama (double buffering):</strong> Veriyi önce çekirdek alanına almak. Ek yük getirir.</li></ul><p>Standart takas modern sistemlerde kullanılmaz. Değiştirilmiş hâli, boş bellek çok azalınca devreye girer.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.63",
-    "html": "<h3>Mobil sistemler (9.63)</h3><p>Takas genellikle desteklenmez, çünkü flash bellek:</p><ul><li>küçüktür,</li><li>sınırlı sayıda yazılabilir,</li><li>CPU ile arasındaki aktarım yavaştır.</li></ul><p>Bunun yerine:</p><ul><li><strong>iOS</strong> uygulamalardan bellek bırakmasını ister. Salt okunur veri atılır ve gerekirse yeniden yüklenir. Bırakmayan uygulama sonlandırılabilir.</li><li><strong>Android</strong> uygulamayı sonlandırır ama önce durumunu flash'a yazar.</li></ul><p>İkisi de sayfalamayı destekler.</p>"
-   },
-   {
-    "slides": "9.64",
-    "html": "<h3>Sayfalamalı takas (9.64)</h3><p>Süreç bütünüyle değil, <strong>sayfa sayfa</strong> taşınır: diske <strong>page out</strong>, belleğe <strong>page in</strong>. Çok daha hızlıdır. Sanal bellek konusunun temelidir.</p><blockquote><p><strong>Dur ve düşün:</strong> iOS ve Android neden klasik takas yapmaz? <strong>Cevap:</strong> Flash'ın alanı ve yazma ömrü sınırlı, aktarımı yavaştır.</p></blockquote><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "9.65",
-    "html": "<h2>G. Intel ve ARM</h2><h3>Genel bakış (9.65)</h3><p>32 bitlik Intel mimarisi <strong>IA-32</strong>'dir.</p><blockquote><p><strong>Slayta dikkat:</strong> 9.65, güncel 64 bit Intel'e \"IA-64\" diyor. Yanlış. IA-64 <strong>Itanium</strong>'dur. Güncel olan <strong>x86-64</strong>'tür.</p></blockquote>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h3>Önce: segmentasyon nedir? (ek bilgi)</h3><p><strong>Segmentasyon</strong>, belleği programın mantıksal parçalarına göre bölmektir: kod, veri, yığın, kütüphane. Her <strong>segmentin</strong> boyu farklıdır. Koruma ve paylaşım bu parçalara göre yapılır.</p><p>Benzetme: Sayfalama kitabı her 100 satırda bir keser. Segmentasyon bölümlerine ayırır.</p><p>Adres <strong>(s, d)</strong> biçimindedir. <strong>Segment tablosu</strong> her segment için taban ve limit tutar:</p><ol><li>d &lt; limit değilse trap.</li><li>Öyleyse adres = taban + d.</li></ol><p><strong>Çözümlü örnek:</strong> 0: (1400, 1000), 1: (6300, 400), 3: (3200, 1100). Parantez (taban, limit) demek.</p><div class=\"rd-table\"><table><thead><tr><th>Adres</th><th>Kontrol</th><th>Sonuç</th></tr></thead><tbody><tr><td>(0, 430)</td><td>430 &lt; 1000</td><td>1830</td></tr><tr><td>(1, 500)</td><td>500 ≥ 400</td><td><strong>trap</strong></td></tr><tr><td>(3, 1000)</td><td>1000 &lt; 1100</td><td>4200</td></tr></tbody></table></div><p><strong>Alıştırma 5:</strong> 0: (2000, 600), 1: (4500, 300), 2: (1000, 800), 3: (7200, 500). (0,250), (1,300), (2,799), (3,520) adreslerini çevir.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "9.66–9.69",
-    "html": "<h3>IA-32 segmentasyonu (9.66–9.69)</h3><p>IA-32 hem segmentasyonu hem sayfalamalı segmentasyonu destekler.</p><ul><li>Segment en fazla <strong>4 GB</strong> olur.</li><li>Süreç başına en fazla <strong>16K</strong> segment vardır.<ul><li>8K'sı sürece özeldir: <strong>LDT (local descriptor table)</strong>.</li><li>8K'sı bütün süreçlerce paylaşılır: <strong>GDT (global descriptor table)</strong>.</li></ul></li></ul><p>Çeviri iki aşamalıdır:</p><p><strong>mantıksal adres → segmentasyon birimi → doğrusal (linear) adres → sayfalama birimi → fiziksel adres</strong></p><p>Mantıksal adres <strong>seçici (selector) + ofset</strong>'tir. Seçici, tablodan <strong>segment tanımlayıcısını (descriptor)</strong> seçer. Tanımlayıcıdaki tabana ofset eklenince 32 bitlik doğrusal adres çıkar.</p>"
-   },
-   {
-    "slides": "",
-    "html": "<h3>Bellek yöntemlerini karşılaştırma</h3><div class=\"rd-table\"><table><thead><tr><th></th><th>Bitişik tahsis</th><th>Sayfalama</th><th>Segmentasyon</th></tr></thead><tbody><tr><td>Birim</td><td>Tek blok</td><td>Sabit boy sayfa</td><td>Değişken boy segment</td></tr><tr><td>Parçalanma</td><td>Dış (sabit bölümlüde iç)</td><td>İç</td><td>Dış</td></tr><tr><td>Adres</td><td>Tek sayı</td><td>Tek sayı, donanım böler</td><td>(segment, ofset)</td></tr><tr><td>Donanım</td><td>Taban + limit</td><td>Sayfa tablosu + TLB</td><td>Segment tablosu</td></tr><tr><td>Paylaşım/koruma</td><td>Zor</td><td>Sayfa düzeyinde</td><td>Mantıksal parça düzeyinde</td></tr></tbody></table></div>"
-   }
-  ],
-  [
-   {
-    "slides": "9.70",
-    "html": "<h3>IA-32 sayfalama (9.70)</h3><p><strong>CR3</strong> yazmacı sayfa dizinini (dış tabloyu) gösterir.</p><ul><li><strong>4 KB sayfa:</strong> 10 (dizin) | 10 (tablo) | 12 (ofset). İki düzey.</li><li><strong>4 MB sayfa:</strong> 10 (dizin) | 22 (ofset). Tek düzey.</li></ul>"
-   },
-   {
-    "slides": "9.71",
-    "html": "<h3>PAE (9.71)</h3><p><strong>PAE (page address extension)</strong>, 32 bitlik sistemin 4 GB'tan fazla bellek kullanabilmesi için geliştirildi.</p><ul><li>Sayfalama <strong>3 düzeye</strong> çıktı.</li><li>Üstteki 2 bit <strong>sayfa dizini işaretçi tablosunu</strong> seçer.</li><li>Girdiler 64 bit oldu.</li><li>Fiziksel adres 36 bite çıktı: <strong>64 GB</strong>.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "9.72",
-    "html": "<h3>x86-64 (9.72)</h3><ul><li>64 bit teoride 16 exabayttan fazladır. Pratikte <strong>48 bit</strong> adres kullanılır.</li><li><strong>4 düzeyli</strong> sayfalama vardır.</li><li>Sayfa boyları <strong>4 KB, 2 MB, 1 GB</strong>'dır.</li><li>PAE ile sanal adres 48 bit, fiziksel adres 52 bit olabilir.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "9.73",
-    "html": "<h3>ARM (9.73)</h3><p>Mobil cihazlarda baskın, enerji verimli, 32 bitlik mimaridir.</p><div class=\"rd-table\"><table><thead><tr><th>Sayfa</th><th>Boy</th><th>Düzey</th></tr></thead><tbody><tr><td>Küçük sayfa</td><td>4 KB, 16 KB</td><td>2</td></tr><tr><td><strong>Section</strong> (büyük sayfa)</td><td>1 MB, 16 MB</td><td>1</td></tr></tbody></table></div><p><strong>İki düzeyli TLB:</strong></p><ul><li>Biri komut, biri veri için iki küçük <strong>micro TLB</strong>.</li><li>Tek bir <strong>main TLB</strong>.</li><li>İkisinde de yoksa CPU sayfa tablosunu yürür.</li></ul><blockquote><p><strong>Slayta dikkat:</strong> 9.73 \"önce inner (main), sonra outer (micro) bakılır\" diyor. Gerçek ARM donanımında (ek bilgi) <strong>önce micro TLB</strong>, sonra main TLB'ye bakılır. Sınavda bu sırayı yazıp slayttaki ifadenin farklı olduğunu belirtmen en güvenlisi.</p></blockquote><blockquote><p><strong>Dur ve düşün:</strong> IA-32'de ara adresin adı ne, onu kim üretir? <strong>Cevap:</strong> Doğrusal adres. Segmentasyon birimi üretir.</p></blockquote><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Bölüm özeti</h2><ul><li>Adres bağlama derleme, yükleme ya da çalışma zamanında yapılır. Taşınabilirlik için çalışma zamanı ve MMU gerekir.</li><li>Bitişik tahsisin sorunu dış parçalanmadır.</li><li>Sayfalama bunu çözer. Geriye iç parçalanma kalır.</li><li>TLB, sayfa tablosuna gitme maliyetini azaltır.</li><li>Büyük tablolar için hiyerarşik, hash'li ve ters yapılar kullanılır.</li><li>Takas belleği genişletir. Modern sistemler sayfa düzeyinde takas yapar.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Kendini yokla</h2><ol><li>Süreç çalışırken taşınabiliyorsa bağlama ne zaman yapılıyordur?</li><li>D/Y: \"MMU fiziksel adresi mantıksal adrese çevirir.\"</li><li>Dış ve iç parçalanmanın temel farkı nedir?</li><li>Boşluklar [150, 500, 200, 300, 600] KB. 212 KB'lık süreç first, best ve worst-fit'te nereye gider?</li><li>16 bit adres, 1 KB sayfa. En çok kaç sayfa olur? 2500'ün p ve d'si nedir? Çerçeve 5 ise fiziksel adres kaçtır?</li><li>TLB 10 ns, bellek 100 ns, α = %90. EAT kaçtır?</li><li>D/Y: \"Ters sayfa tablosu süreç sayısıyla büyür.\"</li><li>80 MB'lık süreç çıkıp aynı boyda süreç giriyor. Disk 40 MB/s. Aktarım süresi nedir?</li></ol><p><strong>Cevaplar</strong></p><ol><li>Çalışma zamanında.</li><li>Yanlış. Mantıksalı fiziksele çevirir.</li><li>Dışta boşluk bölümlerin arasında ve dağınıktır. İçte ayrılan bölümün içinde kullanılmaz.</li><li>First: 500. Best: 300. Worst: 600.</li><li>64 sayfa. p = 2, d = 452. Fiziksel = 5×1024 + 452 = 5572.</li><li>İsabet 110, ıska 210. EAT = 0,9×110 + 0,1×210 = <strong>120 ns</strong>.</li><li>Yanlış. Çerçeve sayısına bağlıdır.</li><li>2000 + 2000 = <strong>4000 ms</strong>.</li></ol>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Alıştırma cevapları</h2><p><strong>1.</strong> 0 → 12500. 1850 → 14350. 3200 → trap. 3199 → 15699. 4500 → trap.</p><p><strong>2.</strong></p><div class=\"rd-table\"><table><thead><tr><th>Süreç</th><th>First</th><th>Best</th><th>Worst</th></tr></thead><tbody><tr><td>200</td><td>400 → 200</td><td>250 → 50</td><td>550 → 350</td></tr><tr><td>350</td><td>550 → 200</td><td>400 → 50</td><td>400 → 50</td></tr><tr><td>120</td><td>150 → 30</td><td>150 → 30</td><td>350 → 230</td></tr><tr><td>380</td><td>bekler</td><td>550 → 170</td><td>bekler</td></tr><tr><td>Son</td><td>30, 200, 250, 200</td><td>30, 50, 50, 170</td><td>150, 50, 250, 230</td></tr></tbody></table></div><p><strong>3.</strong> d = 3 bit, p = 2 bit.</p><ul><li>10: p = 1, d = 2 → 2×8+2 = <strong>18</strong>.</li><li>29: p = 3, d = 5 → 0×8+5 = <strong>5</strong>.</li></ul><p><strong>4.</strong> %90: 0,9×20 + 0,1×40 = <strong>22 ns</strong> (%10 yavaşlama). %98: <strong>20,4 ns</strong> (%2).</p><p><strong>5.</strong> (0,250) → 2250. (1,300) → trap. (2,799) → 1799. (3,520) → trap.</p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Ödevle bağlantı</h2><div class=\"rd-table\"><table><thead><tr><th>Soru</th><th>Konu</th><th>Slaytlar</th><th>İpucu</th></tr></thead><tbody><tr><td>1</td><td>Solaris base + span</td><td>9.52, 9.56</td><td>Girdi sayısı azalınca tabloya, zincirlere ve süreye ne olur? Dağınık tek sayfalarda ne olur?</td></tr><tr><td>2</td><td>TLB, TSB, çekirdek</td><td>9.57</td><td>Her adımı \"donanım\" ya da \"yazılım\" diye etiketle.</td></tr><tr><td>3</td><td>Solaris ile diğer yapılar</td><td>9.46–9.57</td><td>Üç ölçütle tablo yap.</td></tr><tr><td>4</td><td>IA-32'den x86-64'e</td><td>9.66–9.72</td><td>Segmentasyonun amacını, sonra düz adres alanını düşün.</td></tr><tr><td>5</td><td>IA-32 çevirisi</td><td>9.66–9.70</td><td>selector + offset → linear → 10 | 10 | 12.</td></tr><tr><td>6</td><td>ARM ile Intel</td><td>9.70–9.73</td><td>Section, micro ve main TLB, karşılaştırma tablosu.</td></tr></tbody></table></div><p><strong>Önce kendin dene. Çözümler aşağıda.</strong></p><hr>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Ödev çözümleri</h2><p>\"(ek)\" işareti slaytlarda olmayan bilgiyi gösterir.</p>"
-   },
-   {
-    "slides": "",
-    "html": "<h2>Soru 1: base + span</h2><p><strong>Etkileri</strong></p><ul><li><strong>Bellek:</strong> Ardışık sayfalar tek girdiyle gösterilir. Girdi sayısı ve tablo boyutu azalır.</li><li><strong>Çakışma:</strong> Tabloda daha az eleman olduğu için aynı yere düşen eleman azalır ve zincirler kısalır (ek).</li><li><strong>Çeviri süresi:</strong> Kısa zincir daha hızlı aranır. Ancak yalnızca eşitliğe değil, adresin <strong>taban ile taban + span</strong> arasında olup olmadığına da bakılır. Bu küçük bir ek iştir (ek).</li></ul><p><strong>Neden avantajlı?</strong></p><ul><li><strong>Seyrek adres uzayı:</strong> Yalnızca kullanılan bölgeler için girdi vardır. Aradaki dev boşluklar yer kaplamaz.</li><li><strong>Bitişik bölgeler:</strong> Kod, büyük dizi ya da belleğe eşlenmiş dosya gibi bir bölge onlarca girdi yerine tek girdiyle anlatılır.</li></ul><p><strong>Dezavantajlı senaryolar (ek)</strong></p><ul><li>Erişilen sayfalar tek tek ve dağınıksa span 1 olur. Kazanç yoktur, span alanı ek yer kaplar.</li><li>Bir bölgenin ortasındaki sayfanın izni ya da eşlemesi değişirse girdiyi bölmek gerekir. Güncelleme zorlaşır.</li><li>Değişken uzunluklu bölgelerde, verilen adresi doğru hash yerine götürmek daha karmaşıktır.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Soru 2: TLB, TSB, kernel</h2><p><strong>a)</strong> Sanal adres gelince önce TLB aranır. Iska olursa donanım, bellekteki <strong>TSB</strong>'yi kendisi tarar. TTE bulunursa TLB'ye kopyalar ve çeviri biter. Çekirdek devreye girmez.</p><p><strong>b)</strong> TSB'de de yoksa:</p><ol><li>Çekirdeğe kesme gider.</li><li>Çekirdek ilgili hash tablosunu (çekirdek ya da kullanıcı) arar.</li><li>Bulduğu eşlemeden TTE oluşturur.</li><li>TTE'yi TSB'ye yazar.</li><li>Kesme işleyicisi kontrolü MMU'ya verir ve MMU çeviriyi tamamlar.</li></ol><p><strong>c)</strong> Programlar aynı sayfalara kısa sürede tekrar erişir (<strong>yerellik</strong>, ek).</p><ul><li>TLB'deki girdi sonraki erişimleri ek bellek erişimi olmadan çözer.</li><li>Girdi TLB'den atılsa bile TSB'de kalır. Böylece pahalı çekirdek kesmesi ve hash araması önlenir.</li></ul><p><strong>Donanım–yazılım iş birliği:</strong> Sık ve basit işi (TLB ve TSB araması) donanım yapar. Seyrek ve karmaşık işi (hash araması) yazılım yapar. Donanım sade, sistem hızlı ve esnek kalır.</p>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Soru 3: Karşılaştırma</h2><div class=\"rd-table\"><table><thead><tr><th>Ölçüt</th><th>Çok düzeyli</th><th>Hash'li</th><th>Ters</th><th>Solaris</th></tr></thead><tbody><tr><td>Ölçeklenebilirlik</td><td>64 bitte zayıf: düzey ve erişim artar</td><td>İyi, ama sayfa başına girdi büyüyebilir</td><td>Boyut belleğe bağlı; arama ve paylaşım sorunlu</td><td>Yüksek: seyrek ve bitişik bölgelerde az girdi</td></tr><tr><td>TLB bağımlılığı</td><td>Yüksek: ıska birkaç erişim demek</td><td>Yüksek: hash + zincir</td><td>Çok yüksek: arama pahalı</td><td>Yüksek, ama <strong>TSB</strong> ıska maliyetini yumuşatır</td></tr><tr><td>Çekirdek müdahalesi (ek)</td><td>Donanım yürüyorsa seyrek (esas olarak sayfa hatası)</td><td>Tasarıma bağlı</td><td>Tasarıma bağlı</td><td>Yalnızca <strong>TLB ve TSB</strong> ıskasında</td></tr></tbody></table></div><p><strong>Neden 64 bit ve sıkı bütünleşik donanım için uygun?</strong></p><ul><li>Derin tablo ağaçları gerekmez. Kullanılmayan uzay hiç temsil edilmez. Bitişik bölgeler tek girdiye sığar.</li><li>İşlemci ve işletim sistemi birlikte tasarlanınca donanım TSB'nin yapısını bilir ve onu kendisi tarayabilir (ek). Karmaşık kısım çekirdekte kalır.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Soru 4: IA-32'den x86-64'e</h2><p><strong>Amaç:</strong> Segmentasyon, programı mantıksal parçalara ayırır, korur ve paylaştırır (LDT ve GDT). Sayfalama, segmentlerin bellekte bitişik durma zorunluluğunu kaldırır, dış parçalanmayı önler ve takası kolaylaştırır.</p><p><strong>64 bite neden ölçeklenemedi? (çoğu ek)</strong></p><ul><li>Her erişimde iki ayrı çeviri mekanizması donanımı karmaşıklaştırır.</li><li>Segment boyu 32 bitlik ofsetle 4 GB'ta, segment sayısı 16K'da sınırlıdır.</li><li>Modern işletim sistemleri başka mimarilere de taşınabilmek için <strong>düz (flat)</strong> bellek modeli kullanır. Segmentlerden pek yararlanmaz.</li></ul><p><strong>x86-64'te neden sayfalama öne çıktı? (ek)</strong></p><ul><li>64 bit modunda segment tabanı ve limiti büyük ölçüde devre dışıdır. FS ve GS istisnadır.</li><li>Koruma, ayırma ve sanal bellek tek mekanizmayla, <strong>4 düzeyli sayfalamayla</strong> yapılır.</li><li>Adres alanı o kadar geniştir ki parçaları ayırmak için segmente gerek kalmaz.</li><li>4 KB, 2 MB, 1 GB sayfalar esneklik sağlar. Büyük sayfalar TLB baskısını azaltır.</li></ul>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Soru 5: IA-32 çevirisi</h2><p><strong>selector + offset → linear</strong></p><ol><li>Seçici, LDT ya da GDT'deki segment tanımlayıcısını seçer.</li><li>Tanımlayıcı taban, limit ve izinleri tutar.</li><li>Donanım limiti ve izni kontrol eder (ek).</li><li><strong>taban + ofset</strong> 32 bitlik linear adresi verir.</li></ol><p><strong>LDT ve GDT</strong></p><ul><li>LDT, sürece özel segmentleri tutar (8K'ya kadar).</li><li>GDT, bütün süreçlerin paylaştığı segmentleri tutar (8K'ya kadar).</li><li>İki tablo olmasının nedeni, <strong>yalıtım</strong> ile <strong>paylaşımı</strong> ayırmaktır. Ortak segmentler her sürece kopyalanmaz.</li></ul><p><strong>İki düzeyli sayfalama</strong> (10 | 10 | 12)</p><ol><li>CR3 sayfa dizinini gösterir.</li><li>Üst 10 bit dizinden bir sayfa tablosu seçer.</li><li>Ortadaki 10 bit o tablodan çerçeveyi bulur.</li><li>Alt 12 bit ofset olarak eklenir.</li></ol><p>4 MB sayfada ikinci düzey atlanır (10 | 22).</p>"
-   }
-  ],
-  [
-   {
-    "slides": "",
-    "html": "<h2>Soru 6: ARM ve Intel</h2><p><strong>Section neden var?</strong> 1 MB ya da 16 MB'lık büyük eşlemelerdir.</p><ul><li>Tek düzeyli oldukları için çeviri daha kısadır.</li><li>İç tablo gerekmez.</li><li>Tek TLB girdisi büyük bir alanı kapsar, ıska azalır.</li></ul><p>Büyük ve bitişik alanlarda tercih edilir: çekirdek, ekran tamponu, büyük G/Ç bölgeleri (ek).</p><p><strong>İki düzeyli TLB'nin yararı</strong></p><ul><li>Micro TLB'ler küçük, hızlı ve az enerji harcar (ek).</li><li>Komut ve veri ayrıdır, birbirini beklemez (ek).</li><li>Micro TLB'de kaçan girdi, tabloya gitmeden main TLB'de yakalanabilir.</li></ul><p><strong>Karşılaştırma</strong></p><div class=\"rd-table\"><table><thead><tr><th></th><th>Intel x86</th><th>ARM (32 bit)</th></tr></thead><tbody><tr><td>Sayfa boyutu</td><td>IA-32: 4 KB, 4 MB. x86-64: 4 KB, 2 MB, 1 GB</td><td>4 KB, 16 KB; section 1 MB, 16 MB</td></tr><tr><td>Düzey</td><td>IA-32: 2 (4 MB'ta 1, PAE ile 3). x86-64: 4</td><td>Küçük sayfa 2, section 1</td></tr><tr><td>Ek mekanizma</td><td>IA-32'de önce segmentasyon</td><td>Yok</td></tr><tr><td>TLB</td><td>Slaytlarda ayrıntı yok. Modern x86'da ayrı L1 komut/veri TLB'si ve ortak L2 TLB vardır (ek)</td><td>2 micro TLB + 1 main TLB</td></tr></tbody></table></div>"
-   }
-  ]
+  {
+   "toc": [
+    [
+     2,
+     "Bu bölümde ne öğreneceksin?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Bu bölümde ne öğreneceksin?</h2><p>Bölümün sonunda şunları yapabileceksin:</p><ol><li>Mantıksal adresle fiziksel adresi ayırmak ve birini öbürüne çevirmek.</li><li>First-fit, best-fit ve worst-fit yöntemlerini uygulamak, iç ve dış parçalanmayı ayırt etmek.</li><li>Sayfalamada sayfa numarasını, ofseti ve fiziksel adresi hesaplamak.</li><li>TLB ile etkin erişim süresini (EAT) bulmak.</li><li>Hiyerarşik, hash'li ve ters sayfa tablolarını karşılaştırmak.</li><li>Takası (swapping) ve Intel ile ARM'ın bellek yönetimini açıklamak.</li></ol><p><strong>Önceki bölümlerden köprü:</strong> Şimdiye kadar CPU'yu süreçler arasında nasıl paylaştıracağımızı konuştuk. CPU bir süreçten diğerine hızla geçebilsin diye bellekte aynı anda <strong>birden çok süreç</strong> durmalıdır. Bu da bu bölümün iki büyük sorusunu doğurur:</p><ul><li><strong>Koruma:</strong> Bir süreç diğerinin belleğini okuyup bozmasın diye ne yapacağız?</li><li><strong>Tahsis:</strong> Sınırlı belleği süreçlere nasıl dağıtacağız ki yer boşa gitmesin?</li></ul><p>Bölüm bir sorun–çözüm zinciri gibi ilerler. Önce her sürece tek parça yer veririz (bitişik tahsis). Bellek delik deşik olur (dış parçalanma). Buna karşı sayfalamayı buluruz. Sayfalama belleğe erişimi yavaşlatır, buna karşı TLB'yi ekleriz. Sayfa tabloları çok büyür, buna karşı yeni tablo yapıları tasarlarız.</p><blockquote><p><strong>Slayta dikkat:</strong> Slaytlar \"process\" için çoğunlukla \"işlem\", \"register\" için \"kaydedici\" ya da \"kayıt edici\" diyor. Burada <strong>süreç</strong> ve <strong>yazmaç</strong> diyeceğim.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Temel kavramlar: adresler ve koruma"
+    ],
+    [
+     3,
+     "Ana bellek ve hız basamakları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.3–9.19</div><h2>1. Temel kavramlar: adresler ve koruma</h2><div class=\"rd-src\">ch09_TR.pdf · slayt 9.3–9.4</div><h3>Ana bellek ve hız basamakları</h3><p><strong>Ana bellek (main memory)</strong>, çalışan programların komutlarının ve verilerinin durduğu alandır. Diskteki bir program olduğu yerde çalışamaz. Önce belleğe yüklenir ve bir sürece dönüşür.</p><p>Bunun nedeni şudur: CPU doğrudan yalnızca iki yere erişebilir, <strong>yazmaçlar (registers)</strong> ve <strong>ana bellek</strong>. Makine komutlarının içinde bellek adresi verilebilir ama disk adresi verilemez. Bu yüzden diskteki her şey önce belleğe gelmek zorundadır.</p><p>Bu iki yerin hızı çok farklıdır:</p><div class=\"rd-table\"><table><thead><tr><th>Birim</th><th>Erişim hızı</th></tr></thead><tbody><tr><td>Yazmaç</td><td>Bir CPU çevrimi ya da daha az</td></tr><tr><td>Önbellek (cache)</td><td>Yazmaçtan yavaş, ana bellekten hızlı</td></tr><tr><td>Ana bellek</td><td>Birçok CPU çevrimi</td></tr></tbody></table></div><p>CPU ana belleği beklerken boş durur. Araya <strong>önbellek</strong> konmasının nedeni budur: Sık kullanılan komut ve veriler önbellekte tutulur, CPU çoğu zaman belleğe kadar gitmez.</p><p>Bellekte işletim sistemi ile süreçler yan yana durur. Birinin hatası öbürünü bozmasın diye <strong>bellek koruması</strong> şarttır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Program adresleri ve yer değiştirme sorunu"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.5–9.7</div><h3>Program adresleri ve yer değiştirme sorunu</h3><p>Kod yazarken değişken ve fonksiyon adları kullanırız. Program derlendiğinde bu adların yerini <strong>bellek adresleri</strong> alır. Örneğin \"8 numaralı adresteki komuta atla\" gibi.</p><p>Çok eski sistemlerde bu adresler doğrudan <strong>fiziksel</strong> adresti, yani bellekteki gerçek yerlerdi. Bu yüzden program, hangi adrese göre yazıldıysa tam oraya yüklenmek zorundaydı. Programı belleğin başka bir yerine koyabilme imkânı, yani <strong>yer değiştirme (relocation)</strong> yoktu.</p><p>Slayttaki örnek bunun neden sorun olduğunu gösteriyor:</p><ul><li>Program 1, 0 adresinden yükleniyor. İçindeki <code>Jump 8</code> komutu 8 adresine, doğru yere atlar.</li><li>Program 2 de kendini 0'dan başlıyor sanarak yazılmış, ama orası dolu olduğu için 16 adresinden yükleniyor. İçinde <code>Jump 12</code> yazıyor ve niyeti kendi içindeki 12. adrese, yani gerçekte 16 + 12 = 28'e atlamak.</li><li>Adresler fiziksel sayıldığı için CPU doğrudan 12 adresine atlar. Orası <strong>Program 1'in</strong> komutudur.</li></ul><p>Demek ki programın kullandığı adresle bellekteki gerçek adresi birbirinden ayırmamız gerekiyor.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Mantıksal adres fikri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.8</div><h3>Mantıksal adres fikri</h3><p><strong>Mantıksal adres (logical address)</strong>, programın kendini 0'dan başlıyormuş gibi görerek kullandığı adrestir. Program, 0 ile <code>logic_max</code> arasındaki kendi dünyasında yaşar. Gerçekte ise belleğin <strong>base</strong> (taban) adresinden başlayan ve uzunluğu <strong>limit</strong> olan bir bölgesine yerleşir. Programın hangi base'e konduğunu bilmesi gerekmez.</p><p><strong>Benzetme:</strong> Her apartmanda daire numaraları 1'den başlar. Apartmanın içinde \"5 numara\" demek yeter. Postacının kapıyı bulması için ise apartmanın sokaktaki yerini de bilmesi gerekir. Daire numarası mantıksal adres, apartmanın yeri base'tir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Adres bağlama (address binding)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.9–9.10</div><h3>Adres bağlama (address binding)</h3><p><strong>Adres bağlama</strong>, programdaki komutların ve verilerin bellekteki adreslerle eşleştirilmesidir. Program diskte dururken bellekte nereye yerleşeceği belli değildir; çoğu sistem kullanıcı süreçlerini belleğin herhangi bir yerine koyabilir. Bu eşleştirme bir noktada yapılmak zorundadır. Üç seçenek var:</p><ol><li><strong>Derleme zamanı (compile time):</strong> Programın belleğin neresine konacağı önceden biliniyorsa derleyici gerçek adresleri doğrudan koda yazar. Buna mutlak kod (absolute code) denir. Yer değişirse program yeniden derlenmelidir.</li><li><strong>Yükleme zamanı (load time):</strong> Yer önceden bilinmiyorsa derleyici <strong>yeri değiştirilebilir kod (relocatable code)</strong> üretir. Gerçek adresler program belleğe yüklenirken hesaplanır.</li><li><strong>Çalışma zamanı (execution time):</strong> Süreç çalışırken de bellekte taşınabilecekse eşleştirme en sona, her erişim anına bırakılır.</li></ol><div class=\"rd-table\"><table><thead><tr><th></th><th>Derleme zamanı</th><th>Yükleme zamanı</th><th>Çalışma zamanı</th></tr></thead><tbody><tr><td>Adresler ne zaman kesinleşir?</td><td>Derlerken</td><td>Belleğe yüklerken</td><td>Her erişimde</td></tr><tr><td>Yer değişirse</td><td>Yeniden derlenir</td><td>Yeniden yüklenir</td><td>Sorun olmaz</td></tr><tr><td>Çalışırken taşınabilir mi?</td><td>Hayır</td><td>Hayır</td><td><strong>Evet</strong></td></tr><tr><td>Özel donanım gerekir mi?</td><td>Hayır</td><td>Hayır</td><td><strong>Evet</strong> (base ve limit yazmaçları gibi)</td></tr></tbody></table></div><p>Çalışma zamanı bağlamada donanım neden gerekir? Çünkü çeviri her bellek erişiminde yeniden yapılır. Bunu yazılımla yapmak programı katbekat yavaşlatırdı.</p><blockquote><p><strong>Dur ve düşün:</strong> Süreçlerin çalışırken bellekte kaydırılabildiği bir sistemde bağlama ne zaman yapılıyordur?</p><p><strong>Cevap:</strong> Çalışma zamanında. Diğer ikisinde adresler kodun içine yazılmış olurdu ve süreç kaydırılınca hepsi yanlış yeri gösterirdi.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Taban ve limit yazmaçları (base and limit registers)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.11–9.12</div><h3>Taban ve limit yazmaçları (base and limit registers)</h3><p>Koruma için en basit donanım iki yazmaçtır:</p><ul><li><strong>Taban yazmacı (base register):</strong> Sürecin erişebileceği en küçük fiziksel adres.</li><li><strong>Limit yazmacı (limit register):</strong> Sürecin alanının <strong>uzunluğu</strong>.</li></ul><p>Slayt 9.11'deki örnekte süreç 300040 ile 420940 arasında duruyor. Base = 300040, limit = 420940 − 300040 = 120900.</p><p>CPU, kullanıcı modunda üretilen <strong>her</strong> bellek erişiminde iki soru sorar (9.12):</p><ol><li>Adres ≥ base mi?</li><li>Adres &lt; base + limit mi?</li></ol><p>İkisi de evetse erişime izin verilir. Biri bile hayırsa donanım işletim sistemine <strong>tuzak (trap)</strong> gönderir ve süreç genellikle sonlandırılır. Bu iki yazmacı yalnızca işletim sistemi değiştirebilir, yoksa her süreç kendine istediği alanı verirdi (ek bilgi).</p><blockquote><p><strong>Sık yapılan hata:</strong> Limit, bitiş adresi değildir, <strong>uzunluktur</strong>. Son geçerli fiziksel adres base + limit − 1'dir. Slayttaki örnekte 420940'ın kendisi sürece ait değildir.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Programın belleğe yolculuğu"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.13</div><h3>Programın belleğe yolculuğu</h3><p>Yazdığın kaynak kodun çalışan bir sürece dönüşene kadar geçtiği adımlar:</p><ol><li><strong>Derleyici (compiler)</strong>, kaynak programdan <strong>nesne modülü (object module)</strong> üretir. → derleme zamanı</li><li><strong>Bağlayıcı (linker, slaytta linkage editor)</strong>, bu modülü diğer nesne modülleriyle birleştirip <strong>yükleme modülü (load module)</strong> oluşturur. → yükleme zamanı</li><li><strong>Yükleyici (loader)</strong>, yükleme modülünü ve gereken sistem kütüphanelerini belleğe yerleştirir. → yükleme zamanı</li><li>Dinamik kütüphaneler program çalışırken bağlanır. → çalışma zamanı</li></ol><p>Adres bağlamanın üç zamanı bu yolculuğun üç aşamasına karşılık gelir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Mantıksal adres, fiziksel adres ve MMU"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.14–9.17</div><h3>Mantıksal adres, fiziksel adres ve MMU</h3><p>Artık iki adresi kesin olarak tanımlayabiliriz:</p><ul><li><strong>Mantıksal adres (logical address):</strong> CPU'nun ürettiği adres. Bir programın üretebileceği bütün mantıksal adresler <strong>mantıksal adres uzayını</strong> oluşturur.</li><li><strong>Fiziksel adres (physical address):</strong> Bellek biriminin gördüğü, bellekteki gerçek adres. Hepsi birlikte <strong>fiziksel adres uzayını</strong> oluşturur.</li></ul><p><strong>MMU (memory-management unit, bellek yönetim birimi)</strong>, çalışma sırasında mantıksal adresi fiziksel adrese çeviren donanımdır.</p><p>En basit MMU şöyle çalışır: Taban yazmacına burada <strong>yerleştirme yazmacı (relocation register)</strong> denir ve içindeki değer programın ürettiği her adrese eklenir.</p><p><strong>fiziksel adres = mantıksal adres + yerleştirme yazmacı</strong></p><p>Slayttaki örnekte yazmaçta 14000 var. Program 346 adresini isterse bellek 14000 + 346 = <strong>14346</strong> adresine gider. Program 0 ile MAX arasında adres ürettiğini sanır; gerçekte 14000 ile 14000 + MAX arasına erişir ve gerçek adresi hiç görmez.</p><p><strong>Çözümlü örnek (base = 25000, limit = 4000).</strong> Mantıksal adres 0'dan başladığı için alt sınıra bakmaya gerek yoktur; <code>mantıksal adres &lt; limit</code> kontrolü yeter.</p><div class=\"rd-table\"><table><thead><tr><th>Mantıksal adres</th><th>Sınır kontrolü</th><th>Sonuç</th></tr></thead><tbody><tr><td>1200</td><td>1200 &lt; 4000 ✓</td><td>25000 + 1200 = 26200</td></tr><tr><td>3999</td><td>3999 &lt; 4000 ✓</td><td>25000 + 3999 = 28999</td></tr><tr><td>4000</td><td>4000 &lt; 4000 ✗</td><td><strong>trap</strong></td></tr></tbody></table></div><p><strong>Alıştırma 1:</strong> base = 12500, limit = 3200. Şu mantıksal adresleri çevir: 0, 1850, 3200, 3199, 4500. <em>(Cevaplar bölümün sonunda.)</em></p><blockquote><p><strong>Sınav notu:</strong> Derleme ve yükleme zamanı bağlamada mantıksal adresle fiziksel adres <strong>aynıdır</strong>, çalışma zamanı bağlamada <strong>farklıdır</strong> (ek bilgi). MMU'ya bu yüzden yalnızca sonuncusunda ihtiyaç duyulur.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Dinamik yükleme (dynamic loading)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.18</div><h3>Dinamik yükleme (dynamic loading)</h3><p><strong>Dinamik yükleme</strong>, bir rutinin (fonksiyonun) ancak çağrıldığı anda belleğe yüklenmesidir. O ana kadar yeri değiştirilebilir biçimde diskte bekler.</p><p>Neden gerekli? Büyük programlarda kodun önemli bir kısmı nadiren çalışır. Hata işleyen kodlar buna iyi örnektir. Hiç çağrılmayan rutin hiç yüklenmez, bellek boşuna dolmaz.</p><p>Bunu programın kendisi düzenler, işletim sisteminden <strong>özel bir destek gerekmez</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Dinamik bağlama (dynamic linking)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.19</div><h3>Dinamik bağlama (dynamic linking)</h3><p>Programlar <code>printf</code> gibi hazır kütüphane rutinleri kullanır. Bu rutinleri programla birleştirmenin iki yolu var.</p><p><strong>Statik bağlama (static linking):</strong> Kütüphane kodu, program oluşturulurken içine kopyalanır. Yüz program aynı kütüphaneyi kullanıyorsa bellekte yüz kopya bulunabilir.</p><p><strong>Dinamik bağlama (dynamic linking):</strong> Birleştirme çalışma zamanına ertelenir. Programın içinde kütüphane kodunun kendisi değil, onun yerini tutan küçük bir kod parçası durur. Buna <strong>stub</strong> (vekil kod) denir. İlk çağrıda şunlar olur:</p><ol><li>Stub çalışır, işletim sistemi rutinin sürecin bellek alanında olup olmadığına bakar.</li><li>Rutin yoksa sürecin alanına eklenir.</li><li>Stub kendi yerine rutinin adresini koyar ve rutini çalıştırır. Sonraki çağrılar doğrudan rutine gider.</li></ol><p>Kütüphanenin tek kopyasını bütün süreçler paylaşabildiği için bu kütüphanelere <strong>paylaşılan kütüphaneler (shared libraries)</strong> denir. Windows'taki <code>.dll</code> ve Linux'taki <code>.so</code> dosyaları bunlardır (ek bilgi).</p><blockquote><p><strong>Sınav notu:</strong> İkisi karıştırılır. Dinamik <strong>yükleme</strong> işletim sistemi desteği istemez. Dinamik <strong>bağlama</strong> ister, çünkü bir sürecin başka bir süreçteki kütüphane kopyasını kullanabilmesine ancak işletim sistemi izin verebilir.</p></blockquote><blockquote><p><strong>Dur ve düşün:</strong> base = 10000 ve limit = 500 iken 500 mantıksal adresi geçerli mi?</p><p><strong>Cevap:</strong> Hayır, trap oluşur. Uzunluğu 500 olan alanın geçerli mantıksal adresleri 0–499'dur.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Takasa ilk bakış"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.20–9.22</div><h2>2. Takasa ilk bakış</h2><p><strong>Takas (swapping)</strong>, bir sürecin geçici olarak bellekten diske çıkarılması (<strong>swap out</strong>) ve daha sonra çalışmaya devam etmek üzere belleğe geri alınmasıdır (<strong>swap in</strong>).</p><p>Neden gerekli? Çalışan süreçlerin toplam bellek ihtiyacı fiziksel bellekten büyük olabilir. O an çalışmayan bir süreç dışarı alınırsa yeri başkasına açılır.</p><ul><li><strong>Yedek depo (backing store):</strong> Çıkarılan süreçlerin bellek görüntülerinin tutulduğu disk alanıdır. Bütün görüntüleri alacak kadar büyük ve hızlı olmalı, görüntülere doğrudan erişilebilmelidir.</li><li><strong>Roll out, roll in:</strong> Takasın öncelikli zamanlamada kullanılan biçimidir. Yüksek öncelikli bir süreç gelince düşük öncelikli olan dışarı alınır. Yüksek öncelikli bitince öbürü geri getirilir.</li><li><strong>Süre:</strong> Takasta geçen zamanın büyük kısmı <strong>aktarım süresidir</strong> ve taşınan bellek miktarıyla <strong>doğru orantılıdır</strong>.</li><li><strong>Hazır kuyruğu:</strong> Sistem, bellek görüntüsü diskte olan ama çalışmaya hazır süreçleri de hazır kuyruğunda tutar.</li></ul><p>Takasın değiştirilmiş biçimleri Linux, Unix ve Windows'ta kullanılır. Normalde kapalıdır. Kullanılan bellek belli bir eşiği aşınca başlar, talep eşiğin altına inince yeniden kapanır.</p><p>Hoca bu konuyu 9.58–9.64'te ayrıntılarıyla yeniden ele alıyor; 6. kısımda oradan devam edeceğiz.</p><blockquote><p><strong>Slayta dikkat:</strong> Slaytlar <strong>swapping</strong> için \"yer değiştirme\" diyor. Aynı kelimeyi <strong>relocation</strong> için de kullanıyor (9.5, 9.24). İkisi farklı şeylerdir. Swapping süreci <strong>bellekle disk arasında</strong> taşımaktır. Relocation ise programın <strong>belleğin farklı yerlerine</strong> konabilmesidir. Bu yüzden burada swapping'e \"takas\" diyorum.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Bitişik tahsis ve parçalanma"
+    ],
+    [
+     3,
+     "Bitişik tahsis (contiguous allocation)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.23–9.29</div><h2>3. Bitişik tahsis ve parçalanma</h2><div class=\"rd-src\">ch09_TR.pdf · slayt 9.23</div><h3>Bitişik tahsis (contiguous allocation)</h3><p><strong>Bitişik tahsis</strong>, her sürecin bellekte tek ve kesintisiz bir blokta durmasıdır. Belleği paylaştırmanın en eski ve en basit yoludur. Bellek kabaca ikiye ayrılır: bir tarafta yerleşik işletim sistemi, öbür tarafta kullanıcı süreçleri.</p><blockquote><p><strong>Slayta dikkat:</strong> 9.23 \"işletim sistemi, kesme vektörüyle birlikte genellikle <strong>düşük</strong> adreslerde, kullanıcı süreçleri yüksek adreslerde tutulur\" diyor. 9.11 ve 9.26'daki şekiller ise işletim sistemini <strong>yüksek</strong> adreslerde gösteriyor. İkisi de olabilir; bugünün sistemlerinin çoğu yüksek adresleri kullanır (ek bilgi). Metin sorulursa slayttaki \"düşük bellek\" cevabını ver.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Koruma donanımı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.24–9.25</div><h3>Koruma donanımı</h3><p>Süreçler yan yana durduğu için birbirlerinin alanına ve işletim sistemine dokunmaları engellenmelidir. Bunun için yerleştirme ve limit yazmaçları birlikte kullanılır:</p><ol><li>CPU bir mantıksal adres üretir.</li><li>Donanım <strong>mantıksal adres &lt; limit</strong> mi diye bakar. Değilse trap oluşur.</li><li>Evetse yerleştirme yazmacındaki değer eklenir ve çıkan fiziksel adres belleğe gönderilir.</li></ol><p>9.12'deki kontrolden farkı şudur: Orada CPU'nun ürettiği adres base ve base + limit ile karşılaştırılıyordu. Burada adres mantıksal olduğu için alt sınır zaten 0'dır, yalnızca üst sınıra bakmak yeter.</p><p>Çeviri dinamik olduğu için işletim sistemi de esnekleşir. Az kullanılan çekirdek kodları (örneğin seyrek kullanılan bir aygıt sürücüsü) gerektiğinde yüklenip sonra atılabilir, yani çekirdeğin boyutu çalışırken değişebilir.</p><blockquote><p><strong>Slayta dikkat:</strong> 9.24'ün ilk cümlesi, yazmaçlar \"işletim sistemi kodunu ve verilerini <strong>değiştirmek</strong> için\" kullanılır diye okunuyor. Tam tersi: Kullanıcı süreçlerinin onları <strong>değiştirmesini engellemek</strong> için kullanılır.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Değişken bölümler ve boşluklar (variable partition)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.26</div><h3>Değişken bölümler ve boşluklar (variable partition)</h3><p><strong>Değişken bölümleme</strong>, her sürece tam ihtiyacı kadar büyüklükte bir bölüm vermektir. Bellekteki kullanılabilir boş bloklara <strong>boşluk (hole)</strong> denir.</p><ul><li>Süreç gelince onu alacak kadar büyük bir boşluktan yer ayrılır. Artan kısım yeni ve daha küçük bir boşluk olarak kalır.</li><li>Süreç bitince bölümü boşalır. Yanında başka boşluk varsa birleşip büyür.</li><li>İşletim sistemi hangi bölümlerin dolu, hangilerinin boş olduğunu listeler.</li><li>Her bölümde tek süreç durur. Bu yüzden bellekteki süreç sayısı (çoklu programlama derecesi) o an kurulabilen bölüm sayısını aşamaz.</li></ul><p>Slayttaki şekil bunun zamanla nasıl boşluk ürettiğini gösteriyor: Bellekte süreç 5, 8 ve 2 var. Süreç 8 çıkar, yeri boşalır. Oraya daha küçük olan süreç 9 yerleşir ve altında boşluk kalır. Sonra süreç 5 çıkar, bir boşluk daha oluşur. Artık bellekte birbirinden ayrı iki boşluk var.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "First-fit, best-fit, worst-fit"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.27</div><h3>First-fit, best-fit, worst-fit</h3><p>Birden çok boşluk varken şu soruyu cevaplamalıyız: <strong>n boyutunda bir isteği hangi boşluğa koyalım?</strong> Buna dinamik depolama tahsis problemi (dynamic storage-allocation problem) denir. Üç klasik yöntem var:</p><div class=\"rd-table\"><table><thead><tr><th>Yöntem</th><th>Hangi boşluk?</th><th>Arama</th><th>Geriye kalan parça</th></tr></thead><tbody><tr><td><strong>First-fit</strong></td><td>Yeterince büyük <strong>ilk</strong> boşluk</td><td>Bulunca durur, hızlıdır</td><td>–</td></tr><tr><td><strong>Best-fit</strong></td><td>Yeterince büyük <strong>en küçük</strong> boşluk</td><td>Liste boyuta göre sıralı değilse tümü taranır</td><td>En küçük</td></tr><tr><td><strong>Worst-fit</strong></td><td><strong>En büyük</strong> boşluk</td><td>Liste sıralı değilse tümü taranır</td><td>En büyük</td></tr></tbody></table></div><p>Worst-fit ilk bakışta saçma görünür. Arkasındaki fikir şudur: Artan parça büyük olursa başka bir sürece yarayabilir. Best-fit ise işe yaramayacak kadar küçük kırıntılar bırakabilir.</p><blockquote><p><strong>Sınav notu:</strong> Hız ve bellek kullanımı bakımından first-fit ve best-fit, worst-fit'ten <strong>iyidir</strong>.</p></blockquote><p><strong>Çözümlü örnek.</strong> Boşluklar sırayla 100, 500, 200, 300 ve 600 KB. Süreçler sırayla geliyor: P1 = 212, P2 = 417, P3 = 112, P4 = 426 KB. Tabloda \"500 → 288\", 500'lük boşluğa yerleşti ve geriye 288 KB kaldı demek.</p><div class=\"rd-table\"><table><thead><tr><th>Süreç</th><th>First-fit</th><th>Best-fit</th><th>Worst-fit</th></tr></thead><tbody><tr><td>P1 (212)</td><td>500 → 288</td><td>300 → 88</td><td>600 → 388</td></tr><tr><td>P2 (417)</td><td>600 → 183</td><td>500 → 83</td><td>500 → 83</td></tr><tr><td>P3 (112)</td><td>288 → 176</td><td>200 → 88</td><td>388 → 276</td></tr><tr><td>P4 (426)</td><td><strong>bekler</strong></td><td>600 → 174</td><td><strong>bekler</strong></td></tr><tr><td>Son boşluklar</td><td>100, 176, 200, 300, 183</td><td>100, 83, 88, 88, 174</td><td>100, 83, 200, 300, 276</td></tr><tr><td>Toplam boş</td><td>959 KB</td><td>533 KB</td><td>959 KB</td></tr></tbody></table></div><p>Çözerken en sık yapılan hata, bir boşluktan artan parçayı unutmaktır. First-fit'te P3, 500'den artan 288'lik parçaya yerleşir, çünkü listede 112'ye yeten ilk boşluk odur.</p><p>Burada tek kazanan best-fit oldu. Ama asıl ilginç olan şu: First-fit ve worst-fit'te toplam 959 KB boş yer olduğu hâlde 426 KB'lık P4 sığmıyor. Çünkü boş yer parça parça. Bir sonraki kavram tam olarak bu.</p><p><strong>Alıştırma 2:</strong> Boşluklar 150, 400, 250, 550 KB. Süreçler sırayla 200, 350, 120, 380 KB. Üç yöntemle yerleştir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "İç ve dış parçalanma (fragmentation)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.28</div><h3>İç ve dış parçalanma (fragmentation)</h3><p><strong>Parçalanma</strong>, belleğin boş olduğu hâlde kullanılamamasıdır. İki türü var:</p><ul><li><strong>Dış parçalanma (external fragmentation):</strong> Toplam boş yer isteği karşılamaya yeter ama <strong>bitişik değildir</strong>. Boşluklar bölümlerin arasına dağılmıştır.</li><li><strong>İç parçalanma (internal fragmentation):</strong> Sürece istediğinden biraz <strong>büyük</strong> bir blok verilir. Aradaki fark bölümün içinde kalır; ona ait olduğu için başkası kullanamaz, ihtiyacı olmadığı için kendisi de kullanmaz.</li></ul><p><strong>Benzetme:</strong> Otoparkta toplam bir otobüslük boş yer var ama aralara serpilmiş; otobüs giremez. Bu dış parçalanma. Lokantada üç kişiye dört kişilik masa verildi, bir sandalye boş kaldı ama oraya yabancı oturtulamaz. Bu iç parçalanma.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Dış parçalanma</th><th>İç parçalanma</th></tr></thead><tbody><tr><td>Kayıp nerede?</td><td>Bölümlerin <strong>arasında</strong></td><td>Bölümün <strong>içinde</strong></td></tr><tr><td>Ne zaman çıkar?</td><td>Değişken boyutlu bölümlerde</td><td>Ayrılan yer istenenden büyükse, özellikle sabit boyutlu bloklarda</td></tr><tr><td>Çare</td><td>Sıkıştırma, sayfalama</td><td>Daha küçük blok kullanmak azaltır (ek bilgi)</td></tr></tbody></table></div><p><strong>%50 kuralı (50-percent rule):</strong> First-fit üzerine yapılan analizler, ayrılmış her N blok için yaklaşık 0,5N bloğun parçalanma yüzünden kullanılamaz hâle geldiğini gösterir.</p><blockquote><p><strong>Sık yapılan hata:</strong> \"%50 kuralı, belleğin yarısı boşa gider demek.\" Hayır. Toplam 1,5N bloğun 0,5N'i kayıptır: 0,5N / 1,5N = <strong>1/3</strong>. Kaybolan, belleğin üçte biridir.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sıkıştırma (compaction)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.29</div><h3>Sıkıştırma (compaction)</h3><p><strong>Sıkıştırma</strong>, bellekteki süreçleri bir yöne kaydırıp dağınık boşlukları tek büyük boşlukta toplamaktır. Dış parçalanmanın doğrudan çaresidir.</p><p>Slayttaki örnek:</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Önce</th><th>Sonra</th></tr></thead><tbody><tr><td>İşletim sistemi</td><td>0–400K</td><td>0–400K</td></tr><tr><td>P5</td><td>400K–900K</td><td>400K–900K</td></tr><tr><td>P4</td><td>1000K–1700K</td><td>900K–1600K</td></tr><tr><td>P3</td><td>2000K–2300K</td><td>1600K–1900K</td></tr><tr><td>Boşluklar</td><td>100K, 300K, 260K</td><td>tek parça <strong>660K</strong> (1900K–2560K)</td></tr></tbody></table></div><p>Önceden 500K'lık bir süreç hiçbir boşluğa sığmazdı, şimdi sığar.</p><blockquote><p><strong>Sınav notu:</strong> Sıkıştırma yalnızca yer değiştirme <strong>dinamikse ve çalışma zamanında yapılıyorsa</strong> mümkündür. Derleme ya da yükleme zamanı bağlamada adresler koda yazılmıştır, süreç kaydırılamaz.</p></blockquote><p>Sıkıştırmanın bedeli ağırdır: Bütün o belleği kopyalamak zaman alır. Daha köklü bir çözüm var: Sürecin bitişik durma zorunluluğunu kaldırmak. Sayfalama budur.</p><blockquote><p><strong>Dur ve düşün:</strong> 50, 80 ve 90 KB'lık boşluklar varken 150 KB'lık süreç yerleşemiyor. Bu hangi parçalanma? Sıkıştırma işe yarar mı?</p><p><strong>Cevap:</strong> Dış parçalanma. Toplam 220 KB boş ama parçalı. Sıkıştırma tek bir 220 KB'lık boşluk oluşturur ve süreç yerleşir.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Sayfalama"
+    ],
+    [
+     3,
+     "Sayfalama nedir? (paging)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.30–9.45</div><h2>4. Sayfalama</h2><div class=\"rd-src\">ch09_TR.pdf · slayt 9.30–9.31</div><h3>Sayfalama nedir? (paging)</h3><p><strong>Sayfalama</strong>, sürecin belleğini eşit boyutlu parçalara bölüp bu parçaları fiziksel bellekte <strong>istediğimiz boş yerlere dağıtmamızı</strong> sağlayan yöntemdir. Süreç artık bitişik durmak zorunda değildir.</p><ul><li>Fiziksel bellek sabit boyutlu bloklara bölünür. Bunlara <strong>çerçeve (frame)</strong> denir.</li><li>Mantıksal bellek aynı boyutta bloklara bölünür. Bunlara <strong>sayfa (page)</strong> denir.</li><li>N sayfalık bir programı çalıştırmak için N tane boş çerçeve bulmak yeter. Hangileri olduğu önemli değildir.</li><li>Hangi sayfanın hangi çerçevede olduğunu <strong>sayfa tablosu (page table)</strong> tutar. Her sürecin kendi tablosu vardır.</li></ul><p>Sayfa boyutu 2'nin kuvvetidir ve 512 bayt ile 16 MB arasında değişir. Neden 2'nin kuvveti olduğunu birazdan adres bölmede göreceğiz.</p><p><strong>Benzetme:</strong> Bir kitabın sayfalarını söküp boş bulduğun raf gözlerine dağıtıyorsun. Her göz tam bir sayfa alıyor. Kitabı yine sırayla okuyabilmek için bir liste tutuyorsun: \"1. sayfa 14. gözde, 2. sayfa 13. gözde…\" Bu liste sayfa tablosudur.</p><p>Slayt 9.31'deki örnekte tablo şöyle: sayfa 0 → çerçeve 1, sayfa 1 → çerçeve 4, sayfa 2 → çerçeve 3, sayfa 3 → çerçeve 7. Program kendini dört bitişik sayfa sanıyor, gerçekte belleğe dağılmış durumda.</p><p><strong>Parçalanmaya ne oldu?</strong></p><ul><li><strong>Dış parçalanma kalmaz.</strong> Her boş çerçeve her sayfaya uyar, \"sığmayan boşluk\" diye bir şey yoktur.</li><li><strong>İç parçalanma sürer.</strong> Sürecin son sayfası genellikle tam dolmaz, ama ona da tam bir çerçeve verilir.</li></ul><blockquote><p><strong>Sınav notu:</strong> Sayfa <strong>mantıksal</strong> bellektedir, çerçeve <strong>fiziksel</strong> bellektedir, boyutları <strong>eşittir</strong>. Bu üçlü sık sorulur.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Adresin ikiye bölünmesi: p ve d"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.32–9.33</div><h3>Adresin ikiye bölünmesi: p ve d</h3><p>Süreç dağıldığına göre tek bir base ekleyerek adres çeviremeyiz. Bunun yerine CPU'nun ürettiği mantıksal adres iki parçaya ayrılır:</p><ul><li><strong>Sayfa numarası (page number, p):</strong> Adres hangi sayfada? Sayfa tablosunda p numaralı satıra bakılır.</li><li><strong>Ofset (page offset, d):</strong> O sayfanın içinde kaçıncı bayt?</li></ul><p>Adres <strong>m</strong> bit ve sayfa boyutu <strong>2<sup>n</sup></strong> bayt ise alt <strong>n</strong> bit ofsettir, kalan <strong>m − n</strong> bit sayfa numarasıdır. Sayfa boyutunun 2'nin kuvveti olmasının nedeni budur: Donanım bölme işlemi yapmadan, bitleri ortadan keserek p ve d'yi bulur.</p><p>Çeviri (9.33):</p><ol><li>CPU (p, d) üretir.</li><li>Sayfa tablosunun p. satırından çerçeve numarası f okunur.</li><li>p'nin yerine f konur, <strong>d değişmez</strong>. Fiziksel adres (f, d) olur.</li></ol><p><strong>fiziksel adres = f × sayfa boyutu + d</strong></p><p>d neden değişmez? Çünkü sayfa ile çerçeve aynı boyuttadır ve sayfa çerçeveye olduğu gibi konur. Sayfanın 3. baytı çerçevenin de 3. baytıdır.</p><blockquote><p><strong>Slayta dikkat:</strong> 9.32'nin son maddesi \"sayfa tablosunda hem sayfa hem de ofset adresi bulunmaktadır\" diyor. Bu <strong>yanlış</strong>. Sayfa tablosunda <strong>çerçeve numarası</strong> (ve koruma gibi kontrol bitleri) bulunur. p tabloya yazılmaz, satırın sıra numarasıdır. d ise tabloya hiç uğramaz.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Çözümlü örnek: adres çevirme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.34–9.35</div><h3>Çözümlü örnek: adres çevirme</h3><p>Sayfa boyutu 4 bayt (n = 2), mantıksal adres 4 bit (m = 4), fiziksel bellek 32 bayt. Demek ki 16 / 4 = 4 sayfa ve 32 / 4 = 8 çerçeve var. Sayfa tablosu: 0 → 5, 1 → 6, 2 → 1, 3 → 2.</p><p>Mantıksal adres 5'i çevirelim:</p><ul><li>İkili yazımı 0101. Üst iki bit 01 → p = 1, alt iki bit 01 → d = 1.</li><li>Tabloda sayfa 1 → çerçeve 6.</li><li>Fiziksel adres = 6 × 4 + 1 = <strong>25</strong>. İkili yazımı 110 01, yani çerçeve numarası ile ofset yan yana.</li></ul><div class=\"rd-table\"><table><thead><tr><th>Mantıksal</th><th>İkili (p | d)</th><th>p</th><th>d</th><th>f</th><th>Fiziksel</th></tr></thead><tbody><tr><td>5</td><td>01 | 01</td><td>1</td><td>1</td><td>6</td><td>6×4 + 1 = <strong>25</strong> (11001)</td></tr><tr><td>11</td><td>10 | 11</td><td>2</td><td>3</td><td>1</td><td>1×4 + 3 = <strong>7</strong> (00111)</td></tr><tr><td>13</td><td>11 | 01</td><td>3</td><td>1</td><td>2</td><td>2×4 + 1 = <strong>9</strong> (01001)</td></tr></tbody></table></div><p>Onluk sayılarla çalışıyorsan bit yazmana gerek yok: <strong>p = adres / sayfa boyutu</strong> (bölümün tam kısmı), <strong>d = kalan</strong>. 11 / 4 = 2, kalan 3.</p><blockquote><p><strong>Slayta dikkat:</strong> 9.34 fiziksel bellek için \"32 bayt (8 <strong>pages</strong>)\" diyor. Fiziksel bellekten söz ettiği için doğrusu 8 <strong>çerçeve (frame)</strong>.</p></blockquote><p><strong>Alıştırma 3:</strong> Mantıksal adres 5 bit, sayfa 8 bayt. Tablo: 0 → 6, 1 → 2, 2 → 7, 3 → 0. Mantıksal 10 ve 29 adreslerinin fiziksel karşılığı nedir?</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Boş çerçeve listesi (free frames)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.36</div><h3>Boş çerçeve listesi (free frames)</h3><p>İşletim sistemi hangi çerçevelerin boş olduğunu bir listede tutar. Slayttaki örnekte liste 14, 13, 18, 20, 15. Dört sayfalık yeni bir süreç gelince listenin başından dört çerçeve alınır:</p><ul><li>sayfa 0 → 14, sayfa 1 → 13, sayfa 2 → 18, sayfa 3 → 20</li><li>Listede yalnızca <strong>15</strong> kalır.</li></ul><p>Bu eşleşme aynı zamanda yeni sürecin sayfa tablosudur. Çerçevelerin sıralı ya da bitişik olmadığına dikkat et; sayfalamada buna gerek yok.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "İki temel hesap: iç parçalanma ve tablo boyutu (ek örnekler)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>İki temel hesap: iç parçalanma ve tablo boyutu (ek örnekler)</h3><p><strong>1) İç parçalanma ne kadar?</strong> Sayfa 2048 bayt, süreç 72766 bayt.</p><ul><li>72766 = 35 × 2048 + 1086. Yani 35 tam sayfa ve 1086 bayt artıyor.</li><li>Artan kısım için de bir çerçeve gerekir: toplam <strong>36 çerçeve</strong>.</li><li>Son çerçevede boş kalan yer: 2048 − 1086 = <strong>962 bayt</strong>.</li></ul><p>En kötü durumda son sayfada tek bir bayt vardır ve neredeyse bir çerçeve boşa gider. Ortalama kayıp süreç başına yarım sayfadır.</p><p><strong>2) Sayfa tablosu ne kadar yer kaplar?</strong> Adres 32 bit, sayfa 4 KB, tablodaki her girdi 4 bayt.</p><ul><li>Sayfa sayısı = 2<sup>32</sup> / 2<sup>12</sup> = 2<sup>20</sup> (yaklaşık bir milyon).</li><li>Tablo boyutu = 2<sup>20</sup> × 4 bayt = <strong>4 MB</strong>, üstelik her süreç için ayrı.</li></ul><p>Sayfa boyutunu seçerken bu iki hesap birbirine karşı çalışır: Sayfa <strong>büyürse</strong> tablo küçülür ama iç parçalanma artar. Sayfa <strong>küçülürse</strong> tersi olur.</p><blockquote><p><strong>Dur ve düşün:</strong> 4 KB'lık sayfalarla 10 KB'lık bir süreç kaç çerçeve ister? İç parçalanma ne kadardır?</p><p><strong>Cevap:</strong> 10 / 4 = 2,5 → <strong>3 çerçeve</strong>. 12 KB ayrılır, 2 KB boşa gider.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sayfa tablosu bellekte durur, bu da pahalıya gelir"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.37</div><h3>Sayfa tablosu bellekte durur, bu da pahalıya gelir</h3><p>Az önce tablonun 4 MB olabildiğini gördük. Bu büyüklük yazmaçlara sığmaz, bu yüzden sayfa tablosu <strong>ana bellekte</strong> tutulur. CPU'da yalnızca iki yazmaç kalır:</p><ul><li><strong>PTBR (page-table base register):</strong> Tablonun bellekteki başlangıç adresi. Bağlam değişiminde bütün tabloyu kopyalamak gerekmez, bu yazmaca yeni sürecin tablosunun adresi yazılır (ek bilgi).</li><li><strong>PTLR (page-table length register):</strong> Tablonun uzunluğu. O da süreçle birlikte değişir.</li></ul><p>Ama yeni bir sorun çıktı. Program tek bir veri istediğinde belleğe artık <strong>iki kez</strong> gidiyoruz: önce çerçeve numarasını öğrenmek için tabloya, sonra verinin kendisine. Her erişim iki kat yavaşladı. Bunun çaresi TLB'dir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "TLB (translation look-aside buffer)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.37–9.38</div><h3>TLB (translation look-aside buffer)</h3><p><strong>TLB</strong>, son kullanılan sayfa → çerçeve eşleşmelerini tutan küçük ve çok hızlı bir donanım önbelleğidir. Çeviriyi çoğu zaman tabloya, yani belleğe gitmeden bitirir.</p><p><strong>Benzetme:</strong> Sayfa tablosu kütüphanenin girişindeki büyük katalog. TLB ise cebindeki küçük kâğıt; son baktığın kitapların raf numaraları yazılı. Kâğıtta varsa kataloğa kadar yürümezsin.</p><ul><li>Küçüktür: genellikle <strong>64–1024 girdi</strong>.</li><li>Aranan eşleşme yoksa sayfa tablosundan bulunur ve bir dahaki sefere hızlı olsun diye <strong>TLB'ye yazılır</strong>. TLB doluysa bir girdi çıkarılır, hangisinin çıkacağını değiştirme politikası belirler.</li><li>Bazı girdiler hiç çıkarılmamak üzere sabitlenebilir (wired down). Çekirdeğin girdileri genellikle böyledir.</li></ul><p><strong>Bağlam değişiminde ne olur?</strong> Her sürecin \"sayfa 3\"ü farklı çerçevededir. Eski sürecin girdileri TLB'de kalırsa yeni süreç yanlış çerçeveye gider. İki çözüm var:</p><ul><li>TLB'yi her bağlam değişiminde <strong>boşaltmak (flush)</strong>. Basittir ama yeni süreç boş TLB ile, yavaş başlar.</li><li>Her girdiye <strong>ASID (address-space identifier)</strong> eklemek. ASID girdinin hangi sürece ait olduğunu söyler. Hem boşaltmaya gerek kalmaz hem de bir süreç başkasının girdisini kullanamaz.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "TLB ile çeviri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.39–9.40</div><h3>TLB ile çeviri</h3><p>TLB <strong>ilişkisel bellektir (associative memory)</strong>: Aranan sayfa numarası bütün girdilerle <strong>aynı anda</strong> karşılaştırılır. Tek tek gezilmediği için arama çok hızlıdır.</p><p>CPU (p, d) ürettiğinde önce TLB'ye bakılır:</p><ul><li><strong>İsabet (TLB hit):</strong> p TLB'dedir. f hemen alınır ve veriye gidilir. Belleğe <strong>1 kez</strong> erişilir.</li><li><strong>Iska (TLB miss):</strong> p TLB'de yoktur. f bellekteki sayfa tablosundan okunur, TLB'ye yazılır, sonra veriye gidilir. Belleğe <strong>2 kez</strong> erişilir.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Etkin erişim süresi (effective access time, EAT)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.41</div><h3>Etkin erişim süresi (effective access time, EAT)</h3><p>Erişimlerin bir kısmı hızlı, bir kısmı yavaş. <strong>Etkin erişim süresi (EAT)</strong> bunların ortalamasıdır. <strong>İsabet oranı (hit ratio, α)</strong> ise aranan sayfanın TLB'de bulunma yüzdesidir.</p><p><strong>EAT = α × isabet süresi + (1 − α) × ıska süresi</strong></p><p>Slayttaki örnekte bellek erişimi 10 ns ve TLB'ye bakma süresi ihmal ediliyor. İsabet 10 ns, ıska 20 ns sürer:</p><div class=\"rd-table\"><table><thead><tr><th>İsabet oranı</th><th>Hesap</th><th>EAT</th><th>Yavaşlama (10 ns'ye göre)</th></tr></thead><tbody><tr><td>%80</td><td>0,80×10 + 0,20×20 = 8 + 4</td><td><strong>12 ns</strong></td><td>%20</td></tr><tr><td>%99</td><td>0,99×10 + 0,01×20 = 9,9 + 0,2</td><td><strong>10,1 ns</strong></td><td>%1</td></tr></tbody></table></div><p>İsabet oranı yükseldikçe sayfalamanın bedeli neredeyse kaybolur. Gerçek sistemlerin TLB'ye güvenmesinin nedeni budur.</p><blockquote><p><strong>Sınav notu (ek bilgi):</strong> Soruda TLB arama süresi (ε) verilirse onu <strong>hem isabete hem ıskaya</strong> ekle; TLB'ye her durumda bakılır. Bellek süresi t ise EAT = α(ε + t) + (1 − α)(ε + 2t).</p></blockquote><p><strong>Alıştırma 4:</strong> Bellek erişimi 20 ns, TLB süresi ihmal. İsabet oranı %90 ve %98 için EAT ve yavaşlama nedir?</p><blockquote><p><strong>Dur ve düşün:</strong> TLB hiç olmasaydı sayfalama erişimi ne kadar yavaşlatırdı?</p><p><strong>Cevap:</strong> Erişim süresi iki katına çıkardı. Slayttaki 10 ns'lik bellekte α = 0 koyarsan EAT = 20 ns olur.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sayfalamada bellek koruması (memory protection)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.42–9.43</div><h3>Sayfalamada bellek koruması (memory protection)</h3><p>Bitişik tahsiste korumayı base ve limit sağlıyordu. Sayfalamada ise her sayfa ayrı bir yerde; bu yüzden koruma bilgisi <strong>sayfa tablosunun her girdisine</strong> eklenen bitlerle tutulur:</p><ul><li><strong>Koruma biti:</strong> Sayfa salt okunur (read-only) mu, okunur-yazılır (read-write) mı?</li><li><strong>Geçerli/geçersiz biti (valid–invalid bit):</strong> <strong>v</strong> ise sayfa sürecin mantıksal adres alanındadır, erişim yasaldır. <strong>i</strong> ise değildir.</li></ul><p>Kural çiğnenirse çekirdeğe <strong>trap</strong> gider. Ayrıca <strong>PTLR</strong>, tablonun boyunu aşan sayfa numaralarını yakalayarak aynı işe yardım eder.</p><p><strong>Slayt 9.43'teki örnek:</strong> Sayfa boyutu 2 KB, tabloda 8 satır var. Program 0–10468 arasındaki adresleri kullanıyor.</p><ul><li>Sayfa 0–5: <strong>v</strong>. Çerçeveler sırayla 2, 3, 4, 7, 8, 9.</li><li>Sayfa 6 ve 7: <strong>i</strong>. Buralara erişim trap üretir.</li></ul><blockquote><p><strong>Dur ve düşün:</strong> Program 10468'de bitiyor. Peki 11000 adresine erişmeye çalışırsa engellenir mi?</p><p><strong>Cevap:</strong> Hayır. Sayfa 5, 10240–12287 aralığının tamamını kapsar ve geçerlidir. Koruma bayt düzeyinde değil <strong>sayfa düzeyindedir</strong>. 10469–12287 arası, programın kullanmadığı ama ona ait olan yer, yani iç parçalanmadır.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Paylaşılan sayfalar (shared pages)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.44–9.45</div><h3>Paylaşılan sayfalar (shared pages)</h3><p><strong>Paylaşılan sayfa</strong>, bellekte tek kopya duran ve birden çok sürecin sayfa tablosundan gösterilen sayfadır. Aynı editörü kullanan kırk kişinin belleğinde editör kodunun kırk kopyası olması israftır; sayfa tablolarının hepsine aynı çerçeve numaralarını yazmak yeter.</p><ul><li><strong>Paylaşılan kod (shared code):</strong> Salt okunur ve <strong>yeniden girilebilir (reentrant)</strong> olmalıdır. Yani kod çalışırken kendini değiştirmez, bu yüzden birçok süreç aynı anda çalıştırabilir. Metin editörleri, derleyiciler ve pencere sistemleri buna örnektir.</li><li><strong>Özel kod ve veri (private code and data):</strong> Her sürecin kendi kopyası vardır ve mantıksal adres uzayının herhangi bir yerinde olabilir.</li></ul><p>Bu, aynı süreçteki thread'lerin aynı alanı paylaşmasına benzer. Okunur-yazılır sayfaların paylaşılmasına izin verilirse süreçler arası iletişim (paylaşılan bellek) de bu yolla yapılır.</p><p><strong>Slayttaki örnek:</strong> P1, P2 ve P3 süreçleri <code>libc</code> kütüphanesinin 4 sayfasını paylaşıyor. Üçünün sayfa tablosunda da aynı çerçeveler yazılı: 3, 4, 6, 1. Kütüphane için 12 yerine 4 çerçeve yetiyor.</p><blockquote><p><strong>Dur ve düşün:</strong> Kod 100 KB, her kullanıcının özel verisi 20 KB, 10 kullanıcı var. Kod paylaşılırsa ne kadar bellek gerekir? Paylaşılmazsa?</p><p><strong>Cevap:</strong> Paylaşılırsa 100 + 10 × 20 = <strong>300 KB</strong>. Paylaşılmazsa 10 × 120 = 1200 KB.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Sayfa tablosunun yapısı"
+    ],
+    [
+     3,
+     "Neden yeni yapılara ihtiyaç var?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.46–9.57</div><h2>5. Sayfa tablosunun yapısı</h2><div class=\"rd-src\">ch09_TR.pdf · slayt 9.46</div><h3>Neden yeni yapılara ihtiyaç var?</h3><p>Az önce hesapladık: 32 bit adres, 4 KB sayfa ve 4 baytlık girdiyle bir sayfa tablosu 2<sup>20</sup> girdi, yani <strong>4 MB</strong> olur. Bu her süreç için ayrıdır ve düz bir tablo bellekte <strong>bitişik</strong> durmak ister. Oysa bitişik durma zorunluluğundan kurtulmak için sayfalamaya geçmiştik!</p><p>Üç çözüm göreceğiz:</p><ol><li><strong>Hiyerarşik sayfalama:</strong> Tabloyu parçalara böl.</li><li><strong>Hash'li sayfa tablosu:</strong> Sayfayı hash fonksiyonuyla bul.</li><li><strong>Ters sayfa tablosu:</strong> Sayfalar için değil çerçeveler için satır tut.</li></ol></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hiyerarşik sayfalama (hierarchical paging)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.47</div><h3>Hiyerarşik sayfalama (hierarchical paging)</h3><p><strong>Hiyerarşik sayfalama</strong>, sayfa tablosunun kendisini de sayfalara bölmektir. En basit hâli <strong>iki düzeyli</strong> tablodur:</p><ul><li><strong>İç tablolar (inner page tables):</strong> Büyük sayfa tablosunun birer sayfalık parçaları. Belleğe dağılabilirler.</li><li><strong>Dış tablo (outer page table):</strong> Hangi parçanın hangi çerçevede olduğunu tutan küçük tablo.</li></ul><p><strong>Benzetme:</strong> Çok ciltli bir ansiklopedi. Önce ana fihriste bakıp doğru cildi, sonra o cildin kendi fihristine bakıp doğru sayfayı bulursun.</p><p>İki kazancı var. Tablo artık bitişik durmak zorunda değildir. Ayrıca sürecin hiç kullanmadığı bölgeler için iç tablo oluşturmak gerekmez.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "İki düzeyli adres çevirme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.48–9.49</div><h3>İki düzeyli adres çevirme</h3><p>Sayfa numarası da ikiye bölünür, adres üç parça olur: <strong>p1 | p2 | d</strong></p><ol><li><strong>p1</strong> dış tabloda satır seçer; oradan doğru iç tablo bulunur.</li><li><strong>p2</strong> o iç tabloda satır seçer; oradan çerçeve numarası bulunur.</li><li><strong>d</strong> çerçevenin içindeki yerdir.</li></ol><p>Çeviri dıştan içe doğru ilerlediği için buna <strong>ileri eşlemeli sayfa tablosu (forward-mapped page table)</strong> da denir.</p><p><strong>Bit sayıları nasıl bulunur?</strong> 32 bit adres, 4 KB sayfa, 4 baytlık girdi için:</p><ul><li>Sayfa 4 KB = 2<sup>12</sup> bayt → <strong>d = 12 bit</strong>.</li><li>Bir iç tablo bir sayfaya sığmalı: 4096 / 4 = 1024 = 2<sup>10</sup> girdi → <strong>p2 = 10 bit</strong>.</li><li>Geriye kalan: 32 − 12 − 10 → <strong>p1 = 10 bit</strong>.</li></ul><p><strong>Örnek (ek):</strong> Onaltılık <code>0x00403A7C</code> adresini 10 | 10 | 12 diye böl. Son üç hane ofsettir: d = <code>0xA7C</code> = 2684. Geriye kalan <code>0x00403</code> = 1027 sayfa numarasıdır. 1027 = 1 × 1024 + 3 olduğu için p1 = 1, p2 = 3. Yani dış tablonun 1. satırındaki iç tabloya gidilir, onun 3. satırındaki çerçeve alınır.</p><blockquote><p><strong>Slayta dikkat:</strong> 9.48 kendi içinde çelişiyor. Metin \"1 KB'lık sayfa: 22 bit sayfa numarası, <strong>10 bit</strong> ofset\" diye başlıyor ve 22 biti \"10 ve 12\" diye bölüyor. Şekil ise <strong>10 | 10 | 12</strong> gösteriyor, yani ofset <strong>12 bit</strong>. Şekil 4 KB'lık sayfaya aittir. Sınavda ezber yapma: Ofseti sayfa boyutundan hesapla ve bütün parçaların toplamının 32 olduğunu kontrol et.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "64 bitlik adreslerde sorun"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.50–9.51</div><h3>64 bitlik adreslerde sorun</h3><p>Adres 64 bit olunca iki düzey yetmez. 4 KB'lık sayfayla sayfa numarasına 52 bit kalır, yani 2<sup>52</sup> girdi. İç tablo yine 10 bit alır, bütün yük dış tabloya biner:</p><div class=\"rd-table\"><table><thead><tr><th>Yapı</th><th>Adresin bölünmesi</th><th>En dıştaki tablo</th></tr></thead><tbody><tr><td>2 düzey</td><td>42 | 10 | 12</td><td>2<sup>42</sup> girdi × 4 bayt = 2<sup>44</sup> bayt (16 TB)</td></tr><tr><td>3 düzey</td><td>32 | 10 | 10 | 12</td><td>2<sup>32</sup> girdi × 4 bayt = 2<sup>34</sup> bayt (16 GB)</td></tr></tbody></table></div><p>Bir düzey daha eklemek bile en dış tabloyu 16 GB'a kadar indirebiliyor. Üstelik her düzey fazladan bir bellek erişimi demek: Üç düzeyde tek bir veriye ulaşmak <strong>4 erişim</strong> ister (üçü tablolar, biri veri).</p><blockquote><p><strong>Sınav notu:</strong> k düzeyli tabloda TLB ıskası <strong>k + 1</strong> bellek erişimi tutar. Son erişimin verinin kendisi olduğunu unutma. Örneğin bellek 100 ns, iki düzeyli tablo ve %90 isabet oranında (TLB süresi ihmal) EAT = 0,9×100 + 0,1×300 = 120 ns.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hash'li sayfa tablosu (hashed page table)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.52–9.53</div><h3>Hash'li sayfa tablosu (hashed page table)</h3><p><strong>Hash'li sayfa tablosu</strong>, sayfa numarasını bir hash fonksiyonundan geçirip tablodaki yerini doğrudan bulan yapıdır. Adres uzayı 32 bitten büyük olduğunda yaygındır, çünkü tablo bütün olası sayfalar için değil, yalnızca kullanılan sayfalar için girdi tutar.</p><p>Farklı sayfalar aynı hash değerine düşebilir (çakışma, collision). Bu yüzden tablonun her satırında bir <strong>zincir (bağlı liste)</strong> vardır. Zincirin her elemanı üç şey tutar: (1) sanal sayfa numarası, (2) eşlendiği çerçeve, (3) sonraki elemanın adresi.</p><p>Çeviri:</p><ol><li>p, hash fonksiyonuna verilir ve tablonun bir satırına gidilir.</li><li>O satırdaki zincir gezilir, her elemandaki sayfa numarası p ile karşılaştırılır.</li><li>Eşleşen elemandan çerçeve numarası alınır, d eklenir.</li></ol><p>Slaytın şeklinde zincirde önce q sayfası var, eşleşmiyor. Sonraki eleman p ve çerçevesi r. Fiziksel adres (r, d) olur.</p><p><strong>Kümelenmiş sayfa tablosu (clustered page table):</strong> 64 bit için bir çeşididir. Her girdi bir değil, birkaç sayfayı (örneğin 16) birden gösterir. Bellek erişimlerinin dağınık olduğu <strong>seyrek (sparse)</strong> adres uzaylarında özellikle yararlıdır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Ters sayfa tablosu (inverted page table)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.54–9.55</div><h3>Ters sayfa tablosu (inverted page table)</h3><p>Şimdiye kadar her sürecin kendi tablosu vardı ve tablo sürecin <strong>bütün olası sayfaları</strong> için satır ayırıyordu. <strong>Ters sayfa tablosu</strong> soruyu çevirir: \"Bu sayfa hangi çerçevede?\" yerine \"Bu çerçevede <strong>hangi sayfa</strong> var?\" Bütün sistemde <strong>tek</strong> bir tablo bulunur ve her fiziksel çerçeve için <strong>bir</strong> satır tutulur.</p><ul><li>Her satırda o çerçevedeki sayfanın sanal adresi ve hangi sürece ait olduğu yazar: <strong>(pid, p)</strong>. Süreç kimliği (pid) şarttır, çünkü farklı süreçlerin aynı numaralı sayfaları vardır.</li><li>CPU (pid, p, d) üretir. Tabloda (pid, p) çifti aranır. Eşleşme i. satırdaysa çerçeve numarası i'dir ve fiziksel adres <strong>(i, d)</strong> olur.</li></ul><p><strong>Artısı:</strong> Tablo için gereken bellek çok azalır. Boyut süreç sayısına değil, fiziksel belleğin büyüklüğüne bağlıdır.</p><p><strong>Eksileri:</strong></p><ul><li><strong>Arama yavaştır.</strong> Tablo çerçeveye göre sıralı ama biz sayfaya göre arıyoruz; tüm tabloyu gezmek gerekebilir. Bunun için <strong>hash tablosu</strong> kullanılır (arama bir ya da birkaç girdiye iner) ve TLB işi hızlandırır.</li><li><strong>Paylaşılan bellek zordur.</strong> Paylaşımda bir çerçeve birden çok sanal sayfaya karşılık gelir, ama tabloda her çerçeve için yalnızca <strong>bir</strong> sanal adres yazılabilir.</li></ul><blockquote><p><strong>Dur ve düşün:</strong> 8 GB fiziksel bellek ve 4 KB sayfa ile ters sayfa tablosunda kaç satır olur? Süreç sayısı iki katına çıkarsa ne değişir?</p><p><strong>Cevap:</strong> 2<sup>33</sup> / 2<sup>12</sup> = <strong>2<sup>21</sup></strong> satır. Süreç sayısı hiçbir şey değiştirmez, çünkü satır sayısı çerçeve sayısıdır.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Üç yapının karşılaştırması"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.46–9.55</div><h3>Üç yapının karşılaştırması</h3><div class=\"rd-table\"><table><thead><tr><th></th><th>Hiyerarşik</th><th>Hash'li</th><th>Ters</th></tr></thead><tbody><tr><td>Temel fikir</td><td>Tabloyu da sayfala</td><td>Sayfa numarasını hash'le</td><td>Çerçeve başına bir satır</td></tr><tr><td>Boyut neye bağlı?</td><td>Kullanılan adres bölgelerine</td><td>Bellekteki (eşlenmiş) sayfa sayısına</td><td>Fiziksel çerçeve sayısına</td></tr><tr><td>Çevirinin maliyeti</td><td>Her düzey için bir erişim</td><td>Zinciri gezmek</td><td>Arama, hash ile kısalır</td></tr><tr><td>64 bite uygunluk</td><td>Zayıf, düzey sayısı artar</td><td>İyi</td><td>İyi</td></tr><tr><td>Zayıf yanı</td><td>Çok bellek erişimi</td><td>Çakışmalar</td><td>Yavaş arama, zor paylaşım</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Oracle SPARC Solaris örneği"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.56</div><h3>Oracle SPARC Solaris örneği</h3><p>Solaris, SPARC işlemcisiyle birlikte tasarlanmış 64 bitlik bir işletim sistemidir. Donanımla yazılımın birbirine uydurulduğu bu sistemde amaç verimlilik ve düşük ek yüktür. Hash'e dayanır ama biraz daha gelişmiştir:</p><ul><li><strong>İki hash tablosu</strong> vardır: biri çekirdek için, biri bütün kullanıcı süreçleri için. İkisi de sanal adresleri fiziksel adreslere eşler.</li><li>Her girdi tek bir sayfayı değil, eşlenmiş sanal belleğin <strong>bitişik bir bölgesini</strong> gösterir. Bunun için girdide <strong>taban adresi (base address)</strong> ve <strong>span</strong> bulunur. Span, bölgenin kaç sayfadan oluştuğudur.</li></ul><p>Örneğin 100 ardışık sayfa için 100 ayrı girdi yerine \"şu adresten başla, 100 sayfa\" diyen tek bir girdi yeter.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Solaris'te çeviri: TLB, TSB ve çekirdek"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.57</div><h3>Solaris'te çeviri: TLB, TSB ve çekirdek</h3><p>Her TLB ıskasında hash tablosunu aramak yavaş olurdu. Bu yüzden araya bir basamak daha konmuştur. İki yeni terim:</p><ul><li><strong>TTE (translation table entry):</strong> Tek bir çevirinin girdisi. TLB bunları tutar.</li><li><strong>TSB (translation storage buffer):</strong> Son erişilen sayfaların TTE'lerini tutan, <strong>bellekteki</strong> önbellek.</li></ul><p>Bir sanal adres geldiğinde:</p><ol><li>Donanım <strong>TLB</strong>'ye bakar. Varsa çeviri biter.</li><li>Yoksa donanım bellekteki <strong>TSB</strong>'yi tarar. TTE'yi bulursa TLB'ye kopyalar, çeviri tamamlanır.</li><li>TSB'de de yoksa <strong>çekirdeğe kesme</strong> gider. Çekirdek hash tablosunu arar, bulduğu bilgiden bir TTE oluşturup TSB'ye yazar. Kesme işleyicisi kontrolü MMU'ya geri verir ve çeviriyi MMU tamamlar.</li></ol><p><strong>Benzetme:</strong> Bir bilgiyi önce masandaki notta (TLB), sonra çekmecede (TSB) ararsın. İkisinde de yoksa bodrumdaki arşive bakması için arşivciyi (çekirdek) çağırırsın. O da bir dahaki sefere uğraşmamak için çekmeceye bir kopya bırakır.</p><blockquote><p><strong>Sınav notu:</strong> TLB'yi ve TSB'yi <strong>donanım</strong>, hash tablosunu <strong>çekirdek</strong> arar. Her TLB ıskası çekirdeğe gitmez; yalnızca TSB'de de bulunamazsa gider.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Takas, ayrıntılı"
+    ],
+    [
+     3,
+     "Takasın temel noktaları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.58–9.64</div><h2>6. Takas, ayrıntılı</h2><div class=\"rd-src\">ch09_TR.pdf · slayt 9.58–9.60</div><h3>Takasın temel noktaları</h3><p>9.20–9.22'de gördüğümüz tanım aynen geçerli: Süreç geçici olarak yedek depoya çıkarılır, sonra çalışmaya devam etmek için geri getirilir. Böylece süreçlerin toplam belleği fiziksel belleği aşabilir. 9.60'taki şekil P1'in dışarı, P2'nin içeri alınmasını gösterir.</p><p>Buradaki yeni soru şu: <strong>Dışarı alınan süreç geri dönerken aynı fiziksel adreslere mi dönmek zorunda?</strong> Cevap adres bağlamaya bağlıdır:</p><ul><li>Derleme ya da yükleme zamanı bağlamada <strong>evet</strong>. Adresler koda yazılmıştır, başka yerde çalışamaz.</li><li>Çalışma zamanı bağlamada <strong>hayır</strong>. Çeviriyi MMU yaptığı için süreç herhangi bir yere dönebilir, yazmaçtaki değer güncellenir.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Takasın bağlam değişimine etkisi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.61–9.62</div><h3>Takasın bağlam değişimine etkisi</h3><p>Sıradaki süreç bellekte değilse, önce birini dışarı alıp onu içeri getirmek gerekir. Bağlam değişimi (context switch) mikrosaniyelerden saniyelere çıkar.</p><p><strong>Slayttaki hesap:</strong> 100 MB'lık süreç, 50 MB/s hızında disk.</p><ul><li>Dışarı alma: 100 / 50 = 2 s = 2000 ms</li><li>Aynı boyutta süreci içeri alma: 2000 ms</li><li>Toplam: <strong>4000 ms (4 saniye)</strong></li></ul><p>Süreyi kısaltmanın yolu daha az bellek taşımaktır. Süreç belleğinin tamamını değil bir kısmını kullanıyor olabilir. Gerçekte ne kadar kullandığını işletim sistemine <code>request_memory()</code> ve <code>release_memory()</code> çağrılarıyla bildirirse yalnızca o kısım taşınır.</p><p><strong>Bekleyen G/Ç sorunu (pending I/O):</strong> Bir süreç diskten veri istemiş ve beklerken dışarı alınmış olsun. Yerine başka bir süreç gelir. Aygıt, veriyi baştan verilen bellek adresine yazar, ama orada artık <strong>başka bir süreç</strong> var. İki çözüm:</p><ul><li>G/Ç bekleyen süreci hiç dışarı almamak.</li><li>Veriyi önce çekirdek alanına, oradan sürece aktarmak. Buna <strong>çift tamponlama (double buffering)</strong> denir. Fazladan bir kopyalama getirir.</li></ul><p>Bu bedeller yüzünden <strong>standart takas modern işletim sistemlerinde kullanılmaz</strong>. Kullanılan, yalnızca boş bellek çok azaldığında devreye giren değiştirilmiş biçimidir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Mobil sistemlerde takas"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.63</div><h3>Mobil sistemlerde takas</h3><p>Telefon ve tabletlerde takas genellikle <strong>desteklenmez</strong>. Nedeni, disk yerine <strong>flash bellek</strong> kullanılmasıdır:</p><ul><li>Alanı küçüktür.</li><li>Her bölgesine sınırlı sayıda yazılabilir; sürekli takas onu yıpratır.</li><li>CPU ile arasındaki aktarım yavaştır.</li></ul><p>Bellek azalınca başka yollara başvurulur:</p><ul><li><strong>iOS</strong> uygulamalardan belleği <strong>kendi istekleriyle</strong> bırakmalarını ister. Kod gibi salt okunur veriler atılır ve gerekince flash'ten yeniden yüklenir. Yeterince bırakmayan uygulama sonlandırılabilir.</li><li><strong>Android</strong> uygulamayı sonlandırabilir, ama önce <strong>durumunu flash'e yazar</strong>. Böylece uygulama çabucak yeniden açılabilir.</li></ul><p>İkisi de sayfalamayı destekler.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sayfalamalı takas (swapping with paging)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.64</div><h3>Sayfalamalı takas (swapping with paging)</h3><p>Süreci bütün olarak taşımak pahalıydı. Sayfalama bize daha iyi bir yol verir: Yalnızca <strong>bazı sayfaları</strong> taşımak. Sayfayı diske çıkarmaya <strong>page out</strong>, geri almaya <strong>page in</strong> denir.</p><p>Slaytın şeklinde A sürecinin b, c ve e sayfaları diske çıkarılıyor; B sürecinin f, h ve j sayfaları içeri alınıyor. İki süreç de bellekte kalmaya devam ediyor. Bugünkü sistemlerin çoğu takası böyle yapar ve bu fikir, bir sonraki bölümün konusu olan <strong>sanal belleğin</strong> temelidir.</p><blockquote><p><strong>Dur ve düşün:</strong> Sayfalamalı takas neden standart takastan hızlıdır?</p><p><strong>Cevap:</strong> Takas süresi taşınan bellek miktarıyla doğru orantılıdır. Bütün süreç yerine birkaç sayfa taşınınca süre de o kadar azalır.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Örnek mimariler: Intel ve ARM"
+    ],
+    [
+     3,
+     "Intel ailesine genel bakış"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.65–9.73</div><h2>7. Örnek mimariler: Intel ve ARM</h2><div class=\"rd-src\">ch09_TR.pdf · slayt 9.65</div><h3>Intel ailesine genel bakış</h3><p>Intel, masaüstü ve sunucularda baskın üreticidir. İki kuşağı göreceğiz: 32 bitlik <strong>IA-32</strong> (Pentium ailesi) ve 64 bitlik <strong>x86-64</strong>.</p><blockquote><p><strong>Slayta dikkat:</strong> 9.65 \"güncel Intel işlemcileri 64 bittir ve <strong>IA-64</strong> mimarisi denir\" diyor. Bu yanlış. IA-64, Intel'in farklı ve artık bırakılmış <strong>Itanium</strong> mimarisidir. Güncel bilgisayarlardaki 64 bit mimarinin adı <strong>x86-64</strong>'tür; hoca da 9.72'de doğru adı kullanıyor.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Önce gereken kavram: segmentasyon"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.66</div><h3>Önce gereken kavram: segmentasyon</h3><p>IA-32 segmentasyon kullanıyor, ama slaytlar bunun ne olduğunu anlatmıyor. Bu yüzden önce kısaca tanımlayalım (bu başlıktaki açıklama ve örnek ek bilgidir).</p><p><strong>Segmentasyon (segmentation)</strong>, belleği programın <strong>mantıksal parçalarına</strong> göre bölmektir: kod, veri, yığın, kütüphane gibi. Her parçaya <strong>segment</strong> denir ve her segmentin boyu farklıdır.</p><p><strong>Benzetme:</strong> Sayfalama kitabı her 100 satırda bir keser, cümlenin ortası olsa bile. Segmentasyon ise bölümlerine ayırır; bölümlerin uzunluğu farklıdır ama her biri anlamlı bir bütündür. Bu sayede \"kod segmenti salt okunur olsun\" gibi kurallar koymak kolaylaşır.</p><p>Adres <strong>(s, d)</strong> biçimindedir: hangi segment, içinde kaçıncı bayt. <strong>Segment tablosu</strong> her segment için bir taban ve bir limit tutar.</p><ol><li>d &lt; limit değilse → <strong>trap</strong></li><li>Öyleyse adres = taban + d</li></ol><p><strong>Çözümlü örnek.</strong> Segment 0: taban 1400, limit 1000. Segment 1: taban 6300, limit 400. Segment 3: taban 3200, limit 1100.</p><div class=\"rd-table\"><table><thead><tr><th>(s, d)</th><th>Kontrol</th><th>Sonuç</th></tr></thead><tbody><tr><td>(0, 430)</td><td>430 &lt; 1000 ✓</td><td>1400 + 430 = 1830</td></tr><tr><td>(1, 500)</td><td>500 &lt; 400 ✗</td><td><strong>trap</strong></td></tr><tr><td>(3, 1000)</td><td>1000 &lt; 1100 ✓</td><td>3200 + 1000 = 4200</td></tr></tbody></table></div><p>Segmentler değişken boyutlu olduğu için <strong>dış parçalanma</strong> geri gelir. IA-32'nin segmentasyonun ardından bir de sayfalama yapması bunu çözer.</p><p><strong>Alıştırma 5:</strong> Segmentler (taban, limit) olarak 0: (2000, 600), 1: (4500, 300), 2: (1000, 800), 3: (7200, 500). Şu adresleri çevir: (0, 250), (1, 300), (2, 799), (3, 520).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "IA-32'de iki aşamalı çeviri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.66–9.69</div><h3>IA-32'de iki aşamalı çeviri</h3><p>IA-32 hem yalnız segmentasyonu hem de sayfalamalı segmentasyonu destekler. Çeviri iki durakta yapılır:</p><p><strong>mantıksal adres → segmentasyon birimi → doğrusal adres (linear address) → sayfalama birimi → fiziksel adres</strong></p><p>İki birim birlikte MMU'nun görevini yapar. (Slayt 9.67 bunu yalnızca sayfalama birimi için söylüyor; ders kitabında ikisi birliktedir.)</p><p><strong>Segmentlerin sınırları (9.66):</strong></p><ul><li>Bir segment en fazla <strong>4 GB</strong> olabilir.</li><li>Bir sürecin en fazla <strong>16K</strong> segmenti olur ve bunlar iki tabloya bölünür:<ul><li><strong>LDT (local descriptor table):</strong> Sürece <strong>özel</strong> en fazla 8K segment.</li><li><strong>GDT (global descriptor table):</strong> Bütün süreçlerin <strong>paylaştığı</strong> en fazla 8K segment.</li></ul></li></ul><p><strong>Mantıksal adresin yapısı (9.67, 9.69):</strong> Mantıksal adres <strong>seçici (selector) + ofset</strong> çiftidir. 9.67'deki şekil seçicinin 16 bitini gösterir:</p><div class=\"rd-table\"><table><thead><tr><th>Alan</th><th>Bit</th><th>Anlamı (ek bilgi)</th></tr></thead><tbody><tr><td><strong>s</strong></td><td>13</td><td>Segment numarası. 2<sup>13</sup> = 8K, tablo başına segment sınırı buradan gelir.</td></tr><tr><td><strong>g</strong></td><td>1</td><td>Segment GDT'de mi, LDT'de mi?</td></tr><tr><td><strong>p</strong></td><td>2</td><td>Koruma (protection) düzeyi</td></tr></tbody></table></div><p><strong>Birinci aşama:</strong> Seçici, tablodan <strong>segment tanımlayıcısını (segment descriptor)</strong> bulur. Tanımlayıcıda segmentin tabanı ve limiti yazar. Tabana ofset eklenir, çıkan 32 bitlik sayı <strong>doğrusal adrestir</strong>. Bu, az önceki segmentasyon örneğinin aynısıdır.</p><p><strong>İkinci aşama:</strong> Doğrusal adres sayfalama birimine girer ve fiziksel adrese çevrilir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "IA-32'de sayfalama"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.68, 9.70</div><h3>IA-32'de sayfalama</h3><p>Doğrusal adres bildiğimiz iki düzeyli sayfalamadan geçer. IA-32'de dış tabloya <strong>sayfa dizini (page directory)</strong> denir ve yerini <strong>CR3</strong> yazmacı gösterir.</p><div class=\"rd-table\"><table><thead><tr><th>Sayfa boyutu</th><th>Doğrusal adresin bölünmesi</th><th>Düzey</th></tr></thead><tbody><tr><td>4 KB</td><td>10 (dizin) | 10 (tablo) | 12 (ofset)</td><td>2</td></tr><tr><td>4 MB</td><td>10 (dizin) | 22 (ofset)</td><td>1</td></tr></tbody></table></div><p>4 MB'lık sayfada dizindeki satır doğrudan sayfayı gösterir, iç tabloya gerek kalmaz. Ofsetin 22 bit olmasının nedeni 2<sup>22</sup> bayt = 4 MB olmasıdır.</p><blockquote><p><strong>Slayta dikkat:</strong> 9.70'teki şeklin üstünde \"(logical address)\" yazıyor. Sayfalama birimine giren adres, segmentasyondan çıkan <strong>doğrusal</strong> adrestir. 9.68'deki zincir doğrudur.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "PAE: 4 GB sınırını aşmak"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.71</div><h3>PAE: 4 GB sınırını aşmak</h3><p>32 bit adresle en fazla 2<sup>32</sup> bayt = 4 GB'a ulaşılır. Sunuculara bu yetmeyince Intel <strong>PAE (page address extension)</strong> özelliğini ekledi. Böylece 32 bitlik sistem 4 GB'tan fazla fiziksel bellek kullanabildi.</p><ul><li>Sayfalama <strong>3 düzeye</strong> çıktı. En üstteki 2 bit, <strong>sayfa dizini işaretçi tablosunu (page directory pointer table)</strong> seçer.</li><li>Tablo girdileri 32 bitten <strong>64 bite</strong> büyüdü, böylece daha büyük çerçeve numaraları yazılabildi.</li><li>Fiziksel adres <strong>36 bite</strong> çıktı: 2<sup>36</sup> bayt = <strong>64 GB</strong>.</li></ul><p>Slaytın şeklinde doğrusal adres <strong>2 | 9 | 9 | 12</strong> diye bölünür: işaretçi tablosu, sayfa dizini, sayfa tablosu, ofset. CR3 artık en dıştaki işaretçi tablosunu gösterir. 10'ların 9'a inmesinin nedeni girdinin büyümesidir: 8 baytlık girdiden bir sayfaya 4096 / 8 = 512 = 2<sup>9</sup> tane sığar (ek bilgi).</p><blockquote><p><strong>Slayta dikkat:</strong> 9.71 \"adres uzayı 36 bite çıkar\" diyor. Büyüyen <strong>fiziksel</strong> adrestir. Programın gördüğü adres 32 bit kalır, yani tek bir süreç yine en fazla 4 GB'lık adres uzayı kullanır (ek bilgi).</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "x86-64"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.72</div><h3>x86-64</h3><p>64 bitlik adres 2<sup>64</sup> bayt, yani yaklaşık 16 exabyte demektir. Bu, bugünkü ihtiyacın çok üstünde olduğu için pratikte <strong>48 bit</strong> kullanılır.</p><ul><li>Sayfalama <strong>4 düzeylidir</strong>. Slaytın şeklinde adres şöyle bölünür:</li></ul><div class=\"rd-table\"><table><thead><tr><th>Bitler</th><th>63–48</th><th>47–39</th><th>38–30</th><th>29–21</th><th>20–12</th><th>11–0</th></tr></thead><tbody><tr><td>Alan</td><td>kullanılmaz</td><td>page map level 4</td><td>page directory pointer table</td><td>page directory</td><td>page table</td><td>ofset</td></tr><tr><td>Bit sayısı</td><td>16</td><td>9</td><td>9</td><td>9</td><td>9</td><td>12</td></tr></tbody></table></div><ul><li>Sayfa boyutları <strong>4 KB, 2 MB ve 1 GB</strong>'dır.</li><li>PAE ile sanal adres 48 bit, fiziksel adres 52 bit olabilir.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "ARM"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch09_TR.pdf · slayt 9.73</div><h3>ARM</h3><p>ARM; telefon ve tabletlerde baskın, enerji verimli bir işlemci mimarisidir. Slayt 32 bitlik hâlini anlatıyor (içindekiler sayfasında adı geçen ARMv8 ise 64 bitliktir, ek bilgi).</p><div class=\"rd-table\"><table><thead><tr><th>Birim</th><th>Boyut</th><th>Sayfalama düzeyi</th></tr></thead><tbody><tr><td>Küçük sayfa</td><td>4 KB ya da 16 KB</td><td>2</td></tr><tr><td><strong>Section</strong> (büyük sayfa)</td><td>1 MB ya da 16 MB</td><td>1</td></tr></tbody></table></div><p>Büyük birimde ofset uzun olduğu için sayfa numarasına az bit kalır ve tek düzey yeter. IA-32'deki 4 MB'lık sayfayla aynı fikirdir.</p><p><strong>İki düzeyli TLB:</strong></p><ul><li><strong>Dış düzey:</strong> İki küçük <strong>micro TLB</strong>. Biri veri, biri komut için.</li><li><strong>İç düzey:</strong> Tek bir <strong>main TLB</strong>.</li><li>İkisinde de bulunamazsa CPU bellekteki sayfa tablosunu gezer (page table walk).</li></ul><blockquote><p><strong>Slayta dikkat:</strong> 9.73 \"önce iç (main), ıskalarsa dış (micro) TLB'lere bakılır\" diyor. Ders kitabına ve donanımın çalışmasına göre sıra terstir: <strong>önce micro TLB, sonra main TLB</strong>, sonra sayfa tablosu. Mantığı da bunu gerektirir: Küçük ve hızlı olana önce bakılır. Sınavda doğru sırayı yaz, istersen slayttaki ifadenin farklı olduğunu da belirt.</p></blockquote><blockquote><p><strong>Dur ve düşün:</strong> IA-32'de 4 MB'lık sayfa ile ARM'daki section'ın ortak yararı nedir?</p><p><strong>Cevap:</strong> İkisi de tek düzeyle çevrilir, yani bir tablo erişimi eksilir. Ayrıca tek bir TLB girdisi çok büyük bir alanı kapsar, bu yüzden TLB ıskası azalır.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Özet</h2><ul><li><strong>Mantıksal adresi</strong> CPU üretir, <strong>fiziksel adresi</strong> bellek görür. Çeviriyi MMU yapar. Sürecin çalışırken taşınabilmesi için bağlama çalışma zamanında yapılmalıdır.</li><li><strong>Bitişik tahsis</strong> basittir ama <strong>dış parçalanma</strong> yaratır. Çareleri sıkıştırma ve sayfalamadır.</li><li><strong>Sayfalama</strong> belleği eşit çerçevelere böler. Dış parçalanma kalmaz, iç parçalanma kalır. Adres (p, d) → (f, d) diye çevrilir, d değişmez.</li><li>Sayfa tablosu bellekte olduğu için erişim iki katına çıkar. <strong>TLB</strong> bunu neredeyse sıfırlar. Başarısı EAT ile ölçülür.</li><li>Büyük tablolar için <strong>hiyerarşik</strong>, <strong>hash'li</strong> ve <strong>ters</strong> sayfa tabloları vardır. Solaris hash'i base + span ve TSB ile geliştirir.</li><li><strong>Takas</strong> belleği disk yardımıyla genişletir. Modern sistemler süreci değil, tek tek sayfaları taşır. Mobil sistemler genellikle takas yapmaz.</li><li><strong>IA-32</strong> önce segmentasyon, sonra sayfalama yapar. <strong>x86-64</strong> 48 bit adres ve 4 düzey kullanır. <strong>ARM</strong>'da sayfalar iki, section'lar tek düzeylidir.</li></ul><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Kendini yokla</h2><ol><li>Süreç çalışırken bellekte taşınabiliyorsa adres bağlama ne zaman yapılıyordur?</li><li><strong>Doğru/Yanlış:</strong> MMU, fiziksel adresi mantıksal adrese çevirir.</li><li>Dış ve iç parçalanmanın temel farkı nedir?</li><li>Boşluklar sırayla 150, 500, 200, 300, 600 KB. 212 KB'lık süreç first-fit, best-fit ve worst-fit'te hangi boşluğa gider?</li><li>Mantıksal adres 16 bit, sayfa 1 KB. En çok kaç sayfa olur? 2500 adresinin p ve d'si nedir? Bu sayfa 5. çerçevedeyse fiziksel adres kaçtır?</li><li>TLB araması 10 ns, bellek erişimi 100 ns, isabet oranı %90. EAT kaçtır?</li><li><strong>Doğru/Yanlış:</strong> Ters sayfa tablosunun boyutu süreç sayısı arttıkça büyür.</li><li>80 MB'lık bir süreç dışarı alınıp aynı boyda bir süreç içeri getiriliyor. Disk 40 MB/s. Toplam aktarım süresi nedir?</li></ol><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Cevaplar"
+    ],
+    [
+     3,
+     "Alıştırmaların cevapları"
+    ],
+    [
+     3,
+     "Kendini yokla cevapları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Cevaplar</h2><h3>Alıştırmaların cevapları</h3><p><strong>Alıştırma 1.</strong> 0 → 12500. 1850 → 14350. 3200 → <strong>trap</strong> (3200 &lt; 3200 değil). 3199 → 15699. 4500 → <strong>trap</strong>.</p><p><strong>Alıştırma 2.</strong></p><div class=\"rd-table\"><table><thead><tr><th>Süreç</th><th>First-fit</th><th>Best-fit</th><th>Worst-fit</th></tr></thead><tbody><tr><td>200</td><td>400 → 200</td><td>250 → 50</td><td>550 → 350</td></tr><tr><td>350</td><td>550 → 200</td><td>400 → 50</td><td>400 → 50</td></tr><tr><td>120</td><td>150 → 30</td><td>150 → 30</td><td>350 → 230</td></tr><tr><td>380</td><td><strong>bekler</strong></td><td>550 → 170</td><td><strong>bekler</strong></td></tr><tr><td>Son boşluklar</td><td>30, 200, 250, 200</td><td>30, 50, 50, 170</td><td>150, 50, 250, 230</td></tr></tbody></table></div><p><strong>Alıştırma 3.</strong> Sayfa 8 bayt olduğu için d 3 bit, p 2 bittir.</p><ul><li>10 = 1 × 8 + 2 → p = 1, d = 2 → çerçeve 2 → 2 × 8 + 2 = <strong>18</strong>.</li><li>29 = 3 × 8 + 5 → p = 3, d = 5 → çerçeve 0 → 0 × 8 + 5 = <strong>5</strong>.</li></ul><p><strong>Alıştırma 4.</strong> %90: 0,9×20 + 0,1×40 = <strong>22 ns</strong>, %10 yavaşlama. %98: 0,98×20 + 0,02×40 = <strong>20,4 ns</strong>, %2 yavaşlama.</p><p><strong>Alıştırma 5.</strong> (0, 250) → 2250. (1, 300) → <strong>trap</strong> (300 &lt; 300 değil). (2, 799) → 1799. (3, 520) → <strong>trap</strong>.</p></section><section class=\"rd-u\"><h3>Kendini yokla cevapları</h3><ol><li>Çalışma zamanında.</li><li><strong>Yanlış.</strong> Mantıksal adresi fiziksel adrese çevirir.</li><li>Dış parçalanmada boş yer bölümlerin <strong>arasında</strong> dağınıktır. İç parçalanmada ayrılmış bölümün <strong>içinde</strong> kullanılmadan kalır.</li><li>First-fit: 500. Best-fit: 300. Worst-fit: 600.</li><li>2<sup>16</sup> / 2<sup>10</sup> = 64 sayfa. 2500 = 2 × 1024 + 452 → p = 2, d = 452. Fiziksel adres = 5 × 1024 + 452 = <strong>5572</strong>.</li><li>İsabet 10 + 100 = 110 ns, ıska 10 + 200 = 210 ns. EAT = 0,9×110 + 0,1×210 = <strong>120 ns</strong>.</li><li><strong>Yanlış.</strong> Fiziksel çerçeve sayısına bağlıdır.</li><li>80 / 40 = 2 s dışarı, 2 s içeri: <strong>4000 ms</strong>.</li></ol><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Bölüm 9 ödevi: hangi soru nereden?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Bölüm 9 ödevi: hangi soru nereden?</h2><p>Hocanın verdiği ödevin (<code>Odev_Chapter09_MainMemory.pdf</code>) altı sorusu da bu bölümün son yarısından geliyor. Önce kendin yazmayı dene, sonra aşağıdaki çözümlerle karşılaştır.</p><div class=\"rd-table\"><table><thead><tr><th>Soru</th><th>Konu</th><th>Slaytlar</th><th>Düşünmeye nereden başlamalı?</th></tr></thead><tbody><tr><td>1</td><td>Solaris'te base + span</td><td>9.52, 9.56</td><td>Girdi sayısı azalınca tabloya, zincirlere ve süreye ne olur?</td></tr><tr><td>2</td><td>TLB, TSB ve çekirdek</td><td>9.57</td><td>Her adımı \"donanım\" ya da \"yazılım\" diye etiketle.</td></tr><tr><td>3</td><td>Solaris ile diğer yapılar</td><td>9.46–9.57</td><td>Üç ölçüt için bir tablo çiz.</td></tr><tr><td>4</td><td>IA-32'den x86-64'e</td><td>9.65–9.72</td><td>Segmentasyon neyi çözüyordu, 64 bitte buna hâlâ gerek var mı?</td></tr><tr><td>5</td><td>IA-32'de adres çevirme</td><td>9.66–9.70</td><td>selector + offset → linear → 10 | 10 | 12</td></tr><tr><td>6</td><td>ARM ile Intel</td><td>9.65–9.73</td><td>Section'ı 4 MB'lık sayfaya benzet, sonra tabloyu kur.</td></tr></tbody></table></div><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Bölüm 9 ödevi: çözümler"
+    ],
+    [
+     3,
+     "Ödev 1: base + span"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Bölüm 9 ödevi: çözümler</h2><p>Slaytlarda olmayan bilgiler \"(ek)\" ile işaretli.</p></section><section class=\"rd-u\"><h3>Ödev 1: base + span</h3><p><strong>Bellek, çakışma ve süreye etkisi</strong></p><ul><li><strong>Bellek tüketimi azalır.</strong> Ardışık sayfalardan oluşan bir bölge, sayfa sayısı kadar girdi yerine tek girdiyle gösterilir.</li><li><strong>Çakışma olasılığı düşer.</strong> Tabloda daha az girdi olunca aynı satıra düşen girdi sayısı azalır ve zincirler kısalır (ek).</li><li><strong>Çeviri süresi genellikle kısalır.</strong> Kısa zincir daha çabuk aranır. Karşılığında karşılaştırma biraz karmaşıklaşır: Yalnızca \"sayfa numarası eşit mi?\" değil, \"adres, taban ile taban + span arasında mı?\" diye bakılır (ek).</li></ul><p><strong>Seyrek adres uzayı ve bitişik bölgelerde neden avantajlı?</strong></p><ul><li><strong>Seyrek adres uzayında (sparse address space)</strong> kullanılan bölgeler arasında dev boşluklar vardır. Tablo yalnızca kullanılan bölgeler için girdi tuttuğundan boşluklar hiç yer kaplamaz.</li><li><strong>Bitişik bölgelerde (contiguous regions)</strong> kod, büyük bir dizi ya da belleğe eşlenmiş bir dosya gibi uzun bir alan tek girdiyle anlatılır. Bölge uzadıkça kazanç büyür.</li></ul><p><strong>Hangi senaryolarda dezavantajlı olur? (ek)</strong></p><ul><li>Kullanılan sayfalar tek tek ve dağınıksa her girdinin span'ı 1 olur. Kazanç kalmaz, span alanı boşuna yer kaplar.</li><li>Bir bölgenin ortasındaki tek sayfanın izni ya da yeri değişirse girdiyi bölmek gerekir. Sık değişen eşlemelerde güncelleme maliyeti artar.</li><li>Bölgelerin uzunluğu değişken olduğu için, verilen bir adresin hangi girdiye ait olduğunu hash ile bulmak klasik tablodakinden karmaşıktır.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Ödev 2: TLB, TSB ve çekirdek"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Ödev 2: TLB, TSB ve çekirdek</h3><p><strong>a) TLB ıskasında donanım TSB'yi nasıl kullanır?</strong> Donanım, bellekteki TSB'yi <strong>kendisi</strong> tarar ve adrese karşılık gelen TTE'yi arar. Bulursa TTE'yi TLB'ye kopyalar ve çeviri tamamlanır. Çekirdek hiç devreye girmez.</p><p><strong>b) TSB'de de yoksa çekirdek ne yapar?</strong></p><ol><li>Donanım çekirdeğe kesme gönderir.</li><li>Çekirdek uygun hash tablosunu arar: çekirdek adresi için çekirdek tablosunu, kullanıcı adresi için kullanıcı tablosunu.</li><li>Bulduğu eşlemeden bir TTE oluşturur.</li><li>TTE'yi TSB'ye yazar.</li><li>Kesme işleyicisi kontrolü MMU'ya geri verir ve MMU çeviriyi tamamlar. TTE artık TSB'de olduğu için TLB'ye de buradan alınır (ek).</li></ol><p><strong>c) TTE'nin TSB'ye ve TLB'ye yerleştirilmesi neden kritik?</strong> Programlar kısa süre içinde aynı sayfalara tekrar tekrar erişir (yerellik, ek). Pahalı aramayı bir kez yapıp sonucunu saklamak sonraki erişimlerin hepsini hızlandırır:</p><ul><li>TTE TLB'deyse çeviri için belleğe hiç gidilmez.</li><li>TLB'den atılsa bile TSB'de durur; donanım onu çekirdeği rahatsız etmeden geri alır. Böylece kesme ve hash araması maliyetinden kaçınılır.</li></ul><p><strong>Donanım–yazılım iş birliği:</strong> İş, sıklığına göre paylaşılmıştır. Çok sık yapılan ve basit olan aramaları (TLB ve TSB) hızlı olan donanım yapar. Seyrek ve karmaşık olan hash aramasını esnek olan yazılım, yani çekirdek yapar. Böylece donanım sade kalır, çekirdek ise eşleme yapısını donanımı değiştirmeden geliştirebilir. TSB ikisinin buluştuğu yerdir: çekirdek yazar, donanım okur.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Ödev 3: Solaris ile diğer yaklaşımlar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Ödev 3: Solaris ile diğer yaklaşımlar</h3><div class=\"rd-table\"><table><thead><tr><th>Ölçüt</th><th>Çok düzeyli</th><th>Hash'li</th><th>Ters</th><th>Solaris</th></tr></thead><tbody><tr><td><strong>Ölçeklenebilirlik</strong></td><td>64 bitte zayıf: düzey sayısı ya da dış tablo büyür</td><td>İyi, ama her sayfaya ayrı girdi gerekir</td><td>Boyutu fiziksel belleğe bağlı, sanal uzaydan etkilenmez; paylaşım zor</td><td>Yüksek: seyrek uzayda yalnız kullanılan bölgeler, bitişik bölgede tek girdi</td></tr><tr><td><strong>TLB bağımlılığı</strong></td><td>Yüksek: ıska, düzey sayısı kadar ek erişim</td><td>Yüksek: ıska, zincir gezmek demek</td><td>Çok yüksek: ıskada arama pahalı</td><td>Yüksek, ama <strong>TSB</strong> ıskanın maliyetini düşürür</td></tr><tr><td><strong>Çekirdek müdahalesi (ek)</strong></td><td>Tabloyu donanım geziyorsa seyrek</td><td>Aramayı kimin yaptığına bağlı</td><td>Aramayı kimin yaptığına bağlı</td><td>Yalnızca hem TLB hem TSB ıskalanınca</td></tr></tbody></table></div><p><strong>Neden 64 bit ve sıkı bütünleşik donanım için uygun?</strong></p><ul><li>64 bitlik uzay çok geniş ama neredeyse tamamı boştur. Çok düzeyli yapı bu genişlik için düzey sayısını artırmak zorunda kalır; x86-64, 48 bit için bile dört düzey kullanır. Solaris ise boşluğu hiç temsil etmez.</li><li>base + span sayesinde büyük bitişik bölgeler tek girdiye sığar, tablo küçük kalır.</li><li>İşlemci ve işletim sistemi birlikte tasarlandığı için donanım TSB'nin biçimini bilir ve onu kendisi tarayabilir (ek). Bu uyum olmasaydı her TLB ıskası çekirdeğe gitmek zorunda kalırdı.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Ödev 4: IA-32'den x86-64'e"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Ödev 4: IA-32'den x86-64'e</h3><p><strong>Segmentation + paging yaklaşımının amacı nedir?</strong> İki yöntem farklı işleri görür. <strong>Segmentasyon</strong> programı kod, veri, yığın gibi anlamlı parçalara ayırır, her parçaya ayrı koruma verir ve GDT ile paylaşımı kolaylaştırır. <strong>Sayfalama</strong> ise segmentlerin bellekte bitişik durma zorunluluğunu kaldırır, dış parçalanmayı önler. Birlikte hem mantıksal düzen hem verimli bellek kullanımı sağlarlar.</p><p><strong>64 bite neden ölçeklenemedi? (çoğu ek)</strong></p><ul><li>Segment boyu 32 bitlik ofset yüzünden 4 GB ile, segment sayısı 16K ile sınırlıdır.</li><li>Her erişimde tanımlayıcı bulma, limit kontrolü ve toplama yapmak, üstüne bir de sayfa tablosunu gezmek donanımı karmaşıklaştırır.</li><li>Değişken boyutlu segmentleri yönetmek, adres uzayı büyüdükçe zorlaşır.</li><li>İşletim sistemleri başka mimarilere de taşınabilmek için zaten <strong>düz (flat)</strong> bellek modeli kullanıyordu: Bütün segmentlerin tabanını 0 yapıp segmentasyonu fiilen devre dışı bırakıyorlardı.</li></ul><p><strong>x86-64'te neden çok düzeyli sayfalama öne çıktı? (ek)</strong></p><ul><li>Koruma, yalıtım ve paylaşım sayfa tablosundaki bitlerle zaten yapılabiliyor. İki ayrı mekanizma gereksizdir.</li><li>64 bit modunda segment tabanları 0 sayılır ve limitler denetlenmez. FS ve GS yazmaçları istisnadır.</li><li>Adres uzayı o kadar geniş ki parçaları ayırmak için segmente ihtiyaç kalmaz, birbirinden uzak adreslere konurlar.</li><li>48 bitlik adres, 4 düzeyli sayfalamayla küçük parçalara bölünür ve kullanılmayan bölgelere tablo ayrılmaz. 2 MB ve 1 GB'lık sayfalar düzey sayısını ve TLB ıskasını azaltır.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Ödev 5: IA-32'de adres çevirme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Ödev 5: IA-32'de adres çevirme</h3><p><strong>Selector + offset nasıl linear adres üretir?</strong></p><ol><li>Seçici, LDT ya da GDT'deki bir <strong>segment tanımlayıcısını</strong> gösterir. Seçicideki 1 bitlik g alanı hangi tabloya bakılacağını, 13 bitlik s alanı kaçıncı satıra bakılacağını söyler.</li><li>Tanımlayıcıda segmentin tabanı, limiti ve erişim izinleri yazar.</li><li>Donanım ofsetin limiti aşmadığını ve erişimin izinli olduğunu kontrol eder. Aşıyorsa trap (ek).</li><li><strong>Taban + ofset</strong> toplanır. Sonuç 32 bitlik doğrusal adrestir.</li></ol><p><strong>LDT ve GDT'nin rolü nedir, neden iki tablo var?</strong></p><ul><li><strong>LDT</strong> sürece özel segmentleri tutar (en fazla 8K).</li><li><strong>GDT</strong> bütün süreçlerin paylaştığı segmentleri tutar (en fazla 8K).</li><li>İki tablo, <strong>yalıtım</strong> ile <strong>paylaşımı</strong> ayırır. Bir süreç başkasının LDT'sindeki segmentleri göremez. Ortak segmentler ise her sürecin tablosuna kopyalanmak yerine bir kez GDT'ye yazılır.</li></ul><p><strong>Linear adres iki düzeyli sayfalamayla nasıl çevrilir?</strong> Adres 10 | 10 | 12 diye bölünür.</p><ol><li><strong>CR3</strong> yazmacı sayfa dizininin yerini gösterir.</li><li>Üstteki 10 bit dizinde satır seçer. Oradan ilgili sayfa tablosu bulunur.</li><li>Ortadaki 10 bit sayfa tablosunda satır seçer. Oradan çerçeve bulunur.</li><li>Alttaki 12 bit ofset eklenir ve fiziksel adres oluşur.</li></ol><p>Sayfa 4 MB ise ikinci düzey atlanır: 10 | 22.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Ödev 6: ARM ve Intel"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Ödev 6: ARM ve Intel</h3><p><strong>Section neden var, ne zaman tercih edilir?</strong> Section, 1 MB ya da 16 MB'lık büyük bir eşleme birimidir. Yararları:</p><ul><li>Tek düzeyle çevrilir, bir tablo erişimi eksilir.</li><li>İç tablo gerekmez, bellekten kazanılır.</li><li>Tek TLB girdisi büyük bir alanı kapsar, ıska azalır.</li></ul><p>Büyük ve bitişik duran, bütünüyle kullanılan alanlarda tercih edilir: çekirdek kodu, ekran tamponu, büyük G/Ç bölgeleri (ek). Küçük ve dağınık veride kullanılırsa iç parçalanma büyür; orada 4 KB'lık sayfa daha uygundur.</p><p><strong>İki düzeyli TLB'nin yararı nedir?</strong></p><ul><li>Micro TLB'ler küçük oldukları için çok hızlıdır ve az enerji harcar (ek). Erişimlerin çoğu burada biter.</li><li>Komut ve veri için ayrı micro TLB olması, komut okuma ile veri okumanın birbirini beklememesini sağlar (ek).</li><li>Micro TLB'de kaçan girdi main TLB'de yakalanabilir. Böylece sayfa tablosunun gezilmesi seyrekleşir.</li></ul><p>Slayt 9.73 önce main TLB'ye bakılır diyor. Ders kitabındaki sıra önce micro, sonra main'dir ve yukarıdaki yararlar da bu sıraya dayanır.</p><p><strong>Karşılaştırma</strong></p><div class=\"rd-table\"><table><thead><tr><th></th><th>Intel x86</th><th>ARM (slayttaki 32 bit)</th></tr></thead><tbody><tr><td><strong>Sayfa boyutları</strong></td><td>IA-32: 4 KB, 4 MB. x86-64: 4 KB, 2 MB, 1 GB</td><td>4 KB, 16 KB; section: 1 MB, 16 MB</td></tr><tr><td><strong>Paging seviyeleri</strong></td><td>IA-32: 2 (4 MB'ta 1, PAE ile 3). x86-64: 4 (2 MB'ta 3, 1 GB'ta 2, ek)</td><td>Küçük sayfada 2, section'da 1</td></tr><tr><td><strong>TLB organizasyonu</strong></td><td>Slaytlarda ayrıntı yok. Günümüzde ayrı L1 komut ve veri TLB'leri ile ortak bir L2 TLB kullanılır (ek)</td><td>2 micro TLB (komut, veri) + 1 main TLB</td></tr><tr><td><strong>Segmentasyon</strong></td><td>IA-32'de var, x86-64'te büyük ölçüde kapalı (ek)</td><td>Yok (ek)</td></tr></tbody></table></div></section>"
+  }
  ]
 }

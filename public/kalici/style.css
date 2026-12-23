@@ -173,7 +173,7 @@ textarea.inp { resize: vertical; }
 .rd-nav > * { min-width: 96px; text-align: center; }
 .rd-nav a { text-decoration: none; }
 .rd-u + .rd-u { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
-.rd-src { float: right; margin: 0 0 6px 10px; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 1px 8px; white-space: nowrap; }
+.rd-src { float: right; clear: right; margin: 0 0 6px 10px; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 1px 8px; white-space: nowrap; }
 .rd-u h2, .rd-u h3, .rd-u h4 { margin: 18px 0 10px; }
 .rd-src + h2, .rd-src + h3, .rd-src + h4, .rd-u > :first-child { margin-top: 0; }
 .rd-u > :last-child, .rd-u > hr:last-child { margin-bottom: 0; }
@@ -184,8 +184,15 @@ textarea.inp { resize: vertical; }
 .rd-u code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88em; background: var(--bg); border-radius: 4px; padding: 0 3px; }
 .rd-u pre { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-x: auto; margin: 0 0 12px; line-height: 1.5; }
 .rd-u pre code { padding: 0; background: none; }
+@media (max-width: 600px) { .rd-u pre code { font-size: 12.5px; } }  /* Gantt şemaları telefona daha çok sığsın */
 .rd-u blockquote { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--accent-mid); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
 .rd-u blockquote > :last-child { margin-bottom: 0; }
+.rd-toc { margin: 8px 0; }
+.rd-toc ul { list-style: none; margin: 6px 0 0; padding: 6px; max-height: 60vh; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); font-size: 15px; }
+.rd-toc a { display: flex; justify-content: space-between; gap: 12px; padding: 6px 8px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+.rd-toc a:hover, .rd-toc a[aria-current] { background: var(--accent-soft); }
+.rd-toc .l2 { font-weight: 600; }
+.rd-toc .l3 { padding-left: 14px; }
 .rd-table { overflow-x: auto; margin: 0 0 12px; }
 .rd-table table { border-collapse: collapse; font-size: .9em; }
 .rd-table th, .rd-table td { border: 1px solid var(--line); padding: 5px 9px; text-align: left; vertical-align: top; }
