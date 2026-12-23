@@ -1,0 +1,145 @@
+{
+ "title": "Bölüm 7",
+ "name": "Bölüm 7: Alan–Zaman Takası (Space–Time Tradeoff)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>ALAN-ZAMAN TAKASI: önce bir tablo hazırla, sonra hızlı çöz</p><ul><li>GİRDİ İYİLEŞTİRME (girdiyi önişle, bilgiyi sakla)<ul><li>Sayarak sıralama<ul><li>karşılaştırarak <span class=\"rd-note\">· \"benden küçük kaç var?\" · Θ(n²)</span></li><li>dağılımla <span class=\"rd-note\">· frekans → birikimli · Θ(n+k)</span></li></ul></li><li>Horspool (metinde desen)<ul><li>kaydırma tablosu t(c)</li><li>SAĞDAN SOLA karşılaştır</li><li>metnin son hizalı harfine göre kay <span class=\"rd-note\">· kötü O(nm) · ortalama Θ(n), çoğu harfe hiç bakmaz</span></li></ul></li></ul></li><li>ÖNYAPILANDIRMA (veriyi hızlı erişilecek yere koy)<ul><li>Hash tablosu<ul><li>indis = anahtar mod boyut</li><li>çakışma çözümü<ul><li>zincir <span class=\"rd-note\">· hücrede liste</span></li><li>doğrusal yoklama <span class=\"rd-note\">· sıradaki boş hücre</span></li></ul></li><li>yük faktörü α = n / boyut</li><li>ortalama Θ(1) · kötü Θ(n)</li></ul></li></ul></li></ul></div><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Takas ne demek?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 2</div><h2>1. Takas ne demek?</h2><p>Biraz fazla bellek harcayıp zamandan kazanmak. Sonuçları ya da yardımcı bilgiyi önceden hesapla, tabloda sakla, gerektiğinde bak.</p><p><strong>Benzetme:</strong> Her telefon edişinde rehberi baştan taramak yerine sık aradıklarını ayrı bir kâğıda yazmak. Kâğıt yer kaplar, ama aramak hızlanır.</p><ul><li><strong>Girdi iyileştirme (input enhancement):</strong> Girdiyi önişle, elde ettiğin ek bilgiyi tabloda tut.</li><li><strong>Önyapılandırma (prestructuring):</strong> Veriyi baştan hızlı erişilecek yapıya yerleştir (ek terim). Hash tablosu gibi.</li></ul><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Sayarak sıralama (Counting Sort)"
+    ],
+    [
+     3,
+     "Karşılaştırarak sayma"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 3–4</div><h2>2. Sayarak sıralama (Counting Sort)</h2><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 3–4</div><h3>Karşılaştırarak sayma</h3><p>Her eleman için \"benden küçük kaç eleman var?\" diye say. Cevap, o elemanın sıralı dizideki <strong>indisidir</strong>.</p><p>62 31 84 96 19 47. Her çifti bir kez karşılaştır, <strong>büyük olanın</strong> sayacını artır:</p><div class=\"rd-table\"><table><thead><tr><th>Eleman</th><th>62</th><th>31</th><th>84</th><th>96</th><th>19</th><th>47</th></tr></thead><tbody><tr><td>başta</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>i=0 (62) sonrası</td><td><strong>3</strong></td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td>i=1 (31) sonrası</td><td></td><td><strong>1</strong></td><td>2</td><td>2</td><td>0</td><td>1</td></tr><tr><td>i=2 (84) sonrası</td><td></td><td></td><td><strong>4</strong></td><td>3</td><td>0</td><td>1</td></tr><tr><td>i=3 (96) sonrası</td><td></td><td></td><td></td><td><strong>5</strong></td><td>0</td><td>1</td></tr><tr><td>i=4 (19) sonrası</td><td></td><td></td><td></td><td></td><td><strong>0</strong></td><td>2</td></tr><tr><td>son sayaç</td><td>3</td><td>1</td><td>4</td><td>5</td><td>0</td><td>2</td></tr></tbody></table></div><p>Yerleştir: indis 0→19, 1→31, 2→47, 3→62, 4→84, 5→96.</p><p><strong>Analiz:</strong> n(n−1)/2 karşılaştırma, <strong>Θ(n²)</strong>. Üstelik n ek bellek ister. Tek artısı: her elemanı yalnız <strong>bir kez</strong> taşır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Dağılımla sayma (Distribution Counting)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 15</div><h3>Dağılımla sayma (Distribution Counting)</h3><p>Slayttaki ödev. Değerler küçük bir aralıktaysa hiç karşılaştırma yapmadan sırala. Dizi 13 11 12 13 12 12:</p><div class=\"rd-table\"><table><thead><tr><th>Değer</th><th>11</th><th>12</th><th>13</th></tr></thead><tbody><tr><td>Frekans (kaç tane)</td><td>1</td><td>3</td><td>2</td></tr><tr><td>Dağılım (birikimli)</td><td>1</td><td>4</td><td>6</td></tr></tbody></table></div><p>Dağılım değeri \"bu değerin <strong>son</strong> yeri\" demek (1'den sayarak). Diziyi <strong>sağdan sola</strong> gez, elemanı dağılım−1 indisine koy, dağılımı 1 azalt:</p><ul><li>12 → indis 3, 12 → indis 2, 13 → indis 5, 12 → indis 1, 11 → indis 0, 13 → indis 4.</li><li>Sonuç: <strong>11 12 12 12 13 13</strong>.</li></ul><p><strong>Analiz:</strong> n eleman ve k genişliğinde bir değer aralığı (k = en büyük − en küçük + 1) için <strong>Θ(n + k)</strong>. k ≈ n ise doğrusal. Sağdan sola gezmek kararlılığı korur.</p><blockquote><p><strong>Dur ve düşün:</strong> 100 öğrencinin 0–100 arası notu için harika. TC kimlik numarası için felaket: k milyarlarca olur.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Horspool ile metin arama"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 5–9</div><h2>3. Horspool ile metin arama</h2><p>Kaba kuvvet her uyuşmazlıkta <strong>bir</strong> kaydırıyordu. Horspool iki fikirle daha çok kaydırır:</p><ol><li>Deseni <strong>sağdan sola</strong> karşılaştır.</li><li>Uyuşmazlıkta, metinde desenin <strong>son harfinin hizasındaki</strong> harfe (c) bak. c'yi desendeki en sağdaki c ile hizalayacak kadar kaydır. c desende yoksa desenin tamamı kadar atla.</li></ol><blockquote><p><strong>Slayta dikkat:</strong> 6–8. slaytlarda aranan ifadeye de \"metin\" deniyor. Biz aranana <strong>desen (pattern)</strong>, içinde aranana <strong>metin (text)</strong> diyoruz.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kaydırma tablosu"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 8</div><h3>Kaydırma tablosu</h3><p>Desen uzunluğu m. Desenin <strong>ilk m−1</strong> harfi için:</p><p><strong>t(c) = m − 1 − (c'nin ilk m−1 harfteki en sağ indisi)</strong>, diğer bütün harfler için <strong>t(c) = m</strong>.</p><p>BARBER, m = 6. İlk 5 harf: B A R B E.</p><div class=\"rd-table\"><table><thead><tr><th>Harf</th><th>B</th><th>A</th><th>R</th><th>E</th><th>diğerleri</th></tr></thead><tbody><tr><td>En sağ indis</td><td>3</td><td>1</td><td>2</td><td>4</td><td>yok</td></tr><tr><td>t(c)</td><td>2</td><td>4</td><td>3</td><td>1</td><td>6</td></tr></tbody></table></div><p>Son harf R de ilk m−1 harfte geçtiği için 3 aldı. Son harf yalnız sonda geçseydi t = m olurdu.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Çözümlü örnek"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 9</div><h3>Çözümlü örnek</h3><p>Metin: <code>JIM_SAW_ME_IN_A_BARBERSHOP</code></p><pre><code>indis   0         1         2\n        01234567890123456789012345\nmetin   JIM_SAW_ME_IN_A_BARBERSHOP\n 1      BARBER                      c=A → 4\n 2          BARBER                  c=E → 1\n 3           BARBER                 c=_ → 6\n 4                 BARBER           c=B → 2\n 5                   BARBER         R uydu, A≠E, c=R → 3\n 6                      BARBER      bulundu, indis 16</code></pre><p>Karşılaştırma: 1 + 1 + 1 + 1 + 2 + 6 = <strong>12</strong>. Kaba kuvvet aynı işi 22 karşılaştırmayla yapar.</p><blockquote><p><strong>Sınav notu:</strong> 5. denemede R uydu, sonraki harf uymadı. Kaydırmaya uyuşmayan harfe göre değil, <strong>yine son hizalı harfe (R)</strong> göre karar verilir. En sık hata burada.</p></blockquote><p><strong>Analiz:</strong> En kötü O(nm): 0000…0 metninde 1000 deseni gibi, her denemede sona kadar gider ve 1 kayar. Ortalama Θ(n), pratikte n'den az harfe bakar. Knuth-Morris-Pratt ve Boyer-Moore da aynı aileden (Alan-Zaman slaytı 5).</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Hash tabloları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 10–14</div><h2>4. Hash tabloları</h2><p>Aranan elemanın yerini <strong>hesapla</strong>, arama. Hash fonksiyonu anahtarı dizinin bir indisine çevirir:</p><p><strong>h(anahtar) = anahtar mod boyut</strong></p><p>Bir kitabı rafta aramak yerine kütüphane numarasından rafı doğrudan bulmak gibi. Ekleme ve arama ortalama <strong>Θ(1)</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Çakışma (Collision)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Çakışma (Collision)</h3><p>İki anahtar aynı indise düşebilir. İki çözüm:</p><ul><li><strong>Zincirleme (separate chaining):</strong> Her hücre bir bağlı liste. Aynı yere düşenler listeye eklenir.</li><li><strong>Doğrusal yoklama (linear probing):</strong> Hücre doluysa sıradaki boşa git. Sona gelirsen başa dön.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Değer ile hashing"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 12–13</div><h3>Değer ile hashing</h3><p>11, 22, 13, 9, 3, 16, 19, 1. Boyut 8, doğrusal yoklama:</p><div class=\"rd-table\"><table><thead><tr><th>Veri</th><th>mod 8</th><th>Baktığı hücreler</th><th>Yerleştiği</th></tr></thead><tbody><tr><td>11</td><td>3</td><td>3</td><td>3</td></tr><tr><td>22</td><td>6</td><td>6</td><td>6</td></tr><tr><td>13</td><td>5</td><td>5</td><td>5</td></tr><tr><td>9</td><td>1</td><td>1</td><td>1</td></tr><tr><td>3</td><td>3</td><td>3, 4</td><td>4</td></tr><tr><td>16</td><td>0</td><td>0</td><td>0</td></tr><tr><td>19</td><td>3</td><td>3, 4, 5, 6, 7</td><td>7</td></tr><tr><td>1</td><td>1</td><td>1, 2</td><td>2</td></tr></tbody></table></div><p>Sonuç: <strong>16 9 1 11 3 13 22 19</strong>.</p><p>19, beş hücreye bakmak zorunda kaldı. Dolu hücreler yan yana gelince <strong>kümeleme (clustering)</strong> olur ve arama yavaşlar.</p><p>Aynı veri zincirlemeyle: 0→16, 1→9→1, 3→11→3→19, 5→13, 6→22. En uzun liste 3.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Anahtar ile hashing"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 14</div><h3>Anahtar ile hashing</h3><p>Hash, verinin kendisine değil yanındaki anahtara uygulanır. Boyut 5:</p><div class=\"rd-table\"><table><thead><tr><th>Anahtar, veri</th><th>mod 5</th><th>Yerleştiği</th></tr></thead><tbody><tr><td>13, Mavi</td><td>3</td><td>3</td></tr><tr><td>9, Bardak</td><td>4</td><td>4</td></tr><tr><td>23, Tokyo</td><td>3 → 4 dolu → başa</td><td>0</td></tr><tr><td>16, Sincap</td><td>1</td><td>1</td></tr><tr><td>2475, Akdeniz</td><td>0 → 1 dolu</td><td>2</td></tr></tbody></table></div><p>Sonuç: <strong>Tokyo, Sincap, Akdeniz, Mavi, Bardak</strong>.</p><blockquote><p><strong>Slayta dikkat:</strong> 14. slayt \"veri şifrelemenin temellerindendir\" diyor. Buradaki mod hash'i şifreleme değildir, geri çevrilmesi de çakışması da kolaydır. Güvenlikte kullanılan kriptografik hash ayrı bir konudur (ek bilgi).</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Yük faktörü (Load Factor)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Yük faktörü (Load Factor)</h3><p><strong>α = eleman sayısı / tablo boyutu.</strong> Yukarıda 8/8 = 1, yani tamamen dolu. α büyüdükçe çakışma artar. Doğrusal yoklamada α ≤ 1 olmak zorunda, pratikte 0,7'yi geçince tablo büyütülür. Zincirlemede 1'i geçebilir.</p><p>En kötü durumda bütün anahtarlar aynı hücreye düşer ve arama Θ(n) olur. Boyutu <strong>asal</strong> seçmek dağılımı iyileştirir (ek bilgi).</p><p><strong>Tek sorguda kârlı mı? (Lab 3)</strong> Hayır. Tabloyu kurmak zaten n iş. Tek arama yapacaksan sıralı arama yeter. Çok arama varsa hash kazanır.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Pratik</h2><p><strong>1.</strong> 5 2 9 1 7 için karşılaştırarak sayma tablosunun son satırını bul.</p><p><strong>2.</strong> KEDI deseni için kaydırma tablosunu yaz, <code>EVDE_IKI_KEDI_VAR</code> metninde ara.</p><p><strong>3.</strong> LEADER deseninin kaydırma tablosu nedir? <code>THE_READER_IS_A_LEADER</code> içinde ara.</p><p><strong>4.</strong> 15, 22, 8, 29, 36, 5 anahtarlarını boyutu 7 olan tabloya doğrusal yoklamayla yerleştir. Yük faktörü kaç? 36'yı ararken kaç hücreye bakarsın?</p><p><strong>5.</strong> (Lab 4 karşılaştırması) Mükerrer öğrenci numarası bulmayı üç yolla yap: kaba kuvvet, önsıralama, hash. Sınıflarını ve bellek ihtiyacını karşılaştır.</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> 5→2, 2→1, 9→4, 1→0, 7→3.</p><p><strong>2.</strong> K→3, E→2, D→1, diğerleri (I dahil) 4. Kaydırmalar: c=E → 2; I uydu ama _≠D, c=I → 4; c=K → 3; bulundu, <strong>indis 9</strong>. 1+2+1+4 = 8 karşılaştırma (kaba kuvvet 14).</p><p><strong>3.</strong> L→5, E→1, A→3, D→2, diğerleri (R dahil) 6. İlk 5 harf L E A D E, E'nin en sağ indisi 4. Kaydırmalar 1, 3, 6, 6. Bulundu, <strong>indis 16</strong>, 15 karşılaştırma.</p><p><strong>4.</strong> 15→1, 22→1→2, 8→1→2→3, 29→1→…→4, 36→1→…→5, 5→5→6. Tablo: <strong>– 15 22 8 29 36 5</strong>. α = 6/7 ≈ 0,86. 36 için 5 hücre: hepsi 1'e çakıştı.</p><p><strong>5.</strong> Kaba Θ(n²), ek bellek yok. Önsıralama Θ(n log n), heapsort ile ek bellek yok denecek kadar az. Hash ortalama Θ(n), ama Θ(n) ek bellek. Alan–zaman takasının özeti bu.</p></details><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Özet</h2><ul><li>Tablo hazırla, sonra hızlı çöz. Bellek ver, zaman al.</li><li>Dağılımla sayma Θ(n + k), yalnız küçük değer aralığında.</li><li>Horspool: sağdan sola karşılaştır, son hizalı harfe göre kay.</li><li>Hash: ortalama Θ(1), en kötü Θ(n). Çakışma: zincir ya da yoklama.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>Girdi iyileştirme nedir?</li><li>Karşılaştırarak saymada sayaç neyi gösterir?</li><li>Dağılımla sayma ne zaman işe yaramaz?</li><li>t(c) tablosunda desenin son harfi neden dışarıda bırakılır?</li><li>Horspool'da hangi harfe göre kaydırırsın?</li><li>Doğrusal yoklamada kümeleme nedir?</li><li>10 hücreli tabloda 7 eleman varsa α kaç?</li><li>Hash'te en kötü durum neden Θ(n)?</li></ol><details><summary>Cevapları göster</summary><ol><li>Girdiyi önişleyip elde edilen bilgiyi tabloda saklamak.</li><li>Kendinden küçük eleman sayısını, yani sıralı dizideki indisini.</li><li>Değer aralığı (k) n'den çok büyükse.</li><li>Dâhil edilse kaydırma 0 olurdu, desen yerinde sayardı.</li><li>Metinde desenin son harfinin hizasındaki harfe.</li><li>Dolu hücrelerin yan yana birikip yoklamayı uzatması.</li><li>0,7.</li><li>Bütün anahtarlar aynı hücreye düşebilir.</li></ol></details></section>"
+  }
+ ]
+}

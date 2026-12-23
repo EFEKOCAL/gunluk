@@ -1,0 +1,126 @@
+{
+ "title": "Bölüm 10",
+ "name": "Bölüm 10: Sınava Hazırlık (Exam Preparation)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Hangi teknik? Karar haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Hangi teknik? Karar haritası</h2><p>Final sorularının bir kısmı \"algoritma <strong>tasarla</strong> ve analiz et\" diyor. Orada ilk iş teknik seçmek. Bu haritayı ezberden çizebilir hâle gel.</p><div class=\"rd-tree\"><p>SORU NE İSTİYOR?</p><ul><li>\"eksik ya da tekrar eden var mı?\"<ul><li>değerler küçük aralıkta → işaret dizisi <span class=\"rd-note\">· Θ(n+k)</span></li><li>değerler büyük<ul><li>sırala, komşulara bak <span class=\"rd-note\">· n log n</span></li><li>hash tablosu <span class=\"rd-note\">· ort. n</span></li></ul></li><li>dizi zaten sıralı <span class=\"rd-note\">→ komşulara bak · n</span></li></ul></li><li>\"x burada mı?\"<ul><li>dizi sıralı <span class=\"rd-note\">→ ikili arama · log n</span></li><li>sırasız, tek soru <span class=\"rd-note\">→ sıralı arama · n</span></li><li>sırasız, çok soru <span class=\"rd-note\">→ hash tablosu · soru başına ort. 1</span></li></ul></li><li>\"sırala\"<ul><li>böl-fethet istiyor <span class=\"rd-note\">→ merge / quick</span></li><li>ilk k tanesi yeter <span class=\"rd-note\">→ heap · n + k log n</span></li><li>neredeyse sıralı <span class=\"rd-note\">→ eklemeli</span></li></ul></li><li>\"önce şu sonra bu\" <span class=\"rd-note\">→ topolojik sıralama · V+E</span></li><li>\"en ucuz bağla\" <span class=\"rd-note\">→ Prim / Kruskal</span></li><li>\"en kısa yol\" <span class=\"rd-note\">→ Dijkstra · ağırlıksız BFS</span></li><li>\"kısalt, kodla\" <span class=\"rd-note\">→ Huffman</span></li><li>\"metinde bul\" <span class=\"rd-note\">→ Horspool</span></li><li>\"en çok / en az, şu kısıtla\"<ul><li>yerel seçim hep doğru mu? → açgözlü (kanıtını yaz)</li><li>karşı örnek çıktı <span class=\"rd-note\">→ dinamik programlama</span></li><li>n çok küçük <span class=\"rd-note\">→ etraflı arama</span></li></ul></li></ul></div><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Finale kadar plan"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Finale kadar plan</h2><p>Kişisel çalışma planı: yalnızca site sahibi giriş yapınca görünür.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Çıkmış final (14 Ocak 2025, 65 dakika)"
+    ],
+    [
+     3,
+     "Soru 1 (30 puan): \"YARIYIL_SONU\" harflerini bir böl-fethet algoritmasıyla sırala"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>2. Çıkmış final (14 Ocak 2025, 65 dakika)</h2><p>Aynı hocanın iki yıl önceki finali. Önce kendin çöz, sonra bak.</p></section><section class=\"rd-u\"><h3>Soru 1 (30 puan): \"YARIYIL_SONU\" harflerini bir böl-fethet algoritmasıyla sırala</h3><p>Önce sırayı belirt: <strong>_ &lt; A &lt; I &lt; L &lt; N &lt; O &lt; R &lt; S &lt; U &lt; Y</strong>. (Alt çizgiyi en başa aldık. Varsayımını yazman yeter.)</p><p>12 harf, birleştirmeli sıralama:</p><pre><code>YARIYI                 |  L_SONU\nYAR      | IYI         |  L_S     | ONU\nY | AR   | I | YI      |  L | _S  | O | NU</code></pre><p>Birleştirme, yanda karşılaştırma sayısı:</p><pre><code>A+R  → AR        1        _+S  → _S        1\nY+AR → ARY       2        L+_S → _LS       2\nY+I  → IY        1        N+U  → NU        1\nI+IY → IIY       1        O+NU → NOU       2\nARY+IIY → AIIRYY 5        _LS+NOU → _LNOSU 5\n\nAIIRYY + _LNOSU → _AIILNORSUYY   10</code></pre><p>Toplam <strong>31</strong> karşılaştırma. Sonuç: <strong>_ A I I L N O R S U Y Y</strong>.</p><p>Analizi de ekle: C(n) = 2C(n/2) + n − 1, Master'a göre a = 2 = b<sup>d</sup> → <strong>Θ(n log n)</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Soru 2 (20 puan): Huffman"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Soru 2 (20 puan): Huffman</h3><p>Ankara 20, Bursa 15, Edirne 15, İstanbul 30, Manisa 20.</p><pre><code>Bursa 15 + Edirne 15 = 30\nAnkara 20 + Manisa 20 = 40\nİstanbul 30 + 30 = 60\n40 + 60 = 100\n\n              100\n           0/     \\1\n          40       60\n        0/  \\1   0/  \\1\n       Ank  Man  İst   30\n                     0/  \\1\n                    Bur  Edi</code></pre><div class=\"rd-table\"><table><thead><tr><th>Şehir</th><th>Ankara</th><th>Manisa</th><th>İstanbul</th><th>Bursa</th><th>Edirne</th></tr></thead><tbody><tr><td>Kod</td><td>00</td><td>01</td><td>10</td><td>110</td><td>111</td></tr></tbody></table></div><p>Ortalama 2,3 bit. Başka doğru ağaçlar da var, ortalamaları aynı.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Soru 3 (30 puan): 52'lik destede eksik kart var mı, hangileri?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Soru 3 (30 puan): 52'lik destede eksik kart var mı, hangileri?</h3><p><strong>Fikir:</strong> Kartlar 52 farklı değerden ibaret. Her karta bir numara ver, geleni işaretle, işaretsiz kalan eksiktir. (Alan–zaman takası.)</p><pre><code>EksikKartlar(D[0..n-1]):\n    var[0..51] = hepsi yanlış\n    for i = 0 to n-1:\n        no = 13*renk(D[i]) + deger(D[i])\n        var[no] = doğru\n    for k = 0 to 51:\n        if var[k] yanlış: yaz k</code></pre><p>Renk 0–3, değer 0–12 arası sayı. Geri çevirirken renk = k / 13, değer = k mod 13.</p><p><strong>Analiz:</strong> Temel işlem <code>var</code> dizisine erişim. n kart için n işaretleme, sonra 52 kontrol: n + 52 → <strong>Θ(n)</strong>. Ek bellek 52 hücre, yani sabit. Dizinin sırası sonucu etkilemediği için en iyi, en kötü ve ortalama aynı.</p><p><strong>Alternatifle kıyasla</strong> (puan kazandırır): 52 kartın her biri için eldekileri baştan taramak en kötü 52·n karşılaştırma. Bu da Θ(n), ama sabiti 52 kat büyük. Sıralayıp sırayla bakmak n log n. İşaret dizisi en hızlısı.</p><blockquote><p><strong>Sınav notu:</strong> Toplamdan eksiği bulma hilesi burada <strong>yetmez</strong>, çünkü birden çok kart eksik olabilir (\"hangileri\" diyor).</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Çıkmış vize (22 Kasım 2024)"
+    ],
+    [
+     3,
+     "Soru 1 (30 puan): 1–90 arası tombala taşlarından biri eksik, bul"
+    ],
+    [
+     3,
+     "Soru 2 (20 puan): 6 şehirden 4 şehirlik tur"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>3. Çıkmış vize (22 Kasım 2024)</h2><h3>Soru 1 (30 puan): 1–90 arası tombala taşlarından biri eksik, bul</h3><p><strong>Tek</strong> taş eksik: toplam hilesi. 1 + 2 + … + 90 = 90·91/2 = <strong>4095</strong>. Eldeki 89 taşı topla, eksik = 4095 − toplam.</p><pre><code>toplam = 0\nfor i = 0 to 88: toplam = toplam + T[i]\nreturn 4095 - toplam</code></pre><p>n − 1 = 89 toplama, <strong>Θ(n)</strong>, ek bellek Θ(1). Bütün durumlar aynı. Birden fazla taş eksik olabilseydi yukarıdaki işaret dizisini kullanırdın.</p></section><section class=\"rd-u\"><h3>Soru 2 (20 puan): 6 şehirden 4 şehirlik tur</h3><p>Çözümü Bölüm 3 Pratik 4'te: <strong>B-C-E-F-B = 11</strong>. Bu yılın Lab 1'inde de aynı graf var.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Soru 3 (30 puan): Bu kod ne yapar?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Soru 3 (30 puan): Bu kod ne yapar?</h3><p>Ekranda kodun yalnız son kısmı net okundu (<code>if (n &gt; 2) printf</code>). Sorunun tarifine göre standart hâli şu:</p><pre><code>while (n % 2 == 0) { yaz 2; n = n / 2; }\nfor (i = 3; i * i &lt;= n; i = i + 2)\n    while (n % i == 0) { yaz i; n = n / i; }\nif (n &gt; 2) yaz n;</code></pre><ul><li><strong>Ne yapar:</strong> n'yi <strong>asal çarpanlarına</strong> ayırır. 84 → 2 2 3 7.</li><li><strong>Temel işlem:</strong> <code>n % i</code> bölmesi.</li><li><strong>En kötü:</strong> n asal. i, √n'e kadar gider: ≈ √n/2 → <strong>O(√n)</strong>.</li><li><strong>En iyi:</strong> n yalnız küçük çarpanlardan oluşur. Sınavda yazacağın örnek n = 2<sup>k</sup>: yalnız ilk döngü döner, yaklaşık log₂n bölme → <strong>O(log n)</strong>.</li><li><strong>Ortalama:</strong> Çarpanlara bağlı, ikisinin arasında. n küçüldükçe √n sınırı da küçülür.</li></ul><p>Neden √n yeter? n = a·b ise ikisinden biri mutlaka ≤ √n. Son satır, kalan tek büyük asalı yazar.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Soru 4 (20 puan): Şekildeki graf neyi gösterir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Soru 4 (20 puan): Şekildeki graf neyi gösterir?</h3><pre><code>Linking Objects → Tree → DFS → Topological Sort\nLinking Objects → Graph → DFS\nLinking Objects → Linked List\nStack → Topological Sort</code></pre><p>Yönlü ve çevrimsiz bir graf (<strong>DAG</strong>). Oklar \"bunu bilmeden şunu öğrenemezsin\" diyen <strong>önkoşullar</strong>. Yani bir <strong>topolojik sıralama</strong> problemi. Geçerli bir öğrenme sırası: Linking Objects, Stack, Tree, Graph, Linked List, DFS, Topological Sort. Kaynak silme ya da DFS ile Θ(V + E).</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Lab soruları, tek bakışta"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>4. Lab soruları, tek bakışta</h2><div class=\"rd-table\"><table><thead><tr><th>Lab</th><th>Problem</th><th>Yavaş yol</th><th>Hızlı yol</th></tr></thead><tbody><tr><td>1</td><td>5 sıralama algoritması</td><td>n² (seçmeli, kabarcık, eklemeli)</td><td>n log n (merge, quick)</td></tr><tr><td>1</td><td>4 şehirlik tur</td><td>etraflı arama</td><td>küçük n, gerek yok</td></tr><tr><td>2</td><td>Kütüphanede kitap no</td><td>sıralı arama n</td><td>ikili arama log n</td></tr><tr><td>2</td><td>Fabrika iş sırası</td><td></td><td>Kahn, V+E</td></tr><tr><td>3</td><td>Metinde desen</td><td>nm</td><td>Horspool</td></tr><tr><td>3</td><td>Kayıt arama</td><td>sıralı arama n</td><td>hash, ort. 1</td></tr><tr><td>4</td><td>Mükerrer öğrenci no</td><td>n²</td><td>sırala + komşu, n log n</td></tr><tr><td>4</td><td>En pahalı 10 ürün</td><td>kn</td><td>heap, n + k log n</td></tr><tr><td>5</td><td>Etkinlik seçimi</td><td>2<sup>n</sup> alt küme</td><td>en erken biten, n log n</td></tr><tr><td>5</td><td>Para üstü</td><td></td><td>açgözlü, sisteme bağlı</td></tr><tr><td>6</td><td>Maks. alt dizi</td><td>n²</td><td>böl-fethet, n log n</td></tr><tr><td>6</td><td>Kesirli çanta</td><td></td><td>oran sırası, n log n</td></tr></tbody></table></div><p><strong>Lab 1'de ne görürsün?</strong> Eleman sayısı 10 katına çıkınca n² algoritmasının süresi yaklaşık <strong>100</strong> katına, n log n'inki 10 kattan biraz fazlasına çıkar. 1.000.000 elemanda n² ≈ 10¹² iş: saniyede 10⁹ basit işlemle bile yaklaşık 17 dakika. Kabarcık pratikte bundan epey yavaş olur.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Deneme sınavı (65 dakika)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Deneme sınavı (65 dakika)</h2><p>Defteri kapat, süre tut. Bu sorular çıkmış sınavın biçimine benzetilerek yazıldı.</p><p><strong>1. (30 p)</strong> \"ALGORITMA\" harflerini birleştirmeli sıralamayla sırala. Ağacı çiz, bağıntıyı yaz ve Master ile çöz.</p><p><strong>2. (20 p)</strong> Frekanslar A 10, B 15, C 30, D 16, E 29. Huffman ağacı, kodlar, ortalama uzunluk.</p><p><strong>3. (20 p)</strong> Kapasite 8, ürünler 3/30, 4/50, 2/15, 5/60. 0/1 sırt çantasını DP ile çöz, seçilenleri geri izle. Açgözlü neden yanılır?</p><p><strong>4. (30 p)</strong> n tam sayılık bir dizide <strong>toplamı S olan iki sayı</strong> var mı? Algoritma tasarla, analiz et, en az iki yolu karşılaştır.</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> Bölme: ALGO | RITMA → AL|GO, RI|TMA → … Dönüş: AL (1), GO (1), AGLO (3); IR (1), AM (1), AMT (2), AIMRT (4); son birleştirme 7. Sonuç <strong>A A G I L M O R T</strong>, toplam 20 karşılaştırma. C(n) = 2C(n/2) + n − 1 → a = b<sup>d</sup> = 2 → Θ(n log n).</p><p><strong>2.</strong> A+B = 25, D+25 = 41, E+C = 59, 41+59 = 100. Örnek kodlar: D 00, A 010, B 011, E 10, C 11. Ortalama (16·2 + 10·3 + 15·3 + 29·2 + 30·2)/100 = <strong>2,25 bit</strong>.</p><p><strong>3.</strong> Satırlar (j = 0..8):</p><ul><li>3/30: 0 0 0 30 30 30 30 30 30</li><li>4/50: 0 0 0 30 50 50 50 80 80</li><li>2/15: 0 0 15 30 50 50 65 80 80</li><li>5/60: 0 0 15 30 50 60 65 80 <strong>90</strong></li></ul><p>Geri izle: 90 ≠ 80 → 5/60 alındı, j = 3. 30 = 30 = 30 → 2/15 ve 4/50 alınmadı. 30 ≠ 0 → 3/30 alındı. Toplam 8 kg, <strong>90</strong>. Açgözlü oranı en yüksek 4/50'yi alır, 5/60 sığmaz, 80'de kalır. Seçimini geri alamaz.</p><p><strong>4.</strong></p><ul><li><strong>Kaba kuvvet:</strong> bütün çiftler, n(n−1)/2 → Θ(n²), ek bellek yok.</li><li><strong>Önsıralama:</strong> sırala. Bir işaretçi başta, biri sonda. Toplam S'den küçükse soldakini ilerlet, büyükse sağdakini geri çek. n log n + n → <strong>Θ(n log n)</strong>.</li><li><strong>Hash:</strong> her x için S−x tabloda var mı bak, yoksa x'i ekle. Ortalama <strong>Θ(n)</strong>, ama Θ(n) ek bellek.</li></ul><p>En iyi durum: kaba kuvvet ve hash ilk baktığı çiftte bulabilir, Θ(1). Önsıralama ise önce sıralamak zorunda, yine n log n. En kötü durum böyle bir çift olmaması. Hash'te bütün anahtarlar aynı hücreye düşerse Θ(n²)'ye kadar çıkar.</p></details><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Sınavda puan toplama sırası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Sınavda puan toplama sırası</h2><ol><li>Bütün soruları oku, izi elle sürülecek olandan (sıralama, Huffman, tablo) başla. Bunlar garanti puan.</li><li>Varsayımını yaz: pivot hangisi, eşitlikte kural ne, <code>_</code> nerede.</li><li>Ara adımları göster. Sonuç yanlış olsa da adımlardan puan alırsın.</li><li>Tasarım sorusunda dört parça ver: <strong>fikir (tek cümle) → sözde kod → temel işlem ve C(n) → sınıf + en iyi/en kötü</strong>.</li><li>Vakit kalırsa daha yavaş bir yolla kıyasla.</li></ol></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Tek sayfalık formül kartı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Tek sayfalık formül kartı</h3><div class=\"rd-table\"><table><thead><tr><th>Konu</th><th>Hatırla</th></tr></thead><tbody><tr><td>Toplam</td><td>1+…+n = n(n+1)/2</td></tr><tr><td>Master</td><td>a ile b<sup>d</sup>: küçük → n<sup>d</sup>, eşit → n<sup>d</sup> log n, büyük → n<sup>log<sub>b</sub>a</sup></td></tr><tr><td>Merge / Quick / Heap en kötü</td><td>n log n / n² / n log n</td></tr><tr><td>İkili arama</td><td>⌊log₂n⌋ + 1</td></tr><tr><td>Heap</td><td>çocuk 2i, 2i+1; kur O(n); sil O(log n)</td></tr><tr><td>Horspool</td><td>t(c) = m − 1 − (ilk m−1 harfteki en sağ indis); orada yoksa m</td></tr><tr><td>Hash</td><td>α = n/boyut</td></tr><tr><td>MST</td><td>V − 1 ayrıt</td></tr><tr><td>Prim / Dijkstra</td><td>V² ya da E log V</td></tr><tr><td>Kruskal</td><td>E log E</td></tr><tr><td>Huffman</td><td>en hafif ikiyi birleştir, n log n</td></tr><tr><td>DP</td><td>hücre sayısı × hücre işi</td></tr></tbody></table></div></section>"
+  }
+ ]
+}

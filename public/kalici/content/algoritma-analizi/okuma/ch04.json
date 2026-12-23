@@ -1,0 +1,123 @@
+{
+ "title": "Bölüm 4",
+ "name": "Bölüm 4: Azalt ve Fethet (Decrease and Conquer)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>AZALT-FETHET: problemi BİR küçüğüne indir → onu çöz → genişlet</p><ul><li>SABİT AZALT (n → n-1)<ul><li>a<sup>n</sup> = a<sup>n-1</sup>·a <span class=\"rd-note\">· n çarpma</span></li><li>Eklemeli sıralama <span class=\"rd-note\">· iyi n · kötü n²</span></li><li>Topolojik sıralama <span class=\"rd-note\">· Θ(V+E)</span><ul><li>kaynak silme (gireni olmayan)</li><li>DFS çıkış sırasının tersi</li></ul></li><li>Permütasyon (Johnson-Trotter) n!</li><li>Alt küme (bit dizisi) <span class=\"rd-note\">· 2<sup>n</sup></span></li></ul></li><li>SABİT ORAN (n → n/2) <span class=\"rd-note\">→ log n</span><ul><li>a<sup>n</sup> = (a<sup>n/2</sup>)²</li><li>İkili arama</li><li>Sahte para (üçe böl)</li><li>Rus köylüsü çarpımı</li></ul></li><li>DEĞİŞKEN (kaç azalacağı girdiye bağlı)<ul><li>Öklid EBOB</li></ul></li></ul></div><p><strong>Böl-fethetten farkı:</strong> Burada küçülen <strong>tek</strong> problem var. Böl-fethette birden çok parça çözülüp birleştirilir.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Üç tür azaltma"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Azalt ve Fethet Algoritmaları.pdf · slayt 2–5</div><h2>1. Üç tür azaltma</h2><p>Aynı problem, aⁿ, iki türle:</p><div class=\"rd-table\"><table><thead><tr><th>Yol</th><th>Fikir</th><th>Çarpma sayısı</th><th>3¹⁶ için</th></tr></thead><tbody><tr><td>Bir azalt</td><td>aⁿ = aⁿ⁻¹ · a</td><td>≈ n</td><td>15</td></tr><tr><td>Yarıya indir</td><td>aⁿ = (a<sup>⌊n/2⌋</sup>)², n tekse sonda ·a</td><td>log₂n ile 2·log₂n arası</td><td>4</td></tr></tbody></table></div><p>3¹⁶ = ((((3)²)²)²)²: dört kez kare al, bitti.</p><blockquote><p><strong>Dur ve düşün:</strong> aⁿ = a<sup>n/2</sup> · a<sup>n/2</sup> yazıp ikisini <strong>ayrı ayrı</strong> hesaplarsan kazanç yok olur, yine n−1 çarpma yaparsın. Sonucu bir kez hesaplayıp karesini almalısın.</p></blockquote><p><strong>Değişken azaltma:</strong> Öklid'de <code>gcd(m, n) = gcd(n, m mod n)</code>. Kalanın ne kadar küçüleceği sayılara bağlıdır.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Eklemeli sıralama (Insertion Sort)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Azalt ve Fethet Algoritmaları.pdf · slayt 6–8</div><h2>2. Eklemeli sıralama (Insertion Sort)</h2><p>Elinde iskambil dizer gibi: sol taraf hep sıralı. Yeni kartı al, kendinden büyükleri sağa kaydır, boşluğa koy.</p><pre><code>for i = 1 to n-1:\n    v = A[i]\n    j = i-1\n    while j ≥ 0 and A[j] &gt; v:\n        A[j+1] = A[j]\n        j = j-1\n    A[j+1] = v</code></pre><p>89 45 68 90 29 34 dizisinde iz:</p><div class=\"rd-table\"><table><thead><tr><th>i</th><th>Alınan</th><th>Sonuç (sol kısım sıralı)</th><th>Karşılaştırma</th></tr></thead><tbody><tr><td>1</td><td>45</td><td><strong>45 89</strong> 68 90 29 34</td><td>1</td></tr><tr><td>2</td><td>68</td><td><strong>45 68 89</strong> 90 29 34</td><td>2</td></tr><tr><td>3</td><td>90</td><td><strong>45 68 89 90</strong> 29 34</td><td>1</td></tr><tr><td>4</td><td>29</td><td><strong>29 45 68 89 90</strong> 34</td><td>4</td></tr><tr><td>5</td><td>34</td><td><strong>29 34 45 68 89 90</strong></td><td>5</td></tr></tbody></table></div><p><strong>Analiz:</strong> Temel işlem <code>A[j] &gt; v</code> karşılaştırması. Sayı dizinin içeriğine bağlı:</p><ul><li><strong>En iyi (dizi sıralı):</strong> Her eleman için 1 karşılaştırma: n−1 ∈ <strong>Θ(n)</strong>.</li><li><strong>En kötü (ters sıralı):</strong> 1 + 2 + … + (n−1) = n(n−1)/2 ∈ <strong>Θ(n²)</strong>.</li><li><strong>Ortalama:</strong> ≈ n²/4 ∈ Θ(n²).</li></ul><p>Yerinde ve <strong>kararlıdır</strong> (<code>&gt;</code> kullandığı için eşitleri geçmez). Küçük ya da neredeyse sıralı dizilerde çok iyidir.</p><blockquote><p><strong>Sınav notu:</strong> \"Neredeyse sıralı bir dizi var, hangisini seçersin?\" → Eklemeli sıralama.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Topolojik sıralama (Topological Sort)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Azalt ve Fethet Algoritmaları.pdf · slayt 9–16</div><h2>3. Topolojik sıralama (Topological Sort)</h2><p><strong>Problem:</strong> İşlerin bazıları başkalarından önce bitmeli. Bütün okları soldan sağa gösterecek bir sıra bul.</p><p><strong>Şart:</strong> Graf yönlü ve <strong>çevrimsiz</strong> olmalı (DAG, directed acyclic graph). A için B, B için A gerekiyorsa hiçbiri başlayamaz.</p><p>Örnek dersler (Azalt-Fethet slaytı 11): C3 için C1 ve C2; C4 için C3; C5 için C3 ve C4 gerekli.</p><pre><code>C1 → C3 → C4 → C5\nC2 ↗  └────────↗</code></pre></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Yol 1: kaynak silme (Kahn)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Azalt ve Fethet Algoritmaları.pdf · slayt 13</div><h3>Yol 1: kaynak silme (Kahn)</h3><p>Gireni olmayan düğümü (<strong>kaynak</strong>) seç, çıktıya yaz, oklarıyla birlikte sil. Tekrarla.</p><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>Giren ok sayıları (C1..C5)</th><th>Kaynaklar</th><th>Seçilen</th></tr></thead><tbody><tr><td>1</td><td>0 0 2 1 2</td><td>C1, C2</td><td>C1</td></tr><tr><td>2</td><td>– 0 1 1 2</td><td>C2</td><td>C2</td></tr><tr><td>3</td><td>– – 0 1 2</td><td>C3</td><td>C3</td></tr><tr><td>4</td><td>– – – 0 1</td><td>C4</td><td>C4</td></tr><tr><td>5</td><td>– – – – 0</td><td>C5</td><td>C5</td></tr></tbody></table></div><p><strong>Sıra: C1, C2, C3, C4, C5.</strong> Her adımda problem bir düğüm küçüldü, bu yüzden azalt-fethet.</p><p><strong>Düğüm kaldı ama kaynak yoksa çevrim vardır.</strong> Lab 2'deki döngü uyarısı tam bu kontroldür.</p><p>Komşuluk listesi ve kaynakları tutan bir kuyrukla <strong>O(V + E)</strong>: her düğüm bir kez kuyruğa girer, her ok bir kez silinir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Yol 2: DFS"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Azalt ve Fethet Algoritmaları.pdf · slayt 12</div><h3>Yol 2: DFS</h3><p>DFS yap, düğümlerin <strong>yığından çıkış sırasını</strong> yaz, <strong>ters çevir</strong>. Örnekte çıkış sırası C5, C4, C3, C1, C2. Tersi: <strong>C2, C1, C3, C4, C5</strong>. Geri ayrıt çıkarsa çevrim vardır, sıralama yoktur.</p><p>İki yol farklı sıra verdi, ikisi de doğru. Doğru cevap tek olmak zorunda değil, oklara uyması yeter.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Yönlü grafta ayrıt türleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Azalt ve Fethet Algoritmaları.pdf · slayt 10</div><h3>Yönlü grafta ayrıt türleri</h3><div class=\"rd-table\"><table><thead><tr><th>Tür</th><th>Anlamı</th><th>Slayttaki örnek</th></tr></thead><tbody><tr><td>Ağaç (tree)</td><td>yeni düğüme götürdü</td><td>ab, bc, de</td></tr><tr><td>Geri (back)</td><td>ataya döner → çevrim</td><td>ba</td></tr><tr><td>İleri (forward)</td><td>çocuk dışı torun</td><td>ac</td></tr><tr><td>Çapraz (cross)</td><td>diğerleri</td><td>dc</td></tr></tbody></table></div><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Permütasyon ve alt küme üretme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Azalt ve Fethet Algoritmaları.pdf · slayt 17–20</div><h2>4. Permütasyon ve alt küme üretme</h2><p>Etraflı aramada bütün adayları üretmek gerekir. İşte üretmenin yolu.</p><p><strong>Permütasyon, birer birer ekleyerek:</strong> n−1 elemanın permütasyonlarına n'yi bütün aralıklara sok. Yönü bir sağdan sola, bir soldan sağa değiştir.</p><pre><code>1\n12  21\n123 132 312 | 321 231 213</code></pre><p>Aynı satırda her permütasyon bir öncekinden <strong>tek komşu takasıyla</strong> elde edilir (minimal change). <strong>Johnson-Trotter</strong> aynı sırayı küçük permütasyonları saklamadan üretir:</p><ol><li>Her sayının bir oku var, başta hepsi sola bakar: ←1 ←2 ←3.</li><li>Okunun gösterdiği komşusundan büyük olana <strong>hareketli</strong> (mobile) denir.</li><li>En büyük hareketliyi oku yönünde kaydır.</li><li>Ondan büyük bütün sayıların okunu çevir. Hareketli kalmayana dek sürdür.</li></ol><p><strong>Alt küme:</strong> n elemanlı kümenin 2<sup>n</sup> alt kümesi var. n−1 elemanın alt kümelerini yaz, sonra hepsine n. elemanı ekleyip bir daha yaz. Bilgisayarda kolayı <strong>bit dizisi</strong>: 0'dan 2<sup>n</sup>−1'e say, 1 olan bit \"eleman var\" demek.</p><div class=\"rd-table\"><table><thead><tr><th>Bit</th><th>000</th><th>001</th><th>010</th><th>011</th><th>100</th><th>101</th><th>110</th><th>111</th></tr></thead><tbody><tr><td>Küme</td><td>∅</td><td>{a₃}</td><td>{a₂}</td><td>{a₂,a₃}</td><td>{a₁}</td><td>{a₁,a₃}</td><td>{a₁,a₂}</td><td>{a₁,a₂,a₃}</td></tr></tbody></table></div><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. İkili arama (Binary Search)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Azalt ve Fethet Algoritmaları.pdf · slayt 21–24</div><h2>5. İkili arama (Binary Search)</h2><p><strong>Sıralı</strong> dizide ortadaki elemana bak. Aranan küçükse sol yarıda, büyükse sağ yarıda ara. Her bakışta yarısı elenir.</p><pre><code>l = 0; r = n-1\nwhile l ≤ r:\n    m = (l + r) / 2      (tam bölme)\n    if K == A[m]: return m\n    if K &lt;  A[m]: r = m-1\n    else:         l = m+1\nreturn -1</code></pre><p>K = 70 araması:</p><pre><code>indis  0  1  2  3  4  5  6  7  8  9 10 11 12\ndeğer  3 14 27 31 39 42 55 70 74 81 85 93 98</code></pre><div class=\"rd-table\"><table><thead><tr><th>Tur</th><th>l</th><th>r</th><th>m</th><th>A[m]</th><th>Karar</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>12</td><td>6</td><td>55</td><td>70 &gt; 55, sağa</td></tr><tr><td>2</td><td>7</td><td>12</td><td>9</td><td>81</td><td>70 &lt; 81, sola</td></tr><tr><td>3</td><td>7</td><td>8</td><td>7</td><td>70</td><td><strong>bulundu, indis 7</strong></td></tr></tbody></table></div><p><strong>Analiz:</strong> En kötü durum: C(n) = C(⌊n/2⌋) + 1, C(1) = 1 → <strong>⌊log₂n⌋ + 1 ∈ Θ(log n)</strong>. 13 eleman için en fazla 4 bakış. Bir milyon eleman için 20. En iyi durum 1.</p><p><strong>Özyinelemeli hâli (slayttaki ödev):</strong></p><pre><code>Ara(A, l, r, K):\n    if l &gt; r: return -1\n    m = (l + r) / 2\n    if K == A[m]: return m\n    if K &lt;  A[m]: return Ara(A, l, m-1, K)\n    return Ara(A, m+1, r, K)</code></pre><blockquote><p><strong>Sınav notu:</strong> Dizi sırasızsa ikili arama çalışmaz. Bir kez arayacaksan sıralamaya (n log n) değmez, sıralı arama (n) daha ucuz. Çok kez arayacaksan değer.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Sahte para ve Rus köylüsü"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Azalt ve Fethet Algoritmaları.pdf · slayt 25</div><h2>6. Sahte para ve Rus köylüsü</h2><p><strong>Sahte para (Fake Coin):</strong> n paradan biri sahte ve <strong>daha hafif</strong>. Eşit kollu terazin var. En az kaç tartı?</p><ul><li><strong>İkiye böl:</strong> n/2 – n/2 tart, hafif tarafta ara. ≈ log₂n tartı.</li><li><strong>Üçe böl:</strong> iki grubu tart. Hafif olan varsa orada, eşitse üçüncü grupta. Her tartı üçte ikisini eler: <strong>⌈log₃n⌉</strong> tartı. 27 para için 3 tartı yeter, ikiye bölerek 4 tartı gerekirdi.</li></ul><p><strong>Rus köylüsü çarpımı:</strong> n·m için n'yi yarıya indir, m'yi ikiye katla. n <strong>tek</strong> olan satırlardaki m'leri topla.</p><div class=\"rd-table\"><table><thead><tr><th>n</th><th>m</th><th>Eklenecek</th></tr></thead><tbody><tr><td>50</td><td>65</td><td></td></tr><tr><td>25</td><td>130</td><td>130</td></tr><tr><td>12</td><td>260</td><td></td></tr><tr><td>6</td><td>520</td><td></td></tr><tr><td>3</td><td>1040</td><td>1040</td></tr><tr><td>1</td><td>2080</td><td>2080</td></tr><tr><td></td><td></td><td><strong>3250</strong></td></tr></tbody></table></div><p>Neden çalışır? n çiftse n·m = (n/2)·2m. Tekse n·m = ((n−1)/2)·2m + m, artan m'yi kenara yazarsın. Bilgisayarda yarıya bölme ve ikiye katlama bit kaydırmadır, çok ucuzdur. Tur sayısı ≈ log₂n.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Pratik</h2><p><strong>1.</strong> 6 2 8 4 9 1 dizisini eklemeli sıralamayla sırala, her satırı yaz.</p><p><strong>2.</strong> Şu grafın topolojik sırasını kaynak silerek bul (eşitlikte alfabetik). (Azalt-Fethet slaytı 14)</p><pre><code>a→b a→c   b→e b→g   c→f\nd→a d→b d→c d→f d→g   g→e g→f</code></pre><p><strong>3.</strong> Şu grafın neden topolojik sırası yok? (Azalt-Fethet slaytı 15)</p><pre><code>a→b b→c c→d d→g g→e e→a   f→b f→c f→e f→g</code></pre><p><strong>4.</strong> (Lab 2) Fabrika: motor montajı → motor testi; şasi → gövde montajı; motor testi ve gövde → son montaj → kalite kontrol → sevkiyat. Bir sıra yaz. Hangi işler aynı anda yürüyebilir?</p><p><strong>5.</strong> Yukarıdaki 13 elemanlı dizide K = 40 ara. Kaç bakışta \"yok\" dersin?</p><p><strong>6.</strong> 26 × 47'yi Rus köylüsüyle hesapla.</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> 2 6 8 4 9 1 → 2 6 8 4 9 1 → 2 4 6 8 9 1 → 2 4 6 8 9 1 → 1 2 4 6 8 9.</p><p><strong>2.</strong> Kaynak yalnız d. Sil: a. Sil: b, c. Sil b: c, g (g'ye gelen a yok, b ve d silindi). Sıra: <strong>d, a, b, c, g, e, f</strong>.</p><p><strong>3.</strong> Çevrim var: a→b→c→d→g→e→a. Kaynak silmede f silinir, sonra gireni 0 olan düğüm kalmaz.</p><p><strong>4.</strong> Örnek: motor montajı, şasi, motor testi, gövde montajı, son montaj, kalite kontrol, sevkiyat. Motor hattı ile şasi/gövde hattı birbirine bağlı değil, aynı anda yürür. Son montaj ikisini de bekler.</p><p><strong>5.</strong> m=6 (55) → m=2 (27) → l=3, r=5, m=4 (39) → m=5 (42) → l=5, r=4, dur. <strong>4 bakış.</strong></p><p><strong>6.</strong> 26/47, 13/<strong>94</strong>, 6/188, 3/<strong>376</strong>, 1/<strong>752</strong>. 94 + 376 + 752 = <strong>1222</strong>.</p></details><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Özet</h2><ul><li>Tek bir küçük probleme indir: −1, ÷2 ya da değişken.</li><li>Eklemeli: sıralıda Θ(n), ters sıralıda Θ(n²).</li><li>Topolojik sıra yalnız DAG'da var. Kaynak silme ya da DFS çıkışının tersi, O(V+E).</li><li>İkili arama Θ(log n), ama dizi sıralı olmalı.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>Azalt-fethet ile böl-fethet arasındaki fark?</li><li>a¹⁶ yarıya indirerek kaç çarpma?</li><li>Eklemeli sıralamanın en iyi durumu hangi dizi?</li><li>Kaynak silmede çevrimi nasıl anlarsın?</li><li>DFS ile topolojik sırayı nasıl elde edersin?</li><li>1000 elemanlı sıralı dizide ikili arama en fazla kaç bakış?</li><li>9 paradan hafif sahteyi en az kaç tartıda bulursun?</li><li>4 elemanlı kümenin kaç alt kümesi var?</li></ol><details><summary>Cevapları göster</summary><ol><li>Birinde tek küçük problem çözülür, diğerinde birkaç parça çözülüp birleştirilir.</li><li>4.</li><li>Zaten sıralı dizi: n−1 karşılaştırma.</li><li>Düğüm kalmış ama gireni 0 olan yoksa.</li><li>Yığından çıkış sırasını ters çevirerek.</li><li>⌊log₂1000⌋ + 1 = 10.</li><li>⌈log₃9⌉ = 2.</li><li>16.</li></ol></details></section>"
+  }
+ ]
+}

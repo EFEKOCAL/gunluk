@@ -1,6 +1,6 @@
 """Bölüm anlatımlarını (markdown) Kalıcı'nın okuma sayfalarına (JSON + HTML) çevirir.
 
-Kullanım:  python scripts/okuma-uret.py "<anlatimlar klasörü>"
+Kullanım:  python scripts/okuma-uret.py "<anlatimlar klasörü>" [ders kimliği]
 Metne dokunmaz: yalnızca biçimi HTML'e çevirir ve kavram sayfalarına böler.
 Yalnızca bu anlatımlarda geçen markdown yapıları desteklenir.
 """
@@ -10,9 +10,20 @@ import re
 import sys
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / 'public/kalici/content/isletim-sistemleri/okuma'
+COURSE = sys.argv[2] if len(sys.argv) > 2 else 'isletim-sistemleri'
+OUT = Path(__file__).resolve().parent.parent / 'public/kalici/content' / COURSE / 'okuma'
 PDF = {n: f'ch{n:02}_TR.pdf' for n in range(1, 11)} | {7: 'ch07.pdf'}
 SAME = '<!-- ayni-sayfa -->'  # üst satırında bu olan başlık yeni sayfa açmaz
+# Algoritma Analizi'nde bölümler PDF'lerle bire bir değil: başlık sonunda PDF kısaltması yazar, (K s.3–6)
+ALGO_PDF = {
+    'H': 'algoritma_analizi_H1_H2_.pdf', 'P': 'Algoritma Performansı.pdf',
+    'Ö': 'Özyinelemeli Algoritmaların Matematiksel Analizi.pdf', 'K': 'Kaba Kuvvet Algoritmaları.pdf',
+    'A': 'Azalt ve Fethet Algoritmaları.pdf', 'B': 'Böl Fethet Algoritmaları.pdf',
+    'D': 'Dönüştür ve Fethet Algoritmaları.pdf', 'Z': 'Alan – Zaman Takası Algoritmaları.pdf',
+    'G': 'ac_gozlu_algoritmalar.pdf', 'P2': 'dinamikprogramlama.pdf',
+    'LP': 'DogrusalProgramlama.pdf (geçen yılın sınıfı)',
+}
+ALGO_SRC = re.compile(r' \((H|P2|P|Ö|K|A|B|D|Z|G|LP) s\.([\d–, ]+)\)')
 # Başlık sonundaki slayt yeri: (9.30), (9.30–9.32), (6.59, 6.61)
 SLIDES = re.compile(r' \((\d+\.\d+(?:(?:–|, )\d+\.\d+)*)\)$')
 
@@ -46,6 +57,44 @@ def starts_block(line):
     return bool(ITEM.match(line)) or line.startswith(('```', '>', '|', '#', '<details', '</details', '<summary')) or line == '---'
 
 
+def node(text):
+    """Harita düğümü: ilk parça ana yazı, iki boşluktan sonrası soluk not. 2^n üst simge olur."""
+    text = re.sub(r'\^\(([^)]*)\)|\^(\w+)', lambda m: f'<sup>{m[1] or m[2]}</sup>', html.escape(text, quote=False))
+    main, *note = re.split(r' {2,}', text.strip())
+    note = ' · '.join(note)
+    return main + (f' <span class="rd-note">{note if note[0] == "→" else "· " + note}</span>' if note else '')
+
+
+def tree(lines):
+    """```harita bloğu: ├─ └─ ile çizilmiş ağacı iç içe listeye çevirir (telefonda satır kırılabilsin)."""
+    out, cols = [], []  # cols: açık listelerin dal sütunları
+
+    def close(col):
+        while cols and cols[-1] > col:
+            out.append('</li></ul>')
+            cols.pop()
+
+    for line in lines:
+        text = line.strip(' │')
+        if not text:
+            continue
+        if m := re.search('[├└]─ ?', line):
+            close(m.start())
+            if cols and cols[-1] == m.start():
+                out.append('</li>')
+            else:
+                out.append('<ul>')
+                cols.append(m.start())
+            out.append(f'<li>{node(line[m.end():])}')
+        elif cols and len(line) - len(line.lstrip(' │')) > 1:
+            out.append(f' <span class="rd-note">· {node(text)}</span>')  # önceki düğümün devamı
+        else:
+            close(-1)
+            out.append(f'<p>{node(text)}</p>')
+    close(-1)
+    return f'<div class="rd-tree">{"".join(out)}</div>'
+
+
 def blocks(lines, tight=False):
     out, i, n = [], 0, len(lines)
     while i < n:
@@ -57,13 +106,16 @@ def blocks(lines, tight=False):
             while not lines[j].startswith('```'):
                 j += 1
             code = html.escape('\n'.join(lines[i + 1:j]), quote=False)
-            out.append(f'<pre><code>{code}</code></pre>')
+            out.append(tree(lines[i + 1:j]) if line == '```harita' else f'<pre><code>{code}</code></pre>')
             i = j + 1
         elif line == '---':
             out.append('<hr>')
             i += 1
         elif m := re.match(r'(#{1,4}) (.*)', line):
             level = max(2, len(m[1]))
+            if COURSE == 'algoritma-analizi' and (src := ALGO_SRC.search(m[2])):
+                out.append(f'<div class="rd-src">{ALGO_PDF[src[1]]} · slayt {src[2]}</div>')
+                m = re.match(r'(#{1,4}) (.*)', ALGO_SRC.sub('', line))
             if slides := SLIDES.search(m[2]):
                 out.append(f'<div class="rd-src">{PDF[int(slides[1].split(".")[0])]} · slayt {slides[1]}</div>')
             out.append(f'<h{level}>{inline(SLIDES.sub("", m[2]))}</h{level}>')
@@ -150,7 +202,7 @@ def build(path, ch):
         content = blocks(body)
         pages[-1]['toc'] += [[int(n), t] for n, t in re.findall(r'<h([23])>(.*?)</h', content)]
         pages[-1]['html'] += f'<section class="rd-u">{content}</section>'
-    data = {'title': f'Bölüm {ch} ({PDF[ch]})', 'name': lines[0][2:], 'pages': pages}
+    data = {'title': f'Bölüm {ch} ({PDF[ch]})' if COURSE == 'isletim-sistemleri' else f'Bölüm {ch}', 'name': lines[0][2:], 'pages': pages}
     (OUT / f'ch{ch:02}.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     return data
 
@@ -158,7 +210,7 @@ def build(path, ch):
 if __name__ == '__main__':
     src = Path(sys.argv[1])
     OUT.mkdir(parents=True, exist_ok=True)
-    for ch in PDF:
+    for ch in range(1, 21):
         path = src / f'ch{ch:02}.md'
         if path.exists():
             print(ch, len(build(path, ch)['pages']), 'sayfa')

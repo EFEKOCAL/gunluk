@@ -1,0 +1,190 @@
+{
+ "title": "Bölüm 1",
+ "name": "Bölüm 1: Analizin Temelleri (Fundamentals of Analysis)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Bu dersi nasıl çalışacaksın?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Bu dersi nasıl çalışacaksın?</h2><p>Algoritma Analizi ezber dersi değil, <strong>elle yapma</strong> dersi. Sınavda \"şu diziyi sırala\", \"ağacı çiz\", \"algoritma tasarla ve analiz et\" deniyor. Bu yüzden her bölüm aynı dört adımla gidiyor:</p><ol><li><strong>Harita:</strong> Bölümün ilk sayfasındaki ağacı deftere çiz. Kopyalarken okları kendi cümlenle seslendir. Tek harita bir defter sayfasına sığar.</li><li><strong>Oku:</strong> Haritadaki her dalın anlatımını oku. Anladığın an dalın yanına 3–5 kelimelik not düş.</li><li><strong>İz sür:</strong> Çözümlü örneği kapat, aynı örneği boş kâğıda baştan yap. Takıldığın adımı haritada işaretle.</li><li><strong>Pratik:</strong> Bölüm sonundaki alıştırmaları çöz, sonra cevabı aç.</li></ol><p>Ertesi gün yeni bölüme geçmeden önce dünkü haritayı <strong>bakmadan</strong> çiz. Unuttuğun dal, tekrar okuman gereken yerdir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Dersin büyük haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Dersin büyük haritası</h3><p>Bunu defterin ilk sayfasına çiz. Diğer bütün haritalar bunun bir dalı.</p><div class=\"rd-tree\"><p>PROBLEM</p><ul><li>Çözüm ne kadar hızlı? <span class=\"rd-note\">→ ANALİZ</span><ul><li>döngülü kod <span class=\"rd-note\">→ toplam (Σ) · Bölüm 1</span></li><li>özyinelemeli kod → bağıntı <span class=\"rd-note\">· Bölüm 2</span></li></ul></li><li>Çözümü nasıl bulurum? <span class=\"rd-note\">→ TASARIM TEKNİĞİ</span><ul><li>hepsini dene <span class=\"rd-note\">→ Kaba kuvvet · Bölüm 3</span></li><li>bir küçüğünü çöz <span class=\"rd-note\">→ Azalt-fethet · Bölüm 4</span></li><li>parçala, birleştir <span class=\"rd-note\">→ Böl-fethet · Bölüm 5</span></li><li>önce şekil değiştir <span class=\"rd-note\">→ Dönüştür · Bölüm 6</span></li><li>bellek ver, zaman al → Alan-zaman <span class=\"rd-note\">· Bölüm 7</span></li><li>şimdi en iyisini al <span class=\"rd-note\">→ Açgözlü · Bölüm 8</span></li><li>sonuçları tabloya <span class=\"rd-note\">→ Dinamik prog. Bölüm 9</span></li></ul></li></ul><p>Çıkmış sorular ve teknik seçimi <span class=\"rd-note\">→ Bölüm 10</span></p></div></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Bu bölümün defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Bu bölümün defter haritası</h3><div class=\"rd-tree\"><p>ALGORİTMA: girdi → sonlu, net adımlar → doğru çıktı</p><ul><li>ANALİZ (ne kadar iş yapıyor?)<ul><li>1 girdi boyutu n</li><li>2 temel işlem (en iç döngüdeki)</li><li>3 sayı girdiye göre değişiyor mu?<ul><li>evet → en iyi / en kötü / ortalama</li><li>hayır → tek formül</li></ul></li><li>4 C(n) = toplam (Σ)</li><li>5 büyüme derecesi<ul><li>O <span class=\"rd-note\">· üst sınır · (en fazla)</span></li><li>Ω <span class=\"rd-note\">· alt sınır · (en az)</span></li><li>Θ <span class=\"rd-note\">· ikisi de · (tam)</span></li><li>limit t(n)/g(n)<ul><li>0 → t daha yavaş büyür</li><li>sabit → aynı büyür</li><li>∞ → t daha hızlı büyür</li></ul></li></ul></li></ul></li></ul><p>1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2<sup>n</sup> &lt; n!</p></div><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Algoritma nedir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 2–4</div><h2>1. Algoritma nedir?</h2><p><strong>Algoritma</strong>, bir problemi çözmek için izlenen, sıralı ve anlaşılır adımlardır. Girdiyi alır, sonlu sürede istenen çıktıya dönüştürür.</p><p>İyi bir algoritmada şunlar aranır:</p><ul><li><strong>Net:</strong> Her adım tek anlama gelir.</li><li><strong>Sonlu:</strong> Er geç durur.</li><li><strong>Doğru:</strong> Geçerli her girdide doğru sonucu verir.</li><li><strong>Etkin:</strong> Zamanı ve belleği boşa harcamaz.</li><li><strong>Farklı biçimlerde yazılabilir:</strong> sözle, sözde kodla (pseudocode) ya da akış şemasıyla.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Örnek: EBOB'u üç yolla bulmak"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 6–13</div><h3>Örnek: EBOB'u üç yolla bulmak</h3><p>Aynı problem için birden çok algoritma olabilir. EBOB (gcd), iki sayıyı da kalansız bölen en büyük sayıdır.</p><p><strong>1. Öklid (Euclid):</strong> <code>gcd(m, n) = gcd(n, m mod n)</code>. İkinci sayı 0 olunca birinci sayı cevaptır.</p><pre><code>while n ≠ 0:\n    r = m mod n\n    m = n\n    n = r\nreturn m</code></pre><p>gcd(60, 24) = gcd(24, 12) = gcd(12, 0) = <strong>12</strong>.</p><p>Neden durur? Kalan her adımda bir öncekinden küçüktür ve negatif olamaz. Küçüle küçüle 0'a varır.</p><p><strong>2. Ardışık tamsayı kontrolü:</strong> t = min(m, n) ile başla. t ikisini de bölüyorsa cevap odur, bölmüyorsa t'yi 1 azalt. Sayılardan biri 0 ise çalışmaz: t = 0 olur ve 0'a bölme yapılır. Yani algoritmanın <strong>geçerli girdisini</strong> baştan söylemek gerekir.</p><p><strong>3. Asal çarpanlar:</strong> İki sayıyı da çarpanlarına ayır, ortakları çarp. Hem daha yavaştır hem de \"asal çarpanı nasıl bulacağım?\" adımı açık değildir. Asalları bulmak için <strong>Eratosthenes elemesi</strong> gerekir: 2'den n'ye kadar yaz, 2'nin katlarını sil, sonra 3'ün, sonra 5'in. √n'e gelince durabilirsin.</p><blockquote><p><strong>Dur ve düşün:</strong> Üçü de doğru sonuç veriyor. O zaman hangisinin iyi olduğunu nasıl söyleriz? Dersin konusu tam olarak bu.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Tasarım süreci ve problem türleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 15–33</div><h3>Tasarım süreci ve problem türleri</h3><p>Yol şöyle: problemi anla → donanımı düşün → kesin mi yaklaşık mı çözeceksin karar ver → teknik ve veri yapısı seç → algoritmayı yaz → doğruluğunu göster → analiz et → kodla. Analiz kötü çıkarsa başa dönersin.</p><p>Kesin sonuç çok uzun sürüyorsa ya da mümkün değilse <strong>yaklaşık (approximation)</strong> çözüm kabul edilir. Karekök buna örnektir.</p><div class=\"rd-table\"><table><thead><tr><th>Problem türü</th><th>Örnek</th></tr></thead><tbody><tr><td>Sıralama (sorting)</td><td>Başarı listesini nota göre dizmek</td></tr><tr><td>Arama (searching)</td><td>Dizide 19'u bulmak</td></tr><tr><td>String işleme</td><td>Metinde <code>www</code> aramak</td></tr><tr><td>Graf (graph)</td><td>En kısa yol, topolojik sıralama</td></tr><tr><td>Kombinatoryal</td><td>Gezgin satıcı, sırt çantası</td></tr><tr><td>Geometrik</td><td>En yakın çift, dışbükey gövde</td></tr><tr><td>Nümerik</td><td>Denklem sistemi çözmek</td></tr></tbody></table></div><p>Sıralamada iki özelliği bil:</p><ul><li><strong>Kararlı (stable):</strong> Eşit iki eleman sıralamadan sonra da ilk sıralarını korur. İsme göre dizilmiş listeyi nota göre kararlı sıralarsan, aynı notu alanlar yine isim sırasında kalır.</li><li><strong>Yerinde (in-place):</strong> Dizi kadar ek bellek istemez. Birkaç değişken kullanabilir.</li></ul><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Neyi sayıyoruz?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 34–41</div><h2>2. Neyi sayıyoruz?</h2><p>Bir algoritmada dört şeye bakılır: doğruluk, <strong>zaman verimliliği</strong>, bellek verimliliği ve en iyilik (optimality). Derste ağırlık zamanda.</p><p>Süreyi saniyeyle ölçmek adil değildir. Aynı kod hızlı bilgisayarda kısa sürer. Bu yüzden saniye yerine <strong>temel işlemi</strong> sayarız.</p><ul><li><strong>Girdi boyutu (n):</strong> Dizide eleman sayısı, matriste derece, grafta düğüm (V) ve ayrıt (E) sayısı.</li><li><strong>Temel işlem (basic operation):</strong> Toplam süreye en çok katkı yapan işlem. Çoğunlukla <strong>en iç döngüdeki</strong> işlemdir. Sıralama ve aramada karşılaştırma, matriste çarpma.</li><li><strong>C(n):</strong> Temel işlemin kaç kez yapıldığı.</li></ul><p><strong>T(n) ≈ c<sub>op</sub> · C(n)</strong>. Burada c<sub>op</sub> bir temel işlemin o bilgisayardaki süresidir.</p><p><strong>Örnek:</strong> C(n) = n(n−1)/2 ise girdi iki katına çıkınca süre ne olur? Büyük n'de C(n) ≈ n²/2. Oran (2n)²/n² = <strong>4 kat</strong>. Dikkat et, c<sub>op</sub> sadeleşti. Bilgisayarın hızı bu sonucu değiştirmez.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. En iyi, en kötü, ortalama durum"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 43–48</div><h2>3. En iyi, en kötü, ortalama durum</h2><p>Aynı boyutta iki girdi farklı sayıda işlem yaptırabilir. <strong>Sıralı aramayı (sequential search)</strong> düşün: diziyi baştan sona gezip K'yı arıyorsun.</p><div class=\"rd-table\"><table><thead><tr><th>Durum</th><th>Ne zaman?</th><th>Karşılaştırma</th></tr></thead><tbody><tr><td>En iyi (best)</td><td>K ilk sırada</td><td>1</td></tr><tr><td>En kötü (worst)</td><td>K son sırada ya da hiç yok</td><td>n</td></tr><tr><td>Ortalama (average)</td><td>K'nın bulunma olasılığı p</td><td>p(n+1)/2 + n(1−p)</td></tr></tbody></table></div><ul><li>p = 1 (K kesin var): (n+1)/2, yani ortalama dizinin yarısı.</li><li>p = 0 (K kesin yok): n.</li></ul><blockquote><p><strong>Slayta dikkat:</strong> 45. slaytta en iyi durum için \"maksimum sayıda karşılaştırma\" yazıyor. Doğrusu <strong>minimum</strong>.</p></blockquote><blockquote><p><strong>Sınav notu:</strong> Ortalama durum, en iyi ile en kötünün ortalaması değildir. Tipik bir girdide beklenen işlem sayısıdır ve olasılık varsayımı ister.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Döngülü kod nasıl analiz edilir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 49–57</div><h2>4. Döngülü kod nasıl analiz edilir?</h2><p>Beş adımlı reçete. Sınavda adımları aynen yaz:</p><ol><li>Girdi boyutunu söyle.</li><li>Temel işlemi söyle.</li><li>Sayı yalnız n'ye mi bağlı, girdinin içeriğine de mi? İçeriğe bağlıysa en kötü durumu ayrı incele.</li><li>C(n)'i toplam (Σ) olarak yaz.</li><li>Toplamı çöz, büyüme derecesini söyle.</li></ol><p><strong>İşine yarayacak toplamlar:</strong></p><div class=\"rd-table\"><table><thead><tr><th>Toplam</th><th>Sonuç</th></tr></thead><tbody><tr><td>alt'tan üst'e kadar 1</td><td>üst − alt + 1</td></tr><tr><td>1 + 2 + … + n</td><td>n(n+1)/2 ≈ n²/2</td></tr><tr><td>1² + 2² + … + n²</td><td>n(n+1)(2n+1)/6 ≈ n³/3</td></tr><tr><td>1 + 2 + 4 + … + 2<sup>n</sup></td><td>2<sup>n+1</sup> − 1</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Örnek 1: en büyük eleman"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 49–50</div><h3>Örnek 1: en büyük eleman</h3><pre><code>maxval = A[0]\nfor i = 1 to n-1:\n    if A[i] &gt; maxval: maxval = A[i]\nreturn maxval</code></pre><p>Temel işlem karşılaştırma. Atama değil, çünkü atama her turda yapılmıyor. Her turda 1 karşılaştırma var, i 1'den n−1'e gidiyor: C(n) = <strong>n − 1 ∈ Θ(n)</strong>. Dizinin içeriği sayıyı değiştirmez, bu yüzden en iyi/en kötü ayrımı yok.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Örnek 2: elemanlar birbirinden farklı mı?"
+    ],
+    [
+     3,
+     "Örnek 3: matris çarpımı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 53–54</div><h3>Örnek 2: elemanlar birbirinden farklı mı?</h3><pre><code>for i = 0 to n-2:\n    for j = i+1 to n-1:\n        if A[i] == A[j]: return false\nreturn true</code></pre><p>Erken <code>return</code> var, yani sayı içeriğe bağlı. En kötü durum: hiç eşit eleman yok ya da eşit olanlar en sondaki iki eleman.</p><ul><li>i sabitken iç döngü (n−1) − (i+1) + 1 = n−1−i kez döner.</li><li>i = 0, 1, …, n−2 için topla: (n−1) + (n−2) + … + 1 = <strong>n(n−1)/2 ∈ Θ(n²)</strong>.</li></ul></section><section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 55–56</div><h3>Örnek 3: matris çarpımı</h3><p>Üç iç içe döngü, her biri n tur. Temel işlem çarpma: n·n·n = <strong>n³ ∈ Θ(n³)</strong>. İçerik fark etmez.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Örnek 4: ikili basamak sayısı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 57</div><h3>Örnek 4: ikili basamak sayısı</h3><pre><code>count = 1\nwhile n &gt; 1:\n    count = count + 1\n    n = n / 2      (tam bölme)</code></pre><p>n her turda yarıya iner. n = 16 → 8 → 4 → 2 → 1: 4 tur, yani log₂16. Karşılaştırma turdan bir fazla yapılır: ⌊log₂n⌋ + 1. Sınıf <strong>Θ(log n)</strong>.</p><blockquote><p><strong>Sınav notu:</strong> Döngü değişkeni sabit sayıyla <strong>toplanıyorsa</strong> tur sayısı n ile, sabit sayıyla <strong>çarpılıyor ya da bölünüyorsa</strong> log n ile orantılıdır.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Kod parçasında karmaşıklık"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Algoritma Performansı.pdf · slayt 3–25</div><h2>5. Kod parçasında karmaşıklık</h2><p>Üç algoritma da 1 + 2 + … + n'i hesaplıyor:</p><div class=\"rd-table\"><table><thead><tr><th>Algoritma</th><th>Yöntem</th><th>T(n)</th><th>Sınıf</th></tr></thead><tbody><tr><td>A</td><td>tek döngü, <code>sum = sum + i</code></td><td>2n + 1</td><td>O(n)</td></tr><tr><td>B</td><td>iç içe iki döngü, hep 1 ekle</td><td>n² + n + 1</td><td>O(n²)</td></tr><tr><td>C</td><td><code>sum = n*(n+1)/2</code></td><td>4</td><td>O(1)</td></tr></tbody></table></div><p><strong>Sadeleştirme:</strong> En hızlı büyüyen terimi tut, sabit katsayıyı at. 10N³ + N² + 40N + 800 → O(N³). 2<sup>N</sup> + 1000N → O(2<sup>N</sup>).</p><p><strong>Döngü kalıpları.</strong> Bunları gördüğün an sınıfı söyleyebilmelisin:</p><div class=\"rd-table\"><table><thead><tr><th>Kod kalıbı</th><th>Çağrı sayısı</th><th>Sınıf</th></tr></thead><tbody><tr><td><code>i=1..N, i++</code></td><td>N</td><td>O(N)</td></tr><tr><td><code>i=1..N, i*=2</code></td><td>≈ log₂N</td><td>O(log N)</td></tr><tr><td>iç içe N ve M</td><td>N·M</td><td>O(NM)</td></tr><tr><td>iç içe, <code>j=1..i</code></td><td>N(N+1)/2</td><td>O(N²)</td></tr><tr><td>iç içe N, M, L</td><td>N·M·L</td><td>O(NML)</td></tr><tr><td>art arda N ve log N</td><td>N + log N</td><td>O(N)</td></tr><tr><td>dışta N, içte <code>j*=2</code> M'ye kadar</td><td>N·log₂M</td><td>O(N log M)</td></tr><tr><td>dışta N², içte N³</td><td>N⁵</td><td>O(N⁵)</td></tr></tbody></table></div><p>İki kural yeter: <strong>art arda → topla (büyüğü kalır), iç içe → çarp.</strong></p><blockquote><p><strong>Dur ve düşün:</strong> Faktöriyelin döngülü hâli de özyinelemeli hâli de O(N). Peki bellekte fark var mı? Evet: özyinelemeli hâl N çağrıyı yığında tutar (ek bilgi).</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Veri yapılarında maliyet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Algoritma Performansı.pdf · slayt 15</div><h3>Veri yapılarında maliyet</h3><div class=\"rd-table\"><table><thead><tr><th>Yapı</th><th>Ekleme</th><th>Silme</th><th>Arama</th></tr></thead><tbody><tr><td>Sırasız dizi</td><td>O(1)</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Sıralı dizi</td><td>O(log n + n) = O(n)</td><td>O(n)</td><td>O(log n)</td></tr><tr><td>Bağlantılı liste</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr><tr><td>İkili arama ağacı (dengeli)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td></tr></tbody></table></div><blockquote><p><strong>Slayta dikkat:</strong> Bağlantılı listede ekleme O(n) yazılmış. Bu, sona ya da sıralı yere ekleme içindir. <strong>Başa</strong> ekleme O(1). İkili arama ağacındaki O(log n) de yalnız ağaç dengeliyse geçerlidir.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Büyüme derecesi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 42, 60–69</div><h2>6. Büyüme derecesi</h2><p>Küçük n'de her algoritma hızlı görünür. Fark büyük n'de çıkar:</p><div class=\"rd-table\"><table><thead><tr><th>n</th><th>log₂n</th><th>n log₂n</th><th>n²</th><th>n³</th><th>2<sup>n</sup></th><th>n!</th></tr></thead><tbody><tr><td>10</td><td>3,3</td><td>33</td><td>100</td><td>1000</td><td>≈ 10³</td><td>3,6·10⁶</td></tr><tr><td>100</td><td>6,6</td><td>660</td><td>10⁴</td><td>10⁶</td><td>1,3·10³⁰</td><td>9,3·10¹⁵⁷</td></tr><tr><td>1000</td><td>10</td><td>10⁴</td><td>10⁶</td><td>10⁹</td><td>çok büyük</td><td>çok büyük</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "O, Ω, Θ ne demek?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 60–69</div><h3>O, Ω, Θ ne demek?</h3><p>Üçü de \"büyük n'de, sabit katsayıya bakmadan\" karşılaştırır:</p><div class=\"rd-table\"><table><thead><tr><th>Gösterim</th><th>Okunuşu</th><th>Şart (n ≥ n₀ için)</th><th>Benzetme</th></tr></thead><tbody><tr><td>t(n) ∈ O(g(n))</td><td>üstten sınırlı</td><td>t(n) ≤ c·g(n)</td><td>\"en fazla\" ≤</td></tr><tr><td>t(n) ∈ Ω(g(n))</td><td>alttan sınırlı</td><td>t(n) ≥ c·g(n)</td><td>\"en az\" ≥</td></tr><tr><td>t(n) ∈ Θ(g(n))</td><td>iki yandan</td><td>c₂·g(n) ≤ t(n) ≤ c₁·g(n)</td><td>\"tam\" =</td></tr></tbody></table></div><p>Buradaki c, c₁, c₂ <strong>pozitif</strong> sabitler, n₀ ise \"bundan sonrası için\" dediğimiz başlangıç noktası.</p><p><strong>İspat örneği:</strong> 100n + 5 ∈ O(n²) olduğunu göster.</p><ul><li>n ≥ 5 için 5 ≤ n, yani 100n + 5 ≤ 101n.</li><li>101n ≤ 101n². Öyleyse <strong>c = 101, n₀ = 5</strong> şartı sağlar.</li></ul><p>İspat, \"böyle bir c ve n₀ var\" demektir. Tek bir çift bulman yeter.</p><blockquote><p><strong>Sınav notu:</strong> n(n+1)/2 için: O(n³) doğru, O(n²) doğru, Θ(n³) <strong>yanlış</strong>, Ω(n) doğru (H1-H2 slaytı 78). O yalnız üst sınırdır, gevşek olabilir. Θ gevşek olamaz.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Limit yöntemi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">algoritma_analizi_H1_H2_.pdf · slayt 70–77</div><h3>Limit yöntemi</h3><p>İki fonksiyonu karşılaştırmanın en kolay yolu. t(n)/g(n) oranının n → ∞ limitine bak:</p><div class=\"rd-table\"><table><thead><tr><th>Limit</th><th>Anlamı</th><th>Yazılışı</th></tr></thead><tbody><tr><td>0</td><td>t daha yavaş büyür</td><td>t ∈ O(g)</td></tr><tr><td>c &gt; 0</td><td>aynı büyür</td><td>t ∈ Θ(g)</td></tr><tr><td>∞</td><td>t daha hızlı büyür</td><td>t ∈ Ω(g)</td></tr></tbody></table></div><p>∞/∞ çıkarsa <strong>L'Hôpital</strong>: payın ve paydanın türevini al, limite yeniden bak.</p><ul><li><strong>n(n−1)/2 ile n²:</strong> oran (1/2)(1 − 1/n) → 1/2. Sabit, yani Θ(n²).</li><li><strong>log₂n ile √n:</strong> türev al: (log₂e / n) / (1/(2√n)) = 2·log₂e / √n → 0. Logaritma daha yavaş.</li><li><strong>n! ile 2<sup>n</sup>:</strong> Stirling n! ≈ √(2πn)·(n/e)<sup>n</sup>. Oran √(2πn)·(n/2e)<sup>n</sup> → ∞. n! daha hızlı.</li></ul><p><strong>Toplam kuralı:</strong> İki parça art arda çalışıyorsa sonuç büyüğünkidir: O(max{g₁, g₂}). Örneğin önce sıralayıp (n log n) sonra tek tur gezersen (n) toplam O(n log n) olur. Bölüm 6'nın bütün mantığı bu.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Pratik</h2><p>Önce çöz, sonra aç.</p><p><strong>1.</strong> <code>gcd(1112, 695)</code> değerini Öklid'le satır satır bul.</p><p><strong>2.</strong> Karmaşıklıklarını söyle:</p><pre><code>(a) for i=1..n:           (b) for i=1..n:\n      for j=1..n, j*=2:         for j=i..n:\n          f()                       f()\n\n(c) i=n                   (d) for i=1..n: f()\n    while i&gt;1:                for i=1..n:\n        f(); i=i/3                for j=1..n: f()</code></pre><p><strong>3.</strong> Eşit mi, biri büyük mü? (H1-H2 slaytı 59) a) n(n+1) ile 2000n² b) 100n² ile 0,01n³ c) log₂n ile ln n d) (log₂n)² ile log₂n² e) 2<sup>n−1</sup> ile 2<sup>n</sup> f) (n−1)! ile n!</p><p><strong>4.</strong> Büyüme sırasına diz (H1-H2 slaytı 82): (n−2)!, 5·lg(n+100)¹⁰, 2<sup>2n</sup>, 0,001n⁴+3n³+1, (ln n)², ∛n, 3<sup>n</sup></p><p><strong>5.</strong> Şu algoritma ne hesaplıyor, temel işlemi ne, kaç kez yapılıyor, daha iyisi var mı? (Kaba Kuvvet slaytı 10)</p><pre><code>Enigma(A[0..n-1, 0..n-1]):\n  for i = 0 to n-2:\n    for j = i+1 to n-1:\n      if A[i,j] ≠ A[j,i]: return false\n  return true</code></pre><details><summary>Cevapları göster</summary><p><strong>1.</strong> (1112, 695) → (695, 417) → (417, 278) → (278, 139) → (139, 0). Cevap <strong>139</strong>.</p><p><strong>2.</strong> a) n·log n b) n + (n−1) + … + 1 = n(n+1)/2 → O(n²) c) O(log n), taban 3 olsa da sınıf aynı d) n + n² → O(n²)</p><p><strong>3.</strong> a) eşit (ikisi de n²) b) 100n² daha küçük c) eşit (taban değişimi sabit çarpandır) d) log₂n² = 2log₂n, yani (log₂n)² daha büyük e) eşit, oran 1/2 f) (n−1)! daha küçük, oran 1/n → 0</p><p><strong>4.</strong> 5·lg(n+100)¹⁰ &lt; (ln n)² &lt; ∛n &lt; 0,001n⁴+3n³+1 &lt; 3<sup>n</sup> &lt; 2<sup>2n</sup> &lt; (n−2)!. İpucu: lg(n+100)¹⁰ = 10·lg(n+100), yani düz logaritma. 2<sup>2n</sup> = 4<sup>n</sup>.</p><p><strong>5.</strong> Matris <strong>simetrik mi</strong> diye bakar. Temel işlem karşılaştırma. En kötü durumda (simetrikse) n(n−1)/2, yani girdinin derecesine göre Θ(n²). En iyi durumda 1. Daha iyi sınıf olamaz: simetriyi doğrulamak için köşegen üstündeki her eleman eşiyle en az bir kez karşılaştırılmalı.</p></details><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Özet</h2><ul><li>Saniye değil <strong>temel işlem</strong> sayılır. T(n) ≈ c<sub>op</sub>·C(n).</li><li>Döngülü kod: toplam yaz, çöz. İç içe çarpılır, art arda toplanır.</li><li>İçerik sayıyı değiştiriyorsa en iyi/en kötü/ortalama ayrı incelenir.</li><li>O üst, Ω alt, Θ tam sınır. Karşılaştırmada en pratik yol limit.</li><li>Sıra: 1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2<sup>n</sup> &lt; n!</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>Neden çalışma süresini saniyeyle değil temel işlem sayısıyla ölçeriz?</li><li>Temel işlemi nasıl seçersin?</li><li>\"En büyük elemanı bul\" algoritmasında neden en iyi/en kötü ayrımı yok?</li><li>n² algoritmasında girdiyi 3 katına çıkarırsan süre kaç kat olur?</li><li>n ∈ O(n²) doğru mu? n ∈ Θ(n²)?</li><li>Limit 0 çıkarsa ne dersin?</li><li><code>for i=1..n, i*=2</code> neden log n?</li><li>O(n) ve ardından O(n log n) çalışan iki parçanın toplamı nedir?</li></ol><details><summary>Cevapları göster</summary><ol><li>Saniye bilgisayara, derleyiciye, koda bağlıdır. İşlem sayısı yalnız algoritmaya bağlıdır.</li><li>Genellikle en iç döngüde, en çok tekrarlanan işlem.</li><li>Dizinin içeriği ne olursa olsun n−1 karşılaştırma yapılır.</li><li>9 kat.</li><li>İlki doğru (üst sınır gevşek olabilir), ikincisi yanlış.</li><li>Paydaki fonksiyon daha yavaş büyür: t ∈ O(g), ama Θ(g) değil.</li><li>i her turda ikiye katlanır; n'ye ulaşması log₂n tur sürer.</li><li>O(n log n), büyük olan kalır.</li></ol></details></section>"
+  }
+ ]
+}

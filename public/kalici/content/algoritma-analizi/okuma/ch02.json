@@ -1,0 +1,109 @@
+{
+ "title": "Bölüm 2",
+ "name": "Bölüm 2: Özyinelemeli Analiz (Recursive Analysis)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><p>Önce bunu çiz. Bölümün tamamı bu akışın içini doldurmak.</p><div class=\"rd-tree\"><p>KENDİNİ ÇAĞIRAN KOD</p><ul><li>1 girdi boyutu n</li><li>2 temel işlem</li><li>3 bağıntı yaz<ul><li>M(n) = (kaç çağrı) · M(küçük n) + (bu adımdaki iş)</li><li>M(durma noktası) = … <span class=\"rd-note\">· başlangıç koşulu ŞART</span></li></ul></li><li>4 çöz: geriye doğru yerine koy<ul><li>üç kez aç</li><li>örüntüyü yaz (i. adım)</li><li>i'yi durma noktasına götür</li></ul></li></ul></div><p><strong>Sık görülen bağıntılar.</strong> Haritanın altına bu tabloyu da yaz:</p><div class=\"rd-table\"><table><thead><tr><th>Bağıntı</th><th>Sonuç</th><th>Örnek</th></tr></thead><tbody><tr><td>M(n) = M(n−1) + 1</td><td>n</td><td>Faktöriyel</td></tr><tr><td>M(n) = M(n−1) + n</td><td>n²/2</td><td>Seçmeli sıralama gibi</td></tr><tr><td>M(n) = 2M(n−1) + 1</td><td>2<sup>n</sup> − 1</td><td>Hanoi</td></tr><tr><td>M(n) = M(n/2) + 1</td><td>log₂n</td><td>İkili arama</td></tr><tr><td>M(n) = M(n/2) + n</td><td>2n</td><td>Her turda yarısı kalan iş</td></tr><tr><td>M(n) = 2M(n/2) + n</td><td>n log n</td><td>Birleştirmeli sıralama</td></tr></tbody></table></div><p><strong>Ezberlenecek tek fikir:</strong> n'den <strong>çıkarıyorsa</strong> iniş n basamak, n'yi <strong>bölüyorsa</strong> log n basamak sürer. Toplam iş, her basamakta kaç çağrı ve ne kadar ek iş yapıldığına bağlıdır.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Bağıntı nereden geliyor?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Özyinelemeli Algoritmaların Matematiksel Analizi.pdf · slayt 2–5</div><h2>1. Bağıntı nereden geliyor?</h2><p>Faktöriyeli kendini çağırarak hesaplayalım:</p><pre><code>F(n):\n    if n == 0: return 1\n    return F(n-1) * n</code></pre><p>Temel işlem <strong>çarpma</strong>. Kaç çarpma yapılıyor? Kodun kendisine bak:</p><ul><li>F(n−1)'i hesaplamak için M(n−1) çarpma yapılır.</li><li>Sonucu n ile çarpmak için 1 çarpma daha yapılır.</li></ul><p>Yani <strong>M(n) = M(n−1) + 1</strong>. Bu tür denkleme <strong>özyineleme ilişkisi (recurrence relation)</strong> denir. M(n)'i doğrudan vermez, kendisinin küçük hâliyle anlatır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Başlangıç koşulu neden gerekli?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Özyinelemeli Algoritmaların Matematiksel Analizi.pdf · slayt 4–5</div><h3>Başlangıç koşulu neden gerekli?</h3><p>M(n) = M(n−1) + 1'i sağlayan sonsuz dizi vardır: 0,1,2,3… da sağlar, 7,8,9… da. Hangisi olduğunu <strong>başlangıç koşulu (initial condition)</strong> söyler.</p><p>Onu durma satırında bulursun: <code>if n == 0: return 1</code>. n = 0 iken çarpma yapılmıyor, yani <strong>M(0) = 0</strong>.</p><blockquote><p><strong>Sınav notu:</strong> F(0) = 1 ile M(0) = 0'ı karıştırma. İlki fonksiyonun <strong>değeri</strong>, ikincisi yapılan <strong>çarpma sayısı</strong>.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Geriye doğru yerine koyma"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Özyinelemeli Algoritmaların Matematiksel Analizi.pdf · slayt 6–7</div><h2>2. Geriye doğru yerine koyma</h2><p><strong>Backward substitution</strong>, bağıntıyı kendi içinde aça aça örüntüyü görme yöntemidir:</p><pre><code>M(n) = M(n-1) + 1\n     = [M(n-2) + 1] + 1 = M(n-2) + 2\n     = [M(n-3) + 1] + 2 = M(n-3) + 3\n     = ...\n     = M(n-i) + i            ← örüntü</code></pre><p>Durma noktası n = 0. Demek ki n − i = 0, i = n. Yerine koy: M(n) = M(0) + n = <strong>n</strong>. Sınıf Θ(n).</p><p><strong>Reçete:</strong> üç kez aç → i. adımı yaz → durma noktasına götüren i'yi bul → yerine koy → küçük bir n ile sağlamasını yap.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Çözümlü örnekler"
+    ],
+    [
+     3,
+     "n'den çıkaranlar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Özyinelemeli Algoritmaların Matematiksel Analizi.pdf · slayt 8–13</div><h2>3. Çözümlü örnekler</h2><div class=\"rd-src\">Özyinelemeli Algoritmaların Matematiksel Analizi.pdf · slayt 8–10</div><h3>n'den çıkaranlar</h3><p><strong>a) x(n) = x(n−1) + 5, x(1) = 0</strong></p><ul><li>Örüntü: x(n−i) + 5i. Durma: n−i = 1, i = n−1.</li><li>Sonuç: <strong>5(n−1)</strong>. Sağlama: x(2) = 5 ✓</li></ul><p><strong>b) x(n) = 3·x(n−1), x(1) = 4</strong></p><ul><li>Örüntü: 3<sup>i</sup>·x(n−i). i = n−1.</li><li>Sonuç: <strong>4·3<sup>n−1</sup></strong>. Sağlama: x(2) = 12 ✓</li></ul><p><strong>c) x(n) = x(n−1) + n, x(0) = 0</strong></p><ul><li>Açınca: x(n−i) + (n−i+1) + … + n. i = n için 1 + 2 + … + n.</li><li>Sonuç: <strong>n(n+1)/2</strong>. Sağlama: x(3) = 6 ✓</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "n'yi bölenler"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Özyinelemeli Algoritmaların Matematiksel Analizi.pdf · slayt 11–12</div><h3>n'yi bölenler</h3><p>Bölme varsa hesabı kolaylaştırmak için n = 2<sup>k</sup> (ya da bölen neyse onun kuvveti) alınır.</p><p><strong>d) x(n) = x(n/2) + n, x(1) = 1, n = 2<sup>k</sup></strong></p><pre><code>x(2^k) = x(2^(k-1)) + 2^k\n       = x(2^(k-2)) + 2^(k-1) + 2^k\n       = ...\n       = x(1) + 2 + 4 + ... + 2^k\n       = 1 + 2 + 4 + ... + 2^k = 2^(k+1) - 1</code></pre><p>2<sup>k</sup> = n olduğundan sonuç <strong>2n − 1</strong>. Sağlama: x(2) = 1 + 2 = 3 ✓</p><p><strong>e) x(n) = x(n/3) + 1, x(1) = 1, n = 3<sup>k</sup></strong></p><ul><li>Her açılışta 1 eklenir, k kez açılır: x = 1 + k.</li><li>Sonuç: <strong>log₃n + 1</strong>. Sağlama: x(9) = 3 ✓</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Koddan bağıntı çıkarma"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Özyinelemeli Algoritmaların Matematiksel Analizi.pdf · slayt 13</div><h3>Koddan bağıntı çıkarma</h3><pre><code>S(n):                     // 1³ + 2³ + ... + n³\n    if n == 1: return 1\n    return S(n-1) + n*n*n</code></pre><p>Temel işlem çarpma, her adımda <strong>iki</strong> çarpma var (n·n·n): M(n) = M(n−1) + 2, M(1) = 0. Çözüm: <strong>2(n−1)</strong>, yani Θ(n).</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Hanoi kuleleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Özyinelemeli Algoritmaların Matematiksel Analizi.pdf · slayt 14–17</div><h2>4. Hanoi kuleleri</h2><p>n disk 1. çubukta. Hepsini 3. çubuğa taşıyacaksın. Her seferinde bir disk, büyük disk küçüğün üstüne gelemez.</p><p>Fikir: n. (en büyük) disk için yol açman gerek.</p><div class=\"rd-tree\"><p>n disk Ç1→Ç3:</p><ul><li>üstteki n-1 diski Ç1→Ç2 <span class=\"rd-note\">· M(n-1) hamle</span></li><li>en büyüğü Ç1→Ç3 <span class=\"rd-note\">· 1 hamle</span></li><li>n-1 diski Ç2→Ç3 <span class=\"rd-note\">· M(n-1) hamle</span></li></ul></div><p><strong>M(n) = 2M(n−1) + 1, M(1) = 1</strong>. Açalım:</p><pre><code>M(n) = 2M(n-1) + 1\n     = 2[2M(n-2)+1] + 1 = 2²M(n-2) + 2 + 1\n     = 2³M(n-3) + 2² + 2 + 1\n     = 2^i · M(n-i) + 2^i - 1</code></pre><p>i = n−1: 2<sup>n−1</sup>·1 + 2<sup>n−1</sup> − 1 = <strong>2<sup>n</sup> − 1</strong>. 3 disk 7 hamle, 10 disk 1023 hamle, 64 disk yaklaşık 1,8·10¹⁹ hamle.</p><blockquote><p><strong>Dur ve düşün:</strong> Üssel çıktı diye algoritma kötü mü? Hayır. Bu bulmacanın en az hamle sayısı zaten 2<sup>n</sup> − 1. <strong>Problemin kendisi</strong> zor, algoritma en iyisi.</p></blockquote><p>Kısa kodun iş yükü küçük olmayabilir. Çağrı ağacını çizersen her düğüm iki dala ayrılır, bu da 2<sup>n</sup>'i gösterir.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Pratik</h2><p><strong>1.</strong> Çöz: a) x(n) = x(n−1) + 3, x(0) = 2 b) x(n) = 2x(n−1), x(0) = 1 c) x(n) = x(n/2) + 1, x(1) = 0, n = 2<sup>k</sup> d) x(n) = 2x(n/2) + n, x(1) = 0, n = 2<sup>k</sup></p><p><strong>2.</strong> Bağıntıyı yaz ve çöz. Temel işlem karşılaştırma (<code>&lt;=</code>).</p><pre><code>Riddle(A[0..n-1]):\n    if n == 1: return A[0]\n    temp = Riddle(A[0..n-2])\n    if temp &lt;= A[n-1]: return temp\n    else: return A[n-1]</code></pre><p><strong>3.</strong> Şu iki kod da 2<sup>n</sup>'i hesaplıyor. Toplama sayılarını karşılaştır.</p><pre><code>A(n): if n==0: return 1      B(n): if n==0: return 1\n      return A(n-1)+A(n-1)         t = B(n-1)\n                                   return t+t</code></pre><details><summary>Cevapları göster</summary><p><strong>1.</strong></p><ul><li>a) x(n) = 3n + 2</li><li>b) x(n) = 2<sup>n</sup></li><li>c) k kez açılır: log₂n</li><li>d) x(2<sup>k</sup>) = 2x(2<sup>k−1</sup>) + 2<sup>k</sup>. Her açılışta bir tane daha 2<sup>k</sup> gelir, k kez: k·2<sup>k</sup> = <strong>n·log₂n</strong>. Birleştirmeli sıralamanın bağıntısı bu.</li></ul><p><strong>2.</strong> Dizinin <strong>en küçük</strong> elemanını bulur. C(n) = C(n−1) + 1, C(1) = 0 → C(n) = <strong>n − 1</strong>. Döngülü hâliyle aynı iş, ama n derinliğinde yığın kullanır.</p><p><strong>3.</strong> A: T(n) = 2T(n−1) + 1, T(0) = 0 → <strong>2<sup>n</sup> − 1</strong>. B: T(n) = T(n−1) + 1 → <strong>n</strong>. Aynı sonucu iki kez hesaplamak doğrusal işi üssele çevirdi. Dinamik programlama (Bölüm 9) tam bu israfı önler.</p></details><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Özet</h2><ul><li>Özyinelemeli kod → bağıntı + başlangıç koşulu.</li><li>Bağıntı = çağrı sayısı × küçük problemin işi + bu adımdaki iş.</li><li>Aç, örüntüyü bul, durma noktasına kadar götür, küçük n ile sağla.</li><li>Ek iş sabitse: tek çağrı ve −1 → n; tek çağrı ve ÷2 → log n; iki çağrı ve −1 → 2<sup>n</sup>.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>Başlangıç koşulunu kodun neresinden okursun?</li><li>F(0) = 1 iken neden M(0) = 0?</li><li>M(n) = M(n−1) + 1 ile M(n) = M(n/2) + 1 arasındaki fark nedir?</li><li>Bölmeli bağıntıda neden n = 2<sup>k</sup> alırız?</li><li>Hanoi'de 5 disk kaç hamle?</li><li>Hanoi üssel olduğu hâlde neden kötü algoritma demeyiz?</li><li>x(n) = x(n−1) + n hangi sınıftadır?</li><li><code>return A(n-1)+A(n-1)</code> satırı neden tehlikeli?</li></ol><details><summary>Cevapları göster</summary><ol><li>Çağrının durduğu <code>if</code> satırından.</li><li>n = 0'da sonuç 1 döner ama hiç çarpma yapılmaz.</li><li>İlki n adım (Θ(n)), ikincisi log₂n adım (Θ(log n)).</li><li>Bölme hep tam çıksın, k'yi sayarak çözebilelim diye.</li><li>2⁵ − 1 = 31.</li><li>Bulmacanın gerektirdiği en az hamle zaten 2<sup>n</sup> − 1.</li><li>n(n+1)/2 → Θ(n²).</li><li>Aynı alt problemi iki kez çözer, iş üssel olur.</li></ol></details></section>"
+  }
+ ]
+}

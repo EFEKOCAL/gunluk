@@ -1,0 +1,127 @@
+{
+ "title": "Bölüm 6",
+ "name": "Bölüm 6: Dönüştür ve Fethet (Transform and Conquer)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>DÖNÜŞTÜR-FETHET: önce şeklini değiştir, sonra kolayca çöz</p><ul><li>DURUMU BASİTLEŞTİR <span class=\"rd-note\">· (aynı problem, daha rahat girdi)</span><ul><li>Önsıralama → eşsiz mi? mod? en yakın iki sayı? <span class=\"rd-note\">· n² yerine n log n + n = n log n</span></li><li>Gauss elemesi → üst üçgen matris <span class=\"rd-note\">· ≈ n³/3</span></li></ul></li><li>GÖSTERİMİ DEĞİŞTİR <span class=\"rd-note\">· (aynı veri, başka yapı)</span><ul><li>Horner → polinomu iç içe yaz <span class=\"rd-note\">· n çarpma</span></li><li>Heap → dizi = ağaç<ul><li>şekil: soldan dolu ikili ağaç</li><li>ebeveyn ≥ çocuk</li><li>i → çocuk 2i, 2i+1 · ebeveyn i/2</li><li>kur (aşağıdan yukarı) <span class=\"rd-note\">· O(n)</span></li><li>ekle / kökü sil <span class=\"rd-note\">· O(log n)</span></li><li>heapsort = kur + n kez sil <span class=\"rd-note\">· O(n log n)</span></li></ul></li></ul></li><li>PROBLEMİ İNDİRGE <span class=\"rd-note\">· (çözümü bilinen probleme çevir)</span></li></ul></div><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Üç dönüşüm türü"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Dönüştür ve Fethet Algoritmaları.pdf · slayt 2</div><h2>1. Üç dönüşüm türü</h2><ul><li><strong>Durumu basitleştirme (instance simplification):</strong> Girdiyi daha rahat bir hâle getir. Diziyi sıralamak gibi.</li><li><strong>Gösterim değiştirme (representation change):</strong> Aynı veriyi başka yapıda tut. Diziyi heap yapmak gibi.</li><li><strong>Problem indirgeme (problem reduction):</strong> Çözümünü bildiğin başka probleme çevir. EKOK = m·n / EBOB(m, n) gibi (ek bilgi).</li></ul><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Önsıralama (Presorting)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Dönüştür ve Fethet Algoritmaları.pdf · slayt 3–7</div><h2>2. Önsıralama (Presorting)</h2><p>Liste sıralıysa birçok soru kolaylaşır. Toplam süre = sıralama + sonraki tarama. Büyük olan kalır.</p><p><strong>Elemanlar eşsiz mi? (Dönüştür slaytı 5)</strong></p><ul><li>Kaba kuvvet: her çifti karşılaştır, Θ(n²).</li><li>Önce sırala (n log n). Eşitler artık <strong>yan yana</strong>. Tek turda komşulara bak (n−1). Toplam <strong>Θ(n log n)</strong>.</li></ul><p>5 1 8 1 9 → sırala → <strong>1 1</strong> 5 8 9 → ilk komşu çift eşit, eşsiz değil.</p><p>Lab 4'teki <strong>mükerrer öğrenci numarası</strong> sorusu tam bu.</p><p><strong>Mod bulma (Dönüştür slaytı 7):</strong> 5 1 5 6 5 5 7 → 1 <strong>5 5 5 5</strong> 6 7. Sıralı dizide en uzun eşit bloğu say: Θ(n log n).</p><p><strong>Arama (Dönüştür slaytı 6):</strong> Sırala + ikili ara = n log n + log n. Tek arama için sıralı aramadan (n) <strong>kötü</strong>. Çok arama yapacaksan kârlı.</p><blockquote><p><strong>Slayta dikkat:</strong> 4. slaytta seçmeli, kabarcık ve eklemeli sıralama için \"üssel\" yazıyor. n² üssel değil <strong>karesel</strong>. Üssel 2<sup>n</sup> gibi olandır. Merge için Θ(n log n) her durumda, quick için ortalamada geçerlidir.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Gauss elemesi (Gaussian Elimination)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Dönüştür ve Fethet Algoritmaları.pdf · slayt 8–11</div><h2>3. Gauss elemesi (Gaussian Elimination)</h2><p>Denklem sistemini, alttan yukarı çözülebilen <strong>üst üçgen</strong> hâle getir. Her satırdan üst satırın uygun katını çıkar, köşegenin altı sıfır olsun.</p><p>2x₁ − x₂ + x₃ = 1, 4x₁ + x₂ − x₃ = 5, x₁ + x₂ + x₃ = 0</p><pre><code>[2 -1  1 |  1]\n[4  1 -1 |  5]   satır2 - (4/2)·satır1\n[1  1  1 |  0]   satır3 - (1/2)·satır1\n\n[2 -1   1  |  1  ]\n[0  3  -3  |  3  ]\n[0 3/2 1/2 | -1/2]   satır3 - (1/2)·satır2\n\n[2 -1  1 |  1]\n[0  3 -3 |  3]\n[0  0  2 | -2]</code></pre><p>Aşağıdan yukarı: x₃ = −2/2 = <strong>−1</strong>; 3x₂ + 3 = 3 → x₂ = <strong>0</strong>; 2x₁ − 0 − 1 = 1 → x₁ = <strong>1</strong>.</p><p><strong>Zayıf noktası (Dönüştür slaytı 10):</strong> Köşegendeki eleman (pivot) 0 ise 0'a bölme olur. Çok küçükse yuvarlama hatası büyür. Çözüm <strong>kısmi pivotlama (partial pivoting)</strong>: o sütunda mutlak değeri en büyük satırı yukarı al.</p><p><strong>Analiz:</strong> Üç iç içe döngü: n(n−1)(2n+5)/6 ≈ <strong>n³/3 ∈ Θ(n³)</strong>. Geri yerine koyma Θ(n²), toplamı değiştirmez.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Horner kuralı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Dönüştür ve Fethet Algoritmaları.pdf · slayt 12–13</div><h2>4. Horner kuralı</h2><p>Polinomu ortak x parantezine alarak iç içe yaz:</p><p>2x⁴ − x³ + 3x² + x − 5 = x(x(x(2x − 1) + 3) + 1) − 5</p><p>Uygulaması bir satırlık tablo: <strong>bir öncekini x ile çarp, sıradaki katsayıyı ekle.</strong> x = 3:</p><div class=\"rd-table\"><table><thead><tr><th>Katsayı</th><th>2</th><th>−1</th><th>3</th><th>1</th><th>−5</th></tr></thead><tbody><tr><td>Hesap</td><td>2</td><td>3·2−1</td><td>3·5+3</td><td>3·18+1</td><td>3·55−5</td></tr><tr><td>Değer</td><td>2</td><td>5</td><td>18</td><td>55</td><td><strong>160</strong></td></tr></tbody></table></div><p>n. dereceden polinom için <strong>n çarpma, n toplama: Θ(n)</strong>. Her kuvveti baştan hesaplamak Θ(n²) çarpma isterdi.</p><blockquote><p><strong>Sınav notu:</strong> Eksik derece varsa katsayısını <strong>0</strong> yazmayı unutma. En sık yapılan hata bu.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Heap"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Dönüştür ve Fethet Algoritmaları.pdf · slayt 14–19</div><h2>5. Heap</h2><p><strong>Heap (öbek)</strong>, en büyük elemanı hep elinin altında tutan ikili ağaçtır. <strong>Öncelik kuyruğu</strong> için idealdir: en öncelikliyi bul, çıkar, yenisini ekle. İşletim sistemi zamanlaması, Prim, Dijkstra ve Huffman bunu kullanır.</p><p>İki şart:</p><ol><li><strong>Şekil:</strong> Son katman dışında bütün katmanlar dolu, son katman soldan sağa dolu.</li><li><strong>Ebeveyn baskınlığı:</strong> Her ebeveyn ≥ çocukları.</li></ol><p>Kardeşler arasında sıra <strong>yoktur</strong>. Heap sıralı dizi değildir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Dizide saklama"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Dönüştür ve Fethet Algoritmaları.pdf · slayt 16</div><h3>Dizide saklama</h3><p>1'den başlayarak yukarıdan aşağı, soldan sağa yaz (0. hücre boş):</p><ul><li>i'nin çocukları <strong>2i</strong> ve <strong>2i+1</strong>, ebeveyni <strong>⌊i/2⌋</strong>.</li><li>İlk ⌊n/2⌋ hücre ebeveyn, kalanlar yaprak. Yükseklik ⌊log₂n⌋.</li></ul><pre><code>         10\n       /    \\\n      8      7          i:  1  2  3  4  5  6  7  8  9 10\n     / \\    / \\         A: 10  8  7  5  2  1  6  3  5  1\n    5   2  1   6\n   / \\  |\n  3   5 1</code></pre><blockquote><p><strong>Slayta dikkat:</strong> 16. slaytta ağacın son yaprağı 1, dizinin son hücresi 2 yazılmış. İkisi aynı olmalı.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kurma: aşağıdan yukarı"
+    ],
+    [
+     3,
+     "Ekleme ve ekleyerek kurma"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Dönüştür ve Fethet Algoritmaları.pdf · slayt 17</div><h3>Kurma: aşağıdan yukarı</h3><p><strong>Son ebeveynden</strong> (⌊n/2⌋) köke doğru git. Her düğümü büyük çocuğuyla karşılaştır, küçükse aşağı indir. <strong>İndirdiğin yerde de</strong> kontrolü sürdür.</p><p>2 9 7 6 5 8 (n = 6, son ebeveyn 3):</p><div class=\"rd-table\"><table><thead><tr><th>i</th><th>Düğüm</th><th>Büyük çocuk</th><th>İşlem</th><th>Dizi</th></tr></thead><tbody><tr><td>3</td><td>7</td><td>8</td><td>takas</td><td>2 9 <strong>8</strong> 6 5 <strong>7</strong></td></tr><tr><td>2</td><td>9</td><td>6</td><td>dokunma</td><td>2 9 8 6 5 7</td></tr><tr><td>1</td><td>2</td><td>9</td><td>takas</td><td><strong>9 2</strong> 8 6 5 7</td></tr><tr><td>1→2</td><td>2</td><td>6</td><td>takas</td><td>9 <strong>6</strong> 8 <strong>2</strong> 5 7</td></tr></tbody></table></div><p>Heap: <strong>9 6 8 2 5 7</strong>. Kurma <strong>O(n)</strong>, çünkü düğümlerin çoğu yaprağa yakındır ve az yol iner.</p></section><section class=\"rd-u\"><div class=\"rd-src\">Dönüştür ve Fethet Algoritmaları.pdf · slayt 18</div><h3>Ekleme ve ekleyerek kurma</h3><p>Yeni elemanı <strong>sona</strong> koy, ebeveyninden büyük oldukça yukarı çıkar. Ekleme başına O(log n). n elemanı tek tek ekleyerek kurmak O(n log n).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kökü silme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Dönüştür ve Fethet Algoritmaları.pdf · slayt 19</div><h3>Kökü silme</h3><ol><li>Kökü son elemanla takas et, boyutu 1 azalt.</li><li>Yeni kökü, büyük çocuğuyla takas ede ede aşağı indir.</li></ol><p>9 6 8 2 5 7 → takas: 7 6 8 2 5 | 9 → 7 ile 8 takas → <strong>8 6 7 2 5 | 9</strong>. En fazla yükseklik kadar iner: <strong>O(log n)</strong>.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Heapsort"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Dönüştür ve Fethet Algoritmaları.pdf · slayt 20</div><h2>6. Heapsort</h2><ol><li>Diziden heap kur: O(n).</li><li>Kökü n−1 kez sil: her biri O(log n).</li></ol><p>Her silinen, dizinin sonuna oturur. Bu yüzden sonunda dizi <strong>küçükten büyüğe</strong> sıralı olur.</p><div class=\"rd-table\"><table><thead><tr><th>Heap</th><th>Yerine oturan</th></tr></thead><tbody><tr><td>9 6 8 2 5 7</td><td></td></tr><tr><td>8 6 7 2 5</td><td>9</td></tr><tr><td>7 6 5 2</td><td>8 9</td></tr><tr><td>6 2 5</td><td>7 8 9</td></tr><tr><td>5 2</td><td>6 7 8 9</td></tr><tr><td>2</td><td>5 6 7 8 9</td></tr></tbody></table></div><p>Sonuç <strong>2 5 6 7 8 9</strong>. Her durumda <strong>Θ(n log n)</strong>, yerinde, ama kararlı değil.</p><p><strong>En pahalı k ürün (Lab 4):</strong> n ürünün en pahalı 10'u.</p><ul><li>k kez en büyüğü tara: <strong>Θ(kn)</strong>.</li><li>Heap kur, k kez kökü sil: <strong>O(n + k log n)</strong>.</li></ul><p>n = 1.000.000, k = 10: yaklaşık 10 milyon işe karşı 1 milyon + 200 civarı. k büyüdükçe fark açılır.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Pratik</h2><p><strong>1.</strong> 4 1 3 2 16 9 10 14 8 7 dizisinden aşağıdan yukarı heap kur.</p><p><strong>2.</strong> 3 7 1 9 4 8 için heap kur, sonra kökü bir kez sil.</p><p><strong>3.</strong> 3x⁴ − x³ + 2x + 5, x = 2 için Horner.</p><p><strong>4.</strong> Gauss: x₁ + x₂ + x₃ = 2, 2x₁ + x₂ + x₃ = 3, x₁ − x₂ + 3x₃ = 8.</p><p><strong>5.</strong> n sayı içinde farkı en küçük olan iki sayıyı bul (Dönüştür slaytı 7). Önce kaba kuvvet, sonra önsıralama. İkincisi neden doğru?</p><p><strong>6.</strong> 9 8 7 3 2 6 5 1 heap mi? 9 5 8 6 1 7 heap mi?</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> i=5: 16 ile 7, dokunma. i=4: 2↔14. i=3: 3↔10. i=2: 1↔16, sonra 1↔7. i=1: 4↔16, 4↔14, 4↔8. Sonuç <strong>16 14 10 8 7 9 3 2 4 1</strong>.</p><p><strong>2.</strong> i=3: 1↔8 → 3 7 8 9 4 1. i=2: 7↔9 → 3 9 8 7 4 1. i=1: 3↔9, 3↔7 → <strong>9 7 8 3 4 1</strong>. Silme: 1 7 8 3 4 | 9 → 1↔8 → <strong>8 7 1 3 4</strong>.</p><p><strong>3.</strong> Katsayılar 3, −1, <strong>0</strong>, 2, 5 → 3, 5, 10, 22, <strong>49</strong>.</p><p><strong>4.</strong> Satır2 − 2·satır1: [0 −1 −1 | −1]. Satır3 − satır1: [0 −2 2 | 6]. Satır3 − 2·satır2: [0 0 4 | 8]. x₃ = <strong>2</strong>, x₂ = <strong>−1</strong>, x₁ = <strong>1</strong>.</p><p><strong>5.</strong> Kaba: n(n−1)/2 fark, Θ(n²). Önsıralama: sırala, yalnız komşu farklarına bak: Θ(n log n). Doğru, çünkü sıralı dizide komşu olmayan iki sayının farkı, aralarındaki komşu farklardan küçük olamaz.</p><p><strong>6.</strong> İlki heap: 9≥8,7; 8≥3,2; 7≥6,5; 3≥1. İkincisi değil: 2. hücre 5, çocuğu 6 (4. hücre) ondan büyük.</p></details><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Özet</h2><ul><li>Önsıralama n² taramaları n log n yapar.</li><li>Gauss ≈ n³/3, pivot 0 olmasın diye satır değiştir.</li><li>Horner: çarp, ekle. Eksik derece = 0.</li><li>Heap: ebeveyn ≥ çocuk, çocuklar 2i ve 2i+1. Kur O(n), ekle/sil O(log n), heapsort Θ(n log n).</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>Üç dönüşüm türünü birer örnekle söyle.</li><li>Tek bir arama için diziyi sıralamak neden mantıksız?</li><li>Kısmi pivotlama neyi çözer?</li><li>n. dereceden polinomda Horner kaç çarpma yapar?</li><li>Heap'te 6. hücrenin ebeveyni ve çocukları hangi hücrelerde?</li><li>Aşağıdan yukarı kurarken neden n/2'den başlarız?</li><li>Heap'ten en küçük elemanı bulmak kolay mı?</li><li>Heapsort neden küçükten büyüğe sıralı sonuç verir?</li></ol><details><summary>Cevapları göster</summary><ol><li>Basitleştirme: önsıralama. Gösterim: Horner ya da heap. İndirgeme: EKOK'u EBOB'dan bulmak.</li><li>n log n + log n, doğrudan aramadan (n) pahalı.</li><li>Pivotun 0 ya da çok küçük olmasını.</li><li>n.</li><li>Ebeveyn 3, çocuklar 12 ve 13.</li><li>Sonrakiler yaprak, çocukları yok.</li><li>Hayır, yapraklardan herhangi biri olabilir, hepsine bakmak gerekir: O(n).</li><li>Her silinen en büyük eleman dizinin sonuna, bir öncekinin önüne yerleşir.</li></ol></details></section>"
+  }
+ ]
+}

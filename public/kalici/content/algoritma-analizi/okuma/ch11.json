@@ -1,0 +1,87 @@
+{
+ "title": "Bölüm 11",
+ "name": "Bölüm 11: Ek Konular (Linear Programming and Matching)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Bu bölüm ne için?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Bu bölüm ne için?</h2><blockquote><p>Bu konular <strong>bu yılın</strong> Classroom'unda henüz paylaşılmadı (24 Aralık 2026). Aynı hocanın geçen yılki sınıfında dönemin son haftasında işlenmiş: Doğrusal Programlama slaytları ve kararlı evlilik labı. Hoca bu yıl da paylaşırsa hazır ol, paylaşmazsa <strong>atla</strong>. Önce Bölüm 5–9 bitsin.</p></blockquote><div class=\"rd-tree\"><p>YİNELEMELİ İYİLEŞTİRME: geçerli bir çözümle başla, adım adım düzelt</p><ul><li>DOĞRUSAL PROGRAMLAMA <span class=\"rd-note\">· amaç + kısıtlar hep doğrusal</span><ul><li>2 değişken → çiz, KÖŞELERİ dene</li><li>çok değişken → simpleks (köşeden köşeye)</li></ul></li><li>MAKSİMUM AKIŞ <span class=\"rd-note\">· boru ağında en çok ne geçer?</span><ul><li>Ford-Fulkerson: artıran yol bul, ekle, tekrarla</li></ul></li><li>İKİ KISIMLI EŞLEŞTİRME <span class=\"rd-note\">· en çok çift</span></li><li>KARARLI EVLİLİK <span class=\"rd-note\">· teklif et / geçici kabul et · O(n²)</span></li></ul></div><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Doğrusal programlama (Linear Programming)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">DogrusalProgramlama.pdf (geçen yılın sınıfı) · slayt 2–5</div><h2>1. Doğrusal programlama (Linear Programming)</h2><p>Amacı ve kısıtları <strong>doğrusal</strong> (x², x·y yok) olan en iyileme problemi.</p><p><strong>Kurma adımları:</strong> değişkenleri adlandır → amacı yaz → her kısıtı eşitlik ya da eşitsizlik olarak yaz → negatif olmama şartını ekle.</p><p><strong>Örnek (LP slaytı 3–4):</strong> 100 milyon $ üç yere yatacak. Hisse x (%10), tahvil y (%7), nakit z (%3). Hisse, tahvilin 1/3'ünden fazla olamaz. Nakit, hisse + tahvilin en az %25'i olmalı.</p><pre><code>en büyük:  0,10x + 0,07y + 0,03z\nkısıtlar:  x + y + z = 100\n           x ≤ y/3\n           z ≥ 0,25(x + y)\n           x, y, z ≥ 0</code></pre><p>En iyisi: nakit en az tutulur (z = 20, x + y = 80), hisse en çok (x = 20, y = 60). Gelir 2 + 4,2 + 0,6 = <strong>6,8 milyon $</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Grafikle çözüm"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">DogrusalProgramlama.pdf (geçen yılın sınıfı) · slayt 6–7</div><h3>Grafikle çözüm</h3><p>3x + 5y'yi büyüt; x + y ≤ 4, x + 3y ≤ 6, x, y ≥ 0.</p><p>Kısıtlar bir çokgen çizer: <strong>uygun bölge</strong>. En iyi çözüm her zaman bir <strong>köşededir</strong> (varsa). Köşeleri dene:</p><div class=\"rd-table\"><table><thead><tr><th>Köşe</th><th>3x + 5y</th></tr></thead><tbody><tr><td>(0, 0)</td><td>0</td></tr><tr><td>(4, 0)</td><td>12</td></tr><tr><td>(3, 1)</td><td><strong>14</strong></td></tr><tr><td>(0, 2)</td><td>10</td></tr></tbody></table></div><p>(3, 1), iki kısıt doğrusunun kesişimi: x + y = 4 ve x + 3y = 6'yı birlikte çöz.</p><p>Kısıtlar ≥ olursa bölge yukarı doğru sınırsızdır. O zaman en büyük yoktur, ama <strong>en küçük</strong> bulunabilir: yine (3, 1), değer 14.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Simpleks yöntemi (Simplex)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">DogrusalProgramlama.pdf (geçen yılın sınıfı) · slayt 8–10</div><h2>2. Simpleks yöntemi (Simplex)</h2><p>Köşeleri tek tek denemek yerine, bir köşeden başla, hep daha iyi komşu köşeye geç.</p><p><strong>Hazırlık:</strong> Kısıtları eşitliğe çevirmek için <strong>boşluk (slack)</strong> değişkeni ekle: x + y + u = 4, x + 3y + v = 6. Hedef satırına katsayıların ters işaretlisini yaz.</p><blockquote><p><strong>Slayta dikkat:</strong> 8. slaytta \"tüm değişkenler pozitif olmamalı\" yazıyor. Doğrusu: bütün değişkenler <strong>negatif olmamalı</strong> (≥ 0).</p></blockquote><p><strong>Adımlar:</strong></p><ol><li>Hedef satırda negatif kalmadıysa <strong>dur</strong>, en iyi bulundu.</li><li><strong>Giren:</strong> hedef satırdaki en negatif sütun.</li><li><strong>Çıkan:</strong> o sütundaki pozitif sayılar için θ = sağ taraf / sayı. En küçük θ. Pozitif yoksa problem sınırsızdır.</li><li>Pivot satırını pivota böl, öbür satırlarda o sütunu sıfırla. 1'e dön.</li></ol><div class=\"rd-table\"><table><thead><tr><th></th><th>x</th><th>y</th><th>u</th><th>v</th><th>sağ</th></tr></thead><tbody><tr><td>u</td><td>1</td><td>1</td><td>1</td><td>0</td><td>4</td></tr><tr><td>v</td><td>1</td><td><strong>3</strong></td><td>0</td><td>1</td><td>6</td></tr><tr><td>hedef</td><td>−3</td><td><strong>−5</strong></td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><p>Giren y. θ: 4/1 = 4, 6/3 = <strong>2</strong> → v çıkar.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>x</th><th>y</th><th>u</th><th>v</th><th>sağ</th></tr></thead><tbody><tr><td>u</td><td><strong>2/3</strong></td><td>0</td><td>1</td><td>−1/3</td><td>2</td></tr><tr><td>y</td><td>1/3</td><td>1</td><td>0</td><td>1/3</td><td>2</td></tr><tr><td>hedef</td><td><strong>−4/3</strong></td><td>0</td><td>0</td><td>5/3</td><td>10</td></tr></tbody></table></div><p>Giren x. θ: 2/(2/3) = <strong>3</strong>, 2/(1/3) = 6 → u çıkar.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>x</th><th>y</th><th>u</th><th>v</th><th>sağ</th></tr></thead><tbody><tr><td>x</td><td>1</td><td>0</td><td>3/2</td><td>−1/2</td><td>3</td></tr><tr><td>y</td><td>0</td><td>1</td><td>−1/2</td><td>1/2</td><td>1</td></tr><tr><td>hedef</td><td>0</td><td>0</td><td>2</td><td>1</td><td><strong>14</strong></td></tr></tbody></table></div><p>Negatif kalmadı: x = 3, y = 1, değer <strong>14</strong>. Köşe yolu (0,0) → (0,2) → (3,1).</p><p>En kötü durumda <strong>üssel</strong>, pratikte çok hızlı. Karmarkar'ın yöntemi en kötü durumda da polinom (LP slaytı 5).</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Maksimum akış (Maximum Flow)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">DogrusalProgramlama.pdf (geçen yılın sınıfı) · slayt 11–13</div><h2>3. Maksimum akış (Maximum Flow)</h2><p>Boru ağı: kaynak 1, hedef 6, sayılar kapasite. Ara düğümlerde <strong>giren = çıkan</strong>.</p><pre><code>1→2: 2   1→4: 3   2→3: 5   2→5: 3\n3→6: 2   4→3: 1   5→6: 4</code></pre><p><strong>Ford-Fulkerson:</strong> Kaynaktan hedefe akış <strong>artırılabilen</strong> bir yol bul, yolun izin verdiği kadar ekle, yol kalmayana dek sürdür.</p><ul><li>İleri ayrıtta boş kapasite kadar <strong>artırabilirsin</strong>.</li><li>Geri yönde, mevcut akış kadar <strong>azaltabilirsin</strong>. Bu, önceki kararı düzeltmektir.</li></ul><ol><li>1→2→3→6: en dar boru 2, akış <strong>2</strong>.</li><li>1→4→3<strong>←</strong>2→5→6: 1→4'te 3, 4→3'te 1, 2→3'teki akıştan 2 geri alınabilir, 2→5'te 3, 5→6'da 4. En darı 1. 2→3'ü 1 azalt, ötekileri 1 artır: akış <strong>3</strong>.</li><li>Başka yol yok. <strong>En çok akış 3.</strong></li></ol><p>Sağlama: 1→2 (2) ve 4→3 (1) ayrıtlarını kesersen hedefe hiç akış gitmez, toplam kapasiteleri 3. En çok akış = en küçük kesim (ek bilgi).</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Eşleştirme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">DogrusalProgramlama.pdf (geçen yılın sınıfı) · slayt 14–15</div><h2>4. Eşleştirme</h2><p><strong>Eşleşme (matching):</strong> Hiçbir ikisi ortak düğüm paylaşmayan ayrıtlar. <strong>Maksimum eşleşme:</strong> en çok ayrıtlısı. İşçileri işlere atamak gibi.</p><p><strong>İki kısımlı graf (bipartite):</strong> Düğümler V ve U diye ikiye ayrılır, her ayrıt bir gruptan diğerine gider. Bir graf iki kısımlıdır ancak ve ancak <strong>tek uzunlukta çevrimi yoksa</strong>. Sınaması: BFS ile katman katman iki renge boya. Aynı renkli iki komşu çıkarsa değildir.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Kararlı evlilik (Stable Marriage) (Hafta 14 labı)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Kararlı evlilik (Stable Marriage) (Hafta 14 labı)</h2><p>n erkek, n kadın, herkesin tercih sırası var. Herkesi öyle eşleştir ki <strong>birbirini mevcut eşlerine tercih eden</strong> bir çift kalmasın. Kalırsa eşleşme kararsızdır.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>1.</th><th>2.</th><th>3.</th><th></th><th></th><th>1.</th><th>2.</th><th>3.</th></tr></thead><tbody><tr><td>X</td><td>A</td><td>B</td><td>C</td><td></td><td>A</td><td>Y</td><td>X</td><td>Z</td></tr><tr><td>Y</td><td>B</td><td>A</td><td>C</td><td></td><td>B</td><td>X</td><td>Y</td><td>Z</td></tr><tr><td>Z</td><td>A</td><td>B</td><td>C</td><td></td><td>C</td><td>X</td><td>Y</td><td>Z</td></tr></tbody></table></div><p><strong>Gale-Shapley:</strong> Boştaki erkek, listesinde henüz teklif etmediği en üst kadına teklif eder. Kadın boşsa ya da yeni geleni eşine tercih ediyorsa kabul eder, eskisi boşa çıkar.</p><ol><li>X → A: A boş, kabul.</li><li>Y → B: B boş, kabul.</li><li>Z → A: A, X'i Z'ye tercih ediyor, ret.</li><li>Z → B: B, Y'yi Z'ye tercih ediyor, ret.</li><li>Z → C: C boş, kabul.</li></ol><p>Sonuç: <strong>X–A, Y–B, Z–C</strong>. Kadınlar teklif etse A–Y, B–X, C–Z çıkardı. İkisi de kararlı. <strong>Teklif eden taraf</strong> kendi açısından en iyi sonucu alır.</p><p>En çok n² teklif yapılır: <strong>O(n²)</strong>.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Pratik</h2><p><strong>1.</strong> (Hafta 14 labı) P1: kâr 40, makine 2 saat, işçilik 1. P2: kâr 30, makine 1, işçilik 1. Makine ≤ 100, işçilik ≤ 80, P2 ≤ 60. En yüksek kâr?</p><p><strong>2.</strong> Yukarıdaki kararlı evlilik sonucunda X–B neden kararsızlık çifti değil?</p><p><strong>3.</strong> Üçgen (a-b, b-c, c-a) iki kısımlı mı?</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> 40x + 30y; 2x + y ≤ 100, x + y ≤ 80, y ≤ 60. Köşeler: (0,0) 0 · (50,0) 2000 · <strong>(20,60) 2600</strong> · (0,60) 1800. 20 adet P1, 60 adet P2, kâr <strong>2600 TL</strong>.</p><p><strong>2.</strong> B, X'i Y'ye tercih ediyor. Ama X, A'yı B'ye tercih ediyor ve A ile eşleşmiş. İkisi <strong>birden</strong> istemeli.</p><p><strong>3.</strong> Hayır, 3 uzunlukta (tek) çevrim var.</p></details><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Özet</h2><ul><li>LP: doğrusal amaç + doğrusal kısıt. İki değişkende köşeleri dene.</li><li>Simpleks: en negatif sütun girer, en küçük θ çıkar, negatif kalmayınca dur.</li><li>Ford-Fulkerson: artıran yol; geri ayrıtta akış azaltılabilir.</li><li>Kararlı evlilik: teklif et, geçici kabul, O(n²).</li></ul></section>"
+  }
+ ]
+}

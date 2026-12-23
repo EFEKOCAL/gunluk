@@ -662,9 +662,9 @@
         const keys = c.maps.map((m) => c.id + '/' + m);
         const due = keys.reduce((s, k) => s + mapCounts(k).due, 0);
         const open = keys.reduce((s, k) => s + mapCounts(k).open, 0);
-        const info = !c.maps.length ? 'İçerik hazırlanıyor'
+        const info = !c.maps.length ? (c.readings ? c.readings.length + ' anlatım' : 'İçerik hazırlanıyor')
           : `${c.readings ? c.readings.length + ' anlatım · ' : ''}${c.maps.length} harita · ${open} kavram açık${due ? ` · <b>${due} tekrar bekliyor</b>` : ''}`;
-        return `<li><a class="course${c.maps.length ? '' : ' empty'}" href="#/${c.id}">
+        return `<li><a class="course${c.maps.length || c.readings ? '' : ' empty'}" href="#/${c.id}">
           <span class="c-t">${esc(c.title)}</span><span class="small muted">${info}</span></a></li>`;
       }).join('')}</ul></div>`;
   }
@@ -680,8 +680,9 @@
         <a class="back small" href="#/">← Dersler</a>
         <h1>${esc(c.title)}</h1>
       </header>
-      <p class="tip small"><b>Önerilen sıra:</b> Önce kaynaktan çalış ve kitabı kapatıp hatırladıklarını deftere yaz.
-        Sonra haritayı aç: site, yazdıklarını hatırlatarak ve aralıklı tekrarla kalıcı yapar.</p>
+      ${maps.length || !texts.length ? `<p class="tip small"><b>Önerilen sıra:</b> Önce kaynaktan çalış ve kitabı kapatıp hatırladıklarını deftere yaz.
+        Sonra haritayı aç: site, yazdıklarını hatırlatarak ve aralıklı tekrarla kalıcı yapar.</p>` : `<p class="tip small"><b>Önerilen sıra:</b> Bölümün başındaki haritayı deftere çiz, anlatımı oku,
+        çözümlü örneği kapatıp kendin yap, sonra pratiği çöz. Ertesi gün haritayı bakmadan yeniden çiz.</p>`}
       ${texts.length ? `<ul class="courses readings">${texts.map((r, i) => {
         const at = Math.min(lastRead()[c.id + '/' + readings[i]] || 0, r.pages.length);
         return `<li><a class="course" href="#/${c.id}/okuma/${readings[i]}/${at || 1}">
@@ -696,7 +697,7 @@
           <span class="small muted">Bölüm ${m.chapter} · Harita ${m.map} · ${esc(m.source)}, slayt ${esc(m.slides)}</span>
           <span class="c-t">${esc(m.title)}</span>
           <span class="small muted">${n.open}/${m.nodes.length} kavram açık${n.due ? ` · <b>${n.due} tekrar bekliyor</b>` : ''}</span></a></li>`;
-      }).join('')}</ul>` : '<p class="muted">Bu dersin içeriği hazırlanıyor.</p>'}</div>`;
+      }).join('')}</ul>` : texts.length ? '' : '<p class="muted">Bu dersin içeriği hazırlanıyor.</p>'}</div>`;
   }
 
   /* ---------- ekranlar: anlatım (kaynak okuma) ---------- */
