@@ -233,3 +233,13 @@ button.goal { cursor: pointer; }
 .pitcher-check { fill: var(--text); font-size: 18px; }
 @media (prefers-reduced-motion: reduce) { .pitcher-water { transition: none; } }
 .water-quick { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+
+/* Çevrimdışı durum çubuğu */
+.offline-bar { border: 1px solid var(--border); border-left: 3px solid var(--warn); border-radius: var(--radius); background: var(--card); padding: .6rem .9rem; margin-bottom: 1rem; font-size: .9rem; }
+.offline-bar p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.offline-bar strong { color: var(--warn); font-weight: 500; }
+.offline-bar small { display: block; width: 100%; color: var(--muted); font-size: .78rem; }
+.offline-failed { margin-top: .5rem; }
+.offline-failed ul { list-style: none; margin: .4rem 0; padding: 0; display: grid; gap: .4rem; }
+.offline-failed li { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; }
+.offline-failed li small { flex: 1 1 100%; color: var(--muted); font-size: .78rem; }

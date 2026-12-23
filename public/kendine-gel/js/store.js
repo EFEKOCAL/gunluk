@@ -14,7 +14,7 @@ const Store = (() => {
     // Blok başlatırken buton olarak çıkan dersler ("Diğer" ayrıca her zaman bulunur). Formdan düzenlenebilir.
     courses: own ? OWNER_COURSES : [] }; };
   // schedule: haftalık ders programı, attend: yoklama kayıtları (ayrıntı app.js → Program).
-  const empty = () => ({ v: VERSION, entries: [], active: null, break: null, prefs: emptyPrefs(), guide: {}, prep: null, tomorrow: null, weekly: null, schedule: [], attend: {} });
+  const empty = () => ({ v: VERSION, entries: [], active: null, break: null, prefs: emptyPrefs(), guide: {}, prep: null, tomorrow: null, weekly: null, schedule: [], attend: {}, deletedIds: [] });
   let mem = null, saveFailed = false;
 
   function migrate(d) {
@@ -23,6 +23,8 @@ const Store = (() => {
     out.guide = d.guide || {};
     out.schedule = Array.isArray(d.schedule) ? d.schedule : [];
     out.attend = d.attend && typeof d.attend === "object" ? d.attend : {};
+    // Bu cihazda silinen, veritabanından henüz silinmemiş kayıt id'leri (odak-db.js siler ve boşaltır).
+    out.deletedIds = Array.isArray(d.deletedIds) ? d.deletedIds : [];
     // v1 → v2: focusShare (bloğun odaklı kısmı) ve distr (dağılma kaydı) alanları.
     // pauses: blok içi duraklatmalar [{t, min, note, dur(ms), over}].
     // course: ders adı, "diger" ya da null; courseOther: "Diğer" seçildiyse serbest metin.
@@ -51,7 +53,15 @@ const Store = (() => {
     KEY,
     get: () => load(),
     // Başka sekmede yazılmış olabilecek veriyi ezmemek için her yazmadan önce yeniden okunur.
-    update(fn) { mem = null; fn(load()); save(); },
+    // Değişen ya da yeni entry'lere `upd` (ms) yazılır: cihazlar arası birleştirmede en yeni kazanır.
+    update(fn) {
+      mem = null; const s = load();
+      const before = new Map(s.entries.map(e => [e.id, JSON.stringify(e)]));
+      fn(s);
+      const now = Date.now();
+      s.entries.forEach(e => { if (before.get(e.id) !== JSON.stringify(e)) e.upd = now; });
+      save();
+    },
     reload() { mem = null; },
     failed: () => saveFailed,
     exportJSON: () => JSON.stringify(load(), null, 2),

@@ -5,7 +5,7 @@ import { supabase, type Food } from '../../supabase'
 import { fmt } from '../../format'
 import { fmtAmount } from '../../nutrition'
 import { FOODS_KEY, useFoods } from '../../data/foods'
-import { norm } from './foodData'
+import { norm, unitName } from './foodData'
 import FoodForm from './FoodForm'
 
 // Form açık: var olan kendi besini (düzenle), herkese açık besin (kopyala ve düzenle) ya da 'yeni'.
@@ -37,7 +37,7 @@ export default function MyFoods() {
     refresh()
   }
 
-  const portionText = (f: Food) => f.portions.map((p) => `${p.ad} ${fmtAmount(p.g)} ${f.unit}`).join(', ')
+  const portionText = (f: Food) => f.portions.map((p) => `${unitName(p.ad)} ${fmtAmount(p.g)} ${f.unit}`).join(', ')
   const formKey = open && open !== 'yeni' ? open.id : 'yeni'
 
   return (

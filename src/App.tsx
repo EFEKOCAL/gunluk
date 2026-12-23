@@ -7,6 +7,8 @@ import { handleStravaReturn } from './stravaReturn'
 import ErrorBoundary from './components/ErrorBoundary'
 import GuestTransfer from './components/GuestTransfer'
 import { setGuest, useGuest } from './data/local'
+import { clearMirror, setOfflineUser, storedSession } from './data/offline'
+import OfflineBar from './components/OfflineBar'
 
 // Gün ve Giriş dışındaki sayfalar ilk açılışta yüklenmez (özellikle grafik kütüphanesi).
 const Vucut = lazy(() => import('./pages/Vucut'))
@@ -22,7 +24,8 @@ const Odak = lazy(() => import('./pages/study/Odak'))
 const BookDetail = lazy(() => import('./pages/study/BookDetail'))
 
 export default function App() {
-  const [session, setSession] = useState<Session | null | undefined>(undefined)
+  // Saklı oturum varsa beklemeden açılır (çevrimdışıyken auth kütüphanesi yenilemeyi ~20 sn dener).
+  const [session, setSession] = useState<Session | null | undefined>(() => storedSession() ?? undefined)
   const navigate = useNavigate()
   const loggedIn = Boolean(session)
   const guest = useGuest()
@@ -35,9 +38,16 @@ export default function App() {
   useEffect(() => {
     if (!configured) return
     // onAuthStateChange ilk olarak INITIAL_SESSION yayınlar; ayrıca getSession gerekmez.
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => {
-      setGuest(!s) // oturum yoksa misafir modu; mod değişince önbellek temizlenir (veri cihazda kalır, giriş sonrası aktarma sorulur)
-      setSession(s)
+    let last: string | null = storedSession()?.user.id ?? null
+    if (last) { setGuest(false); setOfflineUser(last) }
+    const { data } = supabase.auth.onAuthStateChange((e, s) => {
+      // Çevrimdışı açılışta oturum yenilenemezse s null gelir ama oturum tarayıcıda durur: o zaman çıkış sayılmaz.
+      const eff = s ?? (e === 'SIGNED_OUT' ? null : storedSession())
+      if (e === 'SIGNED_OUT' && last) clearMirror(last) // çıkışta cihazdaki kopya silinir (gönderilmemiş kayıtlar kalır)
+      last = eff?.user.id ?? null
+      setGuest(!eff) // oturum yoksa misafir modu; mod değişince önbellek temizlenir (veri cihazda kalır, giriş sonrası aktarma sorulur)
+      setOfflineUser(last)
+      setSession(eff)
     })
     return () => data.subscription.unsubscribe()
   }, [])
@@ -57,6 +67,7 @@ export default function App() {
         </span>
       </header>
       <main>
+        {loggedIn && !guest && <OfflineBar />}
         <ErrorBoundary>
         <Suspense fallback={<p className="muted center">Yükleniyor…</p>}>
           <Routes>

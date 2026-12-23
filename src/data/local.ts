@@ -47,15 +47,20 @@ export const LOCAL_TABLES = [
   'reminders', 'habits', 'habit_logs', 'water_logs', 'sleep_logs', 'course_plans',
 ] as const
 
-export function readLocal(table: string): Row[] {
+// Depo: misafir verisi ya da giriş yapmış kullanıcının çevrimdışı aynası (offline.ts). user = yeni satırların user_id'si.
+export type Store = { prefix: string; user: string }
+export const GUEST_STORE: Store = { prefix: PREFIX, user: GUEST_USER }
+
+export function readLocal(table: string, store: Store = GUEST_STORE): Row[] {
   try {
-    const v = JSON.parse(localStorage.getItem(PREFIX + table) ?? '[]')
+    const v = JSON.parse(localStorage.getItem(store.prefix + table) ?? '[]')
     return Array.isArray(v) ? v : []
   } catch {
     return []
   }
 }
-const writeLocal = (table: string, rows: Row[]) => localStorage.setItem(PREFIX + table, JSON.stringify(rows))
+export const writeLocal = (table: string, rows: Row[], store: Store = GUEST_STORE) =>
+  localStorage.setItem(store.prefix + table, JSON.stringify(rows))
 
 export const hasLocalData = () => LOCAL_TABLES.some((t) => readLocal(t).length > 0)
 export const clearLocalData = () => LOCAL_TABLES.forEach((t) => localStorage.removeItem(PREFIX + t))
@@ -86,27 +91,27 @@ export function importLocal(text: string) {
 // Tablo tanımları: varsayılanlar, tekil kısıtlar, birincil anahtar (schema.sql ile aynı)
 // ---------------------------------------------------------------------------
 
-type Spec = { def: () => Row; pk: string[]; unique?: string[][]; ci?: string[] }
+type Spec = { def: (user: string) => Row; pk: string[]; unique?: string[][]; ci?: string[] }
 const uid = () => crypto.randomUUID()
-const own = (): Row => ({ id: uid(), user_id: GUEST_USER, created_at: new Date().toISOString() })
+const own = (user: string): Row => ({ id: uid(), user_id: user, created_at: new Date().toISOString() })
 
-const SPEC: Record<string, Spec> = {
+export const SPEC: Record<string, Spec> = {
   weights: { def: own, pk: ['id'], unique: [['user_id', 'date']] },
-  profiles: { def: () => ({ user_id: GUEST_USER, measure_weekday: 1, updated_at: new Date().toISOString() }), pk: ['user_id'] },
+  profiles: { def: (u) => ({ user_id: u, measure_weekday: 1, updated_at: new Date().toISOString() }), pk: ['user_id'] },
   measurements: { def: own, pk: ['id'], unique: [['user_id', 'date']] },
-  day_flags: { def: () => ({ user_id: GUEST_USER, incomplete: false }), pk: ['user_id', 'date'] },
+  day_flags: { def: (u) => ({ user_id: u, incomplete: false }), pk: ['user_id', 'date'] },
   foods: {
-    def: () => ({ ...own(), unit: 'g', protein: 0, carb: 0, fat: 0, portions: [], approx: false, source: null }),
+    def: (u) => ({ ...own(u), unit: 'g', protein: 0, carb: 0, fat: 0, portions: [], approx: false, source: null }),
     pk: ['id'], unique: [['user_id', 'name']], ci: ['name'],
   },
-  meal_entries: { def: () => ({ ...own(), protein: 0, carb: 0, fat: 0, approx: false }), pk: ['id'] },
+  meal_entries: { def: (u) => ({ ...own(u), protein: 0, carb: 0, fat: 0, approx: false }), pk: ['id'] },
   meal_templates: { def: own, pk: ['id'], unique: [['user_id', 'name']], ci: ['name'] },
   meal_template_items: { def: () => ({ id: uid(), position: 0, protein: 0, carb: 0, fat: 0, approx: false }), pk: ['id'] },
-  books: { def: () => ({ ...own(), start_page: 0, status: 'okunuyor', liked: false }), pk: ['id'] },
+  books: { def: (u) => ({ ...own(u), start_page: 0, status: 'okunuyor', liked: false }), pk: ['id'] },
   reading_logs: { def: own, pk: ['id'], unique: [['book_id', 'date']] },
-  book_notes: { def: () => ({ ...own(), kind: 'not' }), pk: ['id'] },
+  book_notes: { def: (u) => ({ ...own(u), kind: 'not' }), pk: ['id'] },
   reminders: { def: own, pk: ['id'] },
-  habits: { def: () => ({ ...own(), kind: 'amount', source: 'manual', weekdays: [1, 2, 3, 4, 5, 6, 7], levels: [], position: 0 }), pk: ['id'] },
+  habits: { def: (u) => ({ ...own(u), kind: 'amount', source: 'manual', weekdays: [1, 2, 3, 4, 5, 6, 7], levels: [], position: 0 }), pk: ['id'] },
   habit_logs: { def: own, pk: ['id'], unique: [['habit_id', 'date']] },
   water_logs: { def: own, pk: ['id'] },
   sleep_logs: { def: own, pk: ['id'], unique: [['user_id', 'date']] },
@@ -151,8 +156,11 @@ function cmpv(a: any, b: any): number | null {
   if (a == null || b == null) return null
   if (typeof a === 'number' || typeof b === 'number') return Number(a) - Number(b)
   const x = String(a), y = String(b)
+  // Zaman damgaları farklı biçimde gelebilir ("+00:00" / ".000Z"): zaman olarak karşılaştır.
+  if (TS.test(x) && TS.test(y)) return Date.parse(x) - Date.parse(y)
   return x < y ? -1 : x > y ? 1 : 0
 }
+const TS = /^\d{4}-\d\d-\d\dT\d\d:\d\d/
 
 // Sıralama: artan düzende null en sonda, azalanda en başta (Postgres varsayılanı).
 function sortCmp(a: any, b: any): number {
@@ -177,14 +185,14 @@ function splitTop(s: string): string[] {
   return out
 }
 
-function project(table: string, rows: Row[], cols: string): Row[] {
+function project(table: string, rows: Row[], cols: string, store: Store): Row[] {
   const items = splitTop(cols)
   const embeds = items.map((it) => {
     const m = it.match(/^(\w+)\((.*)\)$/)
     if (!m) return null
     const rel = EMBED[table]?.[m[1]]
     if (!rel) throw new Fail(`Misafir modunda desteklenmeyen ilişki: ${table}.${m[1]}`)
-    return { name: m[1], rel, cols: m[2], pool: readLocal(rel.table) }
+    return { name: m[1], rel, cols: m[2], pool: readLocal(rel.table, store) }
   })
   return rows.map((r) => {
     const o: Row = {}
@@ -192,10 +200,10 @@ function project(table: string, rows: Row[], cols: string): Row[] {
       const e = embeds[i]
       if (it === '*') Object.assign(o, r)
       else if (e) {
-        if (e.rel.many) o[e.name] = project(e.rel.table, e.pool.filter((c) => c[e.rel.col] === r.id), e.cols)
+        if (e.rel.many) o[e.name] = project(e.rel.table, e.pool.filter((c) => c[e.rel.col] === r.id), e.cols, store)
         else {
           const p = e.pool.find((x) => x.id === r[e.rel.col])
-          o[e.name] = p ? project(e.rel.table, [p], e.cols)[0] : null
+          o[e.name] = p ? project(e.rel.table, [p], e.cols, store)[0] : null
         }
       } else o[it] = r[it] ?? null
     })
@@ -229,7 +237,7 @@ class Query implements PromiseLike<Result> {
   private max: number | null = null
   private mode: 'many' | 'single' | 'maybe' = 'many'
 
-  constructor(private table: string, private globalFoods: () => Promise<Row[]>) {}
+  constructor(private table: string, private globalFoods: () => Promise<Row[]>, private store: Store) {}
 
   select(cols = '*') {
     if (this.op === null) this.op = 'select'
@@ -275,7 +283,7 @@ class Query implements PromiseLike<Result> {
     try {
       const rows = this.op === 'select' ? await this.read() : this.write()
       if (this.op !== 'select' && !this.returning) return done(null)
-      const out = project(this.table, rows, this.cols)
+      const out = project(this.table, rows, this.cols, this.store)
       if (this.mode === 'many') return done(out)
       if (out.length === 1) return done(out[0])
       if (this.mode === 'maybe' && out.length === 0) return done(null)
@@ -287,7 +295,7 @@ class Query implements PromiseLike<Result> {
 
   private async read(): Promise<Row[]> {
     // Hazır besin listesi gerçek veritabanından (anon), kendi besinleri yerelden.
-    let rows = this.table === 'foods' ? [...(await this.globalFoods()), ...readLocal('foods')] : readLocal(this.table)
+    let rows = this.table === 'foods' ? [...(await this.globalFoods()), ...readLocal('foods', this.store)] : readLocal(this.table, this.store)
     rows = rows.filter((r) => this.tests.every((f) => f(r)))
     const sorts = this.sorts
     if (sorts.length) {
@@ -309,17 +317,20 @@ class Query implements PromiseLike<Result> {
   private write(): Row[] {
     const t = this.table
     const spec = SPEC[t]
-    if (!spec) throw new Fail(`"${t}" tablosu misafir modunda yazılamaz`)
-    const cur = readLocal(t)
+    if (!spec) throw new Fail(`"${t}" tablosu bu modda yazılamaz`)
+    const st = this.store
+    const def = () => spec.def(st.user)
+    const save = (table: string, rows: Row[]) => writeLocal(table, rows, st)
+    const cur = readLocal(t, st)
 
     if (this.op === 'insert') {
       const add: Row[] = []
       for (const raw of list(this.body)) {
-        const row = { ...spec.def(), ...raw }
+        const row = { ...def(), ...raw }
         if (dupIn(spec, row, [...cur, ...add])) throw dupFail()
         add.push(row)
       }
-      writeLocal(t, [...cur, ...add])
+      save(t, [...cur, ...add])
       return add
     }
 
@@ -328,7 +339,7 @@ class Query implements PromiseLike<Result> {
       const next = [...cur]
       const out: Row[] = []
       for (const raw of list(this.body)) {
-        const full = { ...spec.def(), ...raw }
+        const full = { ...def(), ...raw }
         const idx = next.findIndex((r) => cols.every((c) => same(r[c], full[c], spec.ci?.includes(c))))
         if (idx >= 0) {
           if (this.ignoreDup) continue
@@ -342,7 +353,7 @@ class Query implements PromiseLike<Result> {
           out.push(full)
         }
       }
-      writeLocal(t, next)
+      save(t, next)
       return out
     }
 
@@ -351,17 +362,17 @@ class Query implements PromiseLike<Result> {
       const next = cur.map((r) => (hit.has(r) ? { ...r, ...this.body } : r))
       const changed = next.filter((r, i) => hit.has(cur[i]))
       for (const u of changed) if (dupIn(spec, u, next.filter((x) => x !== u))) throw dupFail()
-      writeLocal(t, next)
+      save(t, next)
       return changed
     }
 
     // delete
     const gone = cur.filter((r) => hit.has(r))
-    writeLocal(t, cur.filter((r) => !hit.has(r)))
+    save(t, cur.filter((r) => !hit.has(r)))
     const ids = new Set(gone.map((r) => r.id))
     for (const c of CASCADE[t] ?? []) {
-      const child = readLocal(c.table)
-      writeLocal(
+      const child = readLocal(c.table, st)
+      save(
         c.table,
         c.nullify
           ? child.map((r) => (ids.has(r[c.col]) ? { ...r, [c.col]: null } : r))
@@ -376,12 +387,16 @@ class Query implements PromiseLike<Result> {
 // RPC karşılıkları (schema.sql'deki fonksiyonların JS karşılığı)
 // ---------------------------------------------------------------------------
 
-function rpcLocal(fn: string, args: Row): any {
-  if (fn === 'strava_status') return [{ connected: false, athlete_id: null, last_sync: null }]
+function rpcLocal(fn: string, args: Row, st: Store): any {
+  const put = (t: string, rows: Row[]) => writeLocal(t, rows, st)
+  if (fn === 'strava_status') {
+    const cached = readLocal('_strava_status', st) // çevrimdışı aynada son bilinen durum
+    return cached.length ? cached : [{ connected: false, athlete_id: null, last_sync: null }]
+  }
 
   if (fn === 'daily_intake') {
     const by = new Map<string, { date: string; kcal: number; protein: number; entries: number }>()
-    for (const m of readLocal('meal_entries')) {
+    for (const m of readLocal('meal_entries', st)) {
       if (m.date < args.p_from || m.date > args.p_to) continue
       const g = by.get(m.date) ?? { date: m.date, kcal: 0, protein: 0, entries: 0 }
       g.kcal += Number(m.kcal)
@@ -394,7 +409,7 @@ function rpcLocal(fn: string, args: Row): any {
 
   if (fn === 'food_usage') {
     const from = addDays(todayStr(), -Number(args.p_days))
-    const rows = readLocal('meal_entries')
+    const rows = readLocal('meal_entries', st)
       .filter((m) => m.food_id && m.date >= from)
       // en yeniden eskiye: gün, oluşturulma, id
       .sort((a, b) => (a.date !== b.date ? (a.date < b.date ? 1 : -1) : String(b.created_at).localeCompare(String(a.created_at)) || String(b.id).localeCompare(String(a.id))))
@@ -412,20 +427,20 @@ function rpcLocal(fn: string, args: Row): any {
     if (name.length < 1 || name.length > 80) throw new Fail('Şablon adı 1 ile 80 karakter arasında olmalı.')
     const items = args.p_items
     if (!Array.isArray(items) || items.length === 0) throw new Fail('Şablonda en az bir kalem olmalı.')
-    const tpls = readLocal('meal_templates')
+    const tpls = readLocal('meal_templates', st)
     let id: string
     const old = tpls.find((t) => t.name.toLowerCase() === name.toLowerCase())
     if (old) {
       id = old.id
-      writeLocal('meal_templates', tpls.map((t) => (t === old ? { ...t, name } : t)))
-      writeLocal('meal_template_items', readLocal('meal_template_items').filter((i) => i.template_id !== id))
+      put('meal_templates', tpls.map((t) => (t === old ? { ...t, name } : t)))
+      put('meal_template_items', readLocal('meal_template_items', st).filter((i) => i.template_id !== id))
     } else {
-      const row: Row = { ...SPEC.meal_templates.def(), name }
+      const row: Row = { ...SPEC.meal_templates.def(st.user), name }
       id = row.id
-      writeLocal('meal_templates', [...tpls, row])
+      put('meal_templates', [...tpls, row])
     }
     const rows = items.map((it: Row, i: number) => ({
-      ...SPEC.meal_template_items.def(),
+      ...SPEC.meal_template_items.def(st.user),
       template_id: id,
       position: i,
       food_id: it.food_id ?? null,
@@ -440,7 +455,7 @@ function rpcLocal(fn: string, args: Row): any {
       fiber: it.fiber ?? null,
       approx: it.approx ?? false,
     }))
-    writeLocal('meal_template_items', [...readLocal('meal_template_items'), ...rows])
+    put('meal_template_items', [...readLocal('meal_template_items', st), ...rows])
     return id
   }
 
@@ -465,12 +480,23 @@ export function createLocalClient(real: SupabaseClient) {
   }
 
   return {
-    from: (table: string) => new Query(table, globalFoods),
+    from: (table: string) => new Query(table, globalFoods, GUEST_STORE),
     rpc: async (fn: string, args: Row = {}): Promise<Result> => {
-      try { return done(rpcLocal(fn, args)) } catch (e) { return fail(e) }
+      try { return done(rpcLocal(fn, args, GUEST_STORE)) } catch (e) { return fail(e) }
     },
     functions: {
       invoke: async () => ({ data: null, error: { message: 'Bu özellik yalnızca site sahibinin hesabında kullanılabilir.' } }),
+    },
+  }
+}
+
+// Giriş yapmış kullanıcının çevrimdışı aynası: hazır besinler de aynada olduğundan ayrıca indirilmez.
+export function createStoreClient(store: Store) {
+  const none = async () => [] as Row[]
+  return {
+    from: (table: string) => new Query(table, none, store),
+    rpc: async (fn: string, args: Row = {}): Promise<Result> => {
+      try { return done(rpcLocal(fn, args, store)) } catch (e) { return fail(e) }
     },
   }
 }
