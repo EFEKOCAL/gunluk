@@ -12,7 +12,7 @@ from pathlib import Path
 
 COURSE = sys.argv[2] if len(sys.argv) > 2 else 'isletim-sistemleri'
 OUT = Path(__file__).resolve().parent.parent / 'public/kalici/content' / COURSE / 'okuma'
-PDF = {n: f'ch{n:02}_TR.pdf' for n in range(1, 11)} | {7: 'ch07.pdf'}
+PDF = {str(n): f'ch{n:02}_TR.pdf' for n in range(1, 11)} | {'7': 'ch07.pdf', '11': 'ch11.pdf', 'R': 'RAID_Ch11_TR.pdf'}  # 12–14: kaynağı tek PDF olmayan bölümler
 SAME = '<!-- ayni-sayfa -->'  # üst satırında bu olan başlık yeni sayfa açmaz
 # Algoritma Analizi'nde bölümler PDF'lerle bire bir değil: başlık sonunda PDF kısaltması yazar, (K s.3–6)
 ALGO_PDF = {
@@ -24,8 +24,8 @@ ALGO_PDF = {
     'LP': 'DogrusalProgramlama.pdf (geçen yılın sınıfı)',
 }
 ALGO_SRC = re.compile(r' \((H|P2|P|Ö|K|A|B|D|Z|G|LP) s\.([\d–, ]+)\)')
-# Başlık sonundaki slayt yeri: (9.30), (9.30–9.32), (6.59, 6.61)
-SLIDES = re.compile(r' \((\d+\.\d+(?:(?:–|, )\d+\.\d+)*)\)$')
+# Başlık sonundaki slayt yeri: (9.30), (9.30–9.32), (6.59, 6.61), (R.5) RAID dosyası, (11.39, R.15–R.17)
+SLIDES = re.compile(r' \(((?:\d+|R)\.\d+(?:(?:–|, )(?:\d+|R)\.\d+)*)\)$')
 
 ALLOWED = r'</?(?:b|code|br|sub|sup|summary|details)>'
 ITEM = re.compile(r'^([-*]|(\d+)\.) +(.*)$')
@@ -117,7 +117,11 @@ def blocks(lines, tight=False):
                 out.append(f'<div class="rd-src">{ALGO_PDF[src[1]]} · slayt {src[2]}</div>')
                 m = re.match(r'(#{1,4}) (.*)', ALGO_SRC.sub('', line))
             if slides := SLIDES.search(m[2]):
-                out.append(f'<div class="rd-src">{PDF[int(slides[1].split(".")[0])]} · slayt {slides[1]}</div>')
+                parts = {}  # aynı başlıkta iki dosya olabilir: her dosya kendi slaytlarıyla
+                for x in slides[1].split(', '):
+                    parts.setdefault(x.split('.')[0], []).append(x.replace('R.', ''))
+                src = ' · '.join(f'{PDF[k]} · slayt {", ".join(v)}' for k, v in parts.items())
+                out.append(f'<div class="rd-src">{src}</div>')
             out.append(f'<h{level}>{inline(SLIDES.sub("", m[2]))}</h{level}>')
             i += 1
         elif line.startswith('>'):
@@ -202,7 +206,7 @@ def build(path, ch):
         content = blocks(body)
         pages[-1]['toc'] += [[int(n), t] for n, t in re.findall(r'<h([23])>(.*?)</h', content)]
         pages[-1]['html'] += f'<section class="rd-u">{content}</section>'
-    data = {'title': f'Bölüm {ch} ({PDF[ch]})' if COURSE == 'isletim-sistemleri' else f'Bölüm {ch}', 'name': lines[0][2:], 'pages': pages}
+    data = {'title': f'Bölüm {ch} ({PDF[str(ch)]})' if COURSE == 'isletim-sistemleri' and str(ch) in PDF else f'Bölüm {ch}', 'name': lines[0][2:], 'pages': pages}
     (OUT / f'ch{ch:02}.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     return data
 

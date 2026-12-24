@@ -1,0 +1,223 @@
+{
+ "title": "Bölüm 12",
+ "name": "Bölüm 12: Lab (Fork, Thread, Mutex, Semafor, Kabuk)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "Defter haritası"
+    ],
+    [
+     2,
+     "0. Bu bölüm neden var?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Defter haritası</h2><div class=\"rd-tree\"><p>LAB KODLARI = her biri tek bir fikri gösterir</p><ul><li>SÜREÇ <span class=\"rd-note\">· fork()</span><ul><li>fork1 <span class=\"rd-note\">· dönüş değeri: çocukta 0, ebeveynde çocuğun numarası</span></li><li>fork2 <span class=\"rd-note\">· süreç ağacı, 15 süreç</span></li><li>processes <span class=\"rd-note\">· x kopyalanır: 2 ve 3</span></li></ul></li><li>THREAD <span class=\"rd-note\">· pthread_create / join</span><ul><li>pthread <span class=\"rd-note\">· iki sleep(3) → yaklaşık 3 sn</span></li><li>threads <span class=\"rd-note\">· x ortaktır: 3 ve 3</span></li><li>6, 7, 8 <span class=\"rd-note\">· veri verme ve geri alma (malloc)</span></li></ul></li><li>YARIŞ <span class=\"rd-note\">· mails++</span><ul><li>korumasız, 2 × 100 bin <span class=\"rd-note\">· 200.000'den az çıkabilir</span></li><li>mutex'le, 4 × 10 milyon <span class=\"rd-note\">· tam 40.000.000</span></li></ul></li><li>KİLİT ALMANIN İKİ YOLU<ul><li>lock <span class=\"rd-note\">· dolu ise bekle</span></li><li>trylock <span class=\"rd-note\">· dolu ise hemen dön, başka iş yap</span></li></ul></li><li>SEMAFOR = izin sayacı<ul><li>2 izin, 4 thread <span class=\"rd-note\">→ yaklaşık 2 sn</span></li><li>3 izin, 32 kullanıcı → yaklaşık 11 sn</li><li>dört klasik problem<ul><li>sınırlı tampon <span class=\"rd-note\">· mutex + empty + full</span></li><li>okuyucular–yazarlar <span class=\"rd-note\">· mutex + rw_mutex</span></li><li>filozoflar <span class=\"rd-note\">· çubuklar + room = 4</span></li><li>uyuyan berber <span class=\"rd-note\">· customers + finished[i]</span></li></ul></li></ul></li></ul></div></section><section class=\"rd-u\"><h2>0. Bu bölüm neden var?</h2><p>Hoca üç senkronizasyon probleminin <strong>kodlamasından</strong> da sorumlu olduğunuzu yazdı. Lab'da paylaşılan C kodları bu problemlerin gerçekten çalışan hâli. Slayttaki sözde kodla lab kodunu yan yana görünce ikisi de oturur.</p><p>Bölümün sonunda (6. kısım) dönemin başındaki <strong>kabuk programlama</strong> ve awk ödevleri de var.</p><p>Kodların tamamı Classroom'daki lab sınıfında (25 Kasım, 2 ve 15 Aralık gönderileri). Burada hata denetimi satırlarını çıkarıp <strong>fikri taşıyan</strong> satırları bıraktım.</p><p><strong>Nasıl çalış?</strong> Her kod için: (1) çıktıyı görmeden <strong>tahmin et ve yaz</strong>, (2) açıklamayı oku, (3) \"değiştirseydin\" sorusunu cevapla.</p><div class=\"rd-table\"><table><thead><tr><th>Slayttaki ad (Bölüm 6–7)</th><th>C'deki karşılığı</th></tr></thead><tbody><tr><td><code>wait(S)</code> / <code>signal(S)</code></td><td><code>sem_wait(&amp;S)</code> / <code>sem_post(&amp;S)</code></td></tr><tr><td><code>acquire()</code> / <code>release()</code></td><td><code>pthread_mutex_lock(&amp;m)</code> / <code>pthread_mutex_unlock(&amp;m)</code></td></tr><tr><td>semaforu 5 ile başlat</td><td><code>sem_init(&amp;S, 0, 5)</code>; ortadaki 0 = aynı sürecin thread'leri paylaşır</td></tr><tr><td>süreç oluştur / bitmesini bekle</td><td><code>fork()</code> / <code>wait(NULL)</code></td></tr><tr><td>thread oluştur / bitmesini bekle</td><td><code>pthread_create(...)</code> / <code>pthread_join(...)</code></td></tr></tbody></table></div><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Süreçler: <code>fork()</code>"
+    ],
+    [
+     3,
+     "<code>fork1.c</code>: tek satırdan iki süreç çıkar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Süreçler: <code>fork()</code></h2><h3><code>fork1.c</code>: tek satırdan iki süreç çıkar</h3><pre><code>pid = fork();\nif (pid &gt; 0) {                 // ebeveyn (parent)\n    wait(NULL);                // çocuk bitsin\n    printf(\"Parent Process ID: %d\\n\", getpid());\n    printf(\"Child Process ID: %d\\n\", pid);\n} else if (pid == 0) {         // çocuk (child)\n    printf(\"Child Process ID: %d\\n\", getpid());\n    printf(\"Fork return value: %d\\n\", pid);\n}</code></pre><p><code>fork()</code> <strong>bir kez</strong> çağrılır, <strong>iki kez</strong> döner: ebeveyne çocuğun numarası, çocuğa 0. Hata olursa ebeveyne −1. İki süreç de <code>fork()</code>'tan sonraki satırdan devam eder ve hangisi olduğunu bu değerden anlar.</p><p><strong>Çıktı</strong> (numaralar örnek):</p><pre><code>Child Process ID: 2452\nFork return value: 0\nParent Process ID: 2451\nChild Process ID: 2452</code></pre><p>Çocuğun satırları <strong>her zaman</strong> önce gelir, çünkü ebeveyn <code>wait(NULL)</code>'da bekler.</p><blockquote><p><strong>Değiştirseydin:</strong> <code>wait(NULL)</code> olmasaydı sıra garanti olmazdı. Çocuk, ebeveyn onu beklemeden biterse kısa süre <strong>zombi</strong>, ebeveyn önce biterse <strong>öksüz</strong> kalırdı (Bölüm 3).</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "<code>2-main-processes.c</code>: bellek kopyalanır"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3><code>2-main-processes.c</code>: bellek kopyalanır</h3><pre><code>int x = 2;\nint pid = fork();\nif (pid == 0) x++;             // yalnız çocuk artırır\nsleep(2);\nprintf(\"Value of x: %d\\n\", x);\nprintf(\"Process ID: %d\\n\", getpid());\nif (pid != 0) wait(NULL);</code></pre><p>Ekranda bir <strong>2</strong>, bir <strong>3</strong> görürsün. Çocuk <code>x</code>'in <strong>kendi kopyasını</strong> artırdı, ebeveynin <code>x</code>'i değişmedi. Süreç numaraları da farklıdır. İkisi de 2 saniye uyuyup birlikte uyandığı için hangisinin önce yazacağı belli değildir.</p><p><strong>Benzetme:</strong> Defterin fotokopisini alıp arkadaşına verdin. O kendi fotokopisine yazınca senin defterin değişmez.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "<code>fork2.c</code>: süreç ağacı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3><code>fork2.c</code>: süreç ağacı</h3><p>Bu kod, yüksekliği 3 olan bir ikili ağaç kurar. Yapraklar rastgele sayı üretip dosyaya yazar, her ebeveyn iki çocuğunun dosyasını okuyup toplar.</p><pre><code>void agac_olustur(int yukseklik) {\n  if (yukseklik == 0) {\n    yaprak();\n    return;            // artık bölünme\n  }\n  pid1 = fork();\n  if (pid1 == 0) {\n    agac_olustur(yukseklik - 1);\n    return;\n  }\n  // buraya yalnız ebeveyn gelir\n  pid2 = fork();\n  if (pid2 == 0) {\n    agac_olustur(yukseklik - 1);\n    return;\n  }\n  waitpid(pid1, NULL, 0);\n  waitpid(pid2, NULL, 0);\n  ata(pid1, pid2);     // oku, topla, yaz\n}</code></pre><div class=\"rd-tree\"><p>P0 <span class=\"rd-note\">· yükseklik 3</span></p><ul><li>P1<ul><li>P3<ul><li>Y1</li><li>Y2</li></ul></li><li>P4<ul><li>Y3</li><li>Y4</li></ul></li></ul></li><li>P2<ul><li>P5<ul><li>Y5</li><li>Y6</li></ul></li><li>P6<ul><li>Y7</li><li>Y8</li></ul></li></ul></li></ul></div><ul><li><strong>Kaç süreç?</strong> 1 + 2 + 4 + 8 = <strong>15</strong>. Genel: yükseklik h için 2<sup>h+1</sup> − 1.</li><li><strong>Kaçı yaprak?</strong> 2<sup>3</sup> = 8. Kalan 7'si toplama yapar.</li><li><strong>Neden dosya?</strong> Süreçlerin belleği ayrı olduğu için çocuk sonucu değişkenle geri veremez. Dosya, burada basit bir <strong>süreçler arası iletişim</strong> yoludur. Dosya adı <code>&lt;pid&gt;.txt</code>, ebeveyn çocuklarının numarasını <code>fork()</code>'tan bildiği için dosyayı bulabilir.</li><li><strong>Neden <code>waitpid</code>?</strong> Çocuk dosyasını yazmadan ebeveyn okumaya kalkarsa dosya bulunamaz.</li></ul><blockquote><p><strong>Dur ve düşün:</strong> <code>pid1</code> çocuğunun bloğundaki <code>return</code>'ü silersek ne olur?</p><p><em>Cevap:</em> Çocuk kendi alt ağacını bitirdikten sonra aşağı düşer ve <code>pid2 = fork()</code> satırını <strong>kendisi de</strong> çalıştırır. Fazladan süreçler doğar. İkinci <code>return</code> silinseydi yeni süreç doğmazdı, ama ikinci çocuk ebeveynin işine (<code>waitpid</code> ve <code>ata</code>) kalkışırdı. <code>return</code>, \"çocuk işini yaptı, buradan çıksın\" demektir.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Thread'ler: <code>pthread</code>"
+    ],
+    [
+     3,
+     "<code>1-pthread.c</code>: oluştur ve bekle"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>2. Thread'ler: <code>pthread</code></h2><h3><code>1-pthread.c</code>: oluştur ve bekle</h3><pre><code>void* routine(void* arg) {\n    printf(\"Test from threads\\n\");\n    sleep(3);\n    printf(\"Ending thread\\n\");\n    return NULL;\n}\n\npthread_create(&amp;t1, NULL, routine, NULL);\npthread_create(&amp;t2, NULL, routine, NULL);\npthread_join(t1, NULL);\npthread_join(t2, NULL);</code></pre><p><code>pthread_create</code>'in dört parametresi: thread'in kimliği, özellikler (<code>NULL</code> = varsayılan), <strong>çalıştıracağı fonksiyon</strong>, o fonksiyona verilecek değer.</p><p><strong>Ne kadar sürer?</strong> 6 değil <strong>yaklaşık 3 saniye</strong>. <code>sleep(3)</code> yalnız çağıran thread'i uyutur, ikisi aynı anda uyur.</p><p><strong><code>join</code> neden var?</strong> <code>main</code> biterse <strong>bütün süreç</strong> biter, thread'ler yarıda kalır. <code>join</code>, \"bu thread bitmeden ilerleme\" demektir.</p><blockquote><p><strong>Değiştirseydin:</strong> İkinci <code>create</code>'i ilk <code>join</code>'den <strong>sonraya</strong> alsaydın süre 6 saniye olurdu. Thread'ler artık aynı anda değil arka arkaya çalışır.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "<code>2-main-threads.c</code>: bellek ortaktır"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3><code>2-main-threads.c</code>: bellek ortaktır</h3><pre><code>int x = 2;            // global, ortak\nvoid* routine(void* arg) {\n  x++;  sleep(2);\n  /* x'i ve pid'i yaz */\n}\nvoid* routine2(void* arg) {\n  sleep(2);\n  /* x'i ve pid'i yaz */\n}\n\npthread_create(&amp;t1, NULL, routine, NULL);\npthread_join(t1, NULL);  // önce t1 bitsin\npthread_create(&amp;t2, NULL, routine2, NULL);\npthread_join(t2, NULL);</code></pre><p>İki thread de <strong>3</strong> ve <strong>aynı süreç numarasını</strong> yazar.</p><div class=\"rd-table\"><table><thead><tr><th></th><th><code>2-main-processes.c</code></th><th><code>2-main-threads.c</code></th></tr></thead><tbody><tr><td><code>x</code></td><td>Kopyalanır: 2 ve 3</td><td>Ortaktır: 3 ve 3</td></tr><tr><td><code>getpid()</code></td><td>Farklı</td><td>Aynı</td></tr><tr><td>Haberleşme</td><td>Dosya, pipe, paylaşılan bellek gerekir</td><td>Global değişken yeter, ama <strong>korumak</strong> gerekir</td></tr></tbody></table></div><blockquote><p><strong>Sınav notu:</strong> Bu iki kodun çıktısını karşılaştırmak, süreç–thread farkını anlatmanın en kısa yoludur.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "6, 7, 8 numaralı kodlar: thread'e veri verip almak"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>6, 7, 8 numaralı kodlar: thread'e veri verip almak</h3><p>Thread fonksiyonu tek bir <code>void*</code> alır ve <code>void*</code> döndürür. Yani veri <strong>adresle</strong> gidip gelir. İki klasik tuzak var.</p><p><strong>Tuzak 1: döngü değişkeninin adresini vermek (<code>7-pass_value_thread.c</code>).</strong></p><pre><code>for (int i = 0; i &lt; 10; i++) {\n  int* a = malloc(sizeof(int));\n  *a = i;     // her thread'e kendi kopyası\n  // a yerine &amp;i verseydik?\n  pthread_create(&amp;th[i], NULL,\n                 &amp;routine, a);\n}</code></pre><p><code>&amp;i</code> verilseydi on thread de <strong>aynı</strong> değişkene bakardı. Thread okuyana kadar <code>main</code> <code>i</code>'yi artırmış olabilir. Bazı sayılar iki kez çıkar, bazıları hiç çıkmaz. Her thread'e <code>malloc</code> ile ayrı yer verilir, thread işi bitince <code>free</code> eder.</p><p><strong>Tuzak 2: yerel değişkenin adresini döndürmek (<code>6-get_return_thread.c</code>).</strong></p><pre><code>void* roll_dice() {\n  int value = (rand() % 6) + 1;\n  int* result = malloc(sizeof(int));\n  *result = value;\n  // result yerine &amp;value döndürseydik?\n  return (void*) result;\n}\n// main'de dönüş değerini al:\npthread_join(th, (void**)&amp;res);</code></pre><p><code>value</code> thread'in <strong>kendi yığınındadır</strong>, thread bitince yok olur. <code>&amp;value</code> artık geçersiz bir yeri gösterir. <code>malloc</code> ile alınan yer (heap) ise ortaktır ve <code>free</code> edilene kadar durur.</p><p><strong>Birleştir (<code>8-practical_example.c</code>):</strong> 10 sayılık dizi iki thread'e bölünür, her biri 5 sayıyı toplar.</p><pre><code>dizi: 2 3 5 7 11 | 19 13 17 23 29\nthread 0:  28\nthread 1: 101\nmain:      28 + 101 = 129</code></pre><p>Her thread kendi yerel toplamını hesaplar, <code>main</code> <code>join</code> ile alıp birleştirir. Ortak değişkene kimse dokunmadığı için <strong>kilide gerek yoktur</strong>. Bu, Bölüm 4'teki <strong>veri paralelliğidir</strong>.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Yarış durumu ve mutex"
+    ],
+    [
+     3,
+     "<code>3-race-condition.c</code>: kaybolan artırmalar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>3. Yarış durumu ve mutex</h2><h3><code>3-race-condition.c</code>: kaybolan artırmalar</h3><pre><code>int mails = 0;\nvoid* routine(void* arg) {\n    for (int i = 0; i &lt; 100000; i++)\n        mails++;                 // atomik değil\n}</code></pre><p>İki thread, ikişer 100.000 artırma. Beklenen 200.000. Gördüğün sayı çoğu zaman daha <strong>küçük</strong> ve her çalıştırmada farklıdır. Ender olarak 200.000 de çıkabilir; yarış durumunun sinsi yanı budur.</p><p><code>mails++</code> üç adımdır: oku, artır, yaz.</p><div class=\"rd-table\"><table><thead><tr><th>Zaman</th><th>Thread 1</th><th>Thread 2</th><th><code>mails</code></th></tr></thead><tbody><tr><td>1</td><td>okur: 10</td><td></td><td>10</td></tr><tr><td>2</td><td></td><td>okur: 10</td><td>10</td></tr><tr><td>3</td><td>yazar: 11</td><td></td><td>11</td></tr><tr><td>4</td><td></td><td>yazar: 11</td><td><strong>11</strong></td></tr></tbody></table></div><p>İki artırma yapıldı, sayı bir arttı. Biri <strong>kayboldu</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "<code>4-pthread_mutex.c</code> ve <code>5-thread-loop.c</code>: çözüm"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3><code>4-pthread_mutex.c</code> ve <code>5-thread-loop.c</code>: çözüm</h3><pre><code>for (int i = 0; i &lt; 10000000; i++) {\n    pthread_mutex_lock(&amp;mutex);\n    mails++;                     // kritik bölüm\n    pthread_mutex_unlock(&amp;mutex);\n}</code></pre><p>4 thread × 10.000.000 = <strong>40.000.000</strong>, her seferinde tam. İkinci dosya aynı işi thread dizisiyle (<code>pthread_t th[4]</code>) ve iki döngüyle yapar:</p><pre><code>for (i = 0; i &lt; 4; i++)\n  pthread_create(&amp;th[i], NULL,\n                 routine, NULL);\nfor (i = 0; i &lt; 4; i++)\n  pthread_join(th[i], NULL);</code></pre><blockquote><p><strong>Dur ve düşün:</strong> Neden iki <strong>ayrı</strong> döngü? <code>create</code> ile <code>join</code>'i aynı döngüye yazsak sonuç yanlış mı olur?</p><p><em>Cevap:</em> Sonuç yine 40.000.000 çıkar, ama paralellik gider. Her thread oluşturulur, bitmesi beklenir, sonra sıradaki oluşturulur.</p></blockquote><p><strong>Bedeli:</strong> 40 milyon kez kilit alıp bırakmak, işin kendisinden pahalıdır. Kilidi döngünün <strong>dışına</strong> alsan doğru ve daha hızlı olurdu, ama thread'ler fiilen sırayla çalışırdı. En iyisi: her thread kendi yerel sayacında toplasın, sonunda <strong>bir kez</strong> kilitleyip <code>mails</code>'e eklesin.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "<code>1_trylock.c</code> ve aşçılar: beklemeden dene"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3><code>1_trylock.c</code> ve aşçılar: beklemeden dene</h3><p><code>pthread_mutex_lock</code> kilit doluysa <strong>uyur</strong>. <code>pthread_mutex_trylock</code> ise beklemez: kilidi aldıysa <strong>0</strong>, alamadıysa <strong>hata kodu</strong> (<code>EBUSY</code>) döndürür.</p><pre><code>if (pthread_mutex_trylock(&amp;mutex) == 0) {\n    printf(\"Got lock\\n\");\n    sleep(1);\n    pthread_mutex_unlock(&amp;mutex);      // yalnız alan bırakır\n} else {\n    printf(\"Didnt get lock\\n\");\n}</code></pre><p>Dört thread birlikte başlarsa genelde <strong>1 \"Got lock\", 3 \"Didnt get lock\"</strong> görürsün ve program yaklaşık <strong>1 saniye</strong> sürer. <code>lock</code> kullansaydık dördü sırayla uyurdu: yaklaşık <strong>4 saniye</strong> ve dört \"Got lock\". Kaçının alacağı zamanlamaya bağlıdır, garanti değildir.</p><p><strong>Aşçılar (<code>10-chefs.c</code>, <code>chefs2.c</code>):</strong> 10 aşçı (thread), 4 ocak (4 mutex), her ocakta sınırlı yakıt. Aşçı sırayla ocakları <code>trylock</code> ile dener. Boş bulursa yakıtı düşüp pişirir, yakıt yetmezse eve gider. Dördü de doluysa biraz bekleyip yeniden dener. <code>trylock</code> burada \"bu doluysa yanındakine bak\" demeye yarıyor.</p><blockquote><p><strong>Kodda ince bir hata:</strong> Dördü de doluyken <code>i = 0</code> yapılıyor, ama döngünün <code>i++</code>'ı hemen ardından onu <strong>1</strong> yapıyor. Yani ilk tur dışında <strong>0 numaralı ocak bir daha hiç denenmiyor</strong>. Doğrusu <code>i = -1</code> yazmaktır.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Semafor: izin sayacı"
+    ],
+    [
+     3,
+     "<code>2_semaphore.c</code> ve <code>3_loggingQueue.c</code>"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>4. Semafor: izin sayacı</h2><h3><code>2_semaphore.c</code> ve <code>3_loggingQueue.c</code></h3><pre><code>sem_init(&amp;semaphore, 0, 2);     // 2 izin\n\nvoid* routine(void* arg) {\n    sem_wait(&amp;semaphore);       // izin al, yoksa bekle\n    sleep(1);                   // içerideyim\n    sem_post(&amp;semaphore);       // izni geri ver\n}</code></pre><p>Lab'daki benzetme güzel: laboratuvarda 3 bilgisayar, kapıda 32 öğrenci. Aynı anda 3 kişi oturur, biri kalkınca sıradaki girer.</p><p><strong>Süreyi hesapla:</strong> her tur 1 saniye, her turda izin sayısı kadar thread.</p><div class=\"rd-table\"><table><thead><tr><th>Kod</th><th>Thread</th><th>İzin</th><th>Tur</th><th>Süre</th></tr></thead><tbody><tr><td><code>2_semaphore.c</code></td><td>4</td><td>2</td><td>4 / 2 = 2</td><td>yaklaşık 2 sn</td></tr><tr><td><code>3_loggingQueue.c</code></td><td>32</td><td>3</td><td>32 / 3 → 11</td><td>yaklaşık 11 sn</td></tr></tbody></table></div><p><code>3_loggingQueue.c</code>'de <code>sem_wait</code> bir <code>while</code> içindedir: bir sinyal bekleyişi bölerse <code>sem_wait</code> −1 döner ve <code>errno</code> <code>EINTR</code> olur. İzin alınmamıştır, <strong>yeniden denemek</strong> gerekir. Diğer lab kodlarındaki <code>waitSemaphore()</code> fonksiyonu da bunun için var.</p><p><strong>Mutex ile semaforun farkı (lab slaytı):</strong></p><div class=\"rd-table\"><table><thead><tr><th></th><th>Mutex</th><th>Semafor</th></tr></thead><tbody><tr><td>Amaç</td><td>Karşılıklı dışlama</td><td>Senkronizasyon ve izin sayma</td></tr><tr><td>Aynı anda kaç kişi?</td><td>1</td><td>Başlangıç değeri kadar</td></tr><tr><td>Al / bırak</td><td><code>pthread_mutex_lock</code> / <code>unlock</code></td><td><code>sem_wait</code> / <code>sem_post</code></td></tr><tr><td>Sahiplik</td><td><strong>Alan bırakır</strong></td><td>Başka bir thread de <code>sem_post</code> yapabilir</td></tr></tbody></table></div><p>Son satır önemli: üretici–tüketicide <code>sem_wait(&amp;semEmpty)</code> diyen üretici, <code>sem_post(&amp;semEmpty)</code> diyen <strong>tüketicidir</strong>. Bu iş mutex'le yapılamaz.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Dört klasik problem, çalışan kodla"
+    ],
+    [
+     3,
+     "Sınırlı tampon: <code>Bounded_Buffer.c</code>"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Dört klasik problem, çalışan kodla</h2><h3>Sınırlı tampon: <code>Bounded_Buffer.c</code></h3><p>2 üretici, 2 tüketici, 5 gözlü tampon. Her üretici 10 ürün, toplam 20.</p><pre><code>sem_init(&amp;emptySlots, 0, 5); // 5 boş\nsem_init(&amp;fullSlots,  0, 0); // 0 dolu\n\n// üretici\nwaitSemaphore(&amp;emptySlots);\npthread_mutex_lock(&amp;bufferMutex);\nbuffer[in] = item;\nin = (in + 1) % BUFFER_SIZE;\npthread_mutex_unlock(&amp;bufferMutex);\nsem_post(&amp;fullSlots);\n\n// tüketici\nwaitSemaphore(&amp;fullSlots);\npthread_mutex_lock(&amp;bufferMutex);\nitem = buffer[out];\nout = (out + 1) % BUFFER_SIZE;\npthread_mutex_unlock(&amp;bufferMutex);\nsem_post(&amp;emptySlots);</code></pre><p>Slayttaki kodun (7.5–7.6) aynısı. Tek fark, <code>mutex</code> için semafor yerine <code>pthread_mutex</code> kullanılması.</p><ul><li><code>in</code> ve <code>out</code> 0–4 arasında döner: 0 1 2 3 4 0 1… Tampon <strong>dairesel</strong>, ilk giren ilk çıkar (<strong>FIFO</strong>).</li><li>Üretici her üründen sonra 0,1 sn, tüketici 0,15 sn uyur. Üretim daha hızlı olduğu için tampon zamanla dolar ve üretici beklemeye başlar.</li><li><strong>Program neden biter?</strong> Üretilen (2 × 10) ile tüketilen (2 × 10) eşit. Tüketici bir fazla almaya kalksaydı <code>fullSlots</code>'ta sonsuza kadar beklerdi ve <code>join</code> dönmezdi.</li></ul><p><strong><code>4_produce-consumer.c</code> farkı ne?</strong> 4 + 4 thread, 10 göz, <code>buffer[count]</code>'a yazıp <code>buffer[count − 1]</code>'den alır. Yani son giren ilk çıkar (<strong>LIFO</strong>, yığın). Semafor kısmı aynıdır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Okuyucular–yazarlar: <code>Readers_Writers.c</code>"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Okuyucular–yazarlar: <code>Readers_Writers.c</code></h3><p>5 okuyucu, 2 yazar, her biri 8 tur. Slayttaki <strong>birinci problem</strong>, yani okuyucu öncelikli.</p><pre><code>// yazar\nwaitSemaphore(&amp;rw_mutex);\nshared_data = shared_data + 1;\nusleep(...);\nsem_post(&amp;rw_mutex);\n\n// okuyucu\npthread_mutex_lock(&amp;readCountMutex);\nread_count++;\nif (read_count == 1)\n    waitSemaphore(&amp;rw_mutex);\npthread_mutex_unlock(&amp;readCountMutex);\n\n/* oku */\n\npthread_mutex_lock(&amp;readCountMutex);\nread_count--;\nif (read_count == 0)\n    sem_post(&amp;rw_mutex);\npthread_mutex_unlock(&amp;readCountMutex);</code></pre><ul><li><strong>Son değer</strong> hep <strong>16</strong>: 2 yazar × 8 artırma. Yazarlar tek başına çalıştığı için artırma kaybolmaz.</li><li>Okuyucuların gördüğü ara değerler her çalıştırmada değişir.</li><li><strong><code>rw_mutex</code> neden mutex değil de semafor?</strong> İlk okuyucu alır, <strong>son</strong> okuyucu bırakır; bunlar farklı thread'lerdir. Mutex'i alan bırakmak zorundadır, semaforda bu kural yoktur.</li></ul><blockquote><p><strong>Sınav notu:</strong> Son maddedeki soru, \"mutex ile ikili semafor aynı şey mi?\" sorusunun en iyi örneğidir.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Yemek yiyen filozoflar: <code>Dining_Philosophers.c</code>"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Yemek yiyen filozoflar: <code>Dining_Philosophers.c</code></h3><pre><code>// beş çubuğun her biri için:\nsem_init(&amp;chopstick[i], 0, 1);\n// en çok 4 filozof içeride:\nsem_init(&amp;room, 0, 4);\n\nleft = ph;  right = (ph + 1) % 5;\nwaitSemaphore(&amp;room);\nwaitSemaphore(&amp;chopstick[left]);\nwaitSemaphore(&amp;chopstick[right]);\neat(ph);  sleep(2);\nsem_post(&amp;chopstick[right]);\nsem_post(&amp;chopstick[left]);\nsem_post(&amp;room);</code></pre><p>Slayttaki kodun kilitlenen hâline <strong>tek bir semafor</strong> eklenmiş: <code>room</code> = 4.</p><p><strong>Neden işe yarar?</strong> İçeride en çok 4 kişi var, çubuk 5. Dördü de solunu alsa bile bir çubuk boştadır ve o çubuk, içeridekilerden birinin sağındaki çubuktur. O yer, bitirir, iki çubuğu bırakır, zincir çözülür. Bölüm 8'in diliyle: <strong>dairesel bekleme</strong> kurulamaz.</p><p><strong>Ne kadar sürer?</strong> Beş filozof birer kez yiyor, aynı anda en çok 2 kişi yiyebilir. En iyi 3 tur: <strong>6 sn</strong>. Ama 0, 1, 2, 3 sırayla sol çubuklarını kaparsa önce yalnız 3 yer, sonra 2, sonra 1, sonra 0, en son 4: <strong>10 sn</strong>. Kilitlenme yok ama paralellik de yok.</p><blockquote><p><strong>Değiştirseydin:</strong> <code>room</code>'u 5 ile başlatsan kilitlenme geri gelir. 1 ile başlatsan kilitlenme olmaz ama hep tek kişi yer.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Uyuyan berber: <code>sleeping-barber.c</code>"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Uyuyan berber: <code>sleeping-barber.c</code></h3><p>Slaytta yok, lab'da var. Bir berber, 3 bekleme koltuğu, 8 müşteri. Müşteri yoksa berber <strong>uyur</strong>. Koltuk doluysa gelen müşteri <strong>gider</strong>.</p><pre><code>// berber\nwhile (1) {\n  sem_wait(&amp;customers);      // uyu\n  pthread_mutex_lock(&amp;mutex);\n  // kapanış denetimi burada\n  id = queue[out];\n  out = (out + 1) % CHAIRS;\n  waiting--;\n  pthread_mutex_unlock(&amp;mutex);\n  sleep(1);                  // tıraş\n  sem_post(&amp;finished[id]);\n}\n\n// müşteri id\npthread_mutex_lock(&amp;mutex);\nif (waiting == CHAIRS) {\n  pthread_mutex_unlock(&amp;mutex);\n  return NULL;               // git\n}\nqueue[in] = id;\nin = (in + 1) % CHAIRS;\nwaiting++;\npthread_mutex_unlock(&amp;mutex);\nsem_post(&amp;customers);        // uyandır\nsem_wait(&amp;finished[id]);     // bekle</code></pre><div class=\"rd-table\"><table><thead><tr><th>Araç</th><th>Başlangıç</th><th>Ne için?</th></tr></thead><tbody><tr><td><code>customers</code></td><td>0</td><td>Bekleyen müşteriyi sayar, berber bunda uyur</td></tr><tr><td><code>finished[i]</code></td><td>hepsi 0</td><td>\"i'nin tıraşı bitti\" haberi</td></tr><tr><td><code>mutex</code></td><td>açık</td><td><code>queue</code>, <code>waiting</code>, <code>in</code>, <code>out</code>'u korur</td></tr></tbody></table></div><p><strong>Sınırlı tampondan farkı:</strong> Üretici dolu tamponda bekler; müşteri dolu dükkânda <strong>beklemez, gider</strong>. Bu yüzden <code>empty</code> semaforu yok, <code>if</code> var.</p><p><strong>Elle izle.</strong> Müşteriler 0,15 sn arayla gelir, tıraş 1 sn:</p><div class=\"rd-table\"><table><thead><tr><th>Zaman</th><th>Olay</th><th>Bekleyen</th></tr></thead><tbody><tr><td>0,00</td><td>M0 gelir, berber hemen alır</td><td>0</td></tr><tr><td>0,15 · 0,30 · 0,45</td><td>M1, M2, M3 oturur</td><td>3</td></tr><tr><td>0,60 · 0,75 · 0,90</td><td>M4, M5, M6 yer bulamaz, <strong>gider</strong></td><td>3</td></tr><tr><td>1,00</td><td>M0 biter, berber M1'i alır</td><td>2</td></tr><tr><td>1,05</td><td>M7 oturur</td><td>3</td></tr><tr><td>2 · 3 · 4</td><td>M2, M3, M7 sırayla alınır</td><td>2 · 1 · 0</td></tr><tr><td>5,00</td><td>M7 biter, dükkân kapanır</td><td>0</td></tr></tbody></table></div><p>Beş müşteri tıraş olur, üçü gider. (Gerçek çalıştırmada küçük gecikmeler olabilir.)</p><p><strong>Program nasıl bitiyor?</strong> Berber sonsuz döngüde. <code>main</code> bütün müşterileri bekledikten sonra <code>closing = 1</code> yapar ve bir kez <code>sem_post(&amp;customers)</code> der. Berber uyanır, \"kapanıyor ve kimse yok\" görüp çıkar. O <code>sem_post</code> olmasaydı berber sonsuza kadar uyurdu.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Kabuk programlama (shell)"
+    ],
+    [
+     3,
+     "Dosyalar ve izinler"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Kabuk programlama (shell)</h2><div class=\"rd-tree\"><p>KABUK = çekirdekle senin aranda duran komut programı <span class=\"rd-note\">· bash, csh, ksh</span></p><ul><li>dosya: ls · cd · mkdir · rm · cp · mv · cat · touch</li><li>izin: chmod 750 <span class=\"rd-note\">· 4 oku + 2 yaz + 1 çalıştır</span></li><li>yönlendirme<ul><li>&gt; <span class=\"rd-note\">· üstüne yaz</span></li><li>&gt;&gt; <span class=\"rd-note\">· sonuna ekle</span></li><li>| <span class=\"rd-note\">· çıktıyı sonraki komuta ver</span></li></ul></li><li>süzgeçler<ul><li>grep <span class=\"rd-note\">· satır seç</span></li><li>cut <span class=\"rd-note\">· sütun seç</span></li><li>sort · uniq · wc <span class=\"rd-note\">· sırala, tekrarı ayıkla, say</span></li><li>tr <span class=\"rd-note\">· harf değiştir</span></li><li>awk <span class=\"rd-note\">· sütunla hesap ve koşul</span></li></ul></li><li>betik: değişken · if · for · while · case</li></ul></div></section><section class=\"rd-u\"><h3>Dosyalar ve izinler</h3><p>Kaynak: <code>Shell Programlama.pdf</code> (14 Ekim). <code>ls -l</code> çıktısında ilk harf türü, sonraki dokuz harf izinleri gösterir:</p><pre><code>-rwxr-x---  1 efe grup 120 ... dosya.txt\n│└┬┘└┬┘└┬┘\n│ │  │  └ diğerleri (o)  --- = 0\n│ │  └─── grup (g)       r-x = 5\n│ └────── sahip (u)      rwx = 7\n└──────── tür: - dosya, d dizin, l bağ,\n          p adlı pipe, s soket, b/c aygıt</code></pre><p>Her basamak <strong>4 (oku) + 2 (yaz) + 1 (çalıştır)</strong> toplamıdır. Bu dosya <strong>750</strong>.</p><div class=\"rd-table\"><table><thead><tr><th>Komut</th><th>Etkisi</th></tr></thead><tbody><tr><td><code>chmod 765 f</code></td><td>Sahip rwx, grup rw-, diğer r-x</td></tr><tr><td><code>chmod u+x f</code></td><td>Sahibe çalıştırma <strong>ekle</strong></td></tr><tr><td><code>chmod g-w f</code></td><td>Gruptan yazmayı <strong>çıkar</strong></td></tr><tr><td><code>chmod u=rwx,g=rx,o= f</code></td><td>Aynen 750</td></tr><tr><td><code>rmdir d</code></td><td>Yalnız <strong>boş</strong> dizini siler</td></tr><tr><td><code>rm -r d</code></td><td>Dizini içindekilerle siler</td></tr></tbody></table></div><blockquote><p><strong>Slayta dikkat:</strong> Slaytta <code>chmod u=rwx, g=rx, o= dosya.txt</code> diye virgülden sonra boşluk var. Kabuk boşlukta parametreyi böler, komut hata verir. Doğrusu boşluksuz.</p></blockquote><blockquote><p><strong>Dur ve düşün:</strong> <code>echo 1 &gt; a; echo 3 &gt; a; echo 1 &gt;&gt; a; echo 5 &gt;&gt; a; sort a</code> ne yazar?</p><p><em>Cevap:</em> <code>1 3 5</code>, alt alta. İkinci <code>&gt;</code> ilk 1'in <strong>üstüne</strong> yazdı. Kalan 3, 1, 5 sıralanır.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Betik yazmak"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Betik yazmak</h3><pre><code>#!/bin/bash\nisim=\"Ahmet\"              # = yanında boşluk yok\necho \"Merhaba, $isim\"     # Merhaba, Ahmet\necho '$isim'              # $isim (olduğu gibi)\nbugun=$(date)             # komutun çıktısı\ntoplam=$((5 + 3))         # tam sayı hesabı\nread -p \"Sayı: \" sayi     # kullanıcıdan al\n\nif [ \"$sayi\" -gt 5 ]; then\n  echo \"5'ten büyük\"\nelse\n  echo \"5 ya da küçük\"\nfi\n\nfor i in {1..5}; do echo \"Adım $i\"; done\n\nwhile true; do\n  read sayi\n  if [ \"$sayi\" -eq 0 ]; then break; fi\ndone\n\ncase $meyve in\n  \"elma\") echo \"Elma\" ;;\n  *)      echo \"Tanınmayan\" ;;\nesac</code></pre><div class=\"rd-table\"><table><thead><tr><th>Sayılar</th><th>Anlamı</th><th>Metin ve dosya</th><th>Anlamı</th></tr></thead><tbody><tr><td><code>-eq</code> / <code>-ne</code></td><td>eşit / eşit değil</td><td><code>==</code> (ya da <code>=</code>) / <code>!=</code></td><td>aynı / farklı metin</td></tr><tr><td><code>-lt</code> / <code>-le</code></td><td>küçük / küçük eşit</td><td><code>-z</code> / <code>-n</code></td><td>metin boş / dolu</td></tr><tr><td><code>-gt</code> / <code>-ge</code></td><td>büyük / büyük eşit</td><td><code>-e f</code></td><td>dosya var</td></tr></tbody></table></div><ul><li><code>[</code> ile <code>]</code>'nin iç yanında <strong>boşluk zorunlu</strong>: <code>[ $a -gt 5 ]</code>.</li><li>Tek tırnak değişkeni <strong>açmaz</strong>, çift tırnak açar.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Süzgeçler ve pipe"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Süzgeçler ve pipe</h3><p><code>|</code> soldaki komutun çıktısını sağdakinin girdisi yapar. Bu, Bölüm 3'teki <strong>sıradan pipe</strong>'ın ta kendisidir.</p><pre><code># \"kelime\" kaç kez geçiyor?\ncat f.txt | grep -o 'kelime' | wc -l\necho \"a;b;c\" | tr ';' ','    # a,b,c\necho \"a;b;c\" | tr -d ';'     # abc</code></pre><p><strong>awk</strong> satır satır okur ve her satır için <code>koşul {iş}</code> çalıştırır.</p><div class=\"rd-table\"><table><thead><tr><th>Parça</th><th>Anlamı</th></tr></thead><tbody><tr><td><code>-F';'</code></td><td>Sütun ayırıcı noktalı virgül</td></tr><tr><td><code>$1</code>, <code>$2</code>, <code>$0</code></td><td>1. sütun, 2. sütun, bütün satır</td></tr><tr><td><code>NR</code></td><td>Okunan satır sayısı</td></tr><tr><td><code>'$2 &gt; 3'</code></td><td>Koşulu sağlayan satırları yaz</td></tr><tr><td><code>'{t += $2} END {print t}'</code></td><td>Topla, <strong>sonda</strong> yaz</td></tr><tr><td><code>/^A/</code></td><td>A ile başlayan satır</td></tr><tr><td><code>&amp;&amp;</code>, <code>||</code></td><td>Ve, veya</td></tr><tr><td><code>next</code></td><td>Bu satırı bırak, sonrakine geç</td></tr><tr><td><code>NR==FNR</code></td><td>İki dosya verilince: <strong>ilk</strong> dosyadayım</td></tr></tbody></table></div><p><strong>Ödevlerde işine yarayacak diğerleri</strong> (slaytta yok, ek):</p><div class=\"rd-table\"><table><thead><tr><th>Komut</th><th>Ne yapar?</th></tr></thead><tbody><tr><td><code>komut &lt; f</code></td><td>Girdiyi dosyadan al</td></tr><tr><td><code>wc -l</code> / <code>wc -w</code></td><td>Satır / kelime say</td></tr><tr><td><code>cut -d';' -f1</code></td><td><code>;</code> ile böl, 1. sütunu al</td></tr><tr><td><code>grep -c</code> / <code>-v</code></td><td>Kaç satır uyuyor / uymayan satırlar</td></tr><tr><td><code>grep -E '^(A|B);'</code></td><td>A ya da B ile başlayan</td></tr><tr><td><code>sort -t';' -k2,2n</code></td><td>2. sütuna göre <strong>sayısal</strong> sırala</td></tr><tr><td><code>uniq -c</code> / <code>-u</code> / <code>-d</code></td><td>Say / bir kez geçenler / tekrar edenler</td></tr><tr><td><code>head -n 1</code></td><td>İlk satır</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab ödevleri: awk ile veri dosyası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Lab ödevleri: awk ile veri dosyası</h3><p>İki ödev de aynı 28 satırlık dosyayı kullanıyor. İlk satırları:</p><pre><code>Serkan;15;15\nMerve;9;11\nEmre;2;8\nDerya;17;30\n...</code></pre><p>Cevaplardaki sayılar bu dosyada çalıştırılarak bulundu.</p><h4>Hocanın sorusu (Lab · Ödev 1, soru 1–3)</h4><p>Veri dosyası (<code>veri.txt</code>) <code>isim;sayı;sayı</code> biçiminde 28 satırdır.</p><p><strong>Soru 1.</strong> a) Dosyada kaç satır vardır? b) Dosyada toplam kelime sayısını bulun. c) Esra ismine sahip öğrencilerin kaç kez geçtiğini bulun.</p><p><strong>Soru 2.</strong> a) Dosyada yalnızca bir kez geçen isimleri listeleyin. b) Merve ve Tuba isimli öğrencilerin bilgilerini listeleyin. c) Serkan ve Zeynep dışındaki tüm öğrencileri listeleyin. d) İsmi Cem ile başlayan öğrencilerin bilgilerini listeleyin.</p><p><strong>Soru 3.</strong> a) İkinci ve üçüncü kolonun toplamı 30 veya daha büyük olan öğrencileri listeleyin. b) Tüm öğrencilerin toplam skorlarının ortalamasını hesaplayın. c) Üçüncü kolondaki değeri ortalamanın üzerinde olan öğrencilerin isimlerini listeleyin.</p><details><summary>Cevabı göster</summary><pre><code># 1a → 28\nwc -l &lt; veri.txt\n# 1b → 28 (satırda boşluk yok, her satır\n#          tek kelime); ; ile bölersen 84\nwc -w &lt; veri.txt\ntr ';' ' ' &lt; veri.txt | wc -w\n# 1c → 3\ngrep -c '^Esra;' veri.txt</code></pre><pre><code># 2a → 11 isim: Ahmet Can Deniz Derya\n#  Emre Kemal Mehmet Onur Serkan Veli Yasemin\ncut -d';' -f1 veri.txt | sort | uniq -u\n# 2b → 4 satır\ngrep -E '^(Merve|Tuba);' veri.txt\n# 2c → 25 satır\ngrep -vE '^(Serkan|Zeynep);' veri.txt\n# 2d → Cem;12;0 ve Cem;8;8\ngrep '^Cem' veri.txt</code></pre><pre><code># 3a → 8 satır\nawk -F';' '$2+$3 &gt;= 30' veri.txt\n# 3b → 670 / 28 = 23,93\nawk -F';' '{t += $2+$3}\n  END {print t/NR}' veri.txt\n# 3c → 3. kolonun ortalaması 14,43; 11 satır\nawk -F';' 'NR==FNR {t += $3; n++; next}\n  $3 &gt; t/n {print $1}' veri.txt veri.txt</code></pre><ul><li><code>uniq</code> yalnız <strong>yan yana</strong> tekrarları görür; önünde <code>sort</code> olmalı. <code>uniq -u</code> bir kez geçenler, <code>uniq -d</code> tekrar edenler.</li><li>3a'nın satırları: Serkan 30, Derya 47, Esra 31, Mehmet 34, Zeynep 35, Ali 39, Gül 34, Seda 32.</li><li>3c'de dosya iki kez okunur: ilkinde (<code>NR==FNR</code>) ortalama için toplanır, ikincisinde karşılaştırılır. \"Ortalama\" sözcüğü 3. kolonun ortalaması olarak alındı.</li></ul></details><h4>Hocanın sorusu (Lab içi çalışma, soru 1–11)</h4><p>Veri.txt dosyasına göre cevaplayınız.</p><ol><li>Her öğrencinin toplam skorunu (2. ve 3. kolonun toplamı) gösterin.</li><li>İkinci kolonunda 20 ve üzerinde değer olan öğrencilerin isimlerini ve bu değerleri listeleyin.</li><li>Üçüncü kolondaki değeri 11 olan öğrencilerin isimlerini listeleyin.</li><li>İkinci kolondaki değeri 10 ile 15 arasında olan öğrencilerin isimlerini listeleyin.</li><li>İsmi çift kez geçen öğrencilerin toplamda kaç kere geçtiğini bulun.</li><li>Her öğrencinin adı, ikinci kolon ve üçüncü kolonun toplamını <code>öğrenci_adi: toplam</code> formatında yazdırın.</li><li>İkinci kolondaki en küçük değere sahip öğrencinin ismini yazdırın.</li><li>Tüm öğrencilerin ikinci ve üçüncü kolonlarının toplamını hesaplayıp, bu toplamı 20'den büyük olanları yazdırın.</li><li>İsmi \"A\" harfi ile başlayan, ikinci sütunu 3'ten büyük ve üçüncü sütunu 10'dan küçük olan satırları <code>filtrelenmis.txt</code> isimli bir dosyaya yazdırın ve kaç adet olduklarını ekrana yazdırın.</li><li>İsmi \"M\" harfi ile başlayan ve toplam skoru 25'ten küçük olan öğrencilerin bilgilerini <code>m_ogrenciler.txt</code> dosyasına yazdırın. Toplamda kaç öğrenci olduğunu ekrana yazdırın.</li><li>İsmi \"S\" harfi ile başlayan ve üçüncü sütunu 20'den büyük olan satırların isimlerini <code>isimler.txt</code> dosyasına yazdırın ve kaç isim olduğunu ekrana yazdırın.</li></ol><details><summary>Cevabı göster</summary><pre><code># 1\nawk -F';' '{print $1, $2+$3}' veri.txt\n# 2 → Mehmet 20\nawk -F';' '$2&gt;=20 {print $1,$2}' veri.txt\n# 3 → Merve Can Tuba Zeynep\nawk -F';' '$3==11 {print $1}' veri.txt\n# 4 → 9 satır\nawk -F';' '$2&gt;=10 &amp;&amp; $2&lt;=15 {print $1}' veri.txt\n# 5 → iki kez geçen 7 isim, toplam 14\ncut -d';' -f1 veri.txt | sort | uniq -c |\n  awk '$1==2 {print; t += $1}\n       END {print t}'\n# 6 → Serkan: 30 ...\nawk -F';' '{print $1\": \"$2+$3}' veri.txt\n# 7 → Yasemin (1)\nsort -t';' -k2,2n veri.txt | head -n 1 |\n  cut -d';' -f1\n# 8 → 18 satır\nawk -F';' '$2+$3&gt;20 {print $1,$2+$3}' veri.txt</code></pre><pre><code># 9 → 1 (Ahmet;17;0)\nawk -F';' '/^A/ &amp;&amp; $2&gt;3 &amp;&amp; $3&lt;10' veri.txt \\\n  &gt; filtrelenmis.txt\nwc -l &lt; filtrelenmis.txt\n# 10 → 2 (Merve;9;11 ve Merve;5;12)\nawk -F';' '/^M/ &amp;&amp; $2+$3&lt;25' veri.txt \\\n  &gt; m_ogrenciler.txt\nwc -l &lt; m_ogrenciler.txt\n# 11 → 2 (Seda iki kez)\nawk -F';' '/^S/ &amp;&amp; $3&gt;20 {print $1}' veri.txt \\\n  &gt; isimler.txt\nwc -l &lt; isimler.txt</code></pre><ol start=\"5\"><li>soruda iki kez geçenler Ali, Cem, Gül, Merve, Seda, Tuba ve Zeynep. \"Çift kez\" <strong>birden fazla</strong> anlamındaysa koşulu <code>$1 &gt; 1</code> yap: üç kez geçen Esra da gelir, 8 isim, toplam 17.</li></ol></details><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Sık yapılan hatalar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Sık yapılan hatalar</h2><ul><li><strong><code>fork()</code>'tan sonra değişkenin ortak olduğunu sanmak.</strong> Kopyadır. Belleği ortak kullananlar thread'lerdir.</li><li><strong><code>pthread_create</code>'e <code>&amp;i</code> vermek.</strong></li><li><strong>Yerel değişkenin adresini döndürmek.</strong></li><li><strong><code>pthread_join</code>'i unutmak.</strong> <code>main</code> biter, thread'ler yarıda kalır.</li><li><strong><code>pthread_mutex_trylock</code> 0 döndürünce \"alamadım\" sanmak.</strong> 0 <strong>başarı</strong> demektir.</li><li><strong><code>trylock</code> ile alamadığın kilidi <code>unlock</code> etmek.</strong> Sahibi sen değilsin.</li><li><strong><code>sem_init</code>'in ortadaki 0'ını başlangıç değeri sanmak.</strong> Başlangıç değeri <strong>sondakidir</strong>.</li><li><strong><code>wait</code> adını karıştırmak.</strong> C'deki <code>wait(NULL)</code> çocuk <strong>süreci</strong> bekler. Slayttaki <code>wait(S)</code> semafordur, C'de <code>sem_wait</code>.</li></ul><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Kendini yokla</h2><ol><li><code>fork1.c</code>'de çocuğun satırlarının önce çıkması neden kesin?</li><li>Ağacın yüksekliği 4 olsaydı <code>fork2.c</code> kaç süreç oluştururdu, kaçı yaprak olurdu? (İlk süreç dahil.)</li><li>10 thread, 4 izinli semafor, içeride 1 sn. Program yaklaşık kaç saniye sürer?</li><li><code>Bounded_Buffer.c</code>'de <code>in</code> 4'ken bir ürün konursa <code>in</code> kaç olur?</li><li><code>Readers_Writers.c</code>'de yazar sayısı 3, tur 10 olsaydı son <code>shared_data</code> kaç olurdu?</li><li><code>Readers_Writers.c</code>'de <code>rw_mutex</code> neden <code>pthread_mutex</code> olamaz?</li><li><code>Dining_Philosophers.c</code>'de <code>room</code> hangi kilitlenme koşulunu bozar?</li><li>Uyuyan berberde <code>finished</code> neden tek semafor değil de dizi?</li></ol><details><summary><b>Cevaplar</b></summary><ol><li>Ebeveyn yazmadan önce <code>wait(NULL)</code> ile çocuğun <strong>bitmesini</strong> bekler.</li><li>2<sup>5</sup> − 1 = <strong>31</strong> süreç, 2<sup>4</sup> = <strong>16</strong> yaprak.</li><li>10 / 4 → 3 tur (4 + 4 + 2): yaklaşık <strong>3 sn</strong>.</li><li>(4 + 1) % 5 = <strong>0</strong>.</li><li>3 × 10 = <strong>30</strong>.</li><li>Kilidi <strong>ilk</strong> okuyucu alır, <strong>son</strong> okuyucu bırakır; bunlar farklı thread'ler olabilir. Mutex'i alan bırakmalıdır.</li><li><strong>Dairesel beklemeyi.</strong> Beş kişilik halka kurulamaz, çünkü biri her zaman dışarıdadır.</li><li>Berber <strong>belirli bir</strong> müşteriye haber vermeli. Tek semafor olsaydı, tıraşı bitmemiş başka bir müşteri uyanabilirdi.</li></ol></details></section>"
+  }
+ ]
+}
