@@ -8,6 +8,7 @@ import { fiberTarget, fiberTotals, measuredExpenditure, targetsFor } from '../nu
 import Progress from '../Progress'
 import DateBar from '../components/DateBar'
 import OneriCard from '../components/OneriCard'
+import PusulaCard from '../components/PusulaCard'
 import TodayCard from '../components/TodayCard'
 import UpcomingSide from '../components/UpcomingSide'
 import EksikKayit from '../components/EksikKayit'
@@ -100,7 +101,13 @@ export default function Day() {
       {dayQ.isError && <p className="error">{'Yüklenemedi: ' + msg(dayQ.error)}</p>}
 
       <UpcomingSide />
-      {date === today && <OneriCard today={today} />}
+      {date === today && (
+        <>
+          <PusulaCard key={today} today={today} />
+          <SleepCard date={date} isToday />
+          <OneriCard today={today} />
+        </>
+      )}
       <TodayCard key={date} />
       {ready && date === today && intakeQ.data && <EksikKayit days={intakeQ.data} today={today} />}
 
@@ -229,7 +236,7 @@ export default function Day() {
         )}
       </section>
 
-      <SleepCard date={date} />
+      {date !== today && <SleepCard date={date} />}
 
       <section className="card compact">
         <h2>Spor</h2>

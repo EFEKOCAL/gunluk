@@ -77,6 +77,7 @@ export async function transferGuestData(): Promise<TransferResult> {
     await byDate('measurements')
     await byDate('day_flags')
     await byDate('sleep_logs')
+    await byDate('day_checkins') // yerelde satır yoksa hesaba istek atılmaz
     await byKey('course_plans', 'course_key')
 
     // foods: hesapta aynı adlı (büyük/küçük harf fark etmez) kendi besini varsa atlanır; referanslar onun id'sine bağlanır.

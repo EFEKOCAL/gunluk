@@ -29,7 +29,7 @@ const WRITE_RPC = new Set(['save_meal_template']) // sunucuda kimlik üreten iş
 const ACTIVITY_COLS = 'id,user_id,name,sport_type,start_date,start_date_local,distance_m,moving_time_s,avg_speed,avg_hr,calories,elevation_gain_m,hr_zones'
 
 // Tarihli tablolar yalnızca son DAYS gün; geri kalanı tümüyle.
-const DATED: { table: string; col: string; cols?: string; iso?: boolean; order?: string }[] = [
+const DATED: { table: string; col: string; cols?: string; iso?: boolean; order?: string; optional?: boolean }[] = [
   { table: 'weights', col: 'date' },
   { table: 'measurements', col: 'date' },
   { table: 'day_flags', col: 'date', order: 'date' },
@@ -38,6 +38,7 @@ const DATED: { table: string; col: string; cols?: string; iso?: boolean; order?:
   { table: 'habit_logs', col: 'date' },
   { table: 'water_logs', col: 'date' },
   { table: 'sleep_logs', col: 'date' },
+  { table: 'day_checkins', col: 'date', optional: true }, // canlıda henüz olmayabilir
   { table: 'study_sessions', col: 'started_at', iso: true },
   { table: 'activities', col: 'start_date_local', cols: ACTIVITY_COLS },
 ]
@@ -275,7 +276,9 @@ async function refreshMirror(retried = false): Promise<boolean> {
       const r = await fetchAllPages<Row>(() =>
         real.from(d.table).select(d.cols ?? '*').gte(d.col, lo).order(d.order ?? 'id', { ascending: true }),
       )
-      if (r.error) throw r.error
+      // İsteğe bağlı tablo henüz yoksa boş sayılır; bütün ayna bırakılmaz.
+      const code = (r.error as { code?: string } | null)?.code
+      if (r.error && !(d.optional && (code === 'PGRST205' || code === '42P01'))) throw r.error
       out[d.table] = r.data
     }),
     ...WHOLE.map(async (w) => {
@@ -443,7 +446,7 @@ const TABLE_TR: Record<string, string> = {
   weights: 'Kilo', measurements: 'Ölçü', day_flags: 'Gün işareti', foods: 'Besin', meal_entries: 'Yemek',
   meal_templates: 'Şablon', meal_template_items: 'Şablon kalemi', books: 'Kitap', reading_logs: 'Okuma',
   book_notes: 'Kitap notu', reminders: 'Hatırlatma', habits: 'Hedef', habit_logs: 'Hedef kaydı',
-  water_logs: 'Su', sleep_logs: 'Uyku', course_plans: 'Ders planı', profiles: 'Profil',
+  water_logs: 'Su', sleep_logs: 'Uyku', course_plans: 'Ders planı', day_checkins: 'Kas yorgunluğu', profiles: 'Profil',
 }
 const OP_TR: Record<string, string> = { insert: 'ekleme', update: 'düzenleme', upsert: 'kayıt', delete: 'silme' }
 export function describe(it: Item): string {

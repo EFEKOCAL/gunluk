@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom'
 import { formatDate } from '../date'
 import { fmt, fmtMin, fmtNum } from '../format'
 import Progress from '../Progress'
-import { useCoursePlans } from '../data/coursePlans'
+import { usePusula } from '../data/checkin'
 import { useHabits, useKneePain } from '../data/habits'
-import { focusCourses, useAllActivities, useAllSessions, useReading } from '../data/plan'
+import { useAllActivities, useReading, useStudyPlan } from '../data/plan'
 import { scheduledOn, targetAt } from '../habits'
-import { HIT, READ_RULE, STUDY_RULE, blocksFor, courseRows, nextCourse, ramp, studyTotals } from '../plan'
+import { HIT, READ_RULE, ramp } from '../plan'
 import { defaultFreq, nextWorkout, returnPlan } from '../sport'
 import { activityDate } from '../strava'
 
@@ -31,17 +31,11 @@ const Wait = ({ name, error }: { name: string; error: unknown }) =>
   <p className={error ? 'error' : 'muted'} style={{ margin: 0 }}>{name}: {error ? msg(error) : 'yükleniyor…'}</p>
 
 function Ders({ today }: { today: string }) {
-  const q = useAllSessions()
-  const plans = useCoursePlans()
-  const err = q.error ?? plans.error
-  if (err || !q.data || !plans.data) return <Wait name="Ders" error={err} />
-  const p = ramp(studyTotals(q.data), today, STUDY_RULE)
-  const exams = new Map([...plans.data].map(([k, v]) => [k, v.exam_date]))
-  const c = nextCourse(courseRows(q.data, exams, focusCourses(), today), p.done > 0)
-  const left = Math.max(0, p.goal - p.done)
-  const b = blocksFor(left)
-  const hit = p.done >= p.goal * HIT
-  const sub = left < 5 || p.done >= p.goal
+  const { data, error } = useStudyPlan(today)
+  if (!data) return <Wait name="Ders" error={error} />
+  const { p, course: c, goal, left, blocks: b, hit } = data
+  const done = left < 5 || p.done >= goal
+  const sub = done
     ? `Bugünlük tamam · yarın ${fmtMin(p.next)}`
     : [
         `${b.n} × ${b.len} dk`,
@@ -49,8 +43,8 @@ function Ders({ today }: { today: string }) {
         p.next > p.goal && (hit ? `yarın ${fmtMin(p.next)}` : `tutarsa yarın ${fmtMin(p.next)}`),
       ].filter(Boolean).join(' · ')
   return (
-    <Row to="/calisma" name="Ders" goal={p.done > 0 ? `${Math.round(p.done)} / ${p.goal} dk` : fmtMin(p.goal)} sub={sub} done={hit}>
-      <Progress thin kind="floor" value={p.done} target={p.goal} label="Ders" />
+    <Row to="/calisma" name="Ders" goal={p.done > 0 ? `${Math.round(p.done)} / ${goal} dk` : fmtMin(goal)} sub={sub} done={hit}>
+      <Progress thin kind="floor" value={p.done} target={goal} label="Ders" />
     </Row>
   )
 }
@@ -82,12 +76,15 @@ function Kitap({ today }: { today: string }) {
 function Spor({ today }: { today: string }) {
   const q = useAllActivities()
   const pain = useKneePain(today)
+  const { run } = usePusula(today)
   const err = q.error ?? pain.error
   if (err || !q.data || !pain.data) return <Wait name="Spor" error={err} />
   const acts = q.data
   const mine = acts.filter((a) => activityDate(a) === today)
   if (mine.length) return <Row to="/spor" name="Spor" goal={fmtMin(mine.reduce((s, a) => s + (a.moving_time_s ?? 0), 0) / 60)} sub="Bugünkü spor yapıldı" done />
   if (pain.data.active.length) return <Row to="/spor" name="Spor" goal="Koşu yok" sub="Aktif diz ağrısı notun var; geçtiyse notu tikle" />
+  if (run === 'stop') return <Row to="/spor" name="Spor" goal="Koşu yok" sub="Bugün keskin ya da eklemde ağrı işaretledin; sürerse hekime ya da fizyoterapiste danış." />
+  if (run === 'rest') return <Row to="/spor" name="Spor" goal="Bugün dinlen" sub="Kas yorgunluğu çok ağır; koşu yerine dinlenme ya da hafif yürüyüş." />
   const saved = Number(localStorage.getItem('spor_haftalik_kosu')) // SporKartlari FREQ_KEY
   const freq = saved >= 1 && saved <= 4 ? saved : defaultFreq(acts)
   const plan = returnPlan(acts, freq, pain.data.clearedOn)
@@ -95,9 +92,10 @@ function Spor({ today }: { today: string }) {
     const s = plan.steps[0]
     const km = `${fmt(s.km, 1)} km`
     if (s.date !== today) return <Row to="/spor" name="Spor" goal="Dinlen" sub={`Sıradaki koşu ${shortDate(s.date)} · ${plan.walkRun ? '~' : 'en fazla '}${km}`} />
-    return <Row to="/spor" name="Spor" goal={plan.walkRun ? `~${km} yürüyüş-koşu` : `${km} koşu`} sub={plan.walkRun ? 'Koşu bölümleri kolay tempo · dönüş planı' : 'En fazla bu kadar, kolay tempo · dönüş planı'} />
+    const rest = run === 'easyOrRest' ? ' · istersen dinlen' : ''
+    return <Row to="/spor" name="Spor" goal={plan.walkRun ? `~${km} yürüyüş-koşu` : `${km} koşu`} sub={(plan.walkRun ? 'Koşu bölümleri kolay tempo · dönüş planı' : 'En fazla bu kadar, kolay tempo · dönüş planı') + rest} />
   }
-  const w = nextWorkout(acts, freq)
+  const w = nextWorkout(acts, freq, run)
   return w ? <Row to="/spor" name="Spor" goal={w.title} sub={w.detail} /> : <Row to="/spor" name="Spor" goal="20 dk yürüyüş" sub="Koşu kaydı gelince öneri geçmişine göre hesaplanır" />
 }
 

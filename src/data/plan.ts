@@ -4,6 +4,8 @@ import { fetchAllPages } from '../lib/fetchAll'
 import { BOOK_COLS, LOG_COLS, SESSION_COLS, toBook, toSession, withDeltas, type Book, type ReadingLog, type Session } from '../study'
 import { ACTIVITY_COLUMNS, toActivity, type Activity } from '../strava'
 import { AUTO_KEY } from './habits'
+import { useCoursePlans } from './coursePlans'
+import { HIT, STUDY_RULE, blocksFor, courseRows, nextCourse, ramp, studyTotals } from '../plan'
 
 export function useAllSessions() {
   return useQuery({
@@ -67,4 +69,18 @@ export function focusCourses(): string[] {
   } catch {
     return []
   }
+}
+
+// Bugünün ders hedefi: Ders satırı ve Pusula kartı aynı hesabı kullanır.
+export function useStudyPlan(today: string) {
+  const q = useAllSessions()
+  const plans = useCoursePlans()
+  const error = q.error ?? plans.error
+  if (error || !q.data || !plans.data) return { data: null, error }
+  const p = ramp(studyTotals(q.data), today, STUDY_RULE)
+  const exams = new Map([...plans.data].map(([k, v]) => [k, v.exam_date]))
+  const rows = courseRows(q.data, exams, focusCourses(), today)
+  const course = nextCourse(rows)
+  const left = Math.max(0, p.goal - p.done)
+  return { data: { p, course, goal: p.goal, left, blocks: blocksFor(left), hit: p.done >= p.goal * HIT }, error: null }
 }

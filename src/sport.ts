@@ -427,7 +427,7 @@ function zoneRange(bounds: Zones | null, from: number, to = from): string {
 }
 
 // Dönüş döneminde kullanılmaz: kart önce returnPlan'a bakar.
-export function nextWorkout(acts: Activity[], freq: number): NextWorkout | null {
+export function nextWorkout(acts: Activity[], freq: number, run: 'normal' | 'easy' | 'easyOrRest' = 'normal'): NextWorkout | null {
   const today = todayStr()
   const runs = acts.filter((a) => ALL_RUN_TYPES.includes(a.sport_type) && (a.distance_m ?? 0) > 0)
   if (!runs.length) return null
@@ -471,6 +471,12 @@ export function nextWorkout(acts: Activity[], freq: number): NextWorkout | null 
   const thisWeek = runs.filter((a) => activityDate(a) >= mon)
   if (thisWeek.length >= f) {
     return { title: 'Bu haftanın koşuları tamam', detail: 'Dinlenme, kuvvet ya da esneklik çalışması.', why: `Haftada ${f} koşu hedefine ulaştın.` }
+  }
+  if (run === 'easy') {
+    return { ...easy(), why: 'Kas yorgunluğu orta: sert antrenman bugüne konmaz.' }
+  }
+  if (run === 'easyOrRest') {
+    return { ...easy(), title: 'Kolay koşu ya da dinlenme', why: 'Kas yorgunluğu ağır: bugün zorlamadan.' }
   }
   const isQ = (s: string) => s === 'esik' || s === 'kalite' || s === 'karma'
   const take = (...order: ((s: string) => boolean)[]) => {

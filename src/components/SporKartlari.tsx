@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useKneePain } from '../data/habits'
+import { usePusula } from '../data/checkin'
 import { formatDate, parseDate, todayStr } from '../date'
 import { fmt } from '../format'
 import type { Activity } from '../strava'
@@ -326,7 +327,8 @@ export function NextWorkoutCard({ acts }: { acts: Activity[] }) {
   const painQ = useKneePain(todayStr())
   const clearedOn = painQ.data?.clearedOn ?? null
   const plan = useMemo(() => returnPlan(acts, freq, clearedOn), [acts, freq, clearedOn])
-  const w = useMemo(() => nextWorkout(acts, freq), [acts, freq])
+  const { run } = usePusula(todayStr())
+  const w = useMemo(() => nextWorkout(acts, freq, run === 'easy' || run === 'easyOrRest' ? run : 'normal'), [acts, freq, run])
   if (!w || painQ.isPending) return null
   const pain = (painQ.data?.active.length ?? 0) > 0
   return (
@@ -345,8 +347,21 @@ export function NextWorkoutCard({ acts }: { acts: Activity[] }) {
           <p style={{ margin: '.25rem 0 0' }}>Aktif diz ağrısı notun var. Ağrı sürüyor ya da artıyorsa hekime veya fizyoterapiste danış.</p>
           <p className="muted" style={note}>Geçtiyse notu Gün sayfasında tikle, öneri geri gelir.</p>
         </>
+      ) : run === 'stop' ? (
+        <>
+          <p style={{ margin: '.75rem 0 0' }}><strong>Koşu önerisi durduruldu</strong></p>
+          <p style={{ margin: '.25rem 0 0' }}>Bugün keskin ya da eklemde ağrı işaretledin; sürerse hekime ya da fizyoterapiste danış.</p>
+        </>
+      ) : run === 'rest' ? (
+        <>
+          <p style={{ margin: '.75rem 0 0' }}><strong>Bugün dinlen</strong></p>
+          <p style={{ margin: '.25rem 0 0' }}>Kas yorgunluğu çok ağır; koşu yerine dinlenme ya da hafif yürüyüş.</p>
+        </>
       ) : plan ? (
-        <ReturnPlanView plan={plan} freq={freq} />
+        <>
+          <ReturnPlanView plan={plan} freq={freq} />
+          {run === 'easyOrRest' && <p className="muted" style={note}>Bugün istersen dinlen.</p>}
+        </>
       ) : (
         <>
           <p className="muted" style={note}>{FREQ_NOTE[freq]}</p>

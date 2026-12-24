@@ -72,16 +72,19 @@ export function studyTotals(sessions: Session[]): Map<string, number> {
   return m
 }
 
-export type CourseRow = { key: string; name: string; exam: string | null; daysLeft: number | null; last: string | null; netMin: number }
+export type CourseRow = { key: string; name: string; exam: string | null; daysLeft: number | null; last: string | null; netMin: number; recentMin: number }
+const RECENT_DAYS = 21 // bugün dahil
 
 // Dersler: Odak'taki ders listesi (boşsa blok açılmış dersler) + sınav tarihi girilmiş dersler.
 export function courseRows(sessions: Session[], exams: Map<string, string | null>, names: string[], today: string): CourseRow[] {
-  const seen = new Map<string, { name: string; last: string; netMin: number }>()
+  const seen = new Map<string, { name: string; last: string; netMin: number; recentMin: number }>()
+  const from = addDays(today, 1 - RECENT_DAYS)
   for (const s of sessions) {
     if (!isBlock(s)) continue
     const d = localDate(s.started_at)
-    const c = seen.get(courseKey(s)) ?? { name: courseName(s), last: d, netMin: 0 }
-    seen.set(courseKey(s), { name: c.name, last: d > c.last ? d : c.last, netMin: c.netMin + netOf(s) })
+    const c = seen.get(courseKey(s)) ?? { name: courseName(s), last: d, netMin: 0, recentMin: 0 }
+    const recent = d >= from && d <= today ? netOf(s) : 0
+    seen.set(courseKey(s), { name: c.name, last: d > c.last ? d : c.last, netMin: c.netMin + netOf(s), recentMin: c.recentMin + recent })
   }
   const keys = new Set([...names, ...[...exams].filter(([, e]) => e).map(([k]) => k)])
   if (!names.length) seen.forEach((_, k) => keys.add(k))
@@ -89,16 +92,18 @@ export function courseRows(sessions: Session[], exams: Map<string, string | null
     .map((key) => {
       const exam = exams.get(key) ?? null
       const s = seen.get(key)
-      return { key, name: s?.name ?? key, exam, daysLeft: exam ? daysBetween(today, exam) : null, last: s?.last ?? null, netMin: s?.netMin ?? 0 }
+      return { key, name: s?.name ?? key, exam, daysLeft: exam ? daysBetween(today, exam) : null, last: s?.last ?? null, netMin: s?.netMin ?? 0, recentMin: s?.recentMin ?? 0 }
     })
     .sort((a, b) => (a.exam ?? '9999').localeCompare(b.exam ?? '9999') || a.netMin - b.netMin)
 }
 
-// Sıradaki ders: günün ilk bloğu (ve sınava 3 gün kala bütün bloklar) en yakın sınava, sonrakiler en uzun süredir bakılmayan derse.
-export function nextCourse(rows: CourseRow[], startedToday: boolean): CourseRow | null {
+// Sıradaki ders: sınavı yakın ve son 3 haftada az çalışılan öne geçer (ardışık sınavlarda diğerleri aç kalmasın).
+// Sınavı yarın olan varsa yalnızca onlar; hiç tarihli ders yoksa en uzun süredir bakılmayan.
+export function nextCourse(rows: CourseRow[]): CourseRow | null {
   const open = rows.filter((c) => c.daysLeft == null || c.daysLeft > 0)
-  if (!open.length) return null
-  const near = open[0].exam ? open[0] : null
-  if (near && (!startedToday || near.daysLeft! <= 3)) return near
-  return [...open].sort((a, b) => (a.last ?? '').localeCompare(b.last ?? '') || (a.exam ?? '9999').localeCompare(b.exam ?? '9999'))[0]
+  const tomorrow = open.filter((c) => c.daysLeft === 1)
+  const dated = open.filter((c) => c.daysLeft != null)
+  const pool = tomorrow.length ? tomorrow : dated.length ? dated : open
+  const score = (c: CourseRow) => (c.daysLeft == null ? 0 : 1 / (c.daysLeft * (c.recentMin + 25)))
+  return [...pool].sort((a, b) => score(b) - score(a) || (a.daysLeft ?? 0) - (b.daysLeft ?? 0) || (a.last ?? '').localeCompare(b.last ?? ''))[0] ?? null
 }

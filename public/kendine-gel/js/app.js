@@ -580,7 +580,7 @@ function defaultTask() {
 function startForm(opts) {
   const s = Store.get(), base = MINS.includes(s.prefs.minutes) ? s.prefs.minutes : 20;
   const hint = opts.min ? null : lengthHint(base), sel = opts.min || (hint ? hint.min : base);
-  const plans = (s.prefs.plans || []).slice(0, 5), dc = defaultCourse();
+  const plans = (s.prefs.plans || []).slice(0, 5), dc = opts.course || defaultCourse();
   return `<form id="startForm" class="card">
     ${courseChips(dc.c, dc.o)}
     <label>Başlangıç görevi <span class="muted">(somut ve küçük; ders seçtiysen boş bırakılabilir)</span>
@@ -611,11 +611,20 @@ function bindStartForm(extra) {
     location.hash = "#/odak";
   };
 }
-function viewBlok() {
+// #/blok/{dk}/{ders}[/hatirla]: Günlük'ten gelen ön seçim. Listede olmayan ders "Diğer" + metin olur.
+function blokPreset(dk, ders) {
+  let name = "";
+  try { name = decodeURIComponent(ders || ""); } catch {}
+  const course = !name ? null : courses().includes(name) ? { c: name, o: "" } : { c: OTHER, o: name.replace(/^Diğer(: )?/, "").slice(0, 80) };
+  return { min: MINS.includes(+dk) ? +dk : null, course };
+}
+function viewBlok(dk, ders, mode) {
+  const recall = mode === "hatirla" && !defaultTask() ? { task: "İlk 5 dk: bakmadan hatırladıklarımı yaz" } : null;
+  if (dk && Store.get().active) { location.replace("#/odak"); return; }
   $app.innerHTML = `
     <h2>Blok başlat</h2>
     <p class="muted">Müdahale gerekmiyor; doğrudan zamanlayıcı. Odağın yerindeyken küçük, somut bir görevle başla. Belli bir süre koymadan çalışacaksan <b>Kronometre</b>'yi seç: sen durdurana kadar sayar.</p>
-    ${startForm({ label: "Zamanlayıcıyı başlat" })}`;
+    ${startForm({ label: "Zamanlayıcıyı başlat", ...blokPreset(dk, ders), ...recall })}`;
   const t = Store.get().tomorrow;
   bindStartForm(() => ({ level: 0, env: (t?.date === todayKey() && t.env) || Store.get().prefs.env, intv: null }));
 }
@@ -1405,12 +1414,12 @@ function viewRehberList() {
 
 // ---------- Yönlendirici ----------
 function route() {
-  const [, page, sub, sub2] = location.hash.split("/");
+  const [, page, sub, sub2, sub3] = location.hash.split("/");
   if (guideCleanup) { guideCleanup(); guideCleanup = null; }
   document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === page));
   if (page !== "acil") resetFlow();
   document.body.classList.toggle("focusing", page === "odak" && !!Store.get().active);
-  ({ acil: viewAcil, blok: viewBlok, odak: viewOdak, hazirlik: viewHazirlik, gecmis: viewGecmis, program: viewProgram, rehber: () => viewRehber(sub, sub2) }[page] || viewHome)();
+  ({ acil: viewAcil, blok: () => viewBlok(sub, sub2, sub3), odak: viewOdak, hazirlik: viewHazirlik, gecmis: viewGecmis, program: viewProgram, rehber: () => viewRehber(sub, sub2) }[page] || viewHome)();
   if (!(page === "rehber" && sub2)) window.scrollTo(0, 0);
   tick(); syncWakeLock();
 }

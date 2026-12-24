@@ -16,7 +16,7 @@ export default function DersPlani({ sessions, plans, today }: { sessions: Sessio
   const [error, setError] = useState('')
   const p = ramp(studyTotals(sessions), today, STUDY_RULE)
   const rows = courseRows(sessions, new Map([...plans].map(([k, v]) => [k, v.exam_date])), focusCourses(), today)
-  const c = nextCourse(rows, p.done > 0)
+  const c = nextCourse(rows)
   const left = Math.max(0, p.goal - p.done)
   const b = blocksFor(left)
 
@@ -68,7 +68,8 @@ export default function DersPlani({ sessions, plans, today }: { sessions: Sessio
         <p className="muted" style={{ fontSize: '.85rem', marginBottom: 0 }}>
           Plan saklanmaz, odak bloklarının net süresinden her seferinde yeniden hesaplanır. Hedefin en az %80'i yapılırsa ertesi gün 15 dk artar, azı yapılırsa
           aynı kalır. Bir gün boş geçerse hedef değişmez, borç yazılmaz. Üst üste 2 boş günden sonra son 3 çalışma gününün ortancasının yarısından (en az 20 dk) yeniden
-          başlar. Tavan günde 4 saat. Günün ilk bloğu sınavı en yakın derse, sonrakiler en uzun süredir bakmadığın derse gider; sınava 3 gün kala bloklar o derste kalır.
+          başlar. Tavan günde 4 saat. Süre, sınavın yakınlığına ve son 3 haftada az çalışılana göre paylaştırılır; sınavı yarın olan ders öne geçer. Hiç sınav tarihi
+          yoksa en uzun süredir bakmadığın ders seçilir.
           Bu sayılar temkinli varsayımlardır, kanıtlanmış eşikler değildir.
         </p>
       </details>
