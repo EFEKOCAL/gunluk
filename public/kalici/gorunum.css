@@ -1,0 +1,70 @@
+/* Okuma görünümü (gorunum.js). style.css ve gunluk-theme.css'ten SONRA yüklenir. */
+
+/* Okuma ekranında sütun sınırı yok; diğer ekranlar aynı kalır. */
+main:has(.reading) { max-width: none; padding: 0 8px calc(36px + env(safe-area-inset-bottom)); }
+html:has(.reading) { overflow-anchor: none; }
+.reading { max-width: none; }
+.reading .card { margin: 8px 0 0; }
+.reading.tek:not(.iki) .card { max-width: 1100px; margin-left: auto; margin-right: auto; }
+.reading.iki .card { columns: 2; column-gap: 40px; }
+.reading.iki :is(pre, table, .rd-kod, .rd-tree, blockquote, li) { break-inside: avoid; }
+.reading.iki :is(h2, h3, h4) { break-after: avoid; }
+/* scroll-margin de zoom ile çarpılır: yapışkan çubuk kadar kalsın diye bölünür. */
+.reading .rd-u { scroll-margin-top: calc((var(--rd-bar, 52px) + 12px) / var(--rd-z, 1)); }
+
+/* Araç çubuğu */
+.rd-bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 0 -8px; padding: 4px 6px;
+  background: var(--bg); border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.4; }
+.rd-d { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 4px; font: inherit;
+  background: none; border: 0; border-radius: 8px; color: var(--ink); text-decoration: none; cursor: pointer; }
+a.rd-d:not([href]) { cursor: default; }
+.rd-d[aria-disabled] { opacity: .35; }
+.rd-d:not([aria-disabled]):hover, .rd-d[aria-pressed="true"], .rd-d[aria-expanded="true"] { background: var(--accent-soft); }
+.rd-bar .back { margin: 0; color: var(--muted); white-space: nowrap; }
+.rd-ders, .rd-ad { display: none; }
+.rd-bar .rd-toc { margin: 0; }
+.rd-bar .rd-toc summary { display: flex; align-items: center; height: 40px; margin: 0; padding: 0 4px; list-style: none; white-space: nowrap; }
+.rd-bar .rd-toc summary::-webkit-details-marker { display: none; }
+.rd-toc-p { position: absolute; top: 100%; left: 6px; width: min(460px, calc(100% - 12px)); padding: 6px; background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--radius); }
+.rd-bar .rd-toc ul { margin: 0; padding: 0; border: 0; max-height: 60vh; }
+.rd-sayfa { display: flex; align-items: center; gap: 2px; margin-left: auto; white-space: nowrap; }
+.rd-sayfa .rd-d { font-size: 22px; }
+.rd-no { width: 36px; height: 34px; padding: 0; font: inherit; font-size: 16px; text-align: center; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: 8px; }
+.rd-no:focus { outline: none; border-color: var(--accent); }
+.rd-arac { display: none; flex-basis: 100%; justify-content: space-between; flex-wrap: wrap; }
+.rd-arac > div { display: flex; gap: 2px; }
+.rd-bar.acik .rd-arac { display: flex; }
+.rd-arac [data-zoom] { font-size: 20px; }
+.rd-arac [data-yuzde] { min-width: 56px; font-size: 14px; }
+
+/* Kod blokları: düğmeler pre'nin üst boşluğunda durur, kod kaysa da yerinde kalır. */
+.rd-kod { position: relative; margin: 0 0 12px; }
+.rd-u > .rd-kod:last-child { margin-bottom: 0; }
+.rd-kod button { position: absolute; top: 1px; right: 1px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  padding: 0; background: none; border: 0; border-radius: 8px; color: var(--muted); cursor: pointer; }
+.rd-kod button[data-kod="-1"] { right: 38px; }
+.rd-kod button:hover { background: var(--accent-soft); color: var(--ink); }
+.reading .rd-kod pre { margin: 0; padding-top: 36px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88em; }
+.reading .rd-kod pre code { font-size: 1em; }
+@media (max-width: 600px) { .reading .rd-kod pre { font-size: 12.5px; } }
+
+@media (min-width: 1000px) {
+  main:has(.reading) { padding: 0 16px calc(36px + env(safe-area-inset-bottom)); }
+  main:has(.reading.sigdi) { padding-bottom: 0; }
+  .reading.sigdi .rd-nav { display: none; }
+  .rd-bar { flex-wrap: nowrap; gap: 8px; margin: 0 -16px; padding: 6px 16px; }
+  .reading .card { margin-top: 12px; }
+  .rd-ders, .rd-ad { display: inline; }
+  .rd-bar .back { max-width: 260px; justify-content: flex-start; }
+  .rd-ders { margin-left: 4px; overflow: hidden; text-overflow: ellipsis; }
+  .rd-ad { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .rd-toc-p { left: 16px; }
+  .rd-sayfa { margin-left: 0; }
+  .rd-bar [data-aa] { display: none; }
+  .rd-arac { display: flex; flex-basis: auto; flex-wrap: nowrap; gap: 12px; }
+  .rd-kod button { width: 30px; height: 30px; }
+  .rd-kod button[data-kod="-1"] { right: 32px; }
+  .reading .rd-kod pre { padding-top: 30px; }
+}

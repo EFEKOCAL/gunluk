@@ -1,22 +1,19 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useFrameTheme } from '../../theme'
 
-// Sayfa içindeki yerinden alt gezinmeye kadar kalan alanı dolduran iframe (Çalışma › Çalışma geçmişi'nde Kendine Gel).
-// full: iframe ekrana sabitlenir ve tam genişlik alır; sayfa ayrıca kaymaz (Ders kaynakları: uzun metin ve geniş haritalar).
-export default function InlineFrame({ url, title, full = false }: { url: string; title: string; full?: boolean }) {
-  const ref = useRef<HTMLIFrameElement>(null)
+// Sayfa içindeki yerinden alt gezinmeye kadar kalan alanı ölçer (InlineFrame ve KaynakFrame ortak kullanır).
+export function useYer() {
   const box = useRef<HTMLDivElement>(null)
-  const [{ top, height }, setPos] = useState({ top: 0, height: 500 })
-  const onLoad = useFrameTheme(ref)
+  const [yer, setYer] = useState<{ top: number; height: number } | null>(null)
 
   useLayoutEffect(() => {
     const el = box.current
     if (!el) return
     function measure() {
       const nav = document.querySelector<HTMLElement>('.bottomnav')
-      const top = el!.getBoundingClientRect().top + window.scrollY
+      const top = Math.ceil(el!.getBoundingClientRect().top + window.scrollY) // kesirli yerde iframe'in üst kenarı bulanık çizilir
       const height = Math.max(320, window.innerHeight - top - (nav ? nav.offsetHeight : 0))
-      setPos((p) => (p.top === top && p.height === height ? p : { top, height }))
+      setYer((p) => (p && p.top === top && p.height === height ? p : { top, height }))
     }
     measure()
     window.addEventListener('resize', measure)
@@ -26,10 +23,46 @@ export default function InlineFrame({ url, title, full = false }: { url: string;
     return () => { window.removeEventListener('resize', measure); ro.disconnect() }
   }, [])
 
+  return { box, yer }
+}
+
+// Sökülen iframe'in kaldığı ekran (location.hash), title başına uygulama açık kaldıkça hatırlanır.
+const kalinan = new Map<string, string>()
+
+// Döndürülen adres iframe'e verilir; hatırlanan değer sonradan değişse de iframe yeniden yüklenmez.
+// sorgulu: adres sayfa sorgusundan geldi, hatırlanan yerine o açılır.
+export function useKalinanYer(ref: RefObject<HTMLIFrameElement | null>, url: string, title: string, sorgulu = false) {
+  const [s, setS] = useState(() => {
+    const hash = kalinan.get(title)
+    return { url, src: sorgulu || hash === undefined ? url : url.split('#')[0] + hash }
+  })
+  if (s.url !== url) setS({ url, src: url })
+
+  // Layout effect: temizlik iframe belgeden çıkmadan önce çalışır.
+  useLayoutEffect(() => {
+    const el = ref.current
+    return () => {
+      try {
+        const l = el?.contentWindow?.location
+        if (l && l.protocol !== 'about:') kalinan.set(title, l.hash)
+      } catch { /* farklı origin */ }
+    }
+  }, [ref, title])
+
+  return s.src
+}
+
+// Sayfa içindeki yerinden alt gezinmeye kadar kalan alanı dolduran iframe (Çalışma › Çalışma geçmişi'nde Kendine Gel).
+export default function InlineFrame({ url, title }: { url: string; title: string }) {
+  const ref = useRef<HTMLIFrameElement>(null)
+  const { box, yer } = useYer()
+  const src = useKalinanYer(ref, url, title)
+  const onLoad = useFrameTheme(ref)
+
   return (
     <div ref={box}>
-      <iframe ref={ref} src={url} title={title} onLoad={onLoad}
-        style={{ width: '100%', height, border: 0, display: 'block', background: 'var(--bg)', ...(full ? { position: 'fixed', left: 0, top } : {}) }} />
+      <iframe ref={ref} src={src} title={title} onLoad={onLoad}
+        style={{ width: '100%', height: yer?.height ?? 500, border: 0, display: 'block', background: 'var(--bg)' }} />
     </div>
   )
 }

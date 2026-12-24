@@ -97,6 +97,7 @@
 
   const TEKRAR = L.tekrar({ app, store: () => store, save, today, mapState, esc, shuffle, daysText });
   const ARA = L.ara({ app, esc, yukle: loadMap });
+  const GORUNUM = L.gorunum({ app, esc, ara: ARA, okundu });
 
   /* ---------- soru seçimi ---------- */
   function pick(node, level, exclude) {
@@ -719,33 +720,8 @@
   function lastRead() {
     try { return JSON.parse(localStorage.getItem(READ_KEY)) || {}; } catch (e) { return {}; }
   }
-
-  function renderReading(c, key, r, page, hit) {
-    const total = r.pages.length;
-    const i = Math.min(Math.max(parseInt(page, 10) || 1, 1), total);
-    const href = (n) => `#/${c.id}/okuma/${key}/${n}`;
-    try { localStorage.setItem(READ_KEY, JSON.stringify({ ...lastRead(), [c.id + '/' + key]: i })); } catch (e) { /* kayıt yoksa okuma sürer */ }
-    const slaytlar = ARA.tocSlayt(r.pages);
-    const toc = r.pages.map((p, k) => p.toc.map(([level, title], j) =>
-      `<li class="l${level}"><a href="${href(k + 1)}"${k + 1 === i ? ' aria-current="page"' : ''}><span>${title}</span><span class="muted">${slaytlar[k][j] ? `${slaytlar[k][j]} · s. ${k + 1}` : k + 1}</span></a></li>`).join('')).join('');
-    const nav = `<nav class="rd-nav">
-        ${i > 1 ? `<a class="btn" data-prev href="${href(i - 1)}">← Önceki</a>` : '<span></span>'}
-        <span class="small muted">sayfa ${i} / ${total}</span>
-        ${i < total ? `<a class="btn primary" data-forward href="${href(i + 1)}">Sonraki →</a>` : '<span></span>'}
-      </nav>`;
-    app.innerHTML = `
-      <div class="reading">
-      <header class="top">
-        <a class="back small" href="#/${c.id}">← ${esc(c.title)}</a>
-        <div class="muted small">${esc(r.name)}</div>
-      </header>
-      <details class="rd-toc"><summary>İçindekiler</summary><ul>${toc}</ul></details>
-      ${nav}
-      <article class="card">${r.pages[i - 1].html}</article>
-      ${nav}
-      </div>`;
-    app.querySelector('.rd-toc ul').onclick = (e) => { if (e.target.closest('a')) app.querySelector('.rd-toc').open = false; };
-    ARA.sayfa(c, key, i, r, hit);
+  function okundu(yol, sayfa) {
+    try { localStorage.setItem(READ_KEY, JSON.stringify({ ...lastRead(), [yol]: sayfa })); } catch (e) { /* kayıt yoksa okuma sürer */ }
   }
 
   /* ---------- yükleme ve yönlendirme ---------- */
@@ -774,8 +750,9 @@
 
   async function route() {
     if (sess) { commitSession(); sess = null; }   // oturumdan geri tuşuyla çıkıldıysa cevaplananlar kaydedilir
-    window.scrollTo(0, 0);
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+    if (!GORUNUM.ayni(parts)) { GORUNUM.birak(); window.scrollTo(0, 0); }   // aynı bölümde okurken yer korunur
+    GORUNUM.yaz();
     try {
       if (!COURSES) {
         const r = await fetch(INDEX);
@@ -787,7 +764,7 @@
       if (!COURSE) return renderMenu();
       const mk = parts.length > 1 ? parts.join('/') : null;
       if (parts[1] === 'okuma' && (COURSE.readings || []).includes(parts[2])) {
-        return renderReading(COURSE, parts[2], await loadMap(COURSE.id + '/okuma/' + parts[2]), parts[3], parts[4]);
+        return GORUNUM.ciz(COURSE, parts[2], await loadMap(COURSE.id + '/okuma/' + parts[2]), parts[3], parts[4]);
       }
       if (parts[1] === 'tekrar' && COURSE.tekrar) return TEKRAR.home(COURSE, await loadMap(COURSE.id + '/tekrar'));
       if (!mk || !COURSE.maps.includes(parts.slice(1).join('/'))) return await renderCourse(COURSE);
@@ -813,5 +790,6 @@
   });
 
   window.addEventListener('hashchange', route);
+  GORUNUM.donus();   // adressiz açılışta kaldığı yere
   route();
 })(window.L = window.L || {});

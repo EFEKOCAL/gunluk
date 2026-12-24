@@ -2,11 +2,13 @@ import { useSearchParams } from 'react-router-dom'
 import Kitaplar from './study/Kitaplar'
 import Durum from './study/Durum'
 import InlineFrame from './study/InlineFrame'
-import { KALICI_URL, KENDINE_GEL_URL } from '../study'
+import { KaynakYeri } from './study/KaynakFrame'
+import { KENDINE_GEL_URL } from '../study'
 
 // Sekme seçimi ?sekme=durum | kitaplar | kaynaklar sorgusuyla tutulur (yoksa Çalışma geçmişi).
 // Çalışma geçmişi: Kendine Gel doğrudan sayfanın içinde, Geçmiş ekranıyla açılır; bloklar oradan başlatılır.
-// Ders kaynakları: anlatımlar, haritalar ve tekrar kartları (public/kalici) aynı şekilde sayfanın içinde açılır.
+// Ders kaynakları: anlatımlar, haritalar ve tekrar kartları (public/kalici) aynı yerde açılır; iframe'i
+// App'teki KaynakFrame tutar (başka sayfaya geçince kaldığı yer kapanmasın).
 const TABS = [
   { key: null, label: 'Çalışma geçmişi' },
   { key: 'durum', label: 'Durum' },
@@ -27,7 +29,7 @@ export default function Calisma() {
       </div>
       {tab === 'kitaplar' ? <Kitaplar />
         : tab === 'durum' ? <Durum />
-        : tab === 'kaynaklar' ? <InlineFrame key="kaynaklar" url={KALICI_URL} title="Ders kaynakları" full />
+        : tab === 'kaynaklar' ? <KaynakYeri />
         : <InlineFrame key="gecmis" url={KENDINE_GEL_URL + '#/gecmis'} title="Çalışma geçmişi" />}
     </>
   )

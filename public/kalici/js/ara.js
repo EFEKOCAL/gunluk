@@ -577,8 +577,8 @@
     }
 
     /** İçindekiler panelinde listenin üstüne slayt numarası alanı koyar. */
-    function slaytAlani(c, key, n, r, det, article) {
-      det.querySelector('summary').insertAdjacentHTML('afterend', `<form class="rd-slayt">
+    function slaytAlani(c, key, r, det) {
+      det.querySelector('ul').insertAdjacentHTML('beforebegin', `<form class="rd-slayt">
         <input type="text" inputmode="decimal" enterkeyhint="go" aria-label="Slayt numarası" autocomplete="off">
         <button class="btn" aria-label="Slayta git">${BUYUTEC}</button></form><p class="small muted rd-slayt-say" role="status"></p>`);
       const form = det.querySelector('.rd-slayt'), say = det.querySelector('.rd-slayt-say'), input = form.querySelector('input');
@@ -596,7 +596,8 @@
       form.onsubmit = async (e) => {
         e.preventDefault();
         try {
-          const s = slaytBul(await dizin(), { key, sayfa: n }, input.value);
+          // Güncel sayfa: okurken kaydırınca değişir.
+          const s = slaytBul(await dizin(), { key, sayfa: +det.closest('.reading').dataset.sayfa }, input.value);
           if (!form.isConnected) return;
           say.textContent = s.mesaj || '';
           if (s.mesaj) return;
@@ -605,21 +606,24 @@
           input.blur();
           varisNotu = s.not;
           if (location.hash !== href) location.hash = href;
-          else parcayaGit(article, s.yer.u);
+          else parcayaGit(app.querySelector(`.reading .card[data-sayfa="${s.yer.sayfa}"]`), s.yer.u);
         } catch (err) { say.textContent = 'Slayt listesi yüklenemedi.'; }
       };
     }
 
     /** Anlatım sayfası çizildikten sonra: slayt alanı ve bağlantıdaki yere gitme (spec: 'u3' ya da aralıklar). */
     function sayfa(c, key, n, r, spec) {
-      const article = app.querySelector('.reading .card');
-      slaytAlani(c, key, n, r, app.querySelector('.rd-toc'), article);
+      slaytAlani(c, key, r, app.querySelector('.rd-toc'));
+      git(app.querySelector(`.reading .card[data-sayfa="${n}"]`), spec);
+    }
+    /** Çizili sayfada bağlantıdaki yere gider (aynı bölümde yeniden çizmeden de). */
+    function git(article, spec) {
       const u = /^u(\d+)$/.exec(spec || '');
       if (u) parcayaGit(article, +u[1]);
       else isaretle(article, spec);
     }
 
-    return { kutu, bagla, tocSlayt, sayfa };
+    return { kutu, bagla, tocSlayt, sayfa, git };
   };
   L.ara.ic = { extract, fold, dizinKur, ara, parca, slayt, ayristir, slaytDizin, slaytBul, tocSlayt };   // Node'da deneme için
 })(window.L = window.L || {});
