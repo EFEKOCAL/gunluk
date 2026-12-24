@@ -659,7 +659,7 @@
     app.innerHTML = `
       <div class="narrow">
       <header class="top">
-        <h1>Kalıcı</h1>
+        <h1>Ders kaynakları</h1>
       </header>
       <ul class="courses">${COURSES.courses.map((c) => {
         const keys = c.maps.map((m) => c.id + '/' + m);
@@ -777,7 +777,7 @@
         COURSES = await r.json();
       }
       COURSE = COURSES.courses.find((c) => c.id === parts[0]) || null;
-      document.title = COURSE ? 'Kalıcı · ' + COURSE.title : 'Kalıcı';
+      document.title = COURSE ? 'Ders kaynakları · ' + COURSE.title : 'Ders kaynakları';
       if (!COURSE) return renderMenu();
       const mk = parts.length > 1 ? parts.join('/') : null;
       if (parts[1] === 'okuma' && (COURSE.readings || []).includes(parts[2])) {

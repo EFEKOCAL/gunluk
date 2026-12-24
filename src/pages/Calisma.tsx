@@ -1,26 +1,34 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import Kitaplar from './study/Kitaplar'
 import Durum from './study/Durum'
 import InlineFrame from './study/InlineFrame'
-import { KENDINE_GEL_URL } from '../study'
+import { KALICI_URL, KENDINE_GEL_URL } from '../study'
 
-// Sekme seçimi ?sekme=kitaplar ya da ?sekme=durum sorgusuyla tutulur (yoksa Dersler).
-// Dersler: Kendine Gel doğrudan sayfanın içinde, Geçmiş ekranıyla açılır; bloklar oradan başlatılır.
+// Sekme seçimi ?sekme=durum | kitaplar | kaynaklar sorgusuyla tutulur (yoksa Çalışma geçmişi).
+// Çalışma geçmişi: Kendine Gel doğrudan sayfanın içinde, Geçmiş ekranıyla açılır; bloklar oradan başlatılır.
+// Ders kaynakları: anlatımlar, haritalar ve tekrar kartları (public/kalici) aynı şekilde sayfanın içinde açılır.
+const TABS = [
+  { key: null, label: 'Çalışma geçmişi' },
+  { key: 'durum', label: 'Durum' },
+  { key: 'kitaplar', label: 'Kitaplar' },
+  { key: 'kaynaklar', label: 'Ders kaynakları' },
+]
+
 export default function Calisma() {
   const [params, setParams] = useSearchParams()
-  const tab = params.get('sekme')
-  const books = tab === 'kitaplar'
-  const status = tab === 'durum'
+  const tab = TABS.find((t) => t.key === params.get('sekme'))?.key ?? null
 
   return (
     <>
-      <div className="ranges">
-        <button className={!books && !status ? 'active' : ''} onClick={() => setParams({})}>Dersler</button>
-        <button className={status ? 'active' : ''} onClick={() => setParams({ sekme: 'durum' })}>Durum</button>
-        <button className={books ? 'active' : ''} onClick={() => setParams({ sekme: 'kitaplar' })}>Kitaplar</button>
-        {!books && !status && <Link to="/calisma/kalici" style={{ marginLeft: 'auto', alignSelf: 'center' }}>Tekrar (Kalıcı) →</Link>}
+      <div className="ranges tabs4">
+        {TABS.map((t) => (
+          <button key={t.label} className={t.key === tab ? 'active' : ''} onClick={() => setParams(t.key ? { sekme: t.key } : {})}>{t.label}</button>
+        ))}
       </div>
-      {books ? <Kitaplar /> : status ? <Durum /> : <InlineFrame url={KENDINE_GEL_URL + '#/gecmis'} title="Odak" />}
+      {tab === 'kitaplar' ? <Kitaplar />
+        : tab === 'durum' ? <Durum />
+        : tab === 'kaynaklar' ? <InlineFrame key="kaynaklar" url={KALICI_URL} title="Ders kaynakları" full />
+        : <InlineFrame key="gecmis" url={KENDINE_GEL_URL + '#/gecmis'} title="Çalışma geçmişi" />}
     </>
   )
 }

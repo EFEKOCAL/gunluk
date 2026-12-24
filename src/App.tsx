@@ -19,7 +19,6 @@ const Hedefler = lazy(() => import('./pages/Hedefler'))
 const Hafta = lazy(() => import('./pages/Hafta'))
 const Spor = lazy(() => import('./pages/Spor'))
 const Calisma = lazy(() => import('./pages/Calisma'))
-const Kalici = lazy(() => import('./pages/study/Kalici'))
 const Odak = lazy(() => import('./pages/study/Odak'))
 const BookDetail = lazy(() => import('./pages/study/BookDetail'))
 
@@ -77,7 +76,7 @@ export default function App() {
             <Route path="/yemek/besinler" element={<MyFoods />} />
             <Route path="/spor" element={<Spor />} />
             <Route path="/calisma" element={<Calisma />} />
-            <Route path="/calisma/kalici" element={<Kalici />} />
+            <Route path="/calisma/kalici" element={<Navigate to="/calisma?sekme=kaynaklar" replace />} />
             <Route path="/calisma/odak" element={<Odak />} />
             <Route path="/calisma/kitap/:id" element={<BookDetail />} />
             <Route path="/hafta" element={<Hafta />} />

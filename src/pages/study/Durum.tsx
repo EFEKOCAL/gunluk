@@ -166,9 +166,9 @@ export default function Durum() {
       <details className="card">
         <summary>Bu nasıl hesaplanıyor?</summary>
         <p className="muted" style={{ marginBottom: 0 }}>
-          Bu bir tahmindir: ders düzeyinde, çalışma günlerinden hesaplanır; kavram bazında ölçüm Kalıcı'dadır. Model: FSRS unutma eğrisi R = (1 + t/9S)⁻¹;
+          Bu bir tahmindir: ders düzeyinde, çalışma günlerinden hesaplanır; kavram bazında ölçüm Ders kaynakları'ndadır. Model: FSRS unutma eğrisi R = (1 + t/9S)⁻¹;
           her başarılı tekrar hafıza gücünü artırır, unutmaya yakınken yapılan tekrar daha çok artırır (aralıklı tekrar etkisi; Cepeda 2006, Ebbinghaus 1885).
-          Yalnızca odak bloğu olan günler başarılı tekrar sayılır; Kalıcı'da cevaplanan sorular varsa doğruluk kullanılır.
+          Yalnızca odak bloğu olan günler başarılı tekrar sayılır; Ders kaynakları'nda cevaplanan sorular varsa doğruluk kullanılır.
           Bir oturum dersin yalnızca bir kısmını tekrar ettiği için kazanç kavram düzeyindekinin yarısı sayılır ve tekrar aralığı en fazla 14 gündür.
         </p>
       </details>

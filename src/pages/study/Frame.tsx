@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useFrameTheme } from '../../theme'
 
-// Günlük içinde kopyası duran bir uygulamayı (Kalıcı, Kendine Gel), üst çubuk ile alt gezinme arasındaki alanı dolduran iframe'de açar.
+// Günlük içinde kopyası duran bir uygulamayı (Kendine Gel), üst çubuk ile alt gezinme arasındaki alanı dolduran iframe'de açar.
 export default function Frame({ url, title }: { url: string; title: string }) {
   const [box, setBox] = useState({ top: 0, bottom: 0 })
   const ref = useRef<HTMLIFrameElement>(null)
