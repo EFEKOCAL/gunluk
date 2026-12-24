@@ -1,0 +1,64 @@
+{
+ "title": "Bölüm 20",
+ "name": "Bölüm 20: Sınava Hazırlık",
+ "pages": [
+  {
+   "toc": [],
+   "html": "<section class=\"rd-u\"><p>Kişisel çalışma planı: yalnızca site sahibi giriş yapınca görünür.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Çalışma planı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Çalışma planı</h2><p>Kişisel çalışma planı: yalnızca site sahibi giriş yapınca görünür.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Formül kartı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>2. Formül kartı</h2><pre><code>NET      = Σ w·x + b              algılayıcıda b yok, φ ayrı\nsigmoid  = 1/(1 + e^(−x))         türev  y(1 − y)\nalgılayıcı  W = W + λ(B − Ç)X     Ç = 1 (NET &gt; φ) / 0\nADALINE     W = W + α(B − Ç)X     φ = φ + α(B − Ç)    Ç = 1 (NET + φ ≥ 0) / −1\nhata     E = B − Ç                TH = ½ Σ E²\nçıktı δ  = Ç(1 − Ç)·E\nara δ    = Ç(1 − Ç)·Σ δ·A(eski)\nΔw       = λ·δ·girdi + α·Δw(önceki)\ngradyan  w = w − η·∂E/∂w\nbaşarı   P = D/T × 100\nölçek    x' = (x − min)/(max − min)</code></pre><p><strong>Derin öğrenme ekleri:</strong></p><pre><code>ReLU     max(x, 0)\nmaliyet  C = ½(ŷ − y)²\nstandart x' = (x − ort)/s.sapma\nsoftmax  e^zj / Σ e^zk\nçapraz   H = −Σ p·ln q\nharita   ⌊(girdi − süzgeç)/adım⌋ + 1\nDense    girdi·hücre + hücre\nConv2D   (f·f·kanal + 1)·süzgeç\nbaşarı   köşegen / toplam\nRNN      h = tanh(Win·x + Wrec·h_eski)\nLSTM     C = f·C_eski + i·C_aday\n         h = o·tanh(C)</code></pre></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Karışan kavramlar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>3. Karışan kavramlar</h2><div class=\"rd-table\"><table><thead><tr><th>Bu</th><th>Şu</th><th>Ayırt et</th></tr></thead><tbody><tr><td>Perceptron</td><td>ADALINE</td><td>1/0, eşik ayrı · ±1, eşik NET'te ve öğrenilir</td></tr><tr><td>Epoch</td><td>İterasyon</td><td>bütün set · tek güncelleme</td></tr><tr><td>Parametre</td><td>Hiperparametre</td><td>öğrenilir · önce seçilir</td></tr><tr><td>Overfit</td><td>Underfit</td><td>testte kötü · ikisinde de kötü</td></tr><tr><td>Doğrulama</td><td>Test</td><td>ayar seçer · en sonda ölçer</td></tr><tr><td>Öğrenme oranı</td><td>Momentum</td><td>adım boyu · önceki yönün payı</td></tr><tr><td>Yerel min.</td><td>Eyer noktası</td><td>çukur · bir yön aşağı</td></tr><tr><td>Batch</td><td>SGD</td><td>bütün veri · tek örnek</td></tr><tr><td>Sınıflandırma</td><td>Regresyon</td><td>etiket · sayı</td></tr><tr><td>Denetimsiz</td><td>Takviyeli</td><td>hedef yok · ödül var</td></tr><tr><td>Zayıf YZ</td><td>Kuvvetli YZ</td><td>kurgulanmış · düşünür</td></tr><tr><td>Sığ</td><td>Derin</td><td>özniteliği insan · ağ bulur</td></tr><tr><td>Yanlılık (bias)</td><td>Bias (b)</td><td>model basit kaldı · hücrenin eşiği</td></tr><tr><td>Yanlılık</td><td>Varyans</td><td>ortadan uzak · dağınık</td></tr><tr><td>fit_transform</td><td>transform</td><td>eğitimde öğren · testte aynısını uygula</td></tr><tr><td>Sigmoid çıkış</td><td>Softmax çıkış</td><td>iki sınıf · ikiden çok</td></tr><tr><td>Çapraz entropi</td><td>MSE</td><td>sınıflandırma · regresyon</td></tr><tr><td>Evrişim</td><td>Havuzlama</td><td>özelliği <strong>arar</strong>, öğrenir · küçültür, öğrenmez</td></tr><tr><td>Kaybolan</td><td>Patlayan gradyan</td><td>Wrec &lt; 1 → LSTM · Wrec &gt; 1 → kırpma</td></tr><tr><td>Unut kapısı 1</td><td>Unut kapısı 0</td><td><strong>tut</strong> · sil</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. \"Neden?\" soruları, tek cümle"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>4. \"Neden?\" soruları, tek cümle</h2><div class=\"rd-table\"><table><thead><tr><th>Soru</th><th>Cevap</th></tr></thead><tbody><tr><td>Bias neden var?</td><td>doğruyu başlangıçtan kaydırmak için</td></tr><tr><td>Aktivasyon neden doğrusal değil?</td><td>yoksa çok katman tek katmana eşit olur</td></tr><tr><td>Neden türevlenebilir?</td><td>geri yayılım eğim ister</td></tr><tr><td>Hatanın karesi neden?</td><td>işaret götürmesin, büyük hata çok cezalansın</td></tr><tr><td>Başlangıç neden rastgele?</td><td>hücreler birbirinin kopyası olmasın</td></tr><tr><td>Başlangıç neden küçük?</td><td>sigmoid doymasın</td></tr><tr><td>Neden ölçekleme?</td><td>sigmoid 0–1 üretir, girdiler dengelensin</td></tr><tr><td>Test seti neden ayrı?</td><td>ezberi öğrenmeden ayırmak için</td></tr><tr><td>XOR neden tek katmanla olmaz?</td><td>tek doğru ayıramaz</td></tr><tr><td>Neden kara kutu?</td><td>bilgi ağırlıklara dağılmış, tek tek anlamsız</td></tr><tr><td>Ara katmanda neden ReLU?</td><td>türevi 1, geriye giderken küçülmez</td></tr><tr><td>Neden bütün ağırlıkları denemiyoruz?</td><td>boyutun laneti: 25 ağırlıkta 10⁷⁵ birleşim</td></tr><tr><td>Neden one-hot?</td><td>0 &lt; 1 &lt; 2 gibi sahte sıra oluşmasın</td></tr><tr><td>Neden k-kat?</td><td>tek test şansa bağlı</td></tr><tr><td>Neden dropout?</td><td>hücreler birbirine yaslanmasın, ezber azalsın</td></tr><tr><td>Neden havuzlama?</td><td>yer kaysa da tanısın, boyut düşsün</td></tr><tr><td>Neden CNN az ağırlık ister?</td><td>aynı süzgeç her yerde</td></tr><tr><td>Neden LSTM?</td><td>bellek hattında çarpan 1'e yakın tutulur, gradyan kaybolmaz</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Deneme: sorular"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Deneme: sorular</h2><p>S1–S7 klasik konular: 90 dakika. S8–S12 derin öğrenme: 40 dakika, ayrı oturumda çöz.</p><p><strong>S1 (15p).</strong> Çin odası deneyini anlat, Turing testine itirazını yaz.</p><p><strong>S2 (10p).</strong> output = w·input + b grafiğinde w ve b'yi büyütmek ne yapar? Bias olmasaydı ne kaybederdik?</p><p><strong>S3 (20p).</strong> ADALINE: X₁ = (1, 0), B = 1; X₂ = (1, 1), B = −1. W = (0,1; 0,3), φ = 0, α = 0,5. İki tur çöz.</p><p><strong>S4 (10p).</strong> Tek perceptron'un XOR'u çözemeyeceğini eşitsizliklerle göster.</p><p><strong>S5 (25p).</strong> 1–1–1 ağı: girdi 1, B = 0. Girdi→ara 0,5; ara eşik 0; ara→çıktı 1; çıktı eşik 0. Sigmoid, λ = 1. Bir ileri, bir geri geçiş yap.</p><p><strong>S6 (10p).</strong> Eğitim hatası düşerken test hatası yükseliyor. Ne oldu, ne yaparsın?</p><p><strong>S7 (10p).</strong> Momentum ne işe yarar? Formülünü yaz, bir benzetme yap.</p><p><strong>S8 (15p).</strong> 5×5 girdi: satırlar 1 0 0 1 0 / 0 1 1 0 0 / 0 1 1 0 0 / 1 0 0 1 0 / 0 0 0 0 1. Süzgeç 2×2: 1 0 / 0 1. Adım 1, doldurma yok. Özellik haritasını, sonra 2×2 (adım 2) max pooling'i bul, düzleştir.</p><p><strong>S9 (10p).</strong> 32×32×3 resim → Conv2D(16, 3×3) → MaxPooling 2×2 → Flatten → Dense(10, softmax). Her katmanın çıktı boyutunu ve parametre sayısını yaz.</p><p><strong>S10 (10p).</strong> z = (1, 0, −1), doğru sınıf birincisi. Softmax'ı ve çapraz entropiyi hesapla.</p><p><strong>S11 (15p).</strong> Kaybolan gradyan nedir, RNN'de neden çıkar, LSTM nasıl çözer? Vanaları anlat.</p><p><strong>S12 (10p).</strong> Test matrisi [[720, 80], [60, 140]]. Doğruluğu bul. Herkese \"0\" deseydik ne olurdu? Yorumla.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Deneme: çözümler"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Deneme: çözümler</h2><details><summary>S1</summary><p>Çince bilmeyen kişi kural kitabıyla doğru cevap verir, dışarıdakiler Çince bildiğini sanır. Turing yalnız davranışa bakar; deney, doğru davranışın <strong>anlama</strong> olmadan üretilebileceğini gösterir. Simge işlemek anlamak değildir.</p></details><details><summary>S2</summary><p>w eğimi artırır (doğru dikleşir), b doğruyu yukarı kaydırır. Bias olmasa bütün doğrular başlangıçtan geçerdi; başlangıçtan geçmeyen bir sınır gerektiren sınıflar ayrılamazdı.</p></details><details><summary>S3</summary><ul><li><strong>1.</strong> X₁: NET = 0,1 → Ç = 1 ✓</li><li><strong>2.</strong> X₂: NET = 0,4 → Ç = 1, B = −1, E = −2. W = (0,1; 0,3) − (1; 1) = <strong>(−0,9; −0,7)</strong>, φ = <strong>−1</strong>.</li><li><strong>3.</strong> X₁: NET = −0,9 − 1 = −1,9 → −1, B = 1, E = 2. W = <strong>(0,1; −0,7)</strong>, φ = <strong>0</strong>.</li><li><strong>4.</strong> X₂: NET = 0,1 − 0,7 = −0,6 → −1 ✓</li></ul><p>(Beşinci adımda X₁: 0,1 → 1 ✓, öğrenme tamam.)</p></details><details><summary>S4</summary><p>Kural: NET &gt; θ ise 1. O halde 0 ≤ θ · w₂ &gt; θ · w₁ &gt; θ · w₁ + w₂ ≤ θ. İkinci ve üçüncüyü topla: w₁ + w₂ &gt; 2θ. Birinciden θ ≥ 0, öyleyse 2θ ≥ θ ve w₁ + w₂ &gt; θ. Dördüncüyle çelişir.</p></details><details><summary>S5</summary><p><strong>İleri:</strong> NETa = 0,5 → Ça = 0,6225. NET = 0,6225 → Ç = <strong>0,6508</strong>. E = <strong>−0,6508</strong>.</p><p><strong>Geri:</strong> δ = 0,6508·0,3492·(−0,6508) = <strong>−0,1479</strong>. δa = 0,6225·0,3775·1·(−0,1479) = <strong>−0,0348</strong>.</p><p><strong>Yeni:</strong> ara→çıktı = 1 − 0,1479·0,6225 = <strong>0,9079</strong>; çıktı eşik = <strong>−0,1479</strong>; girdi→ara = 0,5 − 0,0348 = <strong>0,4652</strong>; ara eşik = <strong>−0,0348</strong>.</p></details><details><summary>S6</summary><p>Overfit: ağ ezberlemeye başladı. Doğrulama hatasının en düşük olduğu noktada dur, ağı küçült, veri ekle.</p></details><details><summary>S7</summary><p>Δw(t) = −η·∂E/∂w + α·Δw(t−1). Önceki yönü korur, yerel çukurdan çıkmaya ve hızlanmaya yarar. Yokuş aşağı yuvarlanan top gibi.</p></details><details><summary>S8</summary><p>Her hücre = sol üst + sağ alt.</p><ul><li><ol><li>satır: 1+1, 0+1, 0+0, 1+0 → <strong>2 1 0 1</strong></li></ol></li><li><ol start=\"2\"><li>satır: 0+1, 1+1, 1+0, 0+0 → <strong>1 2 1 0</strong></li></ol></li><li><ol start=\"3\"><li>satır: 0+0, 1+0, 1+1, 0+0 → <strong>0 1 2 0</strong></li></ol></li><li><ol start=\"4\"><li>satır: 1+0, 0+0, 0+0, 1+1 → <strong>1 0 0 2</strong></li></ol></li></ul><p>Harita <strong>4×4</strong>. Havuzlama: <strong>[[2, 1], [1, 2]]</strong>. Düzleştirme: <strong>2, 1, 1, 2</strong>. Süzgeç sol üstten sağ alta inen çaprazı arıyor; 2 = tam eşleşme.</p></details><details><summary>S9</summary><ul><li>Conv2D: 30×30×16, (3·3·3 + 1)·16 = <strong>448</strong></li><li>MaxPooling: 15×15×16, <strong>0</strong></li><li>Flatten: <strong>3600</strong>, 0</li><li>Dense: 10, 3600·10 + 10 = <strong>36.010</strong></li></ul><p>Toplam <strong>36.458</strong>.</p></details><details><summary>S10</summary><p>e¹ = 2,718 · e⁰ = 1 · e⁻¹ = 0,368. Toplam 4,086. Softmax: <strong>0,665 · 0,245 · 0,090</strong>. Çapraz entropi: −ln 0,665 = <strong>0,408</strong>.</p></details><details><summary>S11</summary><p>Hata zamanda geri giderken her adımda aynı Wrec ile çarpılır. Wrec &lt; 1 ise çarpım sıfıra iner; uzak geçmişin ağırlıklara katkısı kaybolur, ağ uzun süreli ilişkiyi öğrenemez. LSTM'de üstte yalnız çarpma ve toplama olan bir <strong>bellek hattı</strong> var, çarpan (unut kapısı) 1'e yakın tutulunca gradyan kaybolmadan akar. <strong>1. vana</strong> eskinin ne kadarının kalacağını, <strong>2. vana</strong> yeninin ne kadarının ekleneceğini, <strong>3. vana</strong> belleğin ne kadarının çıktı olacağını belirler.</p></details><details><summary>S12</summary><p>(720 + 140)/1000 = <strong>%86</strong>. Herkese 0: 800/1000 = <strong>%80</strong>. Ağın katkısı yalnız 6 puan; 1 olan 200 kişinin 140'ını (<strong>%70</strong>) bulmuş. Dengesiz sınıfta doğruluğun yanında bu orana da bakılır.</p></details></section>"
+  }
+ ]
+}

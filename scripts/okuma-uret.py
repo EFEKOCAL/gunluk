@@ -35,6 +35,8 @@ KAYNAK = {
     'yapay-sinir-aglari': {
         'P1': '1_AI.pptx', 'P2': '2_YSA_Giris.pptx', 'P3': '3_Tek_katmanli_algilayicilar.pdf',
         'P4': '4_cokkatmanlialgilayicilar.pdf', 'X': 'ÇKA ile XOR Problemi.pptx',
+        'P7': '7_ANN.pdf', 'U7': '7_1_ANNUygulama.pdf', 'P8': '8_CNN.pdf', 'U8': '8_1_BuildCNN.pdf',
+        'P9': '9_RNN.pdf', 'U9': '9_1_BuildRNN.pdf',
     },
     'mikrodenetleyiciler': {
         'H1': 'Hafta 1–2', 'H3': 'Hafta 3', 'H4': 'Hafta 4–5', 'H6': 'Hafta 6', 'H7': 'Hafta 7 (4 Kasım, ADC)',

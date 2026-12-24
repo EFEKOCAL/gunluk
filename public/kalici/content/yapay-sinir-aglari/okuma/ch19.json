@@ -1,0 +1,96 @@
+{
+ "title": "Bölüm 19",
+ "name": "Bölüm 19: Keras ile LSTM",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>GOOGLE HİSSESİ <span class=\"rd-note\">· yönü tahmin et, tam fiyatı değil</span></p><ul><li>1 VERİ<ul><li>yalnız Open (açılış) sütunu, 1258 gün</li><li>0–1 arasına ölçekle</li><li>60 gün → 61. gün</li><li>3 boyut: (1198, 60, 1)</li></ul></li><li>2 AĞ<ul><li>4 × [LSTM 50 + Dropout 0,2]</li><li>Dense(1)</li><li>adam, mean_squared_error</li></ul></li><li>3 TAHMİN<ul><li>son 60 gün + ocak → 20 tahmin</li><li>inverse_transform → dolar</li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Problem"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_1_BuildRNN.pdf · slayt 3–6</div><h2>2. Problem</h2><ul><li>Eğitim: 2012–2016, <strong>5 yıl</strong>. Tahmin: <strong>Ocak 2017</strong>, 20 iş günü.</li><li>Hissenin gelecekteki <strong>tam değeri</strong> geçmişten bilinemez; ama <strong>eğilim</strong> (yukarı mı aşağı mı) yakalanabilir. Hedef bu.</li><li>Çıktı sürekli bir sayı → <strong>regresyon</strong>. Bu yüzden değişkenin adı <code>classifier</code> değil <code>regressor</code>.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Ölçekleme: hangisi?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_1_BuildRNN.pdf · slayt 7–10</div><h2>3. Ölçekleme: hangisi?</h2><div class=\"rd-table\"><table><thead><tr><th></th><th>Standartlaştırma</th><th>Normalleştirme</th></tr></thead><tbody><tr><td>Formül</td><td>(x − ortalama)/standart sapma</td><td>(x − min)/(max − min)</td></tr><tr><td>Aralık</td><td>sınırsız, çoğu −3 … 3</td><td><strong>0 … 1</strong></td></tr><tr><td>Burada</td><td>ANN'de (Bölüm 14)</td><td><strong>RNN'de</strong></td></tr></tbody></table></div><pre><code>training_set =\n  dataset_train.iloc[:, 1:2].values\nsc = MinMaxScaler(\n  feature_range = (0, 1))\ntraining_set_scaled =\n  sc.fit_transform(training_set)</code></pre><p><code>1:2</code> neden <code>1</code> değil? <code>1:2</code> tek sütunluk <strong>tablo</strong> verir (1258, 1); <code>1</code> düz dizi verirdi. Ölçekleyici tablo ister.</p><details><summary>RNN'de neden normalleştirme?</summary><p>LSTM'in kapıları sigmoid, 0–1 üretir. Girdinin de 0–1 arasında olması uyumludur ve doygunluğu önler.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. 60 adım, 1 çıktı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_1_BuildRNN.pdf · slayt 11–14</div><h2>4. 60 adım, 1 çıktı</h2><p>Ağa \"son 60 güne bak, <strong>sonraki</strong> günü söyle\" diyoruz. 60 iş günü ≈ 3 ay.</p><pre><code>X_train = []\ny_train = []\nfor i in range(60, 1258):\n  X_train.append(\n    training_set_scaled[i-60:i, 0])\n  y_train.append(\n    training_set_scaled[i, 0])</code></pre><div class=\"rd-table\"><table><thead><tr><th>i</th><th>X (60 değer)</th><th>y</th></tr></thead><tbody><tr><td>60</td><td>gün 0–59</td><td>gün 60</td></tr><tr><td>61</td><td>gün 1–60</td><td>gün 61</td></tr><tr><td>…</td><td>pencere birer kayar</td><td>…</td></tr><tr><td>1257</td><td>gün 1197–1256</td><td>gün 1257</td></tr></tbody></table></div><p><strong>Örnek sayısı:</strong> 1258 − 60 = <strong>1198</strong>.</p><details><summary>Döngü neden 0'dan değil 60'tan başlıyor?</summary><p>İlk 60 günün öncesinde bakılacak 60 gün <strong>yok</strong>.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Üçüncü boyut"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_1_BuildRNN.pdf · slayt 15–16</div><h2>5. Üçüncü boyut</h2><pre><code>X_train = np.reshape(X_train,\n  (X_train.shape[0],\n   X_train.shape[1], 1))</code></pre><p>Keras'ın RNN girdisi <strong>3 boyutludur</strong>: (<strong>örnek</strong>, <strong>zaman adımı</strong>, <strong>gösterge</strong>) = (1198, 60, 1).</p><p>Son 1: yalnız açılış fiyatı. Başka bir hissenin fiyatını da eklersen 2 olur.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Ağ"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_1_BuildRNN.pdf · slayt 17–18</div><h2>6. Ağ</h2><pre><code>regressor = Sequential()\nregressor.add(LSTM(units = 50,\n  return_sequences = True,\n  input_shape = (60, 1)))\nregressor.add(Dropout(0.2))\n# 2. ve 3. katman: aynısı,\n# input_shape olmadan\nregressor.add(LSTM(units = 50))\nregressor.add(Dropout(0.2))\nregressor.add(Dense(units = 1))\nregressor.compile(\n  optimizer = 'adam',\n  loss = 'mean_squared_error')\nregressor.fit(X_train, y_train,\n  epochs = 100, batch_size = 32)</code></pre><ul><li><strong>4 LSTM katmanı</strong>, her birinde 50 hücre: eğilim karmaşık, güç gerekiyor.</li><li><strong>Dropout 0,2:</strong> her adımda 50 hücrenin 10'u kapalı.</li><li><strong>Çıkışta aktivasyon yok:</strong> regresyonda sayı sınırlanmaz.</li><li><strong>Kayıp MSE:</strong> regresyon. Çapraz entropi sınıflandırma içindir.</li></ul><p><strong><code>return_sequences</code> ne demek?</strong></p><div class=\"rd-table\"><table><thead><tr><th>Değer</th><th>Katman ne verir?</th><th>Nerede?</th></tr></thead><tbody><tr><td>True</td><td>60 adımın <strong>hepsinin</strong> çıktısı</td><td>ardından yine LSTM geliyorsa</td></tr><tr><td>False (varsayılan)</td><td>yalnız <strong>son</strong> adımınki</td><td><strong>son</strong> LSTM katmanı</td></tr></tbody></table></div><details><summary>Neden son katmanda False?</summary><p>Sonraki LSTM bir <strong>dizi</strong> bekler. Dense ise tek bir özet ister; 60 günün özeti son adımdadır.</p></details><details><summary>İlk LSTM katmanında kaç parametre var? (ek bilgi)</summary><p>LSTM'de 4 küçük katman var; her biri girdi (1) + önceki çıktı (50) + bias (1) alır: 4·50·(1 + 50 + 1) = <strong>10.400</strong>.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Ocak 2017'yi tahmin"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_1_BuildRNN.pdf · slayt 19–21</div><h2>7. Ocak 2017'yi tahmin</h2><p>3 Ocak'ı tahmin etmek için <strong>önceki 60 gün</strong> gerekir; onlar <strong>eğitim</strong> verisinde. Bu yüzden iki dosya uç uca eklenir:</p><pre><code>dataset_total = pd.concat(\n  (dataset_train['Open'],\n   dataset_test['Open']), axis = 0)\ninputs = dataset_total[\n  len(dataset_total)\n  - len(dataset_test) - 60:].values\ninputs = inputs.reshape(-1, 1)\ninputs = sc.transform(inputs)</code></pre><ol><li><strong>Birleştir:</strong> <code>axis = 0</code>, alt alta.</li><li><strong>Son 80 günü al:</strong> 60 (eğitimin sonu) + 20 (ocak).</li><li><strong>Tek sütun yap:</strong> <code>reshape(-1, 1)</code>.</li><li><strong>Aynı ölçek:</strong> <code>transform</code>, <code>fit</code> <strong>yok</strong>.</li><li><code>range(60, 80)</code> ile 20 pencere → 3 boyut → <code>predict</code>.</li><li><strong><code>inverse_transform</code>:</strong> 0–1'den dolara geri dön.</li></ol><details><summary>Neden ölçekledikten sonra birleştirmiyoruz da ham veriyi birleştiriyoruz?</summary><p>Gerçek test değerlerine dokunmamak için: yalnız ağa giren <code>inputs</code> ölçeklenir, karşılaştırılacak gerçek fiyatlar dolar olarak kalır.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Sonuç ve iyileştirme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_1_BuildRNN.pdf · slayt 22–23</div><h2>8. Sonuç ve iyileştirme</h2><ul><li>Tahmin çizgisi gerçeğin <strong>gerisinden</strong> gelir, ani sıçramayı yakalayamaz; ama <strong>yönü</strong> izler. Amaç buydu.</li><li><strong>RMSE</strong> = √(ortalama kare hata). Tek başına az şey söyler: 50'lik hata, fiyat 100 iken çok, 10.000 iken azdır. Bu yüzden fiyat düzeyine <strong>bölünür</strong> (Google için ≈ 800).</li><li>RMSE yönü de ölçmez: tahmin gerçeğe <strong>yakın</strong> ama hep <strong>ters</strong> yönde olabilir.</li></ul><p><strong>Beş iyileştirme yolu:</strong></p><ol><li>Daha çok veri (10 yıl)</li><li>Daha çok zaman adımı (120 gün ≈ 6 ay)</li><li>Başka gösterge (ilişkili şirketlerin hissesi)</li><li>Daha çok LSTM katmanı</li><li>Katman başına daha çok hücre</li></ol><p>Grid search de yapılabilir (Bölüm 15); yalnız <code>scoring = 'accuracy'</code> yerine <strong><code>'neg_mean_squared_error'</code></strong> yazılır.</p><details><summary>Neden regresyonda accuracy kullanılmaz?</summary><p>Tahmin 801,3, gerçek 801,4 ise \"yanlış\" mı sayacağız? Sürekli sayıda tam tutturma olmaz; <strong>ne kadar uzak</strong> olduğuna bakılır.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Üç projeyi yan yana koy"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>9. Üç projeyi yan yana koy</h2><div class=\"rd-table\"><table><thead><tr><th></th><th>ANN (Bölüm 14)</th><th>CNN (Bölüm 17)</th><th>LSTM (bu bölüm)</th></tr></thead><tbody><tr><td>Soru</td><td>müşteri ayrılır mı?</td><td>kedi mi köpek mi?</td><td>hisse ne yöne?</td></tr><tr><td>Görev</td><td>sınıflandırma</td><td>sınıflandırma</td><td><strong>regresyon</strong></td></tr><tr><td>Girdi şekli</td><td>(11)</td><td>(64, 64, 3)</td><td>(60, 1)</td></tr><tr><td>Ölçek</td><td>standart</td><td>/255</td><td>min–max</td></tr><tr><td>Özel katman</td><td>Dense</td><td>Conv2D, MaxPooling2D, Flatten</td><td>LSTM</td></tr><tr><td>Çıkış</td><td>sigmoid</td><td>sigmoid</td><td><strong>aktivasyonsuz</strong></td></tr><tr><td>Kayıp</td><td>binary_crossentropy</td><td>binary_crossentropy</td><td><strong>mean_squared_error</strong></td></tr><tr><td>Ezbere karşı</td><td>Dropout (gerekirse)</td><td>resim çoğaltma</td><td>Dropout</td></tr></tbody></table></div><p>Bu tabloyu bakmadan doldurabiliyorsan uygulama sunumlarının üçü de tamam.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>10. Kendini yokla</h2><details><summary>1. 500 günlük veri, 30 zaman adımı. X_train'in son şekli?</summary><p>(500 − 30, 30, 1) = <strong>(470, 30, 1)</strong>.</p></details><details><summary>2. İki LSTM katmanı olacak. return_sequences değerleri?</summary><p>Birinci <strong>True</strong>, ikinci <strong>False</strong> (yazmasan da olur).</p></details><details><summary>3. min = 300, max = 800. Fiyat 650'nin ölçeklenmişi? 0,9'un doları?</summary><p>(650 − 300)/500 = <strong>0,7</strong>. 0,9·500 + 300 = <strong>750</strong>.</p></details><details><summary>4. Hatalar 3, −4, 0, 5. RMSE?</summary><p>(9 + 16 + 0 + 25)/4 = 12,5 → √12,5 = <strong>3,54</strong>.</p></details></section>"
+  }
+ ]
+}

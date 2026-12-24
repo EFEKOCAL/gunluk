@@ -1,0 +1,96 @@
+{
+ "title": "Bölüm 16",
+ "name": "Bölüm 16: Evrişimli Sinir Ağı (CNN)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>CNN <span class=\"rd-note\">· resmi sınıflandıran ağ</span></p><ul><li>GİRDİ <span class=\"rd-note\">· piksel tablosu · gri 2B, renkli 3B</span></li><li>1 EVRİŞİM <span class=\"rd-note\">· süzgeci gezdir → özellik haritası</span><ul><li>ReLU <span class=\"rd-note\">· eksileri sil</span></li></ul></li><li>2 HAVUZLAMA <span class=\"rd-note\">· 2×2'nin en büyüğü → küçült</span></li><li>3 DÜZLEŞTİRME <span class=\"rd-note\">· tablo → tek sütun</span></li><li>4 TAM BAĞLANTI <span class=\"rd-note\">· bildiğin ÇKA → köpek 0,95</span></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Fikir: özelliklerden tanırız"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">8_CNN.pdf · slayt 2–16</div><h2>2. Fikir: özelliklerden tanırız</h2><p>Slayttaki resimler iki anlamlı: hem önden hem yandan yüz; hem genç hem yaşlı kadın; hem ördek hem tavşan. Beynin <strong>hangi özelliğe</strong> takılırsa onu görür. CNN de böyle çalışır: resmin tamamına değil, içindeki <strong>özelliklere</strong> bakar.</p><ul><li>Resim girer, <strong>etiket</strong> çıkar: \"mutlu\", \"üzgün\", \"çita\".</li><li>Ağ emin değilse olasılıklar yakındır. Slaytta çita ve hızlı treni bilmiş, <strong>büyüteci</strong> \"makas\" sanmış.</li><li>Kurucusu <strong>Yann LeCun</strong>; hocası <strong>Geoffrey Hinton</strong>. Makale: LeCun, 1998, \"Gradient-Based Learning Applied to Document Recognition\".</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Bilgisayar resmi nasıl görür?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">8_CNN.pdf · slayt 17–20</div><h2>3. Bilgisayar resmi nasıl görür?</h2><div class=\"rd-table\"><table><thead><tr><th>Resim</th><th>Dizi</th><th>Bir pikselde</th></tr></thead><tbody><tr><td>Siyah-beyaz (gri)</td><td><strong>2 boyutlu</strong></td><td>1 sayı, 0–255</td></tr><tr><td>Renkli</td><td><strong>3 boyutlu</strong></td><td>3 sayı: kırmızı, yeşil, mavi (<strong>kanal</strong>)</td></tr></tbody></table></div><p>0 siyah, 255 beyaz. Örneklerde kolaylık için 0 ve 1 kullanılıyor (gülen yüz, 7×7).</p><details><summary>Neden resmi doğrudan ÇKA'ya vermiyoruz?</summary><p>64×64 renkli resim 64·64·3 = <strong>12.288</strong> girdi demek. İlk ara katmanda 128 hücre olsa 1,5 milyondan çok ağırlık gerekir. Üstelik ağ hangi pikselin hangisine <strong>komşu</strong> olduğunu bilmez.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Adım 1: Evrişim"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">8_CNN.pdf · slayt 21–33</div><h2>4. Adım 1: Evrişim</h2><p>Üç parça var:</p><ul><li><strong>Girdi resmi:</strong> 7×7.</li><li><strong>Özellik dedektörü</strong> (feature detector) = süzgeç = filtre = çekirdek (kernel): genelde <strong>3×3</strong>.</li><li><strong>Özellik haritası</strong> (feature map): sonuç.</li></ul><p><strong>Nasıl?</strong> Süzgeci resmin sol üstüne koy. Üst üste gelen sayıları <strong>çarp, topla</strong>, haritaya yaz. Bir adım kaydır. Kaç piksel kaydığına <strong>adım</strong> (stride) denir; burada 1.</p><pre><code>Girdi (7×7)         Süzgeç (3×3)\n0 0 0 0 0 0 0       0 0 1\n0 1 0 0 0 1 0       1 0 0\n0 0 0 0 0 0 0       0 1 1\n0 0 0 1 0 0 0\n0 1 0 0 0 1 0\n0 0 1 1 1 0 0\n0 0 0 0 0 0 0\n\nÖzellik haritası (5×5)\n0 1 0 0 0\n0 1 1 1 0\n1 0 0 2 1\n1 4 2 1 0\n0 0 1 2 1</code></pre><p><strong>4 nasıl çıktı?</strong> (4. satır, 2. sütun.) Süzgecin üstüne geldiği parça:</p><pre><code>0 0 1      0 0 1\n1 0 0  ×   1 0 0\n0 1 1      0 1 1</code></pre><p>Süzgeçteki dört 1'in dördü de 1'e denk geldi: 1 + 1 + 1 + 1 = <strong>4</strong>. <strong>Tam eşleşme</strong>: aranan desen tam burada. Büyük sayı = \"özellik burada var\".</p><p><strong>Harita boyu</strong> (kenar doldurma yoksa):</p><blockquote><p>çıktı = (girdi − süzgeç)/adım + 1 → (7 − 3)/1 + 1 = <strong>5</strong></p></blockquote><blockquote><p><strong>Slaytta düzeltme (P8 s.32–33):</strong> haritanın 3. satır 3. hücresinde 1 yazıyor. Elle hesaplayınca <strong>0</strong> çıkıyor. Kendin dene: o parçadaki tek 1, süzgecin 0'ına denk geliyor. Havuzlama sonucunu değiştirmiyor.</p></blockquote><details><summary>Resim küçülünce bilgi kaybetmiyor muyuz?</summary><p>Biraz kaybederiz, ama amaç zaten bu: <strong>gereksizi atıp özelliği tutmak</strong>. Nerede tam eşleşme varsa haritada büyük sayı olarak duruyor.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Çok süzgeç, çok harita"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">8_CNN.pdf · slayt 34–41</div><h2>5. Çok süzgeç, çok harita</h2><p>Tek süzgeç tek özellik arar. Bu yüzden <strong>çok sayıda</strong> süzgeç kullanılır; her biri kendi haritasını çıkarır. Haritaların tümü <strong>evrişim katmanıdır</strong>.</p><p>Süzgecin sayıları ne yaptığını belirler:</p><div class=\"rd-table\"><table><thead><tr><th>Etki</th><th>Süzgecin ortası</th><th>Ne yapar?</th></tr></thead><tbody><tr><td>Keskinleştir</td><td>orta 5, dört komşu −1</td><td>pikseli komşusundan ayırır</td></tr><tr><td>Bulanıklaştır</td><td>hepsi 1</td><td>komşularla karıştırır</td></tr><tr><td>Kenar bul</td><td>orta −4, dört komşu 1</td><td>yalnız geçişleri bırakır</td></tr><tr><td>Kabartma</td><td>bir köşe −2, karşısı 2</td><td>gölgeli, kabartılı görünüm</td></tr></tbody></table></div><details><summary>Bu süzgeçleri kim seçiyor?</summary><p><strong>Ağ.</strong> Süzgecin sayıları ağırlıktır; rastgele başlar, geri yayılımla <strong>öğrenilir</strong>. Klasik görüntü işlemede insan yazardı. Derin öğrenmenin farkı tam burada: özniteliği ağ bulur (Bölüm 12).</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Adım 1B: ReLU"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">8_CNN.pdf · slayt 42–48</div><h2>6. Adım 1B: ReLU</h2><p>Haritaya <strong>max(x, 0)</strong> uygulanır. Amaç <strong>doğrusal olmama</strong>: resimler doğrusal değildir (kenar, renk, nesne aniden değişir), ama çarp-topla işlemi doğrusaldır.</p><p>Slayttaki örnek: süzgeçten sonra siyah = eksi, beyaz = artı değer. ReLU siyahları siler; beyazdan griye, griden siyaha <strong>düzgün geçiş</strong> kırılır.</p><p>Başka türleri: <strong>Leaky ReLU</strong>, <strong>parametrik ReLU</strong> (He ve ark., 2015): eksi tarafta 0 yerine küçük bir eğim, f(y) = a·y.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Adım 2: En büyüğü alma, max pooling"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">8_CNN.pdf · slayt 49–58</div><h2>7. Adım 2: En büyüğü alma, max pooling</h2><p><strong>Sorun:</strong> çita düz, dönük ya da basık durabilir. Ağ hepsini tanımalı. Buna <strong>uzamsal değişmezlik</strong> (spatial invariance) denir.</p><p><strong>Çözüm:</strong> 2×2 pencereyi 2'şer kaydır, içindeki <strong>en büyüğü</strong> al.</p><pre><code>Özellik haritası    Havuzlanmış (3×3)\n0 1 0 0 0           1 1 0\n0 1 1 1 0           4 2 1\n1 0 0 2 1    →      0 2 1\n1 4 2 1 0\n0 0 1 2 1</code></pre><p>Kenardan taşan pencerede yalnız var olan sayılara bakılır.</p><p><strong>Neden iyi?</strong></p><ol><li><strong>Özellik korunur:</strong> en büyük sayı kalır. Çitanın gözyaşı çizgisi biraz kaymış olsa da aynı kutuya düşer.</li><li><strong>Boyut düşer:</strong> 25 sayı → 9. Hesap ucuzlar.</li><li><strong>Ezber azalır:</strong> daha az parametre, ayrıntı atılır.</li></ol><p>Başka türleri: <strong>ortalama</strong> (mean) ve <strong>toplam</strong> (sum) havuzlama.</p><details><summary>Havuzlamada öğrenilen ağırlık var mı?</summary><p><strong>Yok.</strong> Yalnız en büyüğü seçer; parametre sayısı 0.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Adım 3: Düzleştirme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">8_CNN.pdf · slayt 66–69</div><h2>8. Adım 3: Düzleştirme</h2><p>Tablo satır satır okunup <strong>tek sütuna</strong> dizilir:</p><p>1 1 0 / 4 2 1 / 0 2 1 → <strong>1, 1, 0, 4, 2, 1, 0, 2, 1</strong></p><p>Bütün haritalar art arda eklenir. Bu sütun, arkadan gelen ağın <strong>girdi katmanıdır</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Adım 4: Tam bağlantı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">8_CNN.pdf · slayt 70–83</div><h2>9. Adım 4: Tam bağlantı</h2><p>Bildiğin ÇKA. Ara katmanın burada özel adı <strong>tam bağlı katman</strong> (fully connected layer).</p><p><strong>Oylama gibi düşün.</strong> Son ara katmanın hücreleri birer özelliği temsil eder. Köpek ve kedi çıkışları bunları dinler:</p><ul><li>Köpek resimlerinde \"sarkık kulak\", \"büyük burun\" hücreleri yanar. Köpek çıkışı zamanla <strong>onlara güvenmeyi</strong> öğrenir (ağırlık büyür).</li><li>\"Bıyık\", \"üçgen kulak\" hücrelerini kedi çıkışı dinler.</li><li>Yeni resim: köpek <strong>0,95</strong>, kedi 0,05.</li></ul><p><strong>Geri yayılım nereye kadar gider?</strong> Yalnız tam bağlı ağırlıklar değil, <strong>süzgeçler de</strong> güncellenir.</p><blockquote><p><strong>Özet zincir:</strong> resim → evrişim + ReLU → havuzlama → düzleştirme → tam bağlantı → sınıf.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>10. Kendini yokla</h2><details><summary>1. 28×28 resim, 5×5 süzgeç, adım 1. Harita boyu? Ardından 2×2 havuzlama?</summary><p>28 − 5 + 1 = <strong>24×24</strong>. Havuzlama: <strong>12×12</strong>.</p></details><details><summary>2. Parça [[1,0,2],[0,1,0],[3,0,1]], süzgeç [[1,0,1],[0,1,0],[1,0,1]]. Sonuç?</summary><p>1 + 2 + 1 + 3 + 1 = <strong>8</strong>.</p></details><details><summary>3. [[1,3,2,0],[5,6,1,2],[7,2,0,1],[1,4,3,8]] için 2×2 max pooling?</summary><p><strong>[[6, 2], [7, 8]]</strong>.</p></details><details><summary>4. CNN neden ÇKA'dan az parametre ister?</summary><p>Aynı süzgeç <strong>resmin her yerinde</strong> kullanılır (ağırlık paylaşımı). 3×3 süzgeç, resim ne kadar büyük olursa olsun 9 ağırlıktır (+ 1 bias).</p></details></section>"
+  }
+ ]
+}

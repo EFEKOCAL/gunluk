@@ -1,0 +1,123 @@
+{
+ "title": "Bölüm 18",
+ "name": "Bölüm 18: Tekrarlayan Ağlar ve LSTM",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>RNN <span class=\"rd-note\">· belleği olan ağ</span></p><ul><li>FİKİR <span class=\"rd-note\">· ara katman kendine de bağlı</span></li><li>4 BİÇİM <span class=\"rd-note\">· 1→çok · çok→1 · çok→çok (iki tür)</span></li><li>SORUN <span class=\"rd-note\">· gradyan zamanda geri giderken</span><ul><li>Wrec &lt; 1 <span class=\"rd-note\">· kaybolur · uzak geçmiş öğrenilmez</span></li><li>Wrec &gt; 1 <span class=\"rd-note\">· patlar</span></li></ul></li><li>LSTM <span class=\"rd-note\">· bellek hattı, Wrec = 1</span><ul><li>UNUT <span class=\"rd-note\">· eskisini sil</span></li><li>EKLE <span class=\"rd-note\">· yenisini yaz</span></li><li>ÇIKAR <span class=\"rd-note\">· gerekeni söyle</span></li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Hangi ağ ne için?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_RNN.pdf · slayt 2–3</div><h2>2. Hangi ağ ne için?</h2><div class=\"rd-table\"><table><thead><tr><th>Ağ</th><th>Tür</th><th>Ne için?</th><th>Beyin benzetmesi</th></tr></thead><tbody><tr><td>ANN</td><td>denetimli</td><td>regresyon, sınıflandırma</td><td><strong>temporal</strong> lob: uzun süreli bellek (ağırlıklar)</td></tr><tr><td>CNN</td><td>denetimli</td><td>görüntü</td><td><strong>oksipital</strong> lob: görme</td></tr><tr><td><strong>RNN</strong></td><td>denetimli</td><td><strong>zaman serisi</strong>, dizi</td><td><strong>frontal</strong> lob: kısa süreli bellek</td></tr><tr><td>SOM (öz düzenleyici harita)</td><td>denetimsiz</td><td>özellik bulma</td><td></td></tr><tr><td>Derin Boltzmann makinesi</td><td>denetimsiz</td><td>öneri sistemi</td><td></td></tr><tr><td>Otokodlayıcı</td><td>denetimsiz</td><td>öneri sistemi</td><td></td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Neden bellek gerekli?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_RNN.pdf · slayt 4–7</div><h2>3. Neden bellek gerekli?</h2><p>Bu cümleyi okurken her kelimeyi <strong>öncekilere</strong> dayanarak anlıyorsun; her seferinde sıfırdan başlamıyorsun. ÇKA ise her girdiyi <strong>tek başına</strong> görür: bir filmin 50. dakikasını anlarken 10. dakikayı bilmez.</p><p><strong>RNN</strong>'de ara katman çıktısını yalnız ileri değil, <strong>kendine</strong> de verir. Sonraki adımda hem yeni girdiyi hem kendi eski halini görür.</p><div class=\"rd-tree\"><p>h(t) = tanh( Win·x(t) + Wrec·h(t−1) )</p><ul><li>x(t) <span class=\"rd-note\">· şimdiki girdi</span></li><li>h(t−1) <span class=\"rd-note\">· bir önceki adımın belleği</span></li><li>Wrec <span class=\"rd-note\">· belleğin ağırlığı</span></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Döngüyü açmak"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_RNN.pdf · slayt 8–11</div><h2>4. Döngüyü açmak</h2><p>RNN'i zaman boyunca <strong>açarsan</strong> (unroll) yan yana kopyalar görürsün: x₀ → x₁ → x₂ … Her kopya bir sonrakine mesaj geçirir.</p><p>Kopyaların <strong>ağırlıkları aynıdır</strong>. Bu ayrı ağlar değil, <strong>aynı ağın farklı anlarıdır</strong>. Şekilde her daire tek hücre değil, bütün bir <strong>katmandır</strong>.</p><p><strong>Elle:</strong> W<sub>in</sub> = 1, W<sub>rec</sub> = 0,5, h₀ = 0, girdiler 1, 0. (Kolaylık için tanh yok.)</p><ul><li>h₁ = 1·1 + 0,5·0 = <strong>1</strong></li><li>h₂ = 1·0 + 0,5·1 = <strong>0,5</strong> → girdi 0, ama ağ birinci adımı <strong>hatırlıyor</strong>.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Dört biçim"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_RNN.pdf · slayt 12–14</div><h2>5. Dört biçim</h2><div class=\"rd-table\"><table><thead><tr><th>Biçim</th><th>Örnek</th></tr></thead><tbody><tr><td><strong>Bir → çok</strong></td><td>tek resim → açıklama cümlesi. CNN resmi tanır, RNN cümleyi kurar</td></tr><tr><td><strong>Çok → bir</strong></td><td>yorum metni → olumlu mu olumsuz mu (duygu analizi)</td></tr><tr><td><strong>Çok → çok</strong>, önce oku sonra yaz</td><td>çeviri</td></tr><tr><td><strong>Çok → çok</strong>, eş zamanlı</td><td>film karelerine altyazı</td></tr></tbody></table></div><p><strong>Çeviri neden bellek ister?</strong> \"I am a <strong>boy</strong> who likes to learn\" cümlesini Çekçeye çevirirken \"boy\" → \"girl\" olunca <strong>ilerideki</strong> sözcükler de değişir (kluk, který rád → holka, která ráda).</p><p>Slayttaki ilginç örnek: <em>Sunspring</em> (2016) kısa filminin senaryosunu Benjamin adlı bir RNN yazdı.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Kaybolan gradyan"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_RNN.pdf · slayt 15–21</div><h2>6. Kaybolan gradyan</h2><p>Hata t anında ölçülür, ama o ana <strong>bütün geçmiş</strong> katkı yaptı. Bu yüzden hata zamanda geriye, t−1, t−2, t−3'e yayılır. Her adımda <strong>aynı</strong> W<sub>rec</sub> ile çarpılır.</p><div class=\"rd-table\"><table><thead><tr><th>W<sub>rec</sub></th><th>Adım sayısı</th><th>Çarpım</th><th>Ne olur?</th></tr></thead><tbody><tr><td>0,5</td><td>10</td><td>≈ 0,001</td><td><strong>kaybolur</strong> (vanishing)</td></tr><tr><td>0,9</td><td>50</td><td>≈ 0,005</td><td>kaybolur</td></tr><tr><td>1,1</td><td>50</td><td>≈ 117</td><td><strong>patlar</strong> (exploding)</td></tr><tr><td>1</td><td>50</td><td>1</td><td><strong>sabit kalır</strong></td></tr></tbody></table></div><p><strong>Kaybolursa:</strong> uzak geçmişteki kısım neredeyse güncellenmez, eğitimsiz kalır. Yakın kısım da onun <strong>kötü</strong> çıktısıyla eğitilir: domino etkisi. Sorunu ilk çözümleyen <strong>Sepp Hochreiter</strong> (1991), ardından <strong>Yoshua Bengio</strong>.</p><details><summary>Neden baştaki ağırlıklar küçük olduğu halde sorun çıkıyor?</summary><p>Tam da <strong>küçük oldukları için</strong>. ÇKA'da küçük başlangıç doygunluğu önler; RNN'de aynı küçük sayı onlarca kez üst üste çarpılır ve sıfıra iner. Bir de türev çarpanı var, o da 1'i geçmez.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Çözümler"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_RNN.pdf · slayt 22</div><h2>7. Çözümler</h2><div class=\"rd-table\"><table><thead><tr><th>Patlayan</th><th>Ne yapar?</th></tr></thead><tbody><tr><td>Kesik geri yayılım (truncated)</td><td>belli bir noktadan geriye gitmez. En iyisi değil, hiç yoktan iyi</td></tr><tr><td>Ceza (penalties)</td><td>gradyanı yapay olarak küçültür</td></tr><tr><td><strong>Gradyan kırpma</strong> (clipping)</td><td>üst sınır koyar: 5'i geçerse 5 yap</td></tr></tbody></table></div><div class=\"rd-table\"><table><thead><tr><th>Kaybolan</th><th>Ne yapar?</th></tr></thead><tbody><tr><td>Ağırlık başlatma</td><td>akıllı başlangıç değerleri</td></tr><tr><td>Echo State ağları</td><td>geri bağlantıyı eğitmez, yalnız çıkışı eğitir</td></tr><tr><td><strong>LSTM</strong></td><td>bellek hattında W<sub>rec</sub> = 1</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Uzun süreli bağımlılık"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_RNN.pdf · slayt 23–25</div><h2>8. Uzun süreli bağımlılık</h2><ul><li>\"Bulutlar <strong>gökyüzünde</strong>\": gereken bilgi hemen yanda. RNN yapar.</li><li>\"<strong>Fransa'da</strong> büyüdüm … (uzun metin) … akıcı <strong>Fransızca</strong> konuşurum\": gereken bilgi çok geride. RNN <strong>unutur</strong>, LSTM hatırlar.</li></ul><p><strong>LSTM</strong> (Long Short-Term Memory): uzun kısa-süreli bellek. Fikri tek satır: çarpan 1'den küçükse kaybolur, büyükse patlar; öyleyse <strong>1 yap</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. LSTM'in içi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_RNN.pdf · slayt 26–32</div><h2>9. LSTM'in içi</h2><p>Sıradan RNN hücresinde tek bir tanh katmanı var. LSTM'de <strong>dört</strong> küçük katman (üç σ, bir tanh) ve bir <strong>bellek hattı</strong> var.</p><div class=\"rd-table\"><table><thead><tr><th>Simge</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>C</strong></td><td>bellek (hücre durumu), üstteki düz hat</td></tr><tr><td><strong>h</strong></td><td>çıktı</td></tr><tr><td><strong>x</strong></td><td>yeni girdi</td></tr><tr><td><strong>×</strong></td><td><strong>vana</strong>: açıksa geçirir, kapalıysa durdurur</td></tr><tr><td><strong>+</strong></td><td>T boru: hatta yeni bilgi <strong>katar</strong></td></tr><tr><td>σ</td><td>vananın kolu: 0 kapalı, 1 açık</td></tr><tr><td>tanh</td><td>eklenecek içerik, −1 … 1</td></tr></tbody></table></div><ul><li><strong>Üç girdi:</strong> Cₜ₋₁, hₜ₋₁, xₜ. <strong>İki çıktı:</strong> Cₜ, hₜ. Her biri tek sayı değil <strong>vektör</strong>.</li><li>Bellek hattında yalnız çarpma ve toplama var, ağır bir katman yok. Bu yüzden gradyan geriye <strong>kaybolmadan</strong> akar.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. LSTM dört adımda"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_RNN.pdf · slayt 33–36</div><h2>10. LSTM dört adımda</h2><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>Soru</th><th>Formül (ek bilgi)</th></tr></thead><tbody><tr><td>1 <strong>Unut</strong></td><td>Eski belleğin ne kadarı kalsın?</td><td>fₜ = σ(W_f·[hₜ₋₁, xₜ] + b_f)</td></tr><tr><td>2 <strong>Aday</strong></td><td>Ne eklenebilir, ne kadarı?</td><td>iₜ = σ(…), C̃ₜ = tanh(…)</td></tr><tr><td>3 <strong>Güncelle</strong></td><td>Yeni bellek</td><td><strong>Cₜ = fₜ·Cₜ₋₁ + iₜ·C̃ₜ</strong></td></tr><tr><td>4 <strong>Çıkar</strong></td><td>Belleğin ne kadarı söylensin?</td><td>oₜ = σ(…), <strong>hₜ = oₜ·tanh(Cₜ)</strong></td></tr></tbody></table></div><p><strong>Vana oyunu:</strong></p><div class=\"rd-table\"><table><thead><tr><th>1. vana (unut)</th><th>2. vana (ekle)</th><th>Bellek</th></tr></thead><tbody><tr><td>açık (1)</td><td>kapalı (0)</td><td><strong>değişmez</strong></td></tr><tr><td>kapalı (0)</td><td>açık (1)</td><td><strong>tamamen yenilenir</strong></td></tr></tbody></table></div><p><strong>Elle:</strong> Cₜ₋₁ = 2, f = 0,5, i = 1, C̃ = 0,4, o = 1.</p><ul><li>Cₜ = 0,5·2 + 1·0,4 = <strong>1,4</strong></li><li>hₜ = 1·tanh(1,4) = <strong>0,885</strong></li></ul><details><summary>\"Unut kapısı 1\" ne demek, unutur mu tutar mı?</summary><p><strong>Tutar.</strong> Adı unut kapısı ama 1 = vana açık = geçir. 0 = hepsini unut. Sınavda en çok karıştırılan yer.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "11. Örnek: çeviride özne"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_RNN.pdf · slayt 37–38</div><h2>11. Örnek: çeviride özne</h2><ol><li>\"boy\" okundu → bellekte <strong>erkek, tekil</strong> duruyor.</li><li>Yeni özne yoksa: 1. vana açık, 2. vana kapalı. Bilgi <strong>aynen</strong> akar.</li><li>Yeni özne geldiyse (\"the girl\"): 1. vana <strong>kapanır</strong> (eskiyi sil), 2. vana <strong>açılır</strong> (yeniyi yaz).</li><li><ol start=\"3\"><li>vana cinsiyeti çıkarıp sonraki adıma verir: sözcük ona göre çekilir.</li></ol></li></ol></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "12. LSTM neyi öğreniyor?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">9_RNN.pdf · slayt 39–46</div><h2>12. LSTM neyi öğreniyor?</h2><p>Araştırmacılar (Karpathy, 2015) metin üreten bir ağın hücrelerine tek tek bakmış. Renk, hücrenin etkinliği: <strong>−1 kırmızı, +1 mavi</strong>.</p><ul><li>Bir hücre <strong>satır uzunluğunu</strong> sayıyor, satır sonunun yaklaştığını biliyor.</li><li>Bir hücre <strong>tırnak içinde</strong> olunduğunda yanıyor.</li><li>Linux kodunda bir hücre <strong>if</strong> içini, bir başkası <strong>iç içelik derinliğini</strong> izliyor.</li><li>Hücrelerin <strong>büyük kısmı</strong> ise yorumlanamıyor → kara kutu (Bölüm 3).</li></ul><p>Bunları kimse öğretmedi; ağ, bir sonraki harfi tahmin ederken <strong>kendisi</strong> buldu.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "13. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>13. Kendini yokla</h2><details><summary>1. Wrec = 0,8. 10 adım geriye gradyan kaça iner? (türev çarpanını yok say)</summary><p>0,8¹⁰ ≈ <strong>0,107</strong>.</p></details><details><summary>2. C = 3, f = 0, i = 1, C̃ = −0,5. Yeni bellek? Ne oldu?</summary><p>0·3 + 1·(−0,5) = <strong>−0,5</strong>. Eski bellek silindi, yenisi yazıldı.</p></details><details><summary>3. E-postanın istenmeyen olup olmadığını bulan RNN hangi biçim?</summary><p><strong>Çok → bir</strong>: çok sözcük girer, tek karar çıkar.</p></details><details><summary>4. Gradyan kırpma kaybolan gradyanı çözer mi?</summary><p>Hayır. Üst sınır koyar, yalnız <strong>patlamayı</strong> önler. Küçüğü büyütmez.</p></details></section>"
+  }
+ ]
+}

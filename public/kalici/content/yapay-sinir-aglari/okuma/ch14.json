@@ -1,0 +1,96 @@
+{
+ "title": "Bölüm 14",
+ "name": "Bölüm 14: Keras ile İlk Ağ",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>MÜŞTERİ BANKADAN AYRILIR MI? <span class=\"rd-note\">· 10.000 müşteri</span></p><ul><li>1 VERİYİ HAZIRLA<ul><li>X ve y'yi ayır</li><li>yazıyı sayıya çevir <span class=\"rd-note\">· etiket → one-hot</span></li><li>eğitim %80, test %20</li><li>standartlaştır <span class=\"rd-note\">· fit yalnız eğitimde</span></li></ul></li><li>2 AĞI KUR <span class=\"rd-note\">· 11 → 6 → 6 → 1</span><ul><li>ara ReLU, çıkış sigmoid</li><li>compile <span class=\"rd-note\">· adam, binary_crossentropy</span></li><li>fit <span class=\"rd-note\">· batch 10, epoch 100</span></li></ul></li><li>3 TAHMİN ET<ul><li>olasılık &gt; 0,5</li><li>karışıklık matrisi → %86</li></ul></li></ul></div><p>Kod, hocanın arşivindeki <code>ann.py</code>. Ezberleme; <strong>her satırın neden orada olduğunu</strong> söyleyebil.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Keras nedir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_1_ANNUygulama.pdf · slayt 3–5</div><h2>2. Keras nedir?</h2><ul><li>Python'da yazılmış, açık kaynak sinir ağı kütüphanesi. Yazarı <strong>François Chollet</strong> (Google).</li><li>Kendisi hesap yapmaz, <strong>arayüzdür</strong>: altta TensorFlow, Theano ya da CNTK çalışır.</li><li>Katman, aktivasyon, optimizer gibi parçalar hazır gelir. CNN, RNN, dropout, pooling destekler.</li><li>2017'de TensorFlow'un çekirdeğine alındı.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Veri seti"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_1_ANNUygulama.pdf · slayt 2, 8</div><h2>3. Veri seti</h2><p>Bir satır = bir müşteri. Sütunlar: satır no, müşteri no, soyadı, <strong>kredi notu, ülke, cinsiyet, yaş, kaç yıldır müşteri, bakiye, ürün sayısı, kartı var mı, aktif mi, tahmini maaş</strong>, ayrıldı mı.</p><pre><code>X = dataset.iloc[:, 3:13].values\ny = dataset.iloc[:, 13].values</code></pre><ul><li><code>3:13</code> → 3'ten 12'ye kadar <strong>10 sütun</strong>. Üst sınır <strong>dahil değil</strong>.</li><li>y: <strong>1 = ayrıldı</strong>, 0 = hâlâ müşteri.</li></ul><details><summary>Neden ilk üç sütun alınmadı?</summary><p>Satır no, müşteri no ve soyadının ayrılmayla <strong>ilgisi yok</strong>. Verirsen ağ rastlantıları ezberleyebilir.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Yazıyı sayıya çevirmek"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_1_ANNUygulama.pdf · slayt 9–14</div><h2>4. Yazıyı sayıya çevirmek</h2><p>Ağ yalnız sayı anlar. İki adım:</p><p><strong>1. Etiketleme</strong> (LabelEncoder): France 0, Germany 1, Spain 2. Cinsiyet: Female 0, Male 1.</p><p><strong>Sorun:</strong> ağ 0 &lt; 1 &lt; 2 sırasını <strong>gerçek</strong> sanır. \"İspanya, Almanya'nın iki katı\" gibi olmayan bir ilişki doğar.</p><p><strong>2. One-hot</strong> (OneHotEncoder): ülke üç sütuna ayrılır.</p><div class=\"rd-table\"><table><thead><tr><th>Ülke</th><th>France</th><th>Germany</th><th>Spain</th></tr></thead><tbody><tr><td>France</td><td>1</td><td>0</td><td>0</td></tr><tr><td>Germany</td><td>0</td><td>1</td><td>0</td></tr><tr><td>Spain</td><td>0</td><td>0</td><td>1</td></tr></tbody></table></div><p><strong>3. Bir sütunu at:</strong> <code>X = X[:, 1:]</code>. İki sütun yeter: (0, 0) → Fransa.</p><details><summary>Neden bir sütun atılıyor? (kukla değişken tuzağı)</summary><p>Üç sütunun toplamı hep 1; üçüncüsü ilk ikisinden <strong>hesaplanabilir</strong>, yeni bilgi taşımaz. Bu yüzden atılır.</p></details><details><summary>Cinsiyete neden one-hot gerekmedi?</summary><p>İki değer var. 0/1 zaten one-hot'ın bir sütunu atılmış hali; yanlış sıra oluşmaz.</p></details><p><strong>Sütun hesabı:</strong> 10 − 1 (ülke) + 3 − 1 = <strong>11 girdi</strong>. Koddaki <code>input_dim = 11</code> buradan geliyor.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Böl ve ölçekle"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_1_ANNUygulama.pdf · slayt 15–16</div><h2>5. Böl ve ölçekle</h2><pre><code>X_train, X_test, y_train, y_test =\n  train_test_split(X, y,\n    test_size = 0.2, random_state = 0)\n\nsc = StandardScaler()\nX_train = sc.fit_transform(X_train)\nX_test = sc.transform(X_test)</code></pre><ul><li>8000 eğitim, 2000 test.</li><li><strong>Standartlaştırma:</strong> x' = (x − ortalama)/standart sapma.</li><li>Eğitimde <code>fit_transform</code>: ortalamayı <strong>öğren ve uygula</strong>. Testte yalnız <code>transform</code>: <strong>aynı</strong> ortalamayı uygula.</li></ul><details><summary>Neden testte yeniden fit edilmiyor?</summary><p>Test verisi \"gelecekte görülecek\" veridir. Ortalamasını kullanırsan ondan bilgi <strong>sızdırmış</strong> olursun. Ayrıca iki set farklı ölçekte olurdu.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Ağı kur"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_1_ANNUygulama.pdf · slayt 17–18</div><h2>6. Ağı kur</h2><pre><code>classifier = Sequential()\nclassifier.add(Dense(units = 6,\n  kernel_initializer = 'uniform',\n  activation = 'relu', input_dim = 11))\nclassifier.add(Dense(units = 6,\n  kernel_initializer = 'uniform',\n  activation = 'relu'))\nclassifier.add(Dense(units = 1,\n  kernel_initializer = 'uniform',\n  activation = 'sigmoid'))</code></pre><div class=\"rd-table\"><table><thead><tr><th>Parça</th><th>Anlamı</th></tr></thead><tbody><tr><td><code>Sequential</code></td><td>katmanlar art arda dizilir</td></tr><tr><td><code>Dense</code></td><td>tam bağlı katman: çıktı = aktivasyon(girdi·ağırlık + bias)</td></tr><tr><td><code>units = 6</code></td><td>hücre sayısı. Pratik kural: (girdi + çıktı)/2 = (11 + 1)/2 = <strong>6</strong></td></tr><tr><td><code>'uniform'</code></td><td>başlangıç ağırlıkları düzgün dağılımdan, küçük ve rastgele</td></tr><tr><td><code>input_dim</code></td><td>yalnız <strong>ilk</strong> katmanda yazılır; sonrakiler öncekinden bilir</td></tr><tr><td><code>'sigmoid'</code></td><td>iki sınıf, tek çıkış: olasılık. <strong>İkiden çok sınıfta softmax</strong></td></tr></tbody></table></div><p><strong>Parametre sayısı</strong> (sınavda elle sorulabilir):</p><ul><li><ol><li>ara: 11·6 + 6 = <strong>72</strong></li></ol></li><li><ol start=\"2\"><li>ara: 6·6 + 6 = <strong>42</strong></li></ol></li><li>Çıkış: 6·1 + 1 = <strong>7</strong></li><li>Toplam <strong>121</strong></li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Derle ve eğit"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_1_ANNUygulama.pdf · slayt 18–19</div><h2>7. Derle ve eğit</h2><pre><code>classifier.compile(optimizer = 'adam',\n  loss = 'binary_crossentropy',\n  metrics = ['accuracy'])\nclassifier.fit(X_train, y_train,\n  batch_size = 10, epochs = 100)</code></pre><ul><li><strong>adam:</strong> stokastik gradyan azalmasının, öğrenme oranını kendisi uyarlayan bir türü.</li><li><strong>binary_crossentropy:</strong> iki sınıf için logaritmik kayıp. İkiden çoksa <code>categorical_crossentropy</code>.</li><li><strong>batch_size = 10:</strong> 10 müşteride bir güncelle.</li><li><strong>Bir epoch'ta güncelleme:</strong> 8000/10 = <strong>800</strong>. 100 epoch'ta <strong>80.000</strong>.</li></ul><p>Slaytta doğruluk ilk epoch'ta %79,8, yüzüncüde <strong>%85,8</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Tahmin ve karışıklık matrisi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_1_ANNUygulama.pdf · slayt 20–21</div><h2>8. Tahmin ve karışıklık matrisi</h2><pre><code>y_pred = classifier.predict(X_test)\ny_pred = (y_pred &gt; 0.5)\ncm = confusion_matrix(y_test, y_pred)</code></pre><p><code>predict</code> <strong>olasılık</strong> verir: ilk müşteri 0,204 → 0,5'ten küçük → \"ayrılmaz\".</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Tahmin: kaldı</th><th>Tahmin: ayrıldı</th></tr></thead><tbody><tr><td><strong>Gerçek: kaldı</strong></td><td><strong>1550</strong> ✓</td><td>45</td></tr><tr><td><strong>Gerçek: ayrıldı</strong></td><td>230</td><td><strong>175</strong> ✓</td></tr></tbody></table></div><p><strong>Doğruluk</strong> = köşegen / toplam = (1550 + 175)/2000 = <strong>%86,25</strong>.</p><details><summary>%86 iyi mi? Bir de şöyle bak (ek bilgi)</summary><p>Testte 1595 kişi kalmış. Hiç düşünmeden herkese \"kalır\" desen 1595/2000 = <strong>%79,75</strong> tutturursun. Ağ bunun yalnız 6,5 puan üstünde. Asıl aradığımız ayrılanların 405'inden <strong>175</strong>'ini bulmuş: <strong>%43</strong>. Sınıflar dengesizse doğruluk tek başına <strong>aldatır</strong>.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Tek müşteri: hocanın ödevi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_1_ANNUygulama.pdf · slayt 22–24</div><h2>9. Tek müşteri: hocanın ödevi</h2><p>Fransa, kredi notu 600, erkek, 40 yaş, 3 yıl, bakiye 60.000, 2 ürün, kartı var, aktif, maaş 50.000. Ayrılır mı?</p><pre><code>new = np.array([[0.0, 0, 600, 1, 40,\n  3, 60000, 2, 1, 1, 50000]])\np = classifier.predict(sc.transform(new))\np = (p &gt; 0.5)</code></pre><p>Üç tuzak var:</p><ol><li><strong>Çift köşeli parantez</strong> <code>[[ ]]</code>: predict <strong>2 boyutlu</strong> dizi ister; tek satırlık tablo.</li><li><strong>Aynı ölçekleyici</strong> <code>sc.transform</code>: ağ ölçeklenmiş sayılarla eğitildi.</li><li><strong>İlk değer 0.0:</strong> dizi ondalıklı olsun; ölçekleyici tam sayıda uyarı veriyor.</li></ol><p>Fransa = (0, 0), çünkü onun sütunu atıldı. Sonuç: <strong>False</strong>, müşteri kalıyor.</p><blockquote><p><strong>Kodu çalıştıracaksan:</strong> arşiv 2017'den. Yeni sürümlerde <code>OneHotEncoder(categorical_features = ...)</code> kalktı, yerine <code>ColumnTransformer</code> kullanılır.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>10. Kendini yokla</h2><details><summary>1. 13 girdi, 1 çıkış. Pratik kuralla ara katman kaç hücre? 13–7–1 ağında kaç parametre?</summary><p>(13 + 1)/2 = <strong>7</strong>. 13·7 + 7 = 98; 7 + 1 = 8. Toplam <strong>106</strong>.</p></details><details><summary>2. 6000 örnek, batch 32, 20 epoch. Kaç güncelleme?</summary><p>6000/32 = 187,5 → <strong>188</strong> (son grup eksik). 188·20 = <strong>3760</strong>.</p></details><details><summary>3. Matris [[90, 10], [5, 45]]. Doğruluk?</summary><p>(90 + 45)/150 = <strong>%90</strong>.</p></details><details><summary>4. Dört şehir var, bir sütunu atarak one-hot yaptın. Kaç sütun kalır?</summary><p><strong>3</strong>. Atılan şehir (0, 0, 0) olur.</p></details></section>"
+  }
+ ]
+}
