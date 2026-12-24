@@ -203,9 +203,35 @@ textarea.inp { resize: vertical; }
 .rd-toc a:hover, .rd-toc a[aria-current] { background: var(--accent-soft); }
 .rd-toc .l2 { font-weight: 600; }
 .rd-toc .l3 { padding-left: 14px; }
+.rd-toc a span:first-child { min-width: 0; }
+.rd-toc a span:last-child { flex: none; align-self: center; font-size: 12px; white-space: nowrap; }
+.rd-slayt { display: flex; gap: 8px; margin: 6px 0; }
+.rd-slayt input { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 16px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+.rd-slayt input:focus { outline: none; border-color: var(--accent); }
+.rd-slayt .btn { flex: none; display: flex; align-items: center; justify-content: center; min-width: 48px; min-height: 44px; }
+.rd-slayt-say { margin: 0 0 6px; }
+.rd-slayt-say:empty { display: none; }
+.rd-u { scroll-margin-top: 12px; transition: background-color .6s, box-shadow .6s; }
+.rd-u.vur { background-color: var(--warn-soft); box-shadow: 0 0 0 8px var(--warn-soft); border-radius: 4px; }
 .rd-table { overflow-x: auto; margin: 0 0 12px; }
 .rd-table table { border-collapse: collapse; font-size: .9em; }
 .rd-table th, .rd-table td { border: 1px solid var(--line); padding: 5px 9px; text-align: left; vertical-align: top; }
+
+/* Konu arama (ara.js) */
+.ara { margin: 4px 0 14px; }
+.ara-kutu { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); color: var(--muted); }
+.ara-kutu:focus-within { border-color: var(--accent); }
+.ara-kutu svg { flex: none; }
+.ara-kutu input { flex: 1; min-width: 0; font: inherit; font-size: 16px; min-height: 46px; padding: 0; border: 0; outline: none; background: none; color: var(--ink); }
+.ara-kutu input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.ara-kutu button { flex: none; width: 40px; height: 40px; font: inherit; font-size: 22px; line-height: 1; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.ara-kutu button[hidden] { display: none; }
+.ara-say { margin: 8px 0; }
+.ara-say:empty { display: none; }
+.narrow .ara-sonuc .courses { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ara-sonuc .course { overflow-wrap: anywhere; }
+mark { background: var(--warn-soft); color: var(--ink); border-radius: 3px; }
+mark.hit { box-shadow: 0 0 0 1px var(--warn-mid); }
 
 /* Tekrar yolu */
 button.course { font: inherit; width: 100%; text-align: left; cursor: pointer; }

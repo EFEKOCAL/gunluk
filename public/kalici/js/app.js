@@ -1,7 +1,8 @@
 /*
  * app.js — Ders menüsü, harita, oturum akışı ve soru ekranları.
  *
- * Adresler: #/ ders menüsü · #/<ders> haritalar · #/<ders>/<chNN>/<harita-N> harita · #/<ders>/okuma/<chNN>/<sayfa> anlatım.
+ * Adresler: #/ ders menüsü · #/<ders> haritalar · #/<ders>/<chNN>/<harita-N> harita · #/<ders>/okuma/<chNN>/<sayfa>[/<s-e,...>|/u<N>] anlatım
+ *           (son parça: aramadan gelen işaretlenecek aralıklar ya da slayta gidilen parça, ara.js).
  *           #/<ders>/tekrar tekrar yolu (tekrar.js).
  * Dersler, haritaları, anlatımları (readings) ve tekrar yolu (tekrar: true) content/courses.json'da listelenir.
  *
@@ -95,6 +96,7 @@
   }
 
   const TEKRAR = L.tekrar({ app, store: () => store, save, today, mapState, esc, shuffle, daysText });
+  const ARA = L.ara({ app, esc, yukle: loadMap });
 
   /* ---------- soru seçimi ---------- */
   function pick(node, level, exclude) {
@@ -685,6 +687,7 @@
         <a class="back small" href="#/">← Dersler</a>
         <h1>${esc(c.title)}</h1>
       </header>
+      ${texts.length ? ARA.kutu() : ''}<div data-gerisi>
       ${c.tekrar ? `<p class="tip small"><b>İki yol var.</b> <b>Defterle:</b> anlatımı oku, haritayı deftere çiz, örneği kapatıp çöz.
         <b>Tekrar yolu:</b> yazmadan kısa oku, hemen soruları cevapla, kartlar aralıklarla geri gelsin. En iyisi önce birincisi, ertesi günden başlayarak ikincisi.</p>
       <h2>Tekrar yolu</h2>
@@ -708,7 +711,8 @@
           <span class="small muted">Bölüm ${m.chapter} · Harita ${m.map} · ${esc(m.source)}, slayt ${esc(m.slides)}</span>
           <span class="c-t">${esc(m.title)}</span>
           <span class="small muted">${n.open}/${m.nodes.length} kavram açık${n.due ? ` · <b>${n.due} tekrar bekliyor</b>` : ''}</span></a></li>`;
-      }).join('')}</ul>` : texts.length ? '' : '<p class="muted">Bu dersin içeriği hazırlanıyor.</p>'}</div>`;
+      }).join('')}</ul>` : texts.length ? '' : '<p class="muted">Bu dersin içeriği hazırlanıyor.</p>'}</div></div>`;
+    if (texts.length) ARA.bagla(c, readings, texts, app.querySelector('[data-gerisi]'));
   }
 
   /* ---------- ekranlar: anlatım (kaynak okuma) ---------- */
@@ -716,13 +720,14 @@
     try { return JSON.parse(localStorage.getItem(READ_KEY)) || {}; } catch (e) { return {}; }
   }
 
-  function renderReading(c, key, r, page) {
+  function renderReading(c, key, r, page, hit) {
     const total = r.pages.length;
     const i = Math.min(Math.max(parseInt(page, 10) || 1, 1), total);
     const href = (n) => `#/${c.id}/okuma/${key}/${n}`;
     try { localStorage.setItem(READ_KEY, JSON.stringify({ ...lastRead(), [c.id + '/' + key]: i })); } catch (e) { /* kayıt yoksa okuma sürer */ }
-    const toc = r.pages.map((p, k) => p.toc.map(([level, title]) =>
-      `<li class="l${level}"><a href="${href(k + 1)}"${k + 1 === i ? ' aria-current="page"' : ''}><span>${title}</span><span class="muted">${k + 1}</span></a></li>`).join('')).join('');
+    const slaytlar = ARA.tocSlayt(r.pages);
+    const toc = r.pages.map((p, k) => p.toc.map(([level, title], j) =>
+      `<li class="l${level}"><a href="${href(k + 1)}"${k + 1 === i ? ' aria-current="page"' : ''}><span>${title}</span><span class="muted">${slaytlar[k][j] ? `${slaytlar[k][j]} · s. ${k + 1}` : k + 1}</span></a></li>`).join('')).join('');
     const nav = `<nav class="rd-nav">
         ${i > 1 ? `<a class="btn" data-prev href="${href(i - 1)}">← Önceki</a>` : '<span></span>'}
         <span class="small muted">sayfa ${i} / ${total}</span>
@@ -740,6 +745,7 @@
       ${nav}
       </div>`;
     app.querySelector('.rd-toc ul').onclick = (e) => { if (e.target.closest('a')) app.querySelector('.rd-toc').open = false; };
+    ARA.sayfa(c, key, i, r, hit);
   }
 
   /* ---------- yükleme ve yönlendirme ---------- */
@@ -781,7 +787,7 @@
       if (!COURSE) return renderMenu();
       const mk = parts.length > 1 ? parts.join('/') : null;
       if (parts[1] === 'okuma' && (COURSE.readings || []).includes(parts[2])) {
-        return renderReading(COURSE, parts[2], await loadMap(COURSE.id + '/okuma/' + parts[2]), parts[3]);
+        return renderReading(COURSE, parts[2], await loadMap(COURSE.id + '/okuma/' + parts[2]), parts[3], parts[4]);
       }
       if (parts[1] === 'tekrar' && COURSE.tekrar) return TEKRAR.home(COURSE, await loadMap(COURSE.id + '/tekrar'));
       if (!mk || !COURSE.maps.includes(parts.slice(1).join('/'))) return await renderCourse(COURSE);
