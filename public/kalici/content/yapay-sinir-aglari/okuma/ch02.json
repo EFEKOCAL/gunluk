@@ -1,0 +1,105 @@
+{
+ "title": "Bölüm 2",
+ "name": "Bölüm 2: Makine Öğrenmesi",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>YAPAY ZEKA</p><ul><li>MAKİNE ÖĞRENMESİ <span class=\"rd-note\">· veriden kural çıkar</span><ul><li>ÖĞRENME TÜRLERİ<ul><li>DENETİMLİ <span class=\"rd-note\">· girdi + doğru cevap · sınıflandırma, regresyon</span></li><li>DENETİMSİZ <span class=\"rd-note\">· yalnız girdi · kümeleme</span></li><li>TAKVİYELİ <span class=\"rd-note\">· ödül ve ceza · oyun, robot</span></li></ul></li><li>BAŞARI<ul><li>underfit ← fit → overfit <span class=\"rd-note\">· genelleme</span></li></ul></li><li>YAPAY SİNİR AĞLARI<ul><li>DERİN ÖĞRENME <span class=\"rd-note\">· çok katman</span></li></ul></li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Yapay zekanın dört tanımı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 2–4</div><h2>2. Yapay zekanın dört tanımı</h2><p>\"Yapay zeka\" adını <strong>McCarthy</strong> 1956'da kullandı.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>İnsana göre</th><th>Akla göre</th></tr></thead><tbody><tr><td><strong>Düşünce</strong></td><td>insan gibi düşünen (bilişsel bilim)</td><td>rasyonel düşünen (mantık)</td></tr><tr><td><strong>Davranış</strong></td><td>insan gibi davranan (Turing testi)</td><td><strong>rasyonel davranan (ajan)</strong></td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Ajan"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 4–9</div><h2>3. Ajan</h2><p><strong>Ajan:</strong> çevresini <strong>algılayıcılarla</strong> algılayan, <strong>eyleyicilerle</strong> çevreyi etkileyen her şey.</p><p><strong>Rasyonel ajan:</strong> eldeki bilgiye göre beklenen <strong>faydayı en büyük</strong> yapan eylemi seçer. İnsan gibi düşünmesi gerekmez.</p><pre><code>D = f(A*, A)     davranış = f(algı geçmişi, yeni algı)</code></pre><p><strong>Süpürge dünyası:</strong> iki kare, her biri temiz ya da kirli, süpürge birinde → 2 × 2<sup>2</sup> = <strong>8 durum</strong>. n kare için n·2<sup>n</sup>.</p><div class=\"rd-table\"><table><thead><tr><th>Bileşen</th><th>Süpürgede</th></tr></thead><tbody><tr><td>Durumlar</td><td>8</td></tr><tr><td>Eylemler</td><td>sola, sağa, süpür</td></tr><tr><td>Geçiş modeli</td><td>eylemin sonucu</td></tr><tr><td>Hedef sınaması</td><td>bütün kareler temiz mi?</td></tr><tr><td>Yol maliyeti</td><td>adım sayısı</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. İç içe halkalar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 10–15</div><h2>4. İç içe halkalar</h2><p><strong>YZ ⊃ makine öğrenmesi ⊃ yapay sinir ağları ⊃ derin öğrenme.</strong></p><ul><li>Makine öğrenmesi klasik programla çözülmesi zor işlere bakar: görüntü tanıma, özetleme.</li><li>Bir <strong>örnek</strong>, ölçülen <strong>özniteliklerin</strong> (feature) vektörüdür: x = (x₁, …, xₙ).</li><li>Bir algoritma için üç şey gerekir: <strong>model</strong>, <strong>maliyet fonksiyonu</strong>, <strong>veri seti</strong>.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Denetimli öğrenme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 16–27</div><h2>5. Denetimli öğrenme</h2><p>Girdiyle birlikte <strong>doğru cevap</strong> (hedef) verilir. İki aşama:</p><div class=\"rd-tree\"><p>1 EĞİTİM <span class=\"rd-note\">· eğitim verisi → öğrenme algoritması → MODEL</span></p><p>2 TEST <span class=\"rd-note\">· MODEL + görmediği veri → doğruluk oranı</span></p></div><p><strong>Slayt örneği:</strong> kadro (tenured) var mı? Öğrenilen kural: \"rütbe profesör <strong>ya da</strong> yıl &gt; 6 → evet\". Test: Jeff, profesör, 4 yıl → <strong>evet</strong>. (Merlisa, doçent, 7 yıl: kural \"evet\" der, gerçek \"hayır\" → model hata yapabilir.)</p><p><strong>Hata ölçüsü:</strong> d istenen, o ağın çıktısı, P örnek sayısı.</p><pre><code>SSE = Σ (d − o)²          MSE = SSE / P</code></pre><p>Eğitim ne zaman biter? Hata eşiğin altına inince ya da daha iyisi <strong>doğrulama hatası en küçükken</strong> (slayt buna test hatası der; ayrımı §9'da).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Denetimsiz öğrenme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 28–30</div><h2>6. Denetimsiz öğrenme</h2><p>Yalnız girdi verilir, hedef <strong>yoktur</strong>. Amaç verideki yapıyı bulmak: <strong>kümeleme</strong>.</p><p><strong>Örnek:</strong> müşterileri konumlarına göre üç gruba ayırmak. Grupların adını kimse söylemez.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Takviyeli öğrenme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 31–33</div><h2>7. Takviyeli öğrenme</h2><p>Doğru cevap verilmez; sistem bir karar verir, <strong>ödül</strong> ya da <strong>ceza</strong> alır. Amaç toplam ödülü büyütmek. Robotik, oyun, fabrika otomasyonu.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Denetimli</th><th>Denetimsiz</th><th>Takviyeli</th></tr></thead><tbody><tr><td>Ne verilir?</td><td>girdi + cevap</td><td>girdi</td><td>ödül / ceza</td></tr><tr><td>Benzetme</td><td>cevap anahtarlı test</td><td>kendi başına gruplama</td><td>köpeğe ödül maması</td></tr><tr><td>Örnek iş</td><td>spam, ev fiyatı</td><td>müşteri grupları</td><td>satranç oynama</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Genelleme: underfit ve overfit"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 34–36</div><h2>8. Genelleme: underfit ve overfit</h2><p><strong>Genelleme:</strong> görmediği veride de başarılı olmak. Asıl hedef budur.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Eğitim hatası</th><th>Test hatası</th><th>Ne oldu?</th></tr></thead><tbody><tr><td><strong>Underfit</strong></td><td>yüksek</td><td>yüksek</td><td>model çok basit, öğrenemedi</td></tr><tr><td><strong>Fit</strong></td><td>düşük</td><td>düşük</td><td>tam kararında</td></tr><tr><td><strong>Overfit</strong></td><td><strong>çok düşük</strong></td><td><strong>yüksek</strong></td><td>örnekleri <strong>ezberledi</strong></td></tr></tbody></table></div><p>Kapasite arttıkça eğitim hatası hep düşer. Test hatası önce düşer, sonra <strong>yeniden yükselir</strong>. En iyi nokta bu hatanın en düşük olduğu yerdir; pratikte <strong>doğrulama</strong> verisiyle aranır. İki eğrinin arası <strong>genelleme açığı</strong>dır.</p><details><summary>Neden? Eğitim hatası sıfırsa neden sevinmeyiz?</summary><p>Model gürültüyü bile ezberlemiş olabilir. Sınavda çıkmış soruları ezberleyen ama yeni soruda takılan öğrenci gibidir.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Hiperparametre ve doğrulama verisi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 37</div><h2>9. Hiperparametre ve doğrulama verisi</h2><ul><li><strong>Parametre:</strong> eğitimde <strong>öğrenilir</strong> (ağırlık, bias).</li><li><strong>Hiperparametre:</strong> eğitimden <strong>önce</strong> seçilir (öğrenme hızı, gizli katman sayısı, k-means'te k).</li></ul><div class=\"rd-tree\"><p>VERİ</p><ul><li>GELİŞTİRME<ul><li>EĞİTİM <span class=\"rd-note\">· %80 · ağırlıkları öğrenir</span></li><li>DOĞRULAMA <span class=\"rd-note\">· %20 · hiperparametre seçer</span></li></ul></li><li>TEST <span class=\"rd-note\">· baştan ayrılır, yalnız en sonda, bir kez</span></li></ul></div><p>Test verisi doğrulamada <strong>kullanılmaz</strong>: yoksa sınav sorusunu önceden görmüş olursun.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Uygulamalar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 38–46</div><h2>10. Uygulamalar</h2><div class=\"rd-table\"><table><thead><tr><th>İş</th><th>Çıktı</th><th>Örnek</th></tr></thead><tbody><tr><td><strong>Sınıflandırma</strong></td><td>k sınıftan biri</td><td>fotoğrafta kedi mi köpek mi</td></tr><tr><td><strong>Regresyon</strong></td><td><strong>sayı</strong></td><td>ev fiyatı, tazminat tahmini</td></tr><tr><td>Eksik girdiyle sınıflandırma</td><td>olasılık</td><td>OCR, bozuk karakter</td></tr><tr><td>Yazıya dökme (transcription)</td><td>metin</td><td>konuşma tanıma, kapı numarası okuma</td></tr><tr><td>Makine çevirisi</td><td>başka dilde dizi</td><td></td></tr><tr><td>Yapılandırılmış çıkış</td><td>ağaç, cümle</td><td>görüntüyü cümleyle anlatma</td></tr><tr><td>Anormallik tespiti</td><td>olağan dışı olan</td><td>kart sahteciliği</td></tr><tr><td>Sentezleme</td><td>benzer yeni örnek</td><td>konuşma, müzik üretme</td></tr></tbody></table></div><blockquote><p><strong>Ayırt et:</strong> sınıflandırmada çıktı <strong>etiket</strong>, regresyonda <strong>sayı</strong>. \"Yarın yağmur yağacak mı?\" sınıflandırma, \"kaç mm yağacak?\" regresyon.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "11. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>11. Kendini yokla</h2><details><summary>1. Eğitim hatası %2, test hatası %30. Teşhis ve iki çözüm?</summary><p><strong>Overfit.</strong> Daha çok veri, daha küçük ağ, eğitimi erken durdurma, düzenlileştirme.</p></details><details><summary>2. Öğrenme hızı parametre mi hiperparametre mi?</summary><p>Hiperparametre: eğitimden önce sen seçersin.</p></details><details><summary>3. Üç karelik süpürge dünyasında kaç durum var?</summary><p>3 × 2<sup>3</sup> = <strong>24</strong>.</p></details><details><summary>4. Hedefler 1, 0; çıktılar 0,8 ve 0,3. SSE ve MSE?</summary><p>(0,2)² + (−0,3)² = 0,04 + 0,09 = <strong>0,13</strong>; MSE = <strong>0,065</strong>.</p></details></section>"
+  }
+ ]
+}

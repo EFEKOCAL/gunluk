@@ -14,16 +14,42 @@ COURSE = sys.argv[2] if len(sys.argv) > 2 else 'isletim-sistemleri'
 OUT = Path(__file__).resolve().parent.parent / 'public/kalici/content' / COURSE / 'okuma'
 PDF = {n: f'ch{n:02}_TR.pdf' for n in range(1, 11)} | {7: 'ch07.pdf'}
 SAME = '<!-- ayni-sayfa -->'  # üst satırında bu olan başlık yeni sayfa açmaz
-# Algoritma Analizi'nde bölümler PDF'lerle bire bir değil: başlık sonunda PDF kısaltması yazar, (K s.3–6)
-ALGO_PDF = {
-    'H': 'algoritma_analizi_H1_H2_.pdf', 'P': 'Algoritma Performansı.pdf',
-    'Ö': 'Özyinelemeli Algoritmaların Matematiksel Analizi.pdf', 'K': 'Kaba Kuvvet Algoritmaları.pdf',
-    'A': 'Azalt ve Fethet Algoritmaları.pdf', 'B': 'Böl Fethet Algoritmaları.pdf',
-    'D': 'Dönüştür ve Fethet Algoritmaları.pdf', 'Z': 'Alan – Zaman Takası Algoritmaları.pdf',
-    'G': 'ac_gozlu_algoritmalar.pdf', 'P2': 'dinamikprogramlama.pdf',
-    'LP': 'DogrusalProgramlama.pdf (geçen yılın sınıfı)',
-}
-ALGO_SRC = re.compile(r' \((H|P2|P|Ö|K|A|B|D|Z|G|LP) s\.([\d–, ]+)\)')
+# Bölümleri PDF'lerle bire bir olmayan dersler: başlık sonunda kaynak kısaltması yazar, (K s.3–6)
+KAYNAK = {
+    'algoritma-analizi': {
+        'H': 'algoritma_analizi_H1_H2_.pdf', 'P': 'Algoritma Performansı.pdf',
+        'Ö': 'Özyinelemeli Algoritmaların Matematiksel Analizi.pdf', 'K': 'Kaba Kuvvet Algoritmaları.pdf',
+        'A': 'Azalt ve Fethet Algoritmaları.pdf', 'B': 'Böl Fethet Algoritmaları.pdf',
+        'D': 'Dönüştür ve Fethet Algoritmaları.pdf', 'Z': 'Alan – Zaman Takası Algoritmaları.pdf',
+        'G': 'ac_gozlu_algoritmalar.pdf', 'P2': 'dinamikprogramlama.pdf',
+        'LP': 'DogrusalProgramlama.pdf (geçen yılın sınıfı)',
+    },
+    'nyp-java': {
+        'S1': 'Slide01_BPII.pdf', 'S2': 'Slide02_BPII.pdf', 'S3': 'Slide03_BPII.pdf', 'S4': 'Slide04_BPII.pdf',
+        'S5': 'Slide05_BPII.pdf', 'F': '16slide.pdf', 'R': '18slide_Recursive.pdf', 'T': 'Sunum.html (seminer)',
+        'V': 'NYP_AraSinavTaslak_2025_2026.docx', 'L1': 'NYP-hafta1.pptx', 'L3': 'NYP_Hafta3.pptx',
+        'L31': 'NYP_Hafta3.1.pptx', 'L4': 'NYP_4.pptx', 'LI': 'JavaInterface.pptx', 'LR': 'NYP.pptx (özyineleme labı)',
+        'LF': 'NYP_JavaFx.pptx',
+    },
+    'sinyaller-ve-sistemler': {'N': 'Ömer Akgün ders notu'},
+    'yapay-sinir-aglari': {
+        'P1': '1_AI.pptx', 'P2': '2_YSA_Giris.pptx', 'P3': '3_Tek_katmanli_algilayicilar.pdf',
+        'P4': '4_cokkatmanlialgilayicilar.pdf', 'X': 'ÇKA ile XOR Problemi.pptx',
+    },
+    'mikrodenetleyiciler': {
+        'H1': 'Hafta 1–2', 'H3': 'Hafta 3', 'H4': 'Hafta 4–5', 'H6': 'Hafta 6', 'H7': 'Hafta 7 (4 Kasım, ADC)',
+        'H7b': 'Hafta 7 (11 Kasım, 7 segment)', 'H10': 'Hafta 10', 'H11': 'Hafta 11', 'H12': 'Hafta 12',
+        'H13': 'Hafta 13', 'D1': 'Deney 1 föyü', 'D2': 'Deney 2 föyü', 'D3': 'Deney 3 föyü', 'D4': 'Deney 4 föyü',
+        'D5': 'Deney 5 föyü', 'D6': 'Deney 6 föyü', 'D7': 'Deney 7 föyü', 'D8': 'Deney 8 föyü',
+    },
+    'ataturk-ilkeleri': {
+        'D1': 'ATA121_01 Türk Devrimi', 'D2': 'ATA121_02 Batı Uygarlığı', 'D3': 'ATA121_03 Osmanlı Devleti',
+        'D4': 'ATA121_04 Tanzimat ve Meşrutiyet', 'D5': 'ATA121_05 II. Meşrutiyet ve sonrası',
+        'D6': 'ATA121_06 I. Dünya Savaşı', 'D7': 'ATA121_07 Ermeni meselesi',
+    },
+}.get(COURSE, {})
+BIR = r'(?:' + '|'.join(KAYNAK) + r') s\.\d+(?:(?:–|, )\d+)*'  # K s.3–6
+SRC = re.compile(rf' \(({BIR}(?:, {BIR})*)\)$') if KAYNAK else None
 # Başlık sonundaki slayt yeri: (9.30), (9.30–9.32), (6.59, 6.61)
 SLIDES = re.compile(r' \((\d+\.\d+(?:(?:–|, )\d+\.\d+)*)\)$')
 
@@ -113,9 +139,10 @@ def blocks(lines, tight=False):
             i += 1
         elif m := re.match(r'(#{1,4}) (.*)', line):
             level = max(2, len(m[1]))
-            if COURSE == 'algoritma-analizi' and (src := ALGO_SRC.search(m[2])):
-                out.append(f'<div class="rd-src">{ALGO_PDF[src[1]]} · slayt {src[2]}</div>')
-                m = re.match(r'(#{1,4}) (.*)', ALGO_SRC.sub('', line))
+            if SRC and (src := SRC.search(m[2])):
+                yer = re.sub(r'(\S+) s\.', lambda k: KAYNAK[k[1]] + ' · slayt ', re.sub(rf', (?={BIR})', '; ', src[1]))
+                out.append(f'<div class="rd-src">{yer}</div>')
+                m = re.match(r'(#{1,4}) (.*)', SRC.sub('', line))
             if slides := SLIDES.search(m[2]):
                 out.append(f'<div class="rd-src">{PDF[int(slides[1].split(".")[0])]} · slayt {slides[1]}</div>')
             out.append(f'<h{level}>{inline(SLIDES.sub("", m[2]))}</h{level}>')

@@ -1,0 +1,123 @@
+{
+ "title": "Bölüm 6",
+ "name": "Bölüm 6: Konvolüsyon (Convolution)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>LTI SİSTEM: h(t)'yi bilirsen HER ŞEYİ bilirsin</p><ul><li>h(t) = impulsa verilen cevap</li><li>y(t) = x(t) * h(t) = ∫ x(τ)·h(t−τ) dτ</li><li>HESAPLA<ul><li>analitik <span class=\"rd-note\">· u'lar sınırı belirler, sonra integral</span></li><li>grafik <span class=\"rd-note\">· katla → kaydır → çarp → topla</span></li><li>kısa yol <span class=\"rd-note\">· δ ile, u ile, tablo ile</span></li></ul></li><li>KISA YOLLAR<ul><li>f * δ(t−a) = f(t−a) <span class=\"rd-note\">· kopyala, kaydır</span></li><li>f * u = ∫ f, −∞ → t <span class=\"rd-note\">· integral</span></li><li>f * δ' = f' <span class=\"rd-note\">· türev</span></li></ul></li><li>BLOK DİYAGRAM<ul><li>seri <span class=\"rd-note\">· h1 * h2</span></li><li>paralel <span class=\"rd-note\">· h1 + h2</span></li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Fikir: neden h yeter?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 69</div><h2>1. Fikir: neden h yeter?</h2><p><strong>İmpuls cevabı</strong> h(t): sisteme δ(t) verince çıkan. Bölüm 3'ten: her sinyal, kaydırılmış ve ölçeklenmiş impulsların toplamı. Sistem <strong>lineerse</strong> toplamın cevabı cevapların toplamı; <strong>zamanla değişmezse</strong> kaymış impulsun cevabı kaymış h. İkisini birleştir:</p><p><strong>y(t) = x(t) * h(t) = ∫ x(τ)·h(t − τ) dτ</strong> (−∞ → ∞)</p><p>Benzetme: Göle her saniye taş atıyorsun. Şu anki dalga, geçmişteki bütün taşların kalan dalgalarının toplamı. h bir taşın dalgası, x taşların büyüklüğü.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Özellikler"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 70–71</div><h2>2. Özellikler</h2><div class=\"rd-table\"><table><thead><tr><th>Özellik</th><th></th></tr></thead><tbody><tr><td>Değişme</td><td>x * h = h * x</td></tr><tr><td>Dağılma</td><td>f * (x + y) = f * x + f * y</td></tr><tr><td>Birleşme</td><td>f * (x * y) = (f * x) * y</td></tr><tr><td>İmpuls</td><td>f * δ = f, f * δ(t − t₀) = f(t − t₀)</td></tr><tr><td>Türev</td><td>f * δ' = f'</td></tr><tr><td>Basamak</td><td>f * u = ∫<sub>−∞</sub><sup>t</sup> f(τ) dτ</td></tr><tr><td>Kayma</td><td>x₁(t + t₁) * x₂(t + t₂) = y(t + t₁ + t₂)</td></tr><tr><td>Ölçek</td><td>x₁(at) * x₂(at) = y(at)/a, a &gt; 0</td></tr></tbody></table></div><blockquote><p><strong>Sınav notu:</strong> Değişme özelliği sayesinde hangisini katlayacağını <strong>sen</strong> seçersin. Basit olanı katla ve kaydır.</p></blockquote><p><strong>Süre kuralı (sağlama için):</strong> Çıkışın başlangıcı = başlangıçların toplamı, bitişi = bitişlerin toplamı.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Analitik yöntem"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 72–73</div><h2>3. Analitik yöntem</h2><p><strong>Reçete:</strong> integrali yaz → u(τ) ve u(t − τ) sınırları verir: 0 &lt; τ &lt; t → t &lt; 0 için 0 → t &gt; 0 için integrali al → sonuca u(t) ekle.</p><p><strong>Örnek (N s.73):</strong> h = e<sup>−3t</sup>u(t), x = u(t).</p><p>y = ∫<sub>0</sub><sup>t</sup> e<sup>−3(t−τ)</sup> dτ = e<sup>−3t</sup>·[e<sup>3τ</sup>/3]<sub>0</sub><sup>t</sup> = <strong>(1/3)(1 − e<sup>−3t</sup>)u(t)</strong></p><blockquote><p><strong>Slayta dikkat:</strong> 73 ve 86. sayfalarda u(τ)u(t − τ) = 1 için \"0 &lt; t &lt; τ\" yazıyor. Doğrusu <strong>0 &lt; τ &lt; t</strong>.</p></blockquote><p><strong>Örnek (N s.72):</strong> e<sup>−t²</sup> * 2t². 2(t − τ)²'yi aç: 2t² − 4tτ + 2τ². ∫e<sup>−τ²</sup> = √π, ortadaki tek fonksiyon 0, ∫τ²e<sup>−τ²</sup> = √π/2. Sonuç: <strong>2√π·t² + √π ≈ 3,545t² + 1,772</strong>.</p><p><strong>Kalıp (ezberle), a ≠ b:</strong></p><p><strong>e<sup>−at</sup>u * e<sup>−bt</sup>u = [e<sup>−at</sup> − e<sup>−bt</sup>]/(b − a) · u(t)</strong> ve a = b ise <strong>t·e<sup>−at</sup>u(t)</strong></p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın ödevleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 72, 74</div><h3>Hocanın ödevleri</h3><p>(a) e<sup>−2t²</sup> * t (b) x = r(t), h = u(t)</p><details><summary>Çözüm</summary><p><strong>(a)</strong> ∫ e<sup>−2τ²</sup>(t − τ)dτ. τ'lu kısım tek, 0. Kalan t·∫e<sup>−2τ²</sup>dτ = <strong>t·√(π/2) ≈ 1,253t</strong>. (∫e<sup>−aτ²</sup> = √(π/a))</p><p><strong>(b)</strong> Basamakla konvolüsyon integraldir: ∫<sub>0</sub><sup>t</sup> τ dτ = <strong>(t²/2)·u(t)</strong>.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Grafik yöntem"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 74–78</div><h2>4. Grafik yöntem</h2><p><strong>Dört adım:</strong> (1) <strong>Katla:</strong> h(−τ). (2) <strong>Kaydır:</strong> h(t − τ), t kadar. (3) <strong>Çarp:</strong> üst üste gelen kısım. (4) <strong>Topla:</strong> o kısmın alanı. t büyüdükçe örtüşme biçimi değişir, her biçim için ayrı integral.</p><p><strong>Aralıkları nasıl bulurum?</strong> İki sinyalin kenarlarını topla. Kenarlar x: 0 ve h: −2, 0, 2 ise kritik t'ler: −2, 0, 2.</p><p><strong>Örnek (N s.75–78):</strong> x = u(t); h = 2 + t (−2 &lt; t &lt; 0), 2 (0 &lt; t &lt; 2). x'i katla.</p><div class=\"rd-table\"><table><thead><tr><th>Aralık</th><th>Örtüşme</th><th>y(t)</th></tr></thead><tbody><tr><td>t &lt; −2</td><td>yok</td><td>0</td></tr><tr><td>−2 &lt; t &lt; 0</td><td>rampanın −2 → t kısmı</td><td>0,5t² + 2t + 2</td></tr><tr><td>0 &lt; t &lt; 2</td><td>rampanın tamamı (2) + 2·t</td><td>2t + 2</td></tr><tr><td>t &gt; 2</td><td>tamamı</td><td>2 + 4 = 6</td></tr></tbody></table></div><p><strong>Sağlama:</strong> Sınırlarda değerler tutmalı: t = 0'da 2 ve 2; t = 2'de 6 ve 6. ✓ Konvolüsyon sonucu (impuls yoksa) <strong>sıçramaz</strong>.</p><blockquote><p><strong>Slayta dikkat:</strong> 75. sayfada h(t) = 1 (0 &lt; t &lt; 2) yazılmış. Şekil ve hesap <strong>2</strong> kullanıyor, doğrusu 2.</p></blockquote><p><strong>Örnek (N s.81–83):</strong> x₁ = t² (0 &lt; t &lt; 1), x₂ = 1 (−1 &lt; t &lt; 1). Kritik t: −1, 0, 1, 2.</p><div class=\"rd-table\"><table><thead><tr><th>Aralık</th><th>y(t)</th></tr></thead><tbody><tr><td>−1 &lt; t &lt; 0</td><td>(t + 1)³/3</td></tr><tr><td>0 &lt; t &lt; 1</td><td>1/3 (eğrinin tamamı içeride)</td></tr><tr><td>1 &lt; t &lt; 2</td><td>1/3 − (t − 1)³/3</td></tr><tr><td>diğer</td><td>0</td></tr></tbody></table></div><p><strong>Örnek (N s.79–80):</strong> e<sup>−at</sup>u * u = <strong>(1/a)(1 − e<sup>−at</sup>)u(t)</strong>. a &gt; 0 ise yükselip 1/a'ya oturur. Kondansatörün dolması.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın ödevi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 78</div><h3>Hocanın ödevi</h3><p>x = 1 (0 &lt; t &lt; 1), y = t (0 &lt; t &lt; 2). Konvolüsyon?</p><details><summary>Çözüm</summary><p>x'i katla: pencere t − 1 ile t arası. Kritik t: 0, 1, 2, 3.</p><div class=\"rd-table\"><table><thead><tr><th>Aralık</th><th>İntegral</th><th>Sonuç</th></tr></thead><tbody><tr><td>0 &lt; t &lt; 1</td><td>∫<sub>0</sub><sup>t</sup> τ dτ</td><td>t²/2</td></tr><tr><td>1 &lt; t &lt; 2</td><td>∫<sub>t−1</sub><sup>t</sup> τ dτ</td><td>t − 1/2</td></tr><tr><td>2 &lt; t &lt; 3</td><td>∫<sub>t−1</sub><sup>2</sup> τ dτ</td><td>[4 − (t − 1)²]/2</td></tr><tr><td>diğer</td><td></td><td>0</td></tr></tbody></table></div><p>Sınırlar: t = 1'de 1/2, t = 2'de 3/2, t = 3'te 0 ✓</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın ödevi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 84</div><h3>Hocanın ödevi</h3><p>x = sinπt (0 &lt; t &lt; 1), h = 1 (0 &lt; t &lt; 1)</p><details><summary>Çözüm</summary><p>0 &lt; t &lt; 1: ∫<sub>0</sub><sup>t</sup> sinπτ dτ = (1 − cosπt)/π.</p><p>1 &lt; t &lt; 2: ∫<sub>t−1</sub><sup>1</sup> sinπτ dτ = (cosπ(t−1) + 1)/π = (1 − cosπt)/π.</p><p>İki aralıkta aynı ifade: <strong>y = (1 − cosπt)/π, 0 &lt; t &lt; 2</strong>. En büyük değeri t = 1'de 2/π.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Blok diyagram"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 84–87</div><h2>5. Blok diyagram</h2><ul><li><strong>Seri</strong> (art arda): h = h₁ * h₂. Sıra önemsiz.</li><li><strong>Paralel</strong> (toplanan): h = h₁ + h₂.</li></ul><p><strong>Örnek (N s.85–86):</strong> Üst kol h₃ ve h₄ seri, alt kol h₁ ve h₂ seri, sonra toplanıyor. h₁ = 3δ, h₂ = 2e<sup>−t</sup>u, h₃ = 4e<sup>−2t</sup>u, h₄ = e<sup>−3t</sup>u.</p><p>h₁ * h₂ = <strong>6e<sup>−t</sup>u</strong> (3δ yalnız 3 ile çarpar). h₃ * h₄ = 4(e<sup>−2t</sup> − e<sup>−3t</sup>)/(3 − 2)·u. Toplam: <strong>h = [6e<sup>−t</sup> + 4e<sup>−2t</sup> − 4e<sup>−3t</sup>]u(t)</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın ödevi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 87</div><h3>Hocanın ödevi</h3><p>h₁ = 2e<sup>−t</sup>u, h₂ = 4e<sup>−2t</sup>u seri bağlı.</p><details><summary>Çözüm</summary><p>2·4·(e<sup>−t</sup> − e<sup>−2t</sup>)/(2 − 1) = <strong>8(e<sup>−t</sup> − e<sup>−2t</sup>)u(t)</strong></p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Pratik</h2><p><strong>1.</strong> t² * δ(t − 3) <strong>2.</strong> Genişliği 2 ve 3 olan, yüksekliği 1 olan iki darbenin konvolüsyonu ne şekildir, tepesi kaç? <strong>3.</strong> e<sup>−2t</sup>u * e<sup>−2t</sup>u <strong>4.</strong> [u(t) − u(t−1)] * [u(t) − u(t−1)] <strong>5.</strong> x 1–3, h 2–6 arasında sıfırdan farklıysa y nerede?</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> (t − 3)².</p><p><strong>2.</strong> Yamuk. Toplam genişlik 5, tepe = küçüğün alanı = <strong>2</strong>, tepe düzlüğü 3 − 2 = 1.</p><p><strong>3.</strong> t·e<sup>−2t</sup>u(t).</p><p><strong>4.</strong> Üçgen: 0'dan 2'ye, tepe t = 1'de 1. Yani Λ(t − 1). İki eş <strong>dikdörtgen</strong> darbe her zaman üçgen verir.</p><p><strong>5.</strong> 3 ile 9 arasında.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Özet</h2><ul><li>y = x * h. h, impuls cevabı.</li><li>δ kopyalar, u integral alır.</li><li>Grafikte kritik t'ler kenarların toplamı; sınırlarda değerler tutmalı.</li><li>Seri *, paralel +.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>h neden bütün sistemi anlatır?</li><li>Hangi sinyali katlamalısın?</li><li>f * u neye eşit?</li><li>Üstel çarpımda a = b olursa?</li><li>Sonucun doğru olduğunu nasıl denetlersin?</li><li>3δ(t) * g(t) nedir?</li><li>Seri iki sistemin sırası değişirse?</li><li>Eş iki darbenin konvolüsyonu ne?</li></ol></section>"
+  }
+ ]
+}

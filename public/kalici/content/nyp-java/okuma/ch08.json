@@ -1,0 +1,127 @@
+{
+ "title": "Bölüm 8",
+ "name": "Bölüm 8: Generic Sınıflar (Generics)",
+ "pages": [
+  {
+   "toc": [],
+   "html": "<section class=\"rd-u\"><p>Ders programında 13. hafta. Classroom'a ayrı bir teori slaydı konmadı. Konu 23 Aralık'ta seminerle işlendi, hoca kod örneklerini, bir performans notunu ve iki ödev sorusunu paylaştı. Seminer örnekleri <strong>C#</strong> ile yazılmış, sınav dili Java. Burada ikisini yan yana veriyorum. \"(ek bilgi)\" yazan yerler ders kitabından tamamlandı.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>GENERIC: tipi PARAMETRE yap, sonra doldur</p><ul><li>NEDEN?<ul><li>tip güvenliği <span class=\"rd-note\">· hata çalışırken değil DERLERKEN çıkar</span></li><li>cast yok <span class=\"rd-note\">· (String) yazmazsın</span></li><li>hız ve bellek <span class=\"rd-note\">· kutulama (boxing) yok (C#'ta)</span></li></ul></li><li>NEREDE?<ul><li>sınıf <span class=\"rd-note\">· class Kutu&lt;T&gt;</span></li><li>metot <span class=\"rd-note\">· static &lt;E&gt; void yaz(E[] a)</span></li><li>arayüz <span class=\"rd-note\">· Comparable&lt;E&gt;</span></li></ul></li><li>SINIR KOY<ul><li>&lt;E extends Comparable&lt;E&gt;&gt; <span class=\"rd-note\">· karşılaştırılabilir olsun</span></li><li>joker <span class=\"rd-note\">· &lt;?&gt; · &lt;? extends Number&gt; · &lt;? super T&gt;</span></li></ul></li><li>JAVA'DA DİKKAT<ul><li>tip silinir (erasure): çalışırken T yok</li><li>ilkel tip olmaz: Kutu&lt;int&gt; değil Kutu&lt;Integer&gt;</li><li>ham tip kullanma: ArrayList değil ArrayList&lt;String&gt;</li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Sorun: generic olmadan"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Sorun: generic olmadan</h2><pre><code>ArrayList records = new ArrayList();     // ham tip\nrecords.add(\"Sipariş hazır\");\nrecords.add(100);\nString note = (String) records.get(1);   // ÇALIŞIRKEN patlar</code></pre><p>Derleyici hata vermez (yalnız \"unchecked\" uyarısı), çünkü liste <code>Object</code> tutar, her şey <code>Object</code>'tir. Hata program <strong>canlıdayken</strong> çıkar: Java'da <code>ClassCastException</code>, C#'ta <code>InvalidCastException</code>.</p><p>Generic ile:</p><pre><code>ArrayList&lt;String&gt; records = new ArrayList&lt;&gt;();\nrecords.add(\"Sipariş hazır\");\nrecords.add(100);                 // DERLENMEZ\nString note = records.get(0);     // cast gerekmez</code></pre><p><strong>Cümlesi:</strong> Generic, hatayı çalışma zamanından <strong>derleme zamanına</strong> taşır.</p><blockquote><p><strong>Dur ve düşün:</strong> Ham tip, üzerinde etiket olmayan kutu. İçinden ne çıkacağını açınca öğrenirsin. <code>ArrayList&lt;String&gt;</code> etiketli kutu: yanlış şeyi koymana baştan izin vermez.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Generic sınıf"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>2. Generic sınıf</h2><p><code>T</code> (Type) ya da <code>E</code> (Element) bir <strong>tip parametresi</strong>. Sınıfı kullanırken gerçek tipi verirsin.</p><pre><code>class Kutu&lt;T&gt; {\n  private final T deger;\n  Kutu(T deger) { this.deger = deger; }\n  T getDeger() { return deger; }\n}\n\nKutu&lt;String&gt; not = new Kutu&lt;&gt;(\"Kargo yolda\");\nKutu&lt;Integer&gt; adet = new Kutu&lt;&gt;(3);\nint a = adet.getDeger() + 1;     // 4</code></pre><p><code>&lt;&gt;</code> (diamond): sağ tarafta tipi yeniden yazmana gerek yok.</p><p><strong>Kitaptaki klasik örnek (GenericStack):</strong></p><pre><code>public class GenericStack&lt;E&gt; {\n  private ArrayList&lt;E&gt; list = new ArrayList&lt;&gt;();\n  public void push(E o) { list.add(o); }\n  public E pop() { return list.remove(list.size() - 1); }\n  public E peek() { return list.get(list.size() - 1); }\n  public int getSize() { return list.size(); }\n  public boolean isEmpty() { return list.isEmpty(); }\n}</code></pre><p>Tek sınıfla String yığını da, tam sayı yığını da yaparsın. Birden çok parametre olabilir: <code>class Cift&lt;K, V&gt;</code>.</p><p><strong>İlkel tip olmaz:</strong> <code>Kutu&lt;int&gt;</code> yazılmaz, <code>Kutu&lt;Integer&gt;</code> yazılır. <code>int</code> kendiliğinden <code>Integer</code>'a sarılır (autoboxing).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Generic metot ve sınırlar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>3. Generic metot ve sınırlar</h2><p>Tip parametresi <strong>dönüş türünden önce</strong> yazılır:</p><pre><code>static &lt;E&gt; void yaz(E[] dizi) {\n  for (E e : dizi) System.out.print(e + \" \");\n}\nyaz(new String[]{\"a\", \"b\"});\nyaz(new Integer[]{1, 2, 3});</code></pre><p><strong>Sınırlı tip</strong> (bounded type): <code>E</code> üstünde <code>compareTo</code> çağırmak istiyorsan \"E karşılaştırılabilir olmalı\" demen gerekir:</p><pre><code>static &lt;E extends Comparable&lt;E&gt;&gt; E enBuyuk(E[] d) {\n  E m = d[0];\n  for (E e : d)\n    if (e.compareTo(m) &gt; 0) m = e;\n  return m;\n}\nenBuyuk(new Integer[]{3, 9, 4});                  // 9\nenBuyuk(new String[]{\"elma\", \"armut\", \"kiraz\"});  // kiraz</code></pre><p>Burada <code>extends</code>, arayüz için bile kullanılır; \"bu tipten ya da altından\" demek.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Joker (wildcard) (ek bilgi)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>4. Joker (wildcard) (ek bilgi)</h2><p><strong>Sürpriz:</strong> <code>Integer</code>, <code>Number</code>'ın alt sınıfı. Ama <code>List&lt;Integer&gt;</code>, <code>List&lt;Number&gt;</code>'ın alt tipi <strong>değil</strong>. Olsaydı <code>List&lt;Number&gt;</code> diye alıp içine 3.14 koyabilirdin.</p><p>Çözüm joker:</p><div class=\"rd-table\"><table><thead><tr><th>Yazılış</th><th>Anlamı</th><th>Ne yapılır</th></tr></thead><tbody><tr><td><code>&lt;?&gt;</code></td><td>Herhangi bir tip</td><td>Yazdır, say</td></tr><tr><td><code>&lt;? extends Number&gt;</code></td><td>Number ya da altı</td><td><strong>Oku</strong></td></tr><tr><td><code>&lt;? super Integer&gt;</code></td><td>Integer ya da üstü</td><td><strong>Yaz</strong></td></tr></tbody></table></div><pre><code>static double topla(List&lt;? extends Number&gt; l) {\n  double t = 0;\n  for (Number n : l) t += n.doubleValue();\n  return t;\n}\ntopla(List.of(1, 2.5, 3));   // 6.5</code></pre><p>Hatırlama: üretiyorsa <strong>extends</strong>, tüketiyorsa <strong>super</strong> (PECS: producer extends, consumer super).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Java'nın sırrı: tip silme (erasure) (ek bilgi)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Java'nın sırrı: tip silme (erasure) (ek bilgi)</h2><p>Java'da generic bilgisi yalnız <strong>derleyici</strong> içindir. Derlendikten sonra <code>T</code>, <code>Object</code> (ya da sınırı) olur.</p><pre><code>new ArrayList&lt;String&gt;().getClass()\n  == new ArrayList&lt;Integer&gt;().getClass()    // true</code></pre><p>Bu yüzden Java'da şunlar <strong>yazılamaz</strong>: <code>new T()</code>, <code>new T[10]</code>, <code>x instanceof T</code>, static alanda <code>T</code>. C#'ta ise tip çalışırken de bilinir (<code>typeof(T).Name</code> bu yüzden \"Int32\" yazabiliyor).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Performans: kutulama (boxing)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Performans: kutulama (boxing)</h2><p><strong>Kutulama:</strong> ilkel bir değeri nesnenin içine koymak. <strong>Kutudan çıkarma</strong> (unboxing): geri almak. Her kutu yeni bir nesne, yani bellek ve çöp toplama yükü.</p><p>Hocanın paylaştığı C# ölçümü (<code>result.md</code>):</p><div class=\"rd-table\"><table><thead><tr><th>Eleman</th><th>ArrayList (kutulu)</th><th><code>List&lt;int&gt;</code></th><th>Hız farkı</th><th>Bellek</th></tr></thead><tbody><tr><td>10.000</td><td>114 μs, 313 KB</td><td>28 μs, 39 KB</td><td>~4 kat</td><td>8 kat az</td></tr><tr><td>100.000</td><td>4787 μs, 3125 KB</td><td>743 μs, 391 KB</td><td>~6,4 kat</td><td>8 kat az</td></tr></tbody></table></div><p><strong>Tablo nasıl okunur?</strong> Mean ortalama süre, Median ortanca, StdDev ölçümlerin dağılımı, Ratio referansa göre kaç kat (0,16 ≈ 6 kat hızlı), Alloc Ratio bellek oranı (0,13 ≈ 8 kat az), Gen0/1/2 çöp toplama baskısı.</p><p><strong>Serviste anlamı:</strong> Saniyede 1000 istek × 3,1 MB = saniyede ~3,1 GB boşuna bellek. Çöp toplayıcı sürekli çalışır, kullanıcı \"site arada takılıyor\" der.</p><blockquote><p><strong>Önemli fark:</strong> Bu kazanç <strong>C#</strong> için geçerli, orada <code>List&lt;int&gt;</code> gerçekten <code>int</code> tutar. Java'da <code>ArrayList&lt;Integer&gt;</code> yine kutulu <code>Integer</code> nesneleri tutar. Java'da generic'in asıl kazancı <strong>tip güvenliğidir</strong>. Kutusuz hız istiyorsan <code>int[]</code>.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Hocanın sorusu: Lab Ödevi 2, soru 1"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Hocanın sorusu: Lab Ödevi 2, soru 1</h2><blockquote><p>Kargo noktasındaki eski yazılım bütün kayıtları tek <code>ArrayList</code>'e atıyor: bazen \"Sipariş hazır\", bazen 100. Operatör ikinci kaydı metin sanıp okuyunca program patlıyor. 1.000.000 sayıyı toplayan kontrol de yavaş. Kodu bozmadan, çökmeyi try/catch ile engelleyerek güvenli ve modern hâle getir. <strong>Hiçbir kaydın value değeri dışarıdan değiştirilememeli.</strong></p></blockquote><p><strong>Üç iş var:</strong> çökmeyi yakala, generic kutu ve tek generic yazdırma metodu yaz, toplamı kutusuz yap (C#'ta <code>List&lt;int&gt;</code>, Java'da <code>int[]</code>).</p><details><summary>Java çözümü</summary><pre><code>class Box&lt;T&gt; {\n  private final T value;                 // dışarıdan değişmez\n  Box(T value) { this.value = value; }\n  T getValue() { return value; }         // setter YOK\n}\n\nstatic &lt;T&gt; void yazdir(String etiket, T deger) {\n  System.out.println(\"[\" + deger.getClass().getSimpleName()\n      + \"] \" + etiket + \": \" + deger);\n}\n\n// eski kod, çökmesi engellenmiş\ntry {\n  String note = (String) records.get(1);\n  System.out.println(note);\n} catch (ClassCastException e) {\n  System.out.println(\"Kayıt okunamadı: tip uyuşmuyor\");\n}\n\nyazdir(\"Not\", new Box&lt;&gt;(\"Kargo yolda\").getValue());\nyazdir(\"Adet\", new Box&lt;&gt;(3).getValue());\n// [String] Not: Kargo yolda\n// [Integer] Adet: 3\n\nlong toplam = 0;\nint[] sayilar = new int[1_000_000];      // kutusuz\nfor (int i = 0; i &lt; sayilar.length; i++) sayilar[i] = i;\nfor (int s : sayilar) toplam += s;       // 499999500000</code></pre><p><code>toplam</code> neden <code>long</code>? Sonuç <code>int</code> sınırını (yaklaşık 2,1 milyar) aşıyor.</p></details><blockquote><p><strong>Cevap anahtarına dikkat:</strong> Paylaşılan C# cevabında kutu <code>public T Value { get; set; }</code> diye yazılmış. Soru \"dışarıdan değiştirilememeli\" diyor, o yüzden doğrusu <code>private set</code> ya da yalnız <code>get</code>. Java'da karşılığı <code>private final</code> + yalnız getter.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Hocanın sorusu: Lab Ödevi 2, soru 2"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Hocanın sorusu: Lab Ödevi 2, soru 2</h2><blockquote><p><code>Order</code> nesnesinin tutarı −500 yapılabiliyor, durumu doğrudan \"Shipped\" yazılabiliyor, depo <code>ArrayList</code> olduğu için yanlış kayıtta program çöküyor. Negatif tutarı engelle, durum geçişini (<strong>Draft → Paid → Shipped</strong>) koru, depoyu generic yap.</p></blockquote><p>Bu soru dersin özeti: <strong>kapsülleme + istisna + generic</strong>.</p><details><summary>Java çözümü</summary><pre><code>enum Durum { DRAFT, PAID, SHIPPED }\n\nclass Order {\n  private final int id;\n  private final double total;\n  private Durum durum = Durum.DRAFT;     // hep taslak başlar\n\n  Order(int id, double total) {\n    if (total &lt; 0)\n      throw new IllegalArgumentException(\"Tutar negatif olamaz\");\n    this.id = id;\n    this.total = total;\n  }\n  void ode() {\n    if (durum != Durum.DRAFT)\n      throw new IllegalStateException(\"Yalnız taslak ödenir\");\n    durum = Durum.PAID;\n  }\n  void kargola() {\n    if (durum != Durum.PAID)\n      throw new IllegalStateException(\"Önce ödeme gerekir\");\n    durum = Durum.SHIPPED;\n  }\n}\n\nclass Repository&lt;T&gt; {\n  private final List&lt;T&gt; items = new ArrayList&lt;&gt;();\n  void add(T item) { items.add(item); }\n  T get(int i) { return items.get(i); }\n}\n\nRepository&lt;Order&gt; repo = new Repository&lt;&gt;();\nOrder o = new Order(1, 499.9);\nrepo.add(o);\no.ode();\no.kargola();\n// repo.add(\"bozuk-kayit\");   artık DERLENMEZ</code></pre><p><strong>Neden setter yok?</strong> <code>setDurum(SHIPPED)</code> olsaydı ödeme atlanabilirdi. Durumu değiştirmenin tek yolu kuralları bilen metotlar. Durum için String yerine <code>enum</code>, yazım hatasını da önler.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Seminerden kalanlar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>9. Seminerden kalanlar</h2><p>Afişteki başlıklar, tanıyacak kadar:</p><ul><li><strong>Generic Result:</strong> <code>Result&lt;T&gt;</code>, işlemin sonucu + verisi. <code>Result.ok(siparis)</code>.</li><li><strong>Generic Repository:</strong> <code>Repository&lt;T&gt;</code> her varlık için aynı <code>add/get</code>. <strong>Domain Repository</strong> ise işin dilini konuşur: <code>bekleyenSiparisleriGetir()</code>. Generic olan tekrarı azaltır, domain olan kuralı saklar.</li><li><strong>DDD</strong> (Domain-Driven Design): kodu iş alanının kavramlarıyla kurmak. Yukarıdaki <code>Order</code>, kuralını kendi içinde taşıyan bir örnek.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>10. Pratik</h2><p><strong>1.</strong> Hangileri derlenmez?</p><pre><code>ArrayList&lt;int&gt; a;                          // a\nArrayList&lt;Number&gt; b = new ArrayList&lt;Integer&gt;();  // b\nList&lt;? extends Number&gt; c = new ArrayList&lt;Integer&gt;(); // c\nArrayList&lt;Object&gt; d = new ArrayList&lt;&gt;(); d.add(\"x\"); d.add(5); // d</code></pre><p><strong>2.</strong> <code>Cift&lt;K, V&gt;</code> sınıfı yaz: anahtar ve değer tutsun, değişmez olsun.</p><p><strong>3.</strong> Bir dizide verilen elemanın kaç kez geçtiğini sayan generic metot yaz.</p><p><strong>4.</strong> <code>static &lt;E&gt; E max(E a, E b) { return a.compareTo(b) &gt; 0 ? a : b; }</code> neden derlenmez?</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> a (ilkel tip) ve b (alt tip ilişkisi yok). c ve d derlenir.</p><p><strong>2.</strong></p><pre><code>class Cift&lt;K, V&gt; {\n  private final K anahtar; private final V deger;\n  Cift(K k, V v) { anahtar = k; deger = v; }\n  K getAnahtar() { return anahtar; }\n  V getDeger() { return deger; }\n}</code></pre><p><strong>3.</strong> <code>static &lt;E&gt; int say(E[] d, E x) { int s = 0; for (E e : d) if (e.equals(x)) s++; return s; }</code> <code>==</code> değil <code>equals</code>.</p><p><strong>4.</strong> <code>E</code>'nin <code>compareTo</code>'su olduğunu derleyici bilmiyor. <code>&lt;E extends Comparable&lt;E&gt;&gt;</code> yazılmalı.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "11. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>11. Özet</h2><ul><li>Generic hatayı derlemeye taşır, cast'i kaldırır.</li><li><code>&lt;E extends Comparable&lt;E&gt;&gt;</code>: E üstünde <code>compareTo</code> çağırabilmek için.</li><li><code>List&lt;Integer&gt;</code>, <code>List&lt;Number&gt;</code>'ın alt tipi değildir.</li><li>Java'da tip silinir, <code>new T()</code> olmaz, ilkel tip yazılmaz.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>Ham tip kullanmanın zararı ne?</li><li>Generic metotta <code>&lt;E&gt;</code> nereye yazılır?</li><li>Sınırlı tip ne zaman gerekir?</li><li><code>? extends</code> ile <code>? super</code> farkı ne?</li><li>Tip silme neyi yasaklar?</li><li>Kutulama neden yavaş?</li><li>Java'da <code>ArrayList&lt;Integer&gt;</code> kutusuz mu?</li><li><code>Order</code>'da neden <code>setDurum</code> yok?</li></ol></section>"
+  }
+ ]
+}

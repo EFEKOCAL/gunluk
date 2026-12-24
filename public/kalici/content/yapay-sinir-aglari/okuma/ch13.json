@@ -1,0 +1,87 @@
+{
+ "title": "Bölüm 13",
+ "name": "Bölüm 13: Derin Öğrenmenin Dili",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>YENİ SUNUM, ESKİ KONU <span class=\"rd-note\">· aynı hücre, yeni adlar</span></p><ul><li>HÜCRE <span class=\"rd-note\">· topla → aktive et → ilet</span></li><li>FONKSİYON<ul><li>ReLU <span class=\"rd-note\">· ara katman · max(x, 0)</span></li><li>sigmoid <span class=\"rd-note\">· çıkış · olasılık</span></li></ul></li><li>MALİYET <span class=\"rd-note\">· C = ½(ŷ − y)²</span></li><li>ARAMA<ul><li>hepsini dene <span class=\"rd-note\">· 10<sup>75</sup> birleşim, olmaz</span></li><li>gradyan <span class=\"rd-note\">· eğime bak, in</span></li></ul></li><li>EĞİTİM <span class=\"rd-note\">· 7 adım</span></li></ul></div><p>Hocanın 24 Aralık'ta attığı altı sunumun ilki. Konunun çoğunu Bölüm 4, 8 ve 9'da gördün. Burada yalnız <strong>yeni olanlar</strong> ve <strong>yeni adlar</strong> var. Sonraki sunumlar (CNN, RNN) bu dili kullanıyor.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Ad sözlüğü"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_ANN.pdf · slayt 3–17</div><h2>2. Ad sözlüğü</h2><div class=\"rd-table\"><table><thead><tr><th>Eski sunumlar</th><th>Yeni sunum</th></tr></thead><tbody><tr><td>Girdi (G)</td><td><strong>bağımsız değişken</strong> (independent variable), x</td></tr><tr><td>Çıktı (Ç)</td><td><strong>ŷ</strong> (tahmin, \"y şapka\")</td></tr><tr><td>Beklenen (B)</td><td><strong>y</strong> (gerçek değer)</td></tr><tr><td>NET</td><td>Σ wᵢxᵢ</td></tr><tr><td>Toplam hata</td><td><strong>maliyet</strong> (cost), C</td></tr><tr><td>Örnek</td><td><strong>gözlem</strong> (observation), tablonun bir satırı</td></tr></tbody></table></div><ul><li>Bağlantı = <strong>sinaps</strong>. Öğrenilen şey sinapsların ağırlığıdır.</li><li>Girdiler önce <strong>standartlaştırılır</strong>: hepsi benzer ölçekte olsun.</li><li>Aynı anda giren bütün x'ler ve çıkan y <strong>tek bir gözleme</strong> (aynı müşteriye, aynı eve) aittir.</li></ul><p><strong>Çıktı üç türlü olabilir:</strong></p><div class=\"rd-table\"><table><thead><tr><th>Tür</th><th>Örnek</th><th>Çıkış hücresi</th></tr></thead><tbody><tr><td>Sürekli</td><td>fiyat</td><td>1</td></tr><tr><td>İkili</td><td>müşteri ayrılır mı?</td><td>1</td></tr><tr><td>Kategorik</td><td>kedi / köpek / kuş</td><td>sınıf başına 1</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Dört aktivasyon"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_ANN.pdf · slayt 18–22</div><h2>3. Dört aktivasyon</h2><div class=\"rd-table\"><table><thead><tr><th>Fonksiyon</th><th>Formül</th><th>Aralık</th><th>Nerede?</th></tr></thead><tbody><tr><td><strong>Eşik</strong> (threshold)</td><td>x ≥ 0 → 1, yoksa 0</td><td>0 ya da 1</td><td>evet/hayır</td></tr><tr><td><strong>Sigmoid</strong></td><td>1/(1 + e<sup>−x</sup>)</td><td>0 … 1</td><td><strong>çıkış</strong>, olasılık</td></tr><tr><td><strong>ReLU</strong> (rectifier)</td><td><strong>max(x, 0)</strong></td><td>0 … ∞</td><td><strong>ara katman</strong></td></tr><tr><td><strong>Tanh</strong></td><td>(1 − e<sup>−2x</sup>)/(1 + e<sup>−2x</sup>)</td><td>−1 … 1</td><td>RNN, LSTM</td></tr></tbody></table></div><p>Tanh formülü Bölüm 4'tekiyle <strong>aynıdır</strong>: pay ve paydayı e<sup>x</sup>'e bölersen bu yazılış çıkar.</p><p><strong>ReLU elle:</strong> −3 → <strong>0</strong> · 0 → <strong>0</strong> · 2,5 → <strong>2,5</strong>. Eksiyi siler, artıya dokunmaz.</p><details><summary>Neden ara katmanda sigmoid yerine ReLU? (ek bilgi)</summary><p>Sigmoidin türevi en çok <strong>0,25</strong>'tir. Beş katman geriye giderken yalnız türevlerin çarpımı en iyi durumda 0,25⁵ ≈ <strong>0,001</strong> eder; ağırlıklar bunu telafi edecek kadar büyük değilse ilk katmanlar neredeyse öğrenemez. ReLU'nun türevi artı tarafta <strong>1</strong>'dir, çarpınca küçülmez. Hesabı da çok ucuzdur.</p></details><details><summary>ReLU doğrusal parçalardan oluşuyor. Yine de \"doğrusal değil\" mi?</summary><p>Evet. Doğrusal fonksiyonda f(−2) + f(2) = f(0) olmalı. ReLU'da 0 + 2 = 2, ama f(0) = 0. Sıfırdaki <strong>kırılma</strong> yeter; çok sayıda kırık parça birleşince eğri sınır çizilir.</p></details><p><strong>Çıkış ikiliyse (y = 0 ya da 1) iki seçenek var (P7 s.22):</strong></p><ul><li><strong>Eşik:</strong> doğrudan 0 ya da 1 der.</li><li><strong>Sigmoid:</strong> <strong>P(y = 1)</strong>, yani \"1 olma olasılığı\"nı verir. 0,83 daha çok şey söyler.</li></ul><p>İki sınıflı işte en yaygın kurulum: <strong>ara katmanda ReLU, çıkışta sigmoid</strong> (P7 s.23–27). İkiden çok sınıfta çıkış softmax, regresyonda aktivasyonsuzdur.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Ara katman neyi görür? Ev fiyatı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_ANN.pdf · slayt 28–37</div><h2>4. Ara katman neyi görür? Ev fiyatı</h2><p>Dört girdi: alan, oda sayısı, şehre uzaklık, yaş. Çıktı: fiyat.</p><p><strong>Ara katman yoksa:</strong> Fiyat = w₁x₁ + w₂x₂ + w₃x₃ + w₄x₄. Her özellik tek başına etki eder.</p><p><strong>Ara katman varsa</strong> her hücre bir <strong>birleşime</strong> uzmanlaşır:</p><div class=\"rd-table\"><table><thead><tr><th>Hücre</th><th>Baktığı girdiler</th><th>Yakaladığı</th></tr></thead><tbody><tr><td>1.</td><td>alan + uzaklık</td><td>şehre göre büyük ev</td></tr><tr><td>3.</td><td>alan + oda + yaş</td><td>geniş, çok odalı, yeni: aile evi</td></tr><tr><td>5.</td><td>yalnız yaş</td><td>çok eskiyse <strong>tarihî</strong> değer</td></tr></tbody></table></div><p>Geri kalan ağırlıklar sıfıra yakın olur; hücre o girdiyi <strong>umursamaz</strong>. (Yorumlar ek bilgi: slaytta yalnız kalın oklar var.)</p><details><summary>Neden \"yalnız yaş\" hücresi için ReLU uygun?</summary><p>Yaş belli bir sınırı (örneğin 100 yıl) geçene kadar çıktı <strong>0</strong>, sonra yaşla birlikte <strong>artar</strong>. ReLU'nun şekli tam budur. Sınırı bias belirler.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Ağ nasıl öğrenir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_ANN.pdf · slayt 38–61</div><h2>5. Ağ nasıl öğrenir?</h2><p><strong>Maliyet:</strong> C = ½(ŷ − y)². Bölüm 7'deki hata ile aynı fikir.</p><p>Tek satırla: ŷ hesapla → y ile karşılaştır → C'yi <strong>geri</strong> yay → ağırlıkları değiştir → aynı satırı yeniden ver. C küçülene kadar.</p><p><strong>Sekiz satırla:</strong> çalışma saati, uyku saati ve quiz notundan sınav notu tahmini.</p><ol><li>Sekiz satırın her biri <strong>aynı</strong> ağdan geçer. Slaytta sekiz ağ çizili, ama ağırlıklar <strong>ortak</strong>.</li><li>Sekiz ŷ, sekiz y ile karşılaştırılır.</li><li><strong>C = Σ ½(ŷ − y)²</strong></li><li>Ağırlıklar <strong>bir kez</strong> güncellenir.</li></ol><details><summary>Neden sekiz ayrı ağ değil?</summary><p>Amaç bütün öğrencilere uyan <strong>tek</strong> bir kural bulmak. Ağırlıklar satırdan satıra değişseydi ağ genelleme yapamaz, her satırı ezberlerdi.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Neden hepsini denemiyoruz? Boyutun laneti"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_ANN.pdf · slayt 62–77</div><h2>6. Neden hepsini denemiyoruz? Boyutun laneti</h2><p>Tek ağırlık olsaydı 1000 değer dener, en düşük C'yi seçerdik.</p><p>Ev ağında <strong>25 ağırlık</strong> var: 4·5 + 5·1. Her birine 1000 değer:</p><ol><li>1000<sup>25</sup> = <strong>10<sup>75</sup></strong> birleşim</li><li>En hızlı süper bilgisayar (slaytta Sunway TaihuLight): saniyede 93·10<sup>15</sup> işlem</li><li>10<sup>75</sup> / (93·10<sup>15</sup>) ≈ 1,08·10<sup>58</sup> saniye ≈ <strong>3,4·10<sup>50</sup> yıl</strong></li></ol><p>Boyut (ağırlık sayısı) arttıkça arama uzayının böyle patlamasına <strong>boyutun laneti</strong> (curse of dimensionality) denir. Bu hesap, her birleşim <strong>tek işlem</strong> sürse bile geçerli; gerçekte daha da uzun sürer.</p><p>Çözüm: denemek yerine <strong>eğime bakmak</strong> → gradyan azalması (Bölüm 8).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Batch mi, stokastik mi?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_ANN.pdf · slayt 78–99</div><h2>7. Batch mi, stokastik mi?</h2><p>C eğrisi <strong>dışbükey</strong> (tek çukur) ise batch yeter. Birden çok çukur varsa batch yerel minimumda kalabilir.</p><div class=\"rd-table\"><table><thead><tr><th>8 satırlık tabloda</th><th>Batch</th><th>Stokastik</th></tr></thead><tbody><tr><td>Güncelleme</td><td>8 satırdan sonra <strong>1</strong></td><td>her satırda, <strong>8</strong></td></tr><tr><td>Yerel minimum</td><td>takılabilir</td><td>oynadığı için <strong>çıkabilir</strong></td></tr><tr><td>Aynı başlangıçla</td><td>hep <strong>aynı</strong> sonuç</td><td>satır sırası rastgele, sonuç <strong>değişir</strong></td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Yedi adımda eğitim"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">7_ANN.pdf · slayt 100–102</div><h2>8. Yedi adımda eğitim</h2><ol><li>Ağırlıkları <strong>0'a yakın ama 0 olmayan</strong> rastgele sayılarla başlat.</li><li>İlk gözlemi girdi katmanına ver; her özellik bir hücreye.</li><li><strong>İleri yayılım:</strong> soldan sağa, ŷ'ye kadar.</li><li>ŷ ile y'yi karşılaştır, hatayı ölç.</li><li><strong>Geri yayılım:</strong> sağdan sola. Her ağırlık hatadaki <strong>payı kadar</strong> değişir; ne kadar değişeceğini öğrenme oranı belirler.</li><li>Her gözlemden sonra (<strong>stokastik</strong>) ya da bir grup gözlemden sonra (<strong>batch</strong>; küçük gruba <strong>mini-batch</strong> de denir) güncelle.</li><li>Bütün eğitim seti geçince <strong>1 epoch</strong>. Yeni epoch'larla sürdür.</li></ol><blockquote><p><strong>Slayta dikkat (P7 s.102):</strong> 6. adımda her gözlemden sonra güncellemeye \"Reinforcement Learning\" denmiş. Doğrusu <strong>stokastik (çevrim içi) öğrenme</strong>; takviyeli öğrenme Bölüm 2'deki ödül–ceza yöntemidir. Ayrıca \"1–5'i tekrarla\" diyor; tekrarlanan 2–5'tir, 1'e dönersen öğrendiğini <strong>silersin</strong>.</p></blockquote><details><summary>Neden \"0'a yakın ama 0 değil\"?</summary><p>Hepsi 0 (ya da eşit) olsa ara katmandaki bütün hücreler aynı şeyi hesaplar, aynı düzeltmeyi alır ve hep <strong>kopya</strong> kalır. Küçük olmaları ise doygunluğu önler.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>9. Kendini yokla</h2><details><summary>1. x = (2, −1), w = (0,5; 3), b = 0. ReLU ve sigmoid çıktısı?</summary><p>NET = 1 − 3 = <strong>−2</strong>. ReLU: <strong>0</strong>. Sigmoid: 1 − 0,88 = <strong>0,12</strong>.</p></details><details><summary>2. 6 girdi, 4 ara, 1 çıkış; bias yok. Her ağırlığa 100 değer denense kaç birleşim?</summary><p>6·4 + 4·1 = 28 ağırlık. 100<sup>28</sup> = <strong>10<sup>56</sup></strong>.</p></details><details><summary>3. ŷ = 0,7, y = 1. Maliyet?</summary><p>½·(−0,3)² = <strong>0,045</strong>.</p></details><details><summary>4. \"Müşteri ayrılır mı?\" için çıkışa ReLU koysan ne bozulur?</summary><p>Çıktı 0 ile ∞ arasında olur, <strong>olasılık diye okunamaz</strong>. 3,7 ne demek? Sigmoid 0–1 arasında tutar.</p></details></section>"
+  }
+ ]
+}

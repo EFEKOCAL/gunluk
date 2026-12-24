@@ -1,0 +1,69 @@
+{
+ "title": "Bölüm 6",
+ "name": "Bölüm 6: ADALINE ve MADALINE",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>ADALINE <span class=\"rd-note\">· Adaptive Linear Element, Widrow–Hoff</span></p><ul><li>HESAP <span class=\"rd-note\">· NET = Σ w·x + φ · Ç = 1 (NET ≥ 0) ya da −1</span></li><li>HATA <span class=\"rd-note\">· E = B − Ç</span></li><li>KURAL <span class=\"rd-note\">· delta kuralı, en küçük kareler</span><ul><li>W = W + α·E·X</li><li>φ = φ + α·E</li></ul></li><li>MADALINE <span class=\"rd-note\">· birden çok ADALINE + AND ya da OR</span></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Perceptron'dan farkı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">3_Tek_katmanli_algilayicilar.pdf · slayt 15–18</div><h2>2. Perceptron'dan farkı</h2><div class=\"rd-table\"><table><thead><tr><th></th><th>Perceptron</th><th>ADALINE</th></tr></thead><tbody><tr><td>Çıktı</td><td>1 / 0</td><td><strong>1 / −1</strong></td></tr><tr><td>Eşik</td><td>ayrı karşılaştırılır (NET &gt; φ)</td><td><strong>NET'e eklenir</strong> (NET + φ ≥ 0)</td></tr><tr><td>Eşik öğrenilir mi?</td><td>örnekte sabit</td><td><strong>evet</strong></td></tr><tr><td>Kural</td><td>λX ekle ya da çıkar</td><td><strong>α·E·X</strong>, yönü hatanın işareti belirler</td></tr><tr><td>Dayanak</td><td>deneme yanılma</td><td><strong>en küçük kareler</strong> (hatanın karesini azalt)</td></tr></tbody></table></div><p>Yapıları aynıdır, fark <strong>öğrenme kuralında</strong>dır.</p><blockquote><p><strong>Not:</strong> Literatürde ADALINE hatayı çoğunlukla aktivasyondan <strong>önce</strong> (B − NET) hesaplar; türevli olmasının nedeni budur. Hocanın slaytı ve örneği <strong>E = B − Ç</strong> kullanır. Sınavda slayttakini uygula.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Hocanın örneği: elma mı portakal mı?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">3_Tek_katmanli_algilayicilar.pdf · slayt 19–23</div><h2>3. Hocanın örneği: elma mı portakal mı?</h2><p>Portakal X₁ = (1, 0), B = −1 · Elma X₂ = (0, 1), B = 1</p><p>W = (0,3; 0,2) · φ = 0,1 · α = 0,5</p><p><strong>1. iterasyon, portakal</strong></p><ul><li>NET = 0,3 + 0 + 0,1 = 0,4 ≥ 0 → Ç = 1. Yanlış.</li><li>E = −1 − 1 = <strong>−2</strong></li><li>W = (0,3; 0,2) + 0,5·(−2)·(1, 0) = <strong>(−0,7; 0,2)</strong></li><li>φ = 0,1 + 0,5·(−2) = <strong>−0,9</strong></li></ul><p><strong>2. iterasyon, elma</strong></p><ul><li>NET = 0 + 0,2 − 0,9 = <strong>−0,7</strong> → Ç = −1. Yanlış. (Slaytta −0,9 yazılmış; işaret aynı olduğu için sonuç değişmez.)</li><li>E = 1 − (−1) = <strong>2</strong></li><li>W = (−0,7; 0,2) + 0,5·2·(0, 1) = <strong>(−0,7; 1,2)</strong></li><li>φ = −0,9 + 1 = <strong>0,1</strong></li></ul><p><strong>3. iterasyon, portakal:</strong> NET = −0,7 + 0,1 = −0,6 → Ç = −1 ✓</p><p><strong>4. iterasyon, elma:</strong> NET = 1,2 + 0,1 = 1,3 → Ç = 1 ✓</p><p>İki örnek de doğru → <strong>öğrenme bitti</strong>. W = (−0,7; 1,2), φ = 0,1.</p><p><strong>Sonucu yorumla:</strong> w₁ eksi: birinci özellik portakala iter. w₂ artı: ikinci özellik elmaya iter.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Senin sıran"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>4. Senin sıran</h2><p>X₁ = (1, 1), B = 1 · X₂ = (−1, 1), B = −1 · W = (0,2; 0,4) · φ = −0,1 · α = 0,25</p><details><summary>Çözüm</summary><ul><li><strong>1.</strong> NET = 0,2 + 0,4 − 0,1 = 0,5 → 1 ✓</li><li><strong>2.</strong> NET = −0,2 + 0,4 − 0,1 = 0,1 → 1, yanlış. E = −2. W = (0,2; 0,4) + 0,25·(−2)·(−1, 1) = <strong>(0,7; −0,1)</strong>. φ = −0,1 − 0,5 = <strong>−0,6</strong>.</li><li><strong>3.</strong> NET = 0,7 − 0,1 − 0,6 = 0 → 0 ≥ 0 olduğundan 1 ✓</li><li><strong>4.</strong> NET = −0,7 − 0,1 − 0,6 = −1,4 → −1 ✓</li></ul><p>Bitti.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. MADALINE"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">3_Tek_katmanli_algilayicilar.pdf · slayt 24</div><h2>5. MADALINE</h2><p>Birden çok ADALINE yan yana, sonda bir <strong>AND</strong> ya da <strong>OR</strong> birimi. Çıktı yine 1 / −1.</p><div class=\"rd-tree\"><p>X1, X2 ──┬─ ADALINE 1 → Ç1 ─┐</p><ul><li>ADALINE 2 → Ç2 ─┴─ AND / OR → Ç</li></ul></div><ul><li><strong>AND:</strong> hepsi 1 ise 1.</li><li><strong>OR:</strong> biri 1 ise 1.</li></ul><p>Slayt öğrenme kuralını ADALINE ile aynı sayar. (Ek bilgi: ara birimlerin kendi hedefi olmadığından asıl yöntem, NET'i 0'a en yakın birimi düzeltmektir.)</p><details><summary>Neden önemli? MADALINE XOR'u çözebilir mi?</summary><p>Evet. İki ADALINE iki <strong>doğru</strong> çizer, sondaki AND iki doğrunun arasındaki şeridi seçer. XOR'un 1 olduğu bölge bu şerittir. Çok katmanlı ağ fikrinin habercisidir; farkı, sondaki birimin <strong>öğrenmemesi</strong>, sabit olmasıdır.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Hesapta dikkat"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Hesapta dikkat</h2><ol><li>Eşiği de güncelle: φ = φ + α·E. En çok unutulan adım.</li><li>Sonraki örnekte <strong>yeni</strong> ağırlıkları kullan.</li><li>E yalnız 0, 2 ya da −2 olur.</li><li>Bitti demek için <strong>bir tam tur</strong> hatasız geçmeli.</li></ol></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Kendini yokla</h2><details><summary>1. α = 0,1, E = 2, X = (3; −1), W = (0; 0,5), φ = 0. Yenileri?</summary><p>W = (0,6; 0,3), φ = 0,2.</p></details><details><summary>2. \"En küçük kareler\" neyi küçültür?</summary><p>Beklenen ile gerçek çıktı farkının <strong>karelerinin</strong> toplamını (ortalamasını).</p></details><details><summary>3. Hatanın karesi neden alınır?</summary><p>Artı ve eksi hatalar birbirini götürmesin, büyük hata daha çok cezalandırılsın, türevi kolay olsun.</p></details></section>"
+  }
+ ]
+}

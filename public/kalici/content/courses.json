@@ -5,17 +5,50 @@
       "title": "İşletim Sistemleri",
       "code": "BLM3003",
       "maps": ["ch01/harita-1", "ch07/harita-1", "ch07/harita-2"],
-      "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10"]
+      "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10"],
+      "tekrar": true
+    },
+    {
+      "id": "nyp-java",
+      "title": "Nesneye Yönelik Programlama (Java)",
+      "maps": [],
+      "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10"],
+      "tekrar": true
+    },
+    {
+      "id": "sinyaller-ve-sistemler",
+      "title": "Sinyaller ve Sistemler",
+      "maps": [],
+      "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12"],
+      "tekrar": true
+    },
+    {
+      "id": "ataturk-ilkeleri",
+      "title": "Atatürk İlkeleri ve İnkılap Tarihi",
+      "maps": [],
+      "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14"],
+      "tekrar": true
+    },
+    {
+      "id": "mikrodenetleyiciler",
+      "title": "Mikrodenetleyiciler",
+      "maps": [],
+      "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13"],
+      "tekrar": true
     },
     {
       "id": "algoritma-analizi",
       "title": "Algoritma Analizi",
       "maps": [],
-      "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11"]
+      "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11"],
+      "tekrar": true
     },
-    { "id": "sinyaller-ve-sistemler", "title": "Sinyaller ve Sistemler", "maps": [] },
-    { "id": "yapay-sinir-aglari", "title": "Yapay Sinir Ağları", "maps": [] },
-    { "id": "mikrodenetleyiciler", "title": "Mikrodenetleyiciler", "maps": [] },
-    { "id": "nyp-java", "title": "Nesneye Yönelik Programlama (Java)", "maps": [] }
+    {
+      "id": "yapay-sinir-aglari",
+      "title": "Yapay Sinir Ağları",
+      "maps": [],
+      "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13"],
+      "tekrar": true
+    }
   ]
 }

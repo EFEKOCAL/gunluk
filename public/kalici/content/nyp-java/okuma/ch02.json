@@ -1,0 +1,141 @@
+{
+ "title": "Bölüm 2",
+ "name": "Bölüm 2: Kalıtım ve Çok Biçimlilik (Inheritance and Polymorphism)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>KALITIM: ortak olanı bir kez yaz, alt sınıflar devralsın</p><ul><li>extends<ul><li>alan ve metotlar miras kalır</li><li>yapıcılar MİRAS KALMAZ <span class=\"rd-note\">· super(...) ile çağrılır</span></li></ul></li><li>super<ul><li>super(...) <span class=\"rd-note\">· üst sınıfın yapıcısı, ilk satır</span></li><li>super.metot() <span class=\"rd-note\">· üst sınıftaki hâli</span></li></ul></li><li>AYNI AD, İKİ AYRI ŞEY<ul><li>override <span class=\"rd-note\">· aynı imza, alt sınıfta yeniden yaz</span></li><li>overload <span class=\"rd-note\">· aynı ad, FARKLI parametre</span></li></ul></li><li>POLİMORFİZM: üst tip değişken, alt tip nesne tutar<ul><li>derleyici <span class=\"rd-note\">· değişkenin tipine bakar: metot var mı?</span></li><li>JVM <span class=\"rd-note\">· nesnenin gerçek tipine bakar: hangisi çalışacak?</span></li></ul></li><li>CASTING<ul><li>alttan üste <span class=\"rd-note\">· kendiliğinden</span></li><li>üstten alta <span class=\"rd-note\">· (Circle) yaz, önce instanceof sor</span></li></ul></li><li>final<ul><li>sınıf <span class=\"rd-note\">· genişletilemez</span></li><li>metot <span class=\"rd-note\">· override edilemez</span></li><li>değişken <span class=\"rd-note\">· sabit</span></li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Neden kalıtım?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide02_BPII.pdf · slayt 2–3</div><h2>1. Neden kalıtım?</h2><p>Daire ve dikdörtgenin rengi, dolu olup olmadığı, oluşturulma tarihi ortak. Bunları iki kez yazmak yerine <code>GeometricObject</code> sınıfına koyarsın. <code>Circle</code> ve <code>Rectangle</code> onu <strong>genişletir</strong>:</p><pre><code>public class Circle extends GeometricObject {\n  private double radius;\n  public double getArea() {\n    return radius * radius * Math.PI;\n  }\n}</code></pre><ul><li><strong>Üst sınıf</strong> (superclass, parent, base): genel olan.</li><li><strong>Alt sınıf</strong> (subclass, child, derived): özel olan. Erişebildiği alan ve metotları devralır (yapıcılar ve <code>private</code> üyeler hariç), <strong>yeni alan ve metot ekleyebilir</strong>, devraldığı metodu değiştirebilir.</li></ul><p>Sınama cümlesi: \"Daire <strong>bir</strong> geometrik nesnedir\" diyebiliyorsan kalıtım uygundur (is-a ilişkisi). Java'da bir sınıf yalnız <strong>bir</strong> sınıfı genişletebilir.</p><p>Üst sınıfın <code>private</code> alanı alt sınıfta doğrudan kullanılamaz, getter ile okunur.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Yapıcılar zinciri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide02_BPII.pdf · slayt 4–18</div><h2>2. Yapıcılar zinciri</h2><p>Yapıcılar miras kalmaz. Ama alt sınıf nesnesi oluşurken önce <strong>üst sınıfın yapıcısı çalışır</strong>. Kural:</p><ul><li>Yapıcının ilk satırında <code>this(...)</code> ya da <code>super(...)</code> varsa o çalışır.</li><li>İkisi de yoksa derleyici oraya <code>super();</code> koyar.</li></ul><p>Bu yüzden zincir en tepeye, <code>Object</code>'e kadar gider ve gövdeler <strong>yukarıdan aşağıya</strong> çalışır. Buna yapıcı zinciri (constructor chaining) denir.</p><pre><code>class Person {\n  Person() { System.out.println(\"1\"); }\n}\nclass Employee extends Person {\n  Employee() {\n    this(\"2\");\n    System.out.println(\"3\");\n  }\n  Employee(String s) { System.out.println(s); }\n}\nclass Faculty extends Employee {\n  Faculty() { System.out.println(\"4\"); }\n}\n// new Faculty();  →  1 2 3 4</code></pre><p>İzle: <code>Faculty()</code> → gizli <code>super()</code> → <code>Employee()</code> → <code>this(\"2\")</code> → <code>Employee(String)</code> → gizli <code>super()</code> → <code>Person()</code> 1 yazar → geri dönüş: 2, 3, 4.</p><p><strong>Klasik hata:</strong></p><pre><code>class Fruit {\n  Fruit(String name) { }\n}\nclass Apple extends Fruit { }   // DERLENMEZ</code></pre><p><code>Apple</code>'a varsayılan yapıcı konur, o da <code>super()</code> der. Ama <code>Fruit</code>'ta parametresiz yapıcı yok. Çözüm: <code>Fruit() { }</code> ekle ya da <code>Apple</code>'da <code>super(\"elma\")</code> yaz.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın sorusu: A, B, C zinciri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">NYP_AraSinavTaslak_2025_2026.docx · slayt 2</div><h3>Hocanın sorusu: A, B, C zinciri</h3><p><code>new C();</code> ne yazar?</p><pre><code>class A {\n  public A() { this(5); System.out.println(\"A() constructor\"); }\n  public A(int x) { System.out.println(\"A(int) constructor: \" + x); }\n}\nclass B extends A {\n  public B() { this(10); System.out.println(\"B() constructor\"); }\n  public B(int y) {\n    super(y - 2);\n    System.out.println(\"B(int) constructor: \" + y);\n  }\n}\nclass C extends B {\n  public C() { super(20); System.out.println(\"C() constructor\"); }\n}</code></pre><details><summary>Cevap</summary><pre><code>A(int) constructor: 18\nB(int) constructor: 20\nC() constructor</code></pre><p><code>C()</code> → <code>super(20)</code> → <code>B(20)</code> → <code>super(18)</code> → <code>A(18)</code>. <code>A()</code> ve <code>B()</code> hiç çalışmaz, çünkü kimse onları çağırmadı. Tuzak burası.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Override ve overload"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide02_BPII.pdf · slayt 19–26</div><h2>3. Override ve overload</h2><p><strong>Override</strong> (geçersiz kılma): devraldığın metodu aynı imzayla yeniden yazarsın.</p><pre><code>@Override\npublic String toString() {\n  return super.toString() + \"\\nradius is \" + radius;\n}</code></pre><p><code>@Override</code> yazmak zorunlu değil ama yaz: imzayı yanlış yazarsan derleyici uyarır.</p><p><strong>Kurallar:</strong></p><ul><li>Dönüş türü aynı olmalı. Nesne döndürüyorsa onun alt tipi de olabilir.</li><li>Erişim <strong>daraltılamaz</strong>: üstte <code>public</code> olan altta <code>protected</code> olamaz. Genişletilebilir.</li><li><code>private</code> metot override edilemez, çünkü alt sınıf onu görmez. Aynı adla yazarsan ilgisiz yeni bir metot olur.</li><li><code>static</code> metot override edilmez, <strong>gizlenir</strong> (hiding).</li><li><code>final</code> metot override edilemez.</li></ul><p><strong>Fark:</strong></p><div class=\"rd-table\"><table><thead><tr><th></th><th>Override</th><th>Overload</th></tr></thead><tbody><tr><td>Nerede</td><td>Alt sınıfta</td><td>Aynı sınıfta ya da alt sınıfta</td></tr><tr><td>Parametreler</td><td>Aynı</td><td>Farklı</td></tr><tr><td>Ne zaman seçilir</td><td>Çalışırken (JVM)</td><td>Derlerken (derleyici)</td></tr></tbody></table></div><p><strong>Slayttaki deney:</strong> <code>B</code> sınıfında <code>p(double i)</code> var, <code>i * 2</code> yazıyor. <code>class A extends B</code> ve <code>a</code> bir <code>A</code> nesnesi:</p><div class=\"rd-table\"><table><thead><tr><th><code>A</code>'da ne var?</th><th><code>a.p(10)</code></th><th><code>a.p(10.0)</code></th></tr></thead><tbody><tr><td><code>p(double i)</code> → <code>i</code> yazar (<strong>override</strong>)</td><td>10.0</td><td>10.0</td></tr><tr><td><code>p(int i)</code> → <code>i</code> yazar (<strong>overload</strong>)</td><td>10</td><td>20.0</td></tr></tbody></table></div><p>İkinci satırda <code>A</code>'nın iki <code>p</code>'si var: kendisinin <code>int</code>'lisi ve devraldığı <code>double</code>'lı.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın sorusu: Shape ve Circle"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">NYP_AraSinavTaslak_2025_2026.docx · slayt 1</div><h3>Hocanın sorusu: Shape ve Circle</h3><p>Çıktı nedir?</p><pre><code>class Shape {\n  int area = 1;\n  public void resize(int factor) { area *= factor; }\n}\nclass Circle extends Shape {\n  public void resize() { area += 3; }\n  public void resize(int factor) {\n    resize();\n    super.resize(factor);\n    area += 2;\n  }\n  public static void main(String[] args) {\n    Circle c = new Circle();\n    c.resize(2);\n    System.out.println(\"Area = \" + c.area);\n  }\n}</code></pre><details><summary>Cevap</summary><p><strong>Area = 10.</strong> <code>resize()</code> overload, <code>resize(int)</code> override. Adımlar: 1 → <code>resize()</code> ile 4 → <code>super.resize(2)</code> ile 8 → <code>+2</code> ile 10.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab örneği: Employee ve Manager"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">NYP_Hafta3.1.pptx · slayt 9–12</div><h3>Lab örneği: Employee ve Manager</h3><p><code>Employee</code> ad, departman, maaş tutar. <code>Manager extends Employee</code> sorumlu olduğu kişi sayısını ekler, yapıcısında <code>super(name, department, salary)</code> çağırır. <code>showInfos()</code> metodunu override ederken baştan yazmak yerine <code>super.showInfos()</code> deyip yalnız yeni satırı ekler.</p><blockquote><p><strong>Slayta dikkat:</strong> Slayttaki kod iki yazım hatası yüzünden derlenmez: metot <code>riseSalary</code> ama <code>raiseSlary</code> diye çağrılmış; <code>super.shoInfos()</code> yazılmış. Derleyici adı harfi harfine arar.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Object sınıfı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide02_BPII.pdf · slayt 27–28, 41–42</div><h2>4. Object sınıfı</h2><p>Her sınıfın en tepesinde <code>java.lang.Object</code> var. <code>extends</code> yazmasan da onu genişletirsin. Ondan gelen iki metot sık sorulur:</p><p><strong>toString():</strong> Varsayılanı <code>Loan@15037e5</code> gibi bir şey yazar (sınıf adı, @, sayı). İşe yaramaz, o yüzden override edersin. <code>System.out.println(nesne)</code> onu kendiliğinden çağırır.</p><p><strong>equals(Object o):</strong> Varsayılanı <code>this == o</code>, yani yalnız adres karşılaştırır. İçerik karşılaştırmak için override edersin:</p><pre><code>@Override\npublic boolean equals(Object o) {\n  if (o instanceof Circle)\n    return radius == ((Circle) o).radius;\n  return false;\n}</code></pre><p><strong>== ile equals:</strong> <code>==</code> iki değişken <strong>aynı nesneyi mi</strong> gösteriyor diye bakar. <code>equals</code>, override edildiyse <strong>içerik aynı mı</strong> diye bakar.</p><blockquote><p><strong>Tuzak:</strong> Parametre <code>Object</code> olmalı. <code>equals(Circle c)</code> yazarsan override değil overload olur, <code>ArrayList.contains</code> onu kullanmaz.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Polimorfizm ve dinamik bağlama"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide02_BPII.pdf · slayt 29–33</div><h2>5. Polimorfizm ve dinamik bağlama</h2><p><strong>Polimorfizm</strong> (çok biçimlilik): üst tip değişken, alt tip nesneyi gösterebilir.</p><pre><code>GeometricObject g = new Circle(5);</code></pre><p>Her daire bir geometrik nesnedir, ama her geometrik nesne daire değildir. Tersi olmaz.</p><p><strong>Dinamik bağlama</strong> (dynamic binding): Metot çağrılınca JVM nesnenin <strong>gerçek</strong> sınıfından başlar, bulana kadar yukarı çıkar, ilk bulduğunu çalıştırır.</p><pre><code>class Person extends Object {\n  public String toString() { return \"Person\"; }\n}\nclass Student extends Person {\n  public String toString() { return \"Student\"; }\n}\nclass GraduateStudent extends Student { }\n\nstatic void m(Object x) { System.out.println(x.toString()); }</code></pre><div class=\"rd-table\"><table><thead><tr><th>Çağrı</th><th>Çıktı</th><th>Neden</th></tr></thead><tbody><tr><td><code>m(new GraduateStudent())</code></td><td>Student</td><td>Kendisinde yok, bir üstte buldu</td></tr><tr><td><code>m(new Student())</code></td><td>Student</td><td>Kendisinde var</td></tr><tr><td><code>m(new Person())</code></td><td>Person</td><td>Kendisinde var</td></tr><tr><td><code>m(new Object())</code></td><td>java.lang.Object@…</td><td>Varsayılan</td></tr></tbody></table></div><p><strong>İki aşamayı ayır, çıktı soruları burada biter:</strong></p><ol><li><strong>Derleyici</strong> değişkenin tipine bakar: bu metot orada tanımlı mı? Değilse derlenmez.</li><li><strong>JVM</strong> nesnenin gerçek tipine bakar: hangi gövde çalışacak?</li></ol><p><strong>Genel programlama:</strong> Parametreyi üst tip yaparsan (<code>Object</code>, <code>GeometricObject</code>) metot bütün alt tipler için çalışır. Yeni sınıf eklenince metoda dokunmazsın.</p><blockquote><p><strong>Dur ve düşün:</strong> Dinamik bağlama yalnız override edilebilen <strong>örnek metotlarında</strong> olur. Alanlar, static ve private metotlar değişkenin tipine göre seçilir.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Casting ve instanceof"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide02_BPII.pdf · slayt 34–40</div><h2>6. Casting ve instanceof</h2><ul><li><strong>Alttan üste</strong> (implicit): <code>Object o = new Student();</code> güvenli, kendiliğinden.</li><li><strong>Üstten alta</strong> (explicit): <code>Student s = (Student) o;</code> Derleyiciye \"biliyorum, bu öğrenci\" dersin. Yanılıyorsan çalışırken <code>ClassCastException</code> alırsın.</li></ul><p>Önce sor:</p><pre><code>if (o instanceof Circle)\n  System.out.println(((Circle) o).getDiameter());</code></pre><p>Dıştaki parantez şart: nokta, cast'ten önce çalışır.</p><p><strong>Meyve benzetmesi:</strong> Elma her zaman meyvedir. Elindeki meyvenin elma olduğunu söylemek içinse bakman gerekir.</p><p><code>null instanceof X</code> her zaman <code>false</code>'tur, hata vermez.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. protected ve final"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide02_BPII.pdf · slayt 49–56</div><h2>7. protected ve final</h2><p><strong>protected:</strong> aynı paket + başka paketteki alt sınıflar. Sıralama: <code>private</code> &lt; yazılmaz &lt; <code>protected</code> &lt; <code>public</code>.</p><p>Ne zaman hangisi? Yalnız sınıf içiyse <code>private</code>. Sınıfı <strong>kullananlar</strong> içinse <code>public</code>. Sınıfı <strong>genişletenler</strong> içinse <code>protected</code>. <code>private</code> ve <code>protected</code> yalnız üyelere yazılır, üst düzey sınıfa yazılmaz.</p><p><strong>final:</strong> sınıfta \"genişletilemez\" (<code>Math</code>, <code>String</code>), metotta \"override edilemez\", değişkende \"sabit\". Yerel değişkende de kullanılabilir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Hocanın sorusu: Mini Spotify (Lab çalışması)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Hocanın sorusu: Mini Spotify (Lab çalışması)</h2><blockquote><p>Şarkı ve podcast içeren bir platform yaz. Ortak özellikler ve farklı davranışlar olsun. Kullanıcı içerikleri çalma listesine ekleyip görüntülesin ve oynatsın. Kullanılacaklar: constructor, this, encapsulation, static, final, inheritance, super, overloading, overriding, polymorphism, casting, instanceof, toString, equals, ArrayList.</p></blockquote><p>Hocanın derste yazdığı çözümün iskeleti:</p><div class=\"rd-tree\"><p>MİNİ SPOTIFY</p><ul><li>Icerik <span class=\"rd-note\">· no, başlık, süre, oynatılma sayısı</span><ul><li>static icerikSayisi · static final PLATFORM_ADI</li><li>equals <span class=\"rd-note\">· icerikNo aynıysa eşit</span></li><li>Sarki <span class=\"rd-note\">· sanatçı, albüm, tür · oynat() override</span></li><li>Podcast <span class=\"rd-note\">· sunucu, bölüm no · oynat() override</span></li></ul></li><li>CalmaListesi <span class=\"rd-note\">· ArrayList&lt;Icerik&gt; tutar</span><ul><li>icerikEkle(i) ve icerikEkle(i, bilgi) <span class=\"rd-note\">· overload</span></li><li>listeyiOynat() <span class=\"rd-note\">· hepsine oynat(): polimorfizm</span></li><li>sadeceSarkilariListele() <span class=\"rd-note\">· instanceof + casting</span></li></ul></li><li>Sanatci <span class=\"rd-note\">· şarkılarının listesi</span></li><li>Kullanici <span class=\"rd-note\">· çalma listeleri, premium mu</span></li></ul></div><p>Kalbi şu iki parça:</p><pre><code>public void listeyiOynat() {\n  for (Icerik i : icerikler)\n    i.oynat();            // Sarki mı Podcast mi, JVM seçer\n}\n\npublic void sadeceSarkilariListele() {\n  for (Icerik i : icerikler)\n    if (i instanceof Sarki) {\n      Sarki s = (Sarki) i;   // getSanatci() Icerik'te yok\n      System.out.println(s.getBaslik() + \" - \"\n          + s.getSanatci().getSanatciAdi());\n    }\n}</code></pre><p><strong>Soru:</strong> Numarası 100 olan iki farklı şarkı oluşturuldu. <code>s1 == s2</code> ve <code>s1.equals(s2)</code> ne verir?</p><details><summary>Cevap</summary><p><code>==</code> false (iki ayrı nesne), <code>equals</code> true (<code>equals</code> yalnız <code>icerikNo</code>'ya bakıyor). <code>icerikEkle</code> içindeki <code>contains</code> de <code>equals</code> kullandığı için ikinci şarkı \"zaten listede\" sayılır.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>9. Pratik</h2><p><strong>1.</strong> Hangi satırlar derlenmez, hangisi çalışırken patlar?</p><pre><code>Object o = new Circle(5);\no.getArea();                     // a\nCircle c = o;                    // b\nRectangle r = (Rectangle) o;     // c\nSystem.out.println(o);           // d</code></pre><p><strong>2.</strong> <code>class A { void m() { print(\"A\"); } }</code>, <code>class B extends A { void m() { print(\"B\"); } void n() { m(); } }</code>, <code>class C extends B { void m() { print(\"C\"); } }</code>. <code>B x = new C(); x.n();</code> ne yazar?</p><p><strong>3.</strong> <code>Hesap</code> sınıfı (bakiye, <code>faizHesapla()</code> 0 döner) ve <code>VadeliHesap</code> alt sınıfı (oran; faiz = bakiye × oran) yaz. Listedeki bütün hesapların toplam faizini bulan metodu ekle.</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> a derlenmez (<code>Object</code>'te <code>getArea</code> yok). b derlenmez (açık cast gerek). c derlenir ama çalışırken <code>ClassCastException</code>. d sorunsuz, <code>Circle</code>'ın <code>toString</code>'i.</p><p><strong>2.</strong> C. <code>n()</code> içindeki <code>m()</code>, <code>this.m()</code> demektir ve <code>this</code> gerçekte bir <code>C</code>.</p><p><strong>3.</strong></p><pre><code>class Hesap {\n  private double bakiye;\n  Hesap(double b) { bakiye = b; }\n  double getBakiye() { return bakiye; }\n  double faizHesapla() { return 0; }\n}\nclass VadeliHesap extends Hesap {\n  private double oran;\n  VadeliHesap(double b, double o) { super(b); oran = o; }\n  @Override\n  double faizHesapla() { return getBakiye() * oran; }\n}\nstatic double toplam(ArrayList&lt;Hesap&gt; l) {\n  double t = 0;\n  for (Hesap h : l) t += h.faizHesapla();\n  return t;\n}</code></pre></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>10. Özet</h2><ul><li>Yapıcılar miras kalmaz; gövdeler yukarıdan aşağıya çalışır.</li><li>Override aynı imza, overload farklı parametre.</li><li>Derleyici değişkenin tipine, JVM nesnenin gerçek tipine bakar.</li><li>Üstten alta cast'ten önce <code>instanceof</code>.</li><li><code>==</code> adres, <code>equals</code> içerik.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>Yapıcıda ne <code>this</code> ne <code>super</code> yazılıysa ne olur?</li><li><code>Apple extends Fruit</code> neden derlenmeyebilir?</li><li><code>private</code> metot override edilebilir mi?</li><li>static metodu alt sınıfta yeniden yazınca ne olur?</li><li><code>m(new GraduateStudent())</code> neden \"Student\" yazdı?</li><li><code>ClassCastException</code> ne zaman çıkar?</li><li><code>equals(Circle c)</code> yazmak neden yanlış?</li><li><code>final</code> üç yerde ne anlama gelir?</li></ol></section>"
+  }
+ ]
+}

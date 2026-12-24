@@ -2,7 +2,8 @@
  * app.js — Ders menüsü, harita, oturum akışı ve soru ekranları.
  *
  * Adresler: #/ ders menüsü · #/<ders> haritalar · #/<ders>/<chNN>/<harita-N> harita · #/<ders>/okuma/<chNN>/<sayfa> anlatım.
- * Dersler, haritaları ve anlatımları (readings) content/courses.json'da listelenir.
+ *           #/<ders>/tekrar tekrar yolu (tekrar.js).
+ * Dersler, haritaları, anlatımları (readings) ve tekrar yolu (tekrar: true) content/courses.json'da listelenir.
  *
  * Oturum (2–5 dakika):
  *   1. Bugün açılacak kavramlar merak sorularıyla gösterilir.
@@ -92,6 +93,8 @@
     if (d === 1) return 'yarın';
     return d + ' gün sonra';
   }
+
+  const TEKRAR = L.tekrar({ app, store: () => store, save, today, mapState, esc, shuffle, daysText });
 
   /* ---------- soru seçimi ---------- */
   function pick(node, level, exclude) {
@@ -660,10 +663,11 @@
       </header>
       <ul class="courses">${COURSES.courses.map((c) => {
         const keys = c.maps.map((m) => c.id + '/' + m);
-        const due = keys.reduce((s, k) => s + mapCounts(k).due, 0);
+        const due = keys.reduce((s, k) => s + mapCounts(k).due, 0) + TEKRAR.counts(c).due;
         const open = keys.reduce((s, k) => s + mapCounts(k).open, 0);
-        const info = !c.maps.length ? (c.readings ? c.readings.length + ' anlatım' : 'İçerik hazırlanıyor')
-          : `${c.readings ? c.readings.length + ' anlatım · ' : ''}${c.maps.length} harita · ${open} kavram açık${due ? ` · <b>${due} tekrar bekliyor</b>` : ''}`;
+        const left = SRS.dayOf(c.exam) == null ? -1 : SRS.dayOf(c.exam) - today();
+        const info = [left > 0 ? `sınava ${left} gün` : left === 0 ? 'sınav bugün' : '', c.readings ? c.readings.length + ' anlatım' : '',
+          c.maps.length ? `${c.maps.length} harita · ${open} kavram açık` : '', due ? `<b>${due} tekrar bekliyor</b>` : ''].filter(Boolean).join(' · ') || 'İçerik hazırlanıyor';
         return `<li><a class="course${c.maps.length || c.readings ? '' : ' empty'}" href="#/${c.id}">
           <span class="c-t">${esc(c.title)}</span><span class="small muted">${info}</span></a></li>`;
       }).join('')}</ul></div>`;
@@ -673,6 +677,7 @@
     const keys = c.maps.map((m) => c.id + '/' + m);
     const maps = await Promise.all(keys.map(loadMap));
     const readings = c.readings || [];
+    const tk = TEKRAR.counts(c);
     const texts = await Promise.all(readings.map((r) => loadMap(c.id + '/okuma/' + r)));
     app.innerHTML = `
       <div class="narrow">
@@ -680,7 +685,13 @@
         <a class="back small" href="#/">← Dersler</a>
         <h1>${esc(c.title)}</h1>
       </header>
-      ${maps.length || !texts.length ? `<p class="tip small"><b>Önerilen sıra:</b> Önce kaynaktan çalış ve kitabı kapatıp hatırladıklarını deftere yaz.
+      ${c.tekrar ? `<p class="tip small"><b>İki yol var.</b> <b>Defterle:</b> anlatımı oku, haritayı deftere çiz, örneği kapatıp çöz.
+        <b>Tekrar yolu:</b> yazmadan kısa oku, hemen soruları cevapla, kartlar aralıklarla geri gelsin. En iyisi önce birincisi, ertesi günden başlayarak ikincisi.</p>
+      <h2>Tekrar yolu</h2>
+      <ul class="courses readings"><li><a class="course" href="#/${c.id}/tekrar">
+        <span><span class="chip">Oku ve cevapla</span></span><span class="c-t">Kısa oku, soru cevapla</span>
+        <span class="small muted">${tk.seen ? `${tk.seen} kart görüldü${tk.due ? ` · <b>${tk.due} kart bekliyor</b>` : ' · bugün bekleyen yok'}` : 'Deftere yazmadan, aralıklı tekrarla'}</span></a></li></ul>
+      ${texts.length ? '<h2>Anlatımlar</h2>' : ''}` : maps.length || !texts.length ? `<p class="tip small"><b>Önerilen sıra:</b> Önce kaynaktan çalış ve kitabı kapatıp hatırladıklarını deftere yaz.
         Sonra haritayı aç: site, yazdıklarını hatırlatarak ve aralıklı tekrarla kalıcı yapar.</p>` : `<p class="tip small"><b>Önerilen sıra:</b> Bölümün başındaki haritayı deftere çiz, anlatımı oku,
         çözümlü örneği kapatıp kendin yap, sonra pratiği çöz. Ertesi gün haritayı bakmadan yeniden çiz.</p>`}
       ${texts.length ? `<ul class="courses readings">${texts.map((r, i) => {
@@ -772,12 +783,13 @@
       if (parts[1] === 'okuma' && (COURSE.readings || []).includes(parts[2])) {
         return renderReading(COURSE, parts[2], await loadMap(COURSE.id + '/okuma/' + parts[2]), parts[3]);
       }
+      if (parts[1] === 'tekrar' && COURSE.tekrar) return TEKRAR.home(COURSE, await loadMap(COURSE.id + '/tekrar'));
       if (!mk || !COURSE.maps.includes(parts.slice(1).join('/'))) return await renderCourse(COURSE);
       openMap(mk, await loadMap(mk));
     } catch (e) { fail(); }
   }
 
-  /* Klavye: 1–4 seçeneği seçer, Enter görünen [data-next] düğmesine basar (tek dinleyici). */
+  /* Klavye: 1–5 seçeneği seçer, Enter görünen [data-next] düğmesine basar (tek dinleyici). */
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     const tag = e.target && e.target.tagName;
@@ -785,7 +797,7 @@
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       const a = app.querySelector(e.key === 'ArrowLeft' ? '[data-prev]' : '[data-forward]');
       if (a && !(e.target.closest && e.target.closest('pre, .rd-table'))) a.click();
-    } else if (e.key >= '1' && e.key <= '4') {
+    } else if (e.key >= '1' && e.key <= '5') {
       const b = app.querySelectorAll('[data-choice] .opt')[+e.key - 1];
       if (b && !b.disabled) b.click();
     } else if (e.key === 'Enter' && !/^(BUTTON|A|SUMMARY)$/.test(tag)) {

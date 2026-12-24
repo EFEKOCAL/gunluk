@@ -1,0 +1,114 @@
+{
+ "title": "Bölüm 7",
+ "name": "Bölüm 7: Analog–Sayısal Çevirici (ADC)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>ANALOG GERİLİM → SAYI</p><ul><li>KAVRAM<ul><li>örnekleme <span class=\"rd-note\">· fs ≥ 2 · fmax</span></li><li>çözünürlük <span class=\"rd-note\">· 2<sup>n</sup> basamak</span></li><li>basamak <span class=\"rd-note\">· Vref / 2<sup>n</sup></span></li></ul></li><li>KAYDEDİCİ<ul><li>ADCON0 <span class=\"rd-note\">· saat, KANAL, başlat, aç</span></li><li>ADCON1 <span class=\"rd-note\">· yasla, saat, hangi bacak analog</span></li><li>ADRESH:ADRESL <span class=\"rd-note\">· sonuç</span></li></ul></li><li>KALIP <span class=\"rd-note\">· ayarla → GO = 1 → GO 0 olana dek bekle → oku</span></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Örnekleme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 7 (4 Kasım, ADC) · slayt 2–3</div><h2>2. Örnekleme</h2><p>Analog sinyal <strong>sürekli</strong>, dijital <strong>ayrık</strong> zamanlıdır. Önce örnek al, sonra her örneği basamağa yuvarla (kuantalama).</p><p><strong>Nyquist:</strong> f<sub>s</sub> ≥ 2·f<sub>max</sub>. 1 kHz'lik sinyal için en az <strong>2 kHz</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Çözünürlük"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 7 (4 Kasım, ADC) · slayt 5–6; Deney 6 föyü · slayt 2</div><h2>3. Çözünürlük</h2><pre><code>basamak (LSB) = (Vref+ − Vref−) / 2^n\nADC değeri    = Vin / basamak\nVin           = ADC değeri × basamak</code></pre><div class=\"rd-table\"><table><thead><tr><th>Örnek</th><th>Basamak</th></tr></thead><tbody><tr><td>10 bit, 5 V</td><td>5 / 1024 = <strong>4,88 mV</strong></td></tr><tr><td>8 bit, 10 V</td><td>39 mV</td></tr><tr><td>14 bit, 10 V</td><td>610 µV</td></tr></tbody></table></div><p><strong>Hocanın örneği:</strong> 10 bit, Vref = 5 V, giriş 3,25 V.</p><p>3250 / 4,882 = 665,7 → <strong>665</strong> = (1010011001)<sub>2</sub></p><p>Bit arttıkça basamak küçülür, ölçüm <strong>hassaslaşır</strong>.</p><blockquote><p><strong>Deney 6, soru 1:</strong> PIC16F877A'nın çözünürlüğü → 2<sup>10</sup> = <strong>1024</strong> basamak, 5 V'ta 4,88 mV.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. ADCON0"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 7 (4 Kasım, ADC) · slayt 12</div><h2>4. ADCON0</h2><div class=\"rd-table\"><table><thead><tr><th>7 6</th><th>5 4 3</th><th>2</th><th>1</th><th>0</th></tr></thead><tbody><tr><td>ADCS1:0 (saat)</td><td><strong>CHS2:0</strong> (kanal)</td><td><strong>GO/DONE</strong></td><td>–</td><td><strong>ADON</strong></td></tr></tbody></table></div><ul><li>Kanal: 000 → AN0, 001 → AN1 …</li><li><strong>GO = 1</strong> çevrimi başlatır. Bitince donanım 0 yapar.</li><li>ADON = 1 modülü açar.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. ADCON1"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 7 (4 Kasım, ADC) · slayt 13–14</div><h2>5. ADCON1</h2><div class=\"rd-table\"><table><thead><tr><th>7</th><th>6</th><th>5 4</th><th>3 2 1 0</th></tr></thead><tbody><tr><td><strong>ADFM</strong> (yaslama)</td><td>ADCS2 (saat)</td><td>–</td><td><strong>PCFG3:0</strong> (analog mu dijital mi)</td></tr></tbody></table></div><p><strong>PCFG'nin en çok sorulan değerleri:</strong></p><div class=\"rd-table\"><table><thead><tr><th>PCFG</th><th>Analog bacaklar</th></tr></thead><tbody><tr><td>0000</td><td>hepsi (AN0–AN7)</td></tr><tr><td>0100</td><td>AN0, AN1, AN3</td></tr><tr><td><strong>1110</strong></td><td>yalnız <strong>AN0</strong></td></tr><tr><td><strong>011x</strong></td><td><strong>hiçbiri</strong>, hepsi dijital → <code>ADCON1 = 0x06</code></td></tr></tbody></table></div><p><strong>ADFM: 10 bit iki bayta nasıl yerleşir?</strong></p><pre><code>ADFM = 0 SOLA yaslı    ADRESH: b9..b2    ADRESL: b1 b0 000000\nADFM = 1 SAĞA yaslı    ADRESH: 000000 b9 b8    ADRESL: b7..b0</code></pre><ul><li>8 bit yeterse: <strong>sola</strong> yasla, yalnız <code>ADRESH</code> oku.</li><li>10 bit gerekirse: <strong>sağa</strong> yasla, <code>((unsigned int)ADRESH &lt;&lt; 8) + ADRESL</code>.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Çevrim saati"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 7 (4 Kasım, ADC) · slayt 16–18</div><h2>6. Çevrim saati</h2><p>Bir bitin süresi <strong>T<sub>AD</sub></strong> en az <strong>1,6 µs</strong> olmalı. 10 bit çevrim ~12 T<sub>AD</sub> sürer.</p><div class=\"rd-table\"><table><thead><tr><th>ADCS2:1:0</th><th>Saat</th><th>En yüksek Fosc</th></tr></thead><tbody><tr><td>000</td><td>Fosc/2</td><td>1,25 MHz</td></tr><tr><td>100</td><td>Fosc/4</td><td>2,5 MHz</td></tr><tr><td>001</td><td>Fosc/8</td><td>5 MHz</td></tr><tr><td>101</td><td><strong>Fosc/16</strong></td><td>10 MHz</td></tr><tr><td>010</td><td>Fosc/32</td><td>20 MHz</td></tr><tr><td>x11</td><td>F<sub>RC</sub> (iç)</td><td>bağımsız</td></tr></tbody></table></div><p>ADCS2 biti <strong>ADCON1</strong>'de, ADCS1 ve ADCS0 <strong>ADCON0</strong>'da: iki kaydediciye bölünmüştür.</p><p><strong>Örnek:</strong> 8 MHz'te Fosc/8 → T<sub>AD</sub> = 1 µs, <strong>kısa</strong>. Fosc/16 → 2 µs ✓. Hocanın değeri bu.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Çalıştırma adımları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 7 (4 Kasım, ADC) · slayt 15–17</div><h2>7. Çalıştırma adımları</h2><ol><li>ADCON1: bacaklar, yaslama. ADCON0: kanal, saat, <strong>ADON = 1</strong>. TRIS'te bacak giriş.</li><li>Kesme istenirse: ADIF = 0, ADIE = 1, PEIE = 1, GIE = 1.</li><li>Örnekleme süresi kadar bekle (~20 µs).</li><li><strong>GO = 1.</strong></li><li>GO 0 olana kadar bekle ya da kesmeyi bekle.</li><li>ADRESH, ADRESL oku; kesmede ADIF'i sil.</li></ol></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Kod 1: kaydedicilerle ve kesmeyle (H7 s.19, U19)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Kod 1: kaydedicilerle ve kesmeyle (H7 s.19, U19)</h2><pre><code>unsigned int adc_degeri;\nvoid interrupt() {\n  adc_degeri = ADRESH;      // sola yaslı: üst 8 bit\n  PIR1.ADIF = 0;\n  ADCON0.GO = 1;            // yeni çevrim\n}\nvoid main() {\n  ADCON1 = 0x4E;            // sola yaslı, ADCS2=1, yalnız AN0\n  ADCON0 = 0x45;            // Fosc/16, AN0, GO=1, ADON=1\n  PIR1.ADIF = 0; PIE1.ADIE = 1;\n  INTCON.PEIE = 1; INTCON.GIE = 1;\n  TRISA = 1; TRISB = 0; PORTB = 0;\n  while(1) PORTB = adc_degeri;\n}</code></pre><blockquote><p>Veri sayfası, ADON ile GO'nun <strong>aynı anda</strong> 1 yapılmamasını ve iki çevrim arasında ~20 µs beklenmesini ister. Hocanın kodu benzetimde çalışır; güvenlisi <code>ADCON0 = 0x41; Delay_us(20); ADCON0.GO = 1;</code></p></blockquote><p><strong>0x4E'yi oku:</strong> 0<strong>1</strong>00 <strong>1110</strong> → ADFM 0, ADCS2 1, PCFG 1110. <strong>0x45:</strong> <strong>01</strong> 000 <strong>1</strong> 0 <strong>1</strong> → ADCS 01, kanal 0, GO, ADON. ADCS2:1:0 = 101 → Fosc/16.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Kod 2: MikroC işleviyle (H7 s.20, U20)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>9. Kod 2: MikroC işleviyle (H7 s.20, U20)</h2><pre><code>unsigned int deger;\ndeger = ADC_Read(0);        // 0 … 1023\nPORTB = deger &gt;&gt; 2;         // 10 bitten 8 bite</code></pre><p>Slayt 0,249 ile çarpar (255/1023). <code>&gt;&gt; 2</code> aynı işi float'sız, hızlı yapar.</p><p><strong>mV'a çevirme:</strong> <code>mv = deger * (5000.0 / 1023.0);</code></p><blockquote><p><strong>Tuzak (U28):</strong> <code>carpan = 5000/1024;</code> yazılırsa iki <strong>tam sayı</strong> bölünür, 4,88 yerine <strong>4</strong> çıkar. En az birine <code>.0</code> koy.</p></blockquote><p>(Payda 1024 mü 1023 mü? Basamak tanımı 1024'tür. Slaytlardaki kodlar, 1023'ü tam 5 V göstermek için 1023 kullanır. Soruda verileni kullan.)</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Deney 6 A: eşik ile LED"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 6 föyü · slayt 3–5</div><h2>10. Deney 6 A: eşik ile LED</h2><p><strong>İstenen:</strong> potansiyometreyi 8 bit oku, <strong>140'ın üstünde</strong> B portundaki bütün LED'ler yansın, yoksa sönsün. ADC saati <strong>Fosc/2</strong>.</p><pre><code>void main() {\n  TRISA = 0x01; TRISB = 0; PORTB = 0;\n  ADCON1 = 0x0E;            // sola yaslı, ADCS2=0, yalnız AN0\n  ADCON0 = 0x01;            // ADCS=00 → Fosc/2, AN0, ADON\n  while(1) {\n    Delay_us(20);\n    ADCON0.GO = 1;\n    while (ADCON0.GO);      // bitene kadar bekle\n    if (ADRESH &gt; 140) PORTB = 0xFF;\n    else              PORTB = 0x00;\n  }\n}</code></pre><p>140 kaç volt? 140 × 5/256 ≈ <strong>2,73 V</strong>.</p><details><summary>b) Fosc/4, yalnız RA0 analog, ötekiler dijital: ADCON0 ve ADCON1?</summary><p>Fosc/4 → ADCS2:1:0 = 100. ADCON0 = 00 000 0 0 1 = <strong>0x01</strong>. ADCON1 = 0 1 00 1110 = <strong>0x4E</strong> (sağa yaslı istersen 0xCE).</p></details><details><summary>c) Fosc/32, bütün bacaklar analog?</summary><p>ADCS = 010. ADCON0 = 10 000 0 0 1 = <strong>0x81</strong>. ADCON1 = 0 0 00 0000 = <strong>0x00</strong> (sağa yaslı 0x80).</p></details><details><summary>d) ADRESH, ADRESL, ADIF, ADIE, ADON ne işe yarar?</summary><ul><li>ADRESH:ADRESL → 10 bitlik sonuç; dağılımı ADFM belirler.</li><li>PIR1.ADIF → çevrim bitti bayrağı.</li><li>PIE1.ADIE → ADC kesmesine izin.</li><li>ADCON0.ADON → modülü açar.</li></ul></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "11. Deney 6 B (B grubu)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>11. Deney 6 B (B grubu)</h2><p><strong>İstenen:</strong> değer 100'den küçükse RB0–RB3, değilse RB4–RB7 yansın. Saat <strong>Fosc/8</strong>.</p><pre><code>ADCON1 = 0x0E;              // sola yaslı, yalnız AN0\nADCON0 = 0x41;              // ADCS=01 → Fosc/8, ADON\nwhile(1) {\n  Delay_us(20);\n  ADCON0.GO = 1; while (ADCON0.GO);\n  if (ADRESH &lt; 100) PORTB = 0x0F;\n  else              PORTB = 0xF0;\n}</code></pre><p>(Föy 8 bit mi 10 bit mi söylemez. 10 bit istenirse sağa yasla, eşiği 0–1023'e göre düşün.)</p><details><summary>b) Fosc/8; AN0, AN1, AN3 analog, ötekiler dijital, dış referans yok?</summary><p>ADCON0 = <strong>0x41</strong>. PCFG = 0100 → ADCON1 = <strong>0x04</strong> (sağa yaslı 0x84).</p></details><details><summary>c) F<sub>RC</sub>, yalnız AN0 analog?</summary><p>ADCS1:0 = 11 → ADCON0 = 11 000 0 0 1 = <strong>0xC1</strong>. ADCON1 = <strong>0x0E</strong> (sağa yaslı 0x8E).</p></details><details><summary>d) GO/DONE, CHS, PCFG, ADRESH:ADRESL?</summary><p>Çevrimi başlatır ve bittiğini gösterir · kanalı seçer · bacakların analog/dijital ve referans ayarı · 10 bitlik sonuç.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "12. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>12. Kendini yokla</h2><details><summary>1. 10 bit, 5 V. ADC 512 okudu. Gerilim?</summary><p>512 × 4,88 mV = <strong>2,5 V</strong>.</p></details><details><summary>2. LM35 (10 mV/°C) bağlı, ADC = 61. Sıcaklık?</summary><p>61 × 4,88 = 298 mV → <strong>≈ 29,8 °C</strong>.</p></details><details><summary>3. AN2'yi okumak için ADCON0 (Fosc/16)?</summary><p>01 010 0 0 1 = <strong>0x51</strong> (ADCS2 = 1 ADCON1'de).</p></details><details><summary>4. Vref 5 V yerine 2,5 V yapılırsa ne kazanılır, ne kaybedilir?</summary><p>Basamak 2,44 mV'a iner, hassasiyet artar. Ama 2,5 V üstü ölçülemez.</p></details></section>"
+  }
+ ]
+}

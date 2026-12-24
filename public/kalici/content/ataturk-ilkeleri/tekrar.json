@@ -1,0 +1,5484 @@
+{
+ "ad": "Az ama sık: test, sıralama, tersinden sorma",
+ "yontem": "Bu derste hesap yok, <strong>eşleştirme</strong> var. En çok işe yarayan üç şey:<ul><li><strong>Kendini sına.</strong> Yeniden okumak bilgiyi tanıdık yapar, sınanmak hatırlanır yapar.</li><li><strong>Araya gün koy.</strong> Her gün 15 dakika, bir günde iki saatten iyidir.</li><li><strong>Tersinden sor.</strong> \"Sivas'ta ne oldu?\" ile \"Cemiyetler nerede birleşti?\" ayrı sorulardır; ikisi de kartlarda var.</li></ul><p>Kitapçığın <strong>170 sorusunun tamamı</strong> burada. Test kartında önce şıklara bakmadan cevabı söyle, sonra seç. Yanlış yaptığında açıklamayı oku: çeldirici çoğu zaman başka sorunun cevabıdır.</p>",
+ "konular": [
+  {
+   "no": 1,
+   "ad": "Türk Devrimi ve kavramlar",
+   "okuma": "ch01",
+   "oku": "<ul><li><strong>İnkılap</strong> (kalb) yıkar ve yenisini kurar. <strong>İhtilal</strong> yalnız yıkar. <strong>Islahat</strong> (sulh) düzeltir. <strong>Darbe</strong> yalnız yöneticiyi değiştirir.</li><li>İnkılap üç aşama: fikri hazırlık → ihtilal → yeni düzen. Ölçüt üçüncüsü.</li><li>Türk Devrimi: tek önder, kısa süre, uzun fikri hazırlık yok; bağımsızlık ile egemenlik birlikte kazanıldı.</li><li>Temel ilke <strong>tam bağımsızlık</strong>: siyasi, askeri, mali, adli, kültürel.</li></ul>",
+   "kartlar": [
+    {
+     "id": "1970b988",
+     "konu": 1,
+     "t": "t",
+     "q": "2547 sayılı Kanun gereğince üniversitelerde okutulan İnkılap Tarihi dersinin en temel amacı nedir?",
+     "o": [
+      [
+       "Osmanlı tarihini kronolojik olarak öğretmek",
+       0
+      ],
+      [
+       "Türk gençliğini Atatürkçü düşünce sistemi doğrultusunda yetiştirmek",
+       1
+      ],
+      [
+       "Dünya savaşlarının teknik detaylarını incelemek",
+       0
+      ],
+      [
+       "Siyasi partilerin tarihini ezberletmek",
+       0
+      ],
+      [
+       "Avrupa hukuk sistemini tanıtmak",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "14d8f5b6",
+     "konu": 1,
+     "t": "t",
+     "q": "Atatürk İlkeleri ve İnkılap Tarihi dersi ilk olarak hangi eğitim kurumunda konferanslarla başlamıştır?",
+     "o": [
+      [
+       "İstanbul Üniversitesi",
+       1
+      ],
+      [
+       "Ankara Hukuk Mektebi",
+       0
+      ],
+      [
+       "Mülkiye Mektebi",
+       0
+      ],
+      [
+       "Harp Akademisi",
+       0
+      ],
+      [
+       "Ankara Dil ve Tarih-Coğrafya Fakültesi",
+       0
+      ]
+     ],
+     "n": "Ders notu: 4 Mart 1934 İstanbul Üniversitesi. <strong>Kitapçığın anahtarı Ankara Hukuk Mektebi</strong> (20 Mart 1934) diyor. Şıklarda ikisi de varsa bu farkı hatırla."
+    },
+    {
+     "id": "e9acc372",
+     "konu": 1,
+     "t": "t",
+     "q": "Arapça “kalb” kökünden gelen ve köklü değişimi, bir halden başka bir hale dönüşmeyi ifade eden kavram hangisidir?",
+     "o": [
+      [
+       "Islahat",
+       0
+      ],
+      [
+       "İhtilal",
+       0
+      ],
+      [
+       "İnkılap",
+       1
+      ],
+      [
+       "Darbe",
+       0
+      ],
+      [
+       "Tekamül",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "8b42ca1f",
+     "konu": 1,
+     "t": "t",
+     "q": "Bir devletin mevcut siyasal yapısını veya iktidar düzenini hukuk kurallarına başvurmaksızın zor kullanarak değiştirmeye yönelik halk hareketine ne denir?",
+     "o": [
+      [
+       "İhtilal",
+       1
+      ],
+      [
+       "Reform",
+       0
+      ],
+      [
+       "Evrim",
+       0
+      ],
+      [
+       "Islahat",
+       0
+      ],
+      [
+       "Rönesans",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "3d24eb29",
+     "konu": 1,
+     "t": "t",
+     "q": "Türk İnkılabı'nın “Aksiyon Safhası” hangi yılları kapsamaktadır?",
+     "o": [
+      [
+       "1912-1918",
+       0
+      ],
+      [
+       "1919-1923",
+       1
+      ],
+      [
+       "1923-1930",
+       0
+      ],
+      [
+       "1908-1912",
+       0
+      ],
+      [
+       "1930-1938",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "964f69ed",
+     "konu": 1,
+     "t": "t",
+     "q": "Mevcut kurumların iyileştirilmesi, düzeltilmesi ve mevcudu iyileştirme çalışmalarına ne ad verilir?",
+     "o": [
+      [
+       "İnkılap",
+       0
+      ],
+      [
+       "Darbe",
+       0
+      ],
+      [
+       "Islahat (Reform)",
+       1
+      ],
+      [
+       "İhtilal",
+       0
+      ],
+      [
+       "Tekâmül",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "d3ff90f0",
+     "konu": 1,
+     "t": "t",
+     "q": "Atatürk'e göre bağımsızlığın tam olması için neyin de tam olması gerekir?",
+     "o": [
+      [
+       "Ordu gücü",
+       0
+      ],
+      [
+       "Ekonomik Bağımsızlık",
+       1
+      ],
+      [
+       "Nüfus çokluğu",
+       0
+      ],
+      [
+       "Dış destek",
+       0
+      ],
+      [
+       "Diplomasi",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "61e2c8bb",
+     "konu": 1,
+     "t": "s",
+     "q": "İhtilal başarılı oldu ama yeni düzen kurulamadı. Buna inkılap denir mi, neden?",
+     "a": "<strong>Hayır.</strong> İnkılabın ölçütü üçüncü aşamadır: yeni düzenin kurulması. O yoksa yalnız ihtilaldir."
+    },
+    {
+     "id": "aa990fc8",
+     "konu": 1,
+     "t": "s",
+     "q": "Türk Devrimi'ni Fransız ve Rus devrimlerinden ayıran üç özellik söyle.",
+     "a": "Uzun fikri hazırlık yok · hazırlayan ve yapan aynı kişi · bağımsızlık ile egemenlik aynı anda kazanıldı. (Tek önder, kısa süre, en az zorlama da olur.)"
+    },
+    {
+     "id": "18e6b6dc",
+     "konu": 1,
+     "t": "s",
+     "q": "Devrimin öznel koşulları neler?",
+     "a": "<strong>Lider, örgüt, ideoloji.</strong> (Nesnel koşullar: ekonomik, siyasal, toplumsal sorunlar.)"
+    },
+    {
+     "id": "fb81efc6",
+     "konu": 1,
+     "t": "d",
+     "q": "İnkılabın aşamalarını sırala.",
+     "d": [
+      "Fikri hazırlık",
+      "İhtilal (hareket)",
+      "Yeni düzen kurma"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "ad": "Batı uygarlığının yükselişi",
+   "okuma": "ch02",
+   "oku": "<div class=\"rd-tree\"><p>HAÇLI SEFERLERİ 1096–1270</p><p>pusula, barut, Doğu bilgisi Avrupa'ya geçti</p><ul><li>COĞRAFİ KEŞİFLER 15.–16. yy <span class=\"rd-note\">· altın ve gümüş aktı, burjuva zenginleşti</span><ul><li>RÖNESANS 15.–16. yy <span class=\"rd-note\">· dogmanın yerine deney ve gözlem</span><ul><li>REFORM 16. yy <span class=\"rd-note\">· kilisenin gücü kırıldı</span><ul><li>AYDINLANMA 17.–18. yy<ul><li>siyasette → FRANSIZ İHTİLALİ 1789</li><li>teknikte <span class=\"rd-note\">→ SANAYİ DEVRİMİ 1763+</span><ul><li>sömürge yarışı → I. DÜNYA SAVAŞI</li></ul></li></ul></li></ul></li></ul></li></ul></li></ul></div><ul><li>Zincir: Haçlı Seferleri → Coğrafi Keşifler → Rönesans → Reform → Aydınlanma → Fransız İhtilali ve Sanayi Devrimi.</li><li><strong>Rönesans</strong> bilim ve sanat, <strong>Reform</strong> din, <strong>Aydınlanma</strong> akıl.</li><li>Keşifler Osmanlı'yı yoksullaştırdı: kervan yolları söndü, enflasyon, Celali İsyanları.</li><li><strong>Viyana Kongresi 1815:</strong> imparatorluk kutsal, milliyetçilik yasak. \"Şark Meselesi\" sözü ilk burada.</li></ul>",
+   "kartlar": [
+    {
+     "id": "706e55ac",
+     "konu": 2,
+     "t": "t",
+     "q": "15. ve 16. yüzyılda Avrupa'da bilim, sanat ve edebiyatta yaşanan “yeniden doğuş” hareketine ne ad verilir?",
+     "o": [
+      [
+       "Reform",
+       0
+      ],
+      [
+       "Rönesans",
+       1
+      ],
+      [
+       "Sanayi İnkılabı",
+       0
+      ],
+      [
+       "Coğrafi Keşifler",
+       0
+      ],
+      [
+       "Aydınlanma",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "735d21f8",
+     "konu": 2,
+     "t": "t",
+     "q": "Bir devletin veya ulusun, başka bir devleti siyasi ve ekonomik açıdan egemenliği altına alarak yayılmasına ne denir?",
+     "o": [
+      [
+       "Liberalizm",
+       0
+      ],
+      [
+       "Sosyalizm",
+       0
+      ],
+      [
+       "Emperyalizm",
+       1
+      ],
+      [
+       "Milliyetçilik",
+       0
+      ],
+      [
+       "Kapitalizm",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "b5b0a3e2",
+     "konu": 2,
+     "t": "t",
+     "q": "“Şark Meselesi” tabiri ilk kez hangi diplomatik kongrede kullanılmıştır?",
+     "o": [
+      [
+       "Londra Konferansı",
+       0
+      ],
+      [
+       "Viyana Kongresi",
+       1
+      ],
+      [
+       "Paris Konferansı",
+       0
+      ],
+      [
+       "Berlin Kongresi",
+       0
+      ],
+      [
+       "Uşi Antlaşması",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "806c211e",
+     "konu": 2,
+     "t": "s",
+     "q": "Coğrafi Keşifler Osmanlı esnafını nasıl etkiledi?",
+     "a": "Ticaret yolu Afrika'nın güneyine kaydı, kervan yolları boşaldı, işsizlik arttı. Avrupa'dan gelen gümüş enflasyon yaptı → <strong>Celali İsyanları</strong>."
+    },
+    {
+     "id": "7b1deff3",
+     "konu": 2,
+     "t": "s",
+     "q": "Kanuni Protestanları neden destekledi?",
+     "a": "Avrupa'nın bölünmüşlüğü sürsün, karşısında birleşik bir güç olmasın diye."
+    },
+    {
+     "id": "0a8ca44f",
+     "konu": 2,
+     "t": "s",
+     "q": "Fransız İhtilali'nin yaydığı hangi düşünce Osmanlı'yı parçaladı, neden?",
+     "a": "<strong>Milliyetçilik.</strong> Osmanlı çok uluslu olduğu için Sırp ve Yunan isyanları başladı."
+    },
+    {
+     "id": "717b8ec1",
+     "konu": 2,
+     "t": "s",
+     "q": "Hümanizm nedir?",
+     "a": "İnsanı ve insan aklını merkeze alan düşünce. Rönesans'la doğdu."
+    },
+    {
+     "id": "0ae80c3c",
+     "konu": 2,
+     "t": "d",
+     "q": "Olayları oluş sırasına koy.",
+     "d": [
+      "Haçlı Seferleri",
+      "Rönesans",
+      "Reform",
+      "Aydınlanma Çağı",
+      "Fransız İhtilali"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "ad": "Osmanlı ve ilk yenileşmeler",
+   "okuma": "ch03",
+   "oku": "<div class=\"rd-tree\"><p>OSMANLI</p><ul><li>KURULUŞ <span class=\"rd-note\">· Osman → Orhan → I. Murat → I. Bayezid</span><ul><li>1402 Ankara Savaşı → 12 yıl Fetret</li></ul></li><li>YÜKSELİŞ <span class=\"rd-note\">· Fatih (1453) → Yavuz → Kanuni (doruk)</span></li><li>BOZULMA <span class=\"rd-note\">· Kanuni'nin son yılları</span><ul><li>tımar → iltizam <span class=\"rd-note\">· köylü ezildi</span></li><li>Yeniçeri bozuldu</li><li>ticaret yolları kaydı</li></ul></li><li>GERİ ÇEKİLİŞ<ul><li>Zitvatorok 1606 → Viyana 1683 → Karlofça 1699 <span class=\"rd-note\">· → Pasarofça 1718 → Küçük Kaynarca 1774</span></li></ul></li><li>KURTULUŞ ÇABASI<ul><li>III. Ahmet <span class=\"rd-note\">· Lale Devri, matbaa</span></li><li>III. Selim <span class=\"rd-note\">· Nizam-ı Cedit, daimi elçilik</span></li><li>II. Mahmut <span class=\"rd-note\">· Sened-i İttifak, Yeniçeri kalktı, Baltalimanı</span></li></ul></li></ul></div><ul><li><strong>Tımar</strong> üç işi birden görürdü: üretim, asker, yönetim. İltizama dönünce üçü de bozuldu.</li><li>Karlofça 1699: ilk büyük toprak kaybı. Küçük Kaynarca 1774: Karadeniz gitti.</li><li><strong>III. Ahmet</strong> Lale Devri, matbaa · <strong>III. Selim</strong> Nizam-ı Cedit, daimi elçilik · <strong>II. Mahmut</strong> Sened-i İttifak, Yeniçeri'nin kaldırılması, Baltalimanı.</li><li>Kavalalı İsyanı iki antlaşmaya yol açtı: Hünkâr İskelesi (Rusya), Baltalimanı (İngiltere).</li></ul>",
+   "kartlar": [
+    {
+     "id": "a74122a5",
+     "konu": 3,
+     "t": "t",
+     "q": "Osmanlı Devleti'nde matbaa ilk kez hangi dönemde Müslümanların hizmetine girmiştir?",
+     "o": [
+      [
+       "Tanzimat Dönemi",
+       0
+      ],
+      [
+       "II. Mahmut Dönemi",
+       0
+      ],
+      [
+       "Lale Devri",
+       1
+      ],
+      [
+       "Nizam-ı Cedit Dönemi",
+       0
+      ],
+      [
+       "I. Meşrutiyet Dönemi",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "13f459eb",
+     "konu": 3,
+     "t": "t",
+     "q": "Lale Devri'ne damgasını vuran ve Batılı anlamda ıslahatları başlatan sadrazam kimdir?",
+     "o": [
+      [
+       "Nevşehirli Damat İbrahim Paşa",
+       1
+      ],
+      [
+       "Merzifonlu Kara Mustafa Paşa",
+       0
+      ],
+      [
+       "Tarhuncu Ahmed Paşa",
+       0
+      ],
+      [
+       "Alemdar Mustafa Paşa",
+       0
+      ],
+      [
+       "Mithat Paşa",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "d47048c4",
+     "konu": 3,
+     "t": "t",
+     "q": "III. Selim döneminde Avrupa tarzında kurulan modern ordunun adı nedir?",
+     "o": [
+      [
+       "Sekban-ı Cedit",
+       0
+      ],
+      [
+       "Eşkinci Ocağı",
+       0
+      ],
+      [
+       "Nizam-ı Cedit",
+       1
+      ],
+      [
+       "Asakir-i Mansure-i Muhammediye",
+       0
+      ],
+      [
+       "Hamidiye Alayları",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "616637b0",
+     "konu": 3,
+     "t": "t",
+     "q": "Osmanlı Devleti'nde daimi büyükelçilikler ilk kez hangi padişah döneminde açılmıştır?",
+     "o": [
+      [
+       "II. Mahmut",
+       0
+      ],
+      [
+       "III. Selim",
+       1
+      ],
+      [
+       "Abdülaziz",
+       0
+      ],
+      [
+       "II. Abdülhamit",
+       0
+      ],
+      [
+       "III. Ahmet",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "73920cca",
+     "konu": 3,
+     "t": "t",
+     "q": "II. Mahmut ile Ayanlar arasında imzalanan ve padişahın yetkilerini ilk kez kısıtlayan belge hangisidir?",
+     "o": [
+      [
+       "Tanzimat Fermanı",
+       0
+      ],
+      [
+       "Islahat Fermanı",
+       0
+      ],
+      [
+       "Kanun-ı Esasi",
+       0
+      ],
+      [
+       "Sened-i İttifak",
+       1
+      ],
+      [
+       "Gülhane Hatt-ı Hümayunu",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "47dbff01",
+     "konu": 3,
+     "t": "t",
+     "q": "Yeniçeri Ocağı'nın kaldırılması olayı (Vaka-i Hayriye) hangi padişah döneminde gerçekleşmiştir?",
+     "o": [
+      [
+       "III. Selim",
+       0
+      ],
+      [
+       "II. Mahmut",
+       1
+      ],
+      [
+       "I. Mahmut",
+       0
+      ],
+      [
+       "Abdülaziz",
+       0
+      ],
+      [
+       "II. Abdülhamit",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "4d585a54",
+     "konu": 3,
+     "t": "t",
+     "q": "Osmanlı ekonomisini felç eden yed-i vahid ve tezkire usulü hangi antlaşmayla kalkmıştır?",
+     "o": [
+      [
+       "Balta Limanı",
+       1
+      ],
+      [
+       "Uşi",
+       0
+      ],
+      [
+       "Paris",
+       0
+      ],
+      [
+       "Berlin",
+       0
+      ],
+      [
+       "Londra",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "b2670ae6",
+     "konu": 3,
+     "t": "s",
+     "q": "Tımarın iltizama dönmesi orduyu neden bozdu?",
+     "a": "Tımar sahibi asker beslemek zorundaydı. İltizamda vergi toplama hakkı satıldı; asker kaynağı kurudu, köylü ezildi."
+    },
+    {
+     "id": "750c7251",
+     "konu": 3,
+     "t": "s",
+     "q": "Nizam-ı Cedit, Sekban-ı Cedit, Asakir-i Mansure: her biri kimin?",
+     "a": "<strong>III. Selim</strong> · <strong>II. Mahmut 1808</strong> · <strong>II. Mahmut 1826</strong> (Yeniçeri'nin yerine)."
+    },
+    {
+     "id": "14df73f2",
+     "konu": 3,
+     "t": "s",
+     "q": "Baltalimanı Antlaşması (1838) neden ağırdı?",
+     "a": "Yed-i vahid kalktı, düşük gümrükle İngiliz malı girdi, yerli sanayi çöktü. Osmanlı açık pazar oldu."
+    },
+    {
+     "id": "87f4ae6b",
+     "konu": 3,
+     "t": "s",
+     "q": "Yeniçeri Ocağı'nın sonunu hazırlayan olay neydi?",
+     "a": "Mora isyanını bastıramaması. Bir valinin (Kavalalı) ordusu bastırınca ocağın işe yaramadığı görüldü."
+    },
+    {
+     "id": "374d69be",
+     "konu": 3,
+     "t": "d",
+     "q": "Sırala.",
+     "d": [
+      "Lale Devri",
+      "Nizam-ı Cedit",
+      "Sened-i İttifak",
+      "Yeniçeri Ocağı'nın kaldırılması",
+      "Baltalimanı Antlaşması"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "ad": "Tanzimat, Meşrutiyet, fikir akımları",
+   "okuma": "ch04",
+   "oku": "<div class=\"rd-tree\"><p>1839 TANZİMAT FERMANI <span class=\"rd-note\">· can, mal, namus güvenliği; hukuk devleti yolu</span></p><ul><li>1853–56 KIRIM SAVAŞI <span class=\"rd-note\">· iki fatura çıkardı</span><ul><li>1854 İLK DIŞ BORÇ</li><li>1856 ISLAHAT FERMANI <span class=\"rd-note\">· gayrimüslime tam eşitlik</span></li></ul></li><li>1865 YENİ OSMANLILAR <span class=\"rd-note\">· çözüm meşrutiyet</span><ul><li>1876 KANUN-I ESASİ <span class=\"rd-note\">· ilk anayasa, I. Meşrutiyet</span></li></ul></li><li>1877–78 93 HARBİ<ul><li>meclis kapandı → istibdat (30 yıl)</li><li>Ayastefanos → Berlin</li></ul></li><li>borç ödenemedi<ul><li>1881 DÜYUN-U UMUMİYE</li></ul></li></ul></div><ul><li><strong>Tanzimat 1839:</strong> devletin kendi girişimi, herkese. <strong>Islahat 1856:</strong> dış baskı, gayrimüslime tam eşitlik.</li><li><strong>Kırım Savaşı</strong> iki fatura çıkardı: ilk dış borç (1854) ve Islahat Fermanı.</li><li><strong>Kanun-ı Esasi 23 Aralık 1876:</strong> ilk anayasa; ağırlık yine padişahta, 113. madde sürgün yetkisi.</li><li>Borç ödenemedi → 1881 <strong>Düyun-u Umumiye</strong>.</li><li>Osmanlıcılık herkes · İslamcılık din · Türkçülük millet · Adem-i Merkeziyet yerinden yönetim.</li></ul>",
+   "kartlar": [
+    {
+     "id": "e3e41ddb",
+     "konu": 4,
+     "t": "t",
+     "q": "3 Kasım 1839'da ilan edilen ve hukuki manada çağdaşlaşmanın ilk adımı sayılan belge hangisidir?",
+     "o": [
+      [
+       "Islahat Fermanı",
+       0
+      ],
+      [
+       "Kanun-ı Esasi",
+       0
+      ],
+      [
+       "Tanzimat Fermanı",
+       1
+      ],
+      [
+       "Sened-i İttifak",
+       0
+      ],
+      [
+       "Vilayet Nizamnamesi",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "150f8c4e",
+     "konu": 4,
+     "t": "t",
+     "q": "Osmanlı Devleti ilk dış borçlanmasını hangi savaş sırasında yapmıştır?",
+     "o": [
+      [
+       "Kırım Savaşı",
+       1
+      ],
+      [
+       "93 Harbi",
+       0
+      ],
+      [
+       "Balkan Savaşı",
+       0
+      ],
+      [
+       "Trablusgarp Savaşı",
+       0
+      ],
+      [
+       "I. Dünya Savaşı",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "6b4a01f1",
+     "konu": 4,
+     "t": "t",
+     "q": "1881 yılında Osmanlı borçlarını yönetmek üzere kurulan uluslararası kurumun adı nedir?",
+     "o": [
+      [
+       "Bank-ı Osmani",
+       0
+      ],
+      [
+       "Düyûn-u Umûmiye",
+       1
+      ],
+      [
+       "Ziraat Bankası",
+       0
+      ],
+      [
+       "İtibar-ı Milli Bankası",
+       0
+      ],
+      [
+       "Reji İdaresi",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "a90317b4",
+     "konu": 4,
+     "t": "t",
+     "q": "Türk tarihinin ilk anayasası olan Kanun-ı Esasi hangi tarihte ilan edilmiştir?",
+     "o": [
+      [
+       "3 Kasım 1839",
+       0
+      ],
+      [
+       "18 Şubat 1856",
+       0
+      ],
+      [
+       "23 Aralık 1876",
+       1
+      ],
+      [
+       "24 Temmuz 1908",
+       0
+      ],
+      [
+       "19 Mayıs 1919",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "15019570",
+     "konu": 4,
+     "t": "t",
+     "q": "Bütün Osmanlı unsurlarını din ve ırk ayrımı gözetmeden birleştirmeyi amaçlayan fikir akımı hangisidir?",
+     "o": [
+      [
+       "Türkçülük",
+       0
+      ],
+      [
+       "İslamcılık",
+       0
+      ],
+      [
+       "Osmanlıcılık",
+       1
+      ],
+      [
+       "Batıcılık",
+       0
+      ],
+      [
+       "Sosyalizm",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "dc12b5d3",
+     "konu": 4,
+     "t": "t",
+     "q": "II. Abdülhamit döneminde devletin resmi politikası haline gelen fikir akımı hangisidir?",
+     "o": [
+      [
+       "Osmanlıcılık",
+       0
+      ],
+      [
+       "İslamcılık",
+       1
+      ],
+      [
+       "Türkçülük",
+       0
+      ],
+      [
+       "Batıcılık",
+       0
+      ],
+      [
+       "Adem-i Merkeziyetçilik",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "e7e132f2",
+     "konu": 4,
+     "t": "t",
+     "q": "Yusuf Akçura'nın Türkçülüğün beyannamesi sayılan ünlü makalesi hangisidir?",
+     "o": [
+      [
+       "Türk Ülküsü",
+       0
+      ],
+      [
+       "Üç Tarz-ı Siyaset",
+       1
+      ],
+      [
+       "Nutuk",
+       0
+      ],
+      [
+       "Turan",
+       0
+      ],
+      [
+       "Yeni Hayat",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "3af30e79",
+     "konu": 4,
+     "t": "t",
+     "q": "Prens Sebahattin tarafından savunulan ve yerinden yönetimi esas alan fikir akımı hangisidir?",
+     "o": [
+      [
+       "Türkçülük",
+       0
+      ],
+      [
+       "İslamcılık",
+       0
+      ],
+      [
+       "Adem-i Merkeziyetçilik",
+       1
+      ],
+      [
+       "Batıcılık",
+       0
+      ],
+      [
+       "Devletçilik",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "af9f968f",
+     "konu": 4,
+     "t": "t",
+     "q": "1856 Islahat Fermanı'nın en önemli özelliği nedir?",
+     "o": [
+      [
+       "Müslümanlara yeni haklar vermesi",
+       0
+      ],
+      [
+       "Gayrimüslimlere Müslümanlarla tam eşitlik sağlaması",
+       1
+      ],
+      [
+       "Padişahın yetkilerini artırması",
+       0
+      ],
+      [
+       "Kanun-ı Esasi'yi ilan etmesi",
+       0
+      ],
+      [
+       "Cumhuriyet'i müjdelemesi",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "62933a61",
+     "konu": 4,
+     "t": "t",
+     "q": "1877-1878 Osmanlı-Rus Savaşı'nın Türk tarihindeki adı nedir?",
+     "o": [
+      [
+       "Buhran Savaşı",
+       0
+      ],
+      [
+       "93 Harbi",
+       1
+      ],
+      [
+       "İstiklal Harbi",
+       0
+      ],
+      [
+       "Mukaddes Savaş",
+       0
+      ],
+      [
+       "Şark Savaşı",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "18e1613d",
+     "konu": 4,
+     "t": "s",
+     "q": "Tanzimat ile Islahat Fermanı'nın iki farkı?",
+     "a": "<strong>Kimin isteği:</strong> kendi girişimi / dış baskı. <strong>Kime:</strong> bütün tebaa / özellikle gayrimüslimler."
+    },
+    {
+     "id": "c3bad0f0",
+     "konu": 4,
+     "t": "s",
+     "q": "Kanun-ı Esasi padişahı neden yeterince sınırlamadı?",
+     "a": "Meclisi açıp kapama, hükümeti atama yetkisi ondaydı; <strong>113. madde</strong> sürgün hakkı veriyordu."
+    },
+    {
+     "id": "f81e75eb",
+     "konu": 4,
+     "t": "s",
+     "q": "II. Abdülhamit meclisi hangi gerekçeyle kapattı?",
+     "a": "1877–78 Osmanlı–Rus Savaşı (93 Harbi)."
+    },
+    {
+     "id": "1f84579a",
+     "konu": 4,
+     "t": "s",
+     "q": "Osmanlıcılık ve İslamcılık fikirlerini hangi olaylar çürüttü?",
+     "a": "Osmanlıcılığı Balkan uluslarının ayrılması, İslamcılığı Arapların ayrılması. Geriye Türkçülük kaldı."
+    },
+    {
+     "id": "267002aa",
+     "konu": 4,
+     "t": "d",
+     "q": "Sırala.",
+     "d": [
+      "Tanzimat Fermanı",
+      "İlk dış borç (Kırım Savaşı)",
+      "Islahat Fermanı",
+      "Kanun-ı Esasi",
+      "Düyun-u Umumiye"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "ad": "II. Meşrutiyet, Trablusgarp, Balkanlar",
+   "okuma": "ch05",
+   "oku": "<div class=\"rd-tree\"><p>1889 İTTİHAD-I OSMANİ <span class=\"rd-note\">· Tıbbiye'de gizli kuruldu</span></p><ul><li>1902 Paris: ikiye bölündü<ul><li>Ahmet Rıza <span class=\"rd-note\">→ İttihat ve Terakki</span></li><li>Prens Sabahattin <span class=\"rd-note\">→ Adem-i Merkeziyet</span></li></ul></li><li>1908 REVAL GÖRÜŞMESİ <span class=\"rd-note\">· Makedonya elden gidiyor</span><ul><li>Niyazi ve Enver dağa çıktı<ul><li>23–24 Temmuz 1908 II. MEŞRUTİYET<ul><li>13 Nisan 1909 <span class=\"rd-note\">· 31 MART OLAYI → Hareket Ordusu</span><ul><li>II. Abdülhamit indi, anayasa değişti</li></ul></li><li>1911–12 TRABLUSGARP <span class=\"rd-note\">· İtalya → UŞİ</span></li><li>1912–13 I. BALKAN <span class=\"rd-note\">→ LONDRA</span><ul><li>23 Ocak 1913 BABIALİ BASKINI</li></ul></li><li>1913 II. BALKAN <span class=\"rd-note\">· Edirne geri alındı</span></li></ul></li></ul></li></ul></li></ul></div><ul><li>Reval görüşmesi → Niyazi ve Enver dağa çıktı → <strong>24 Temmuz 1908</strong> II. Meşrutiyet.</li><li><strong>31 Mart Olayı</strong> (13 Nisan 1909) → Hareket Ordusu bastırdı → II. Abdülhamit indi.</li><li><strong>Trablusgarp:</strong> İtalya; barış <strong>Uşi</strong>; On İki Ada geçici olarak İtalya'da.</li><li><strong>I. Balkan:</strong> Bulgar, Sırp, Yunan, Karadağ. Romanya yok. Savaş sürerken <strong>Babıali Baskını</strong>.</li><li><strong>II. Balkan:</strong> Edirne geri alındı.</li></ul>",
+   "kartlar": [
+    {
+     "id": "3f69016a",
+     "konu": 5,
+     "t": "t",
+     "q": "II. Meşrutiyet'in ilan edilmesinde en etkili olan cemiyet hangisidir?",
+     "o": [
+      [
+       "Vatan ve Hürriyet",
+       0
+      ],
+      [
+       "İttihat ve Terakki",
+       1
+      ],
+      [
+       "Hürriyet ve İtilaf",
+       0
+      ],
+      [
+       "Karakol Cemiyeti",
+       0
+      ],
+      [
+       "Türk Ocağı",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "3795a1c3",
+     "konu": 5,
+     "t": "t",
+     "q": "13 Nisan 1909'da meşrutiyet rejimine karşı çıkan isyanın adı nedir?",
+     "o": [
+      [
+       "Patrona Halil İsyanı",
+       0
+      ],
+      [
+       "Kabakçı Mustafa İsyanı",
+       0
+      ],
+      [
+       "31 Mart Olayı",
+       1
+      ],
+      [
+       "Şeyh Sait İsyanı",
+       0
+      ],
+      [
+       "Menemen Olayı",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "62374e0f",
+     "konu": 5,
+     "t": "t",
+     "q": "Osmanlı Devleti, Trablusgarp Savaşı'nı hangi devletle yapmıştır?",
+     "o": [
+      [
+       "Fransa",
+       0
+      ],
+      [
+       "İngiltere",
+       0
+      ],
+      [
+       "İtalya",
+       1
+      ],
+      [
+       "Rusya",
+       0
+      ],
+      [
+       "Avusturya",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "2a88562a",
+     "konu": 5,
+     "t": "t",
+     "q": "Trablusgarp Savaşı sonrası 12 Ada'nın geçici olarak bırakıldığı antlaşma hangisidir?",
+     "o": [
+      [
+       "Londra",
+       0
+      ],
+      [
+       "Bükreş",
+       0
+      ],
+      [
+       "Uşi",
+       1
+      ],
+      [
+       "Atina",
+       0
+      ],
+      [
+       "İstanbul",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "fa34e544",
+     "konu": 5,
+     "t": "t",
+     "q": "Aşağıdakilerden hangisi I. Balkan Savaşı'na katılan devletlerden biri değildir?",
+     "o": [
+      [
+       "Bulgaristan",
+       0
+      ],
+      [
+       "Yunanistan",
+       0
+      ],
+      [
+       "Sırbistan",
+       0
+      ],
+      [
+       "Romanya",
+       1
+      ],
+      [
+       "Karadağ",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "f8df7b6e",
+     "konu": 5,
+     "t": "t",
+     "q": "23 Ocak 1913'te İttihat ve Terakki'nin hükümeti ele geçirdiği darbenin adı nedir?",
+     "o": [
+      [
+       "31 Mart Olayı",
+       0
+      ],
+      [
+       "Babıali Baskını",
+       1
+      ],
+      [
+       "Kuleli Vakası",
+       0
+      ],
+      [
+       "Edirne Vakası",
+       0
+      ],
+      [
+       "Vaka-i Hayriye",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "0f12d43e",
+     "konu": 5,
+     "t": "t",
+     "q": "1913 Babıali Baskını'ndan sonra uygulanan ekonomik politikanın adı nedir?",
+     "o": [
+      [
+       "Serbest Ekonomi",
+       0
+      ],
+      [
+       "Milli İktisat",
+       1
+      ],
+      [
+       "Komünizm",
+       0
+      ],
+      [
+       "Feodalizm",
+       0
+      ],
+      [
+       "Merkantilizm",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "1c641ec1",
+     "konu": 5,
+     "t": "s",
+     "q": "Reval görüşmesi II. Meşrutiyet'i neden hızlandırdı?",
+     "a": "İngiltere ile Rusya'nın Makedonya'yı paylaşacağı düşünüldü. Subaylar meşrutiyetin hemen ilanını istedi."
+    },
+    {
+     "id": "c4203cc8",
+     "konu": 5,
+     "t": "s",
+     "q": "On İki Ada neden \"geçici\" olarak İtalya'ya bırakıldı?",
+     "a": "Balkan Savaşı'nda Yunanistan işgal etmesin diye. Geri verilmedi."
+    },
+    {
+     "id": "590a4905",
+     "konu": 5,
+     "t": "s",
+     "q": "Mustafa Kemal'in 1909 kongresinde ordu ve din için önerdiği neydi?",
+     "a": "Ordu siyasetten çekilsin; din işleri ile hükümet işleri ayrılsın. Dikkate alınmadı."
+    },
+    {
+     "id": "a9384599",
+     "konu": 5,
+     "t": "s",
+     "q": "31 Mart Olayı ile Babıali Baskını'nı kim yaptı, sonuçları ne?",
+     "a": "31 Mart'ı meşrutiyet <strong>karşıtları</strong>: bastırıldı. Babıali'yi <strong>İttihatçılar</strong>: başarılı oldu, tek parti yönetimi."
+    },
+    {
+     "id": "9b5ec682",
+     "konu": 5,
+     "t": "d",
+     "q": "Sırala.",
+     "d": [
+      "II. Meşrutiyet",
+      "31 Mart Olayı",
+      "Trablusgarp Savaşı",
+      "I. Balkan Savaşı",
+      "Babıali Baskını",
+      "II. Balkan Savaşı"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "ad": "I. Dünya Savaşı",
+   "okuma": "ch06",
+   "oku": "<div class=\"rd-tree\"><p>I. DÜNYA SAVAŞI 1914–1918</p><ul><li>NEDEN? <span class=\"rd-note\">· sömürge ve pazar yarışı, Alman yükselişi, Balkanlar</span></li><li>KIVILCIM <span class=\"rd-note\">· 28 Haziran 1914 Saraybosna</span></li><li>TARAFLAR<ul><li>İTİLAF <span class=\"rd-note\">· İngiltere, Fransa, Rusya + İtalya, ABD, Yunanistan</span></li><li>İTTİFAK <span class=\"rd-note\">· Almanya, Avusturya-Macaristan, Osmanlı, Bulgaristan</span></li></ul></li><li>OSMANLI CEPHELERİ<ul><li>TAARRUZ <span class=\"rd-note\">· Kafkasya (ilk), Kanal</span></li><li>SAVUNMA <span class=\"rd-note\">· Çanakkale, Irak, Hicaz-Yemen, Suriye-Filistin</span></li><li>YARDIM <span class=\"rd-note\">· Galiçya, Romanya, Makedonya</span></li></ul></li><li>MASADA <span class=\"rd-note\">· gizli anlaşmalar ↔ Wilson İlkeleri</span></li><li>SON <span class=\"rd-note\">· Rusya çekildi 1917 → mütarekeler 1918 → Paris 1919</span></li></ul></div><ul><li>Kıvılcım: Saraybosna, 28 Haziran 1914. Osmanlı'nın girişi: Yavuz ve Midilli'nin Rus limanlarını bombalaması.</li><li><strong>Taarruz:</strong> Kafkasya (ilk), Kanal. <strong>Savunma:</strong> Çanakkale, Irak, Suriye, Hicaz. <strong>Yardım:</strong> Galiçya, Romanya, Makedonya.</li><li>Gizli anlaşmaları <strong>Bolşevikler</strong> açıkladı.</li><li>Wilson 12. madde: Türk bölgelerinde Türk egemenliği. 14. madde: Milletler Cemiyeti.</li></ul>",
+   "kartlar": [
+    {
+     "id": "29dac78a",
+     "konu": 6,
+     "t": "t",
+     "q": "I. Dünya Savaşı'nı başlatan kıvılcım olan olay hangisidir?",
+     "o": [
+      [
+       "Alman gemilerinin Rus limanlarını bombalaması",
+       0
+      ],
+      [
+       "Avusturya-Macaristan veliahdının öldürülmesi",
+       1
+      ],
+      [
+       "Alsas-Loren bölgesinin işgali",
+       0
+      ],
+      [
+       "İtalya'nın saf değiştirmesi",
+       0
+      ],
+      [
+       "Rusya'da ihtilal çıkması",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "d6e28d25",
+     "konu": 6,
+     "t": "t",
+     "q": "I. Dünya Savaşı'nda Osmanlı Devleti'nin müttefiklerine yardım amacıyla sınırları dışında savaştığı cephe hangisidir?",
+     "o": [
+      [
+       "Çanakkale",
+       0
+      ],
+      [
+       "Kafkasya",
+       0
+      ],
+      [
+       "Galiçya",
+       1
+      ],
+      [
+       "Suriye",
+       0
+      ],
+      [
+       "Irak",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "22424951",
+     "konu": 6,
+     "t": "t",
+     "q": "Osmanlı Devleti'nin I. Dünya Savaşı'nda açtığı ilk taarruz cephesi hangisidir?",
+     "o": [
+      [
+       "Çanakkale",
+       0
+      ],
+      [
+       "Kanal",
+       0
+      ],
+      [
+       "Kafkasya",
+       1
+      ],
+      [
+       "Hicaz",
+       0
+      ],
+      [
+       "Yemen",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "65f7f0cf",
+     "konu": 6,
+     "t": "t",
+     "q": "Rusya'yı savaş dışı bırakan ve gizli anlaşmaları ifşa eden ihtilal hangisidir?",
+     "o": [
+      [
+       "Fransız İhtilali",
+       0
+      ],
+      [
+       "Sanayi İnkılabı",
+       0
+      ],
+      [
+       "Bolşevik İhtilali",
+       1
+      ],
+      [
+       "Jön Türk İhtilali",
+       0
+      ],
+      [
+       "Rönesans",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "92f919f3",
+     "konu": 6,
+     "t": "t",
+     "q": "İngiltere'nin Hindistan sömürge yollarını kesmek için açılan taarruz cephesi hangisidir?",
+     "o": [
+      [
+       "Çanakkale",
+       0
+      ],
+      [
+       "Kafkasya",
+       0
+      ],
+      [
+       "Kanal",
+       1
+      ],
+      [
+       "Irak",
+       0
+      ],
+      [
+       "Filistin",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "7b307948",
+     "konu": 6,
+     "t": "t",
+     "q": "I. Dünya Savaşı'nda “Cihad” çağrısı yapan Osmanlı padişahı kimdir?",
+     "o": [
+      [
+       "V. Mehmet Reşat",
+       1
+      ],
+      [
+       "II. Abdülhamit",
+       0
+      ],
+      [
+       "VI. Vahdettin",
+       0
+      ],
+      [
+       "Abdülaziz",
+       0
+      ],
+      [
+       "II. Mahmut",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "f4615932",
+     "konu": 6,
+     "t": "s",
+     "q": "Çanakkale Savaşı Rusya'yı nasıl etkiledi?",
+     "a": "Boğaz geçilemediği için yardım ulaşmadı; içerideki kriz büyüdü, 1917 devrimi yaklaştı."
+    },
+    {
+     "id": "9695494d",
+     "konu": 6,
+     "t": "s",
+     "q": "İzmir hangi gizli anlaşmada İtalya'ya verilmişti, neden uygulanmadı?",
+     "a": "<strong>St. Jean de Maurienne</strong> (1917). Rusya'nın onayı şarttı, onaylanmadı. 1919'da Yunanistan'a verildi."
+    },
+    {
+     "id": "3bd1977c",
+     "konu": 6,
+     "t": "s",
+     "q": "Brest-Litovsk (1918) ile Osmanlı ne geri aldı?",
+     "a": "Kars, Ardahan, Batum."
+    },
+    {
+     "id": "e6a5c891",
+     "konu": 6,
+     "t": "s",
+     "q": "Yenilen beş devletin barış antlaşmaları?",
+     "a": "Almanya <strong>Versay</strong> · Avusturya <strong>Sen Jermen</strong> · Bulgaristan <strong>Nöyyi</strong> · Macaristan <strong>Trianon</strong> · Osmanlı <strong>Sevr</strong>."
+    },
+    {
+     "id": "083cfd38",
+     "konu": 6,
+     "t": "d",
+     "q": "Savaştan çekilme sırası (1917–18).",
+     "d": [
+      "Rusya",
+      "Bulgaristan",
+      "Osmanlı",
+      "Avusturya-Macaristan",
+      "Almanya"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "ad": "Ermeni meselesi",
+   "okuma": "ch07",
+   "oku": "<div class=\"rd-tree\"><p>ERMENİ MESELESİ <span class=\"rd-note\">· ders notunun anlatımı</span></p><ul><li>ÖNCESİ <span class=\"rd-note\">· Millet-i Sadıka: yüzyıllarca birlikte yaşam</span></li><li>BAŞLANGIÇ <span class=\"rd-note\">· 1878 Ayastefanos 16. madde → Berlin 61. madde</span><ul><li>kışkırtan: Rusya, İngiltere, Fransa, ABD misyonerleri</li></ul></li><li>ÖRGÜTLENME<ul><li>Armenakan <span class=\"rd-note\">· 1885 Van</span></li><li>Hınçak <span class=\"rd-note\">· 1886 İsviçre</span></li><li>Taşnak <span class=\"rd-note\">· 1890 Tiflis</span></li></ul></li><li>İSYANLAR <span class=\"rd-note\">· 1890–1909, 1915 Van</span></li><li>1915<ul><li>24 Nisan <span class=\"rd-note\">· komiteler kapatıldı, tutuklamalar</span></li><li>27 Mayıs <span class=\"rd-note\">· Sevk ve İskân Kanunu</span></li></ul></li><li>SONRASI <span class=\"rd-note\">· Nemesis 1921–22 → Lozan 1923 → ASALA 1973+ → Dört T</span></li></ul></div><ul><li>Bu konu <strong>ders notunun savunduğu görüşle</strong> sorulur; dünyada tartışmalı olduğunu bil.</li><li>1878 Ayastefanos 16. madde → Berlin 61. madde: ilk kez uluslararası belge.</li><li>Komiteler: Armenakan (Van 1885), Hınçak (İsviçre 1886), Taşnak (Tiflis 1890).</li><li>24 Nisan 1915 komiteler kapatıldı; <strong>27 Mayıs 1915 Sevk ve İskân Kanunu</strong>.</li><li>Dört T: tanıtım, tanınma, tazminat, toprak.</li></ul>",
+   "kartlar": [
+    {
+     "id": "8c2aca05",
+     "konu": 7,
+     "t": "t",
+     "q": "Ermeni meselesinde “Ermeni iddialarının doğru olmadığını” açıklayan rapor hangisidir?",
+     "o": [
+      [
+       "Milne Hattı",
+       0
+      ],
+      [
+       "Amiral Bristol",
+       0
+      ],
+      [
+       "General Harbord Raporu",
+       1
+      ],
+      [
+       "Hrisantos Raporu",
+       0
+      ],
+      [
+       "Wilson İlkeleri",
+       0
+      ]
+     ],
+     "n": "Bristol Raporu İzmir'in işgaliyle ilgilidir."
+    },
+    {
+     "id": "adbb3e4b",
+     "konu": 7,
+     "t": "s",
+     "q": "24 Nisan ile 27 Mayıs 1915 arasındaki fark ne?",
+     "a": "24 Nisan komitelerin kapatılması ve tutuklamalar. 27 Mayıs Sevk ve İskân (tehcir) Kanunu."
+    },
+    {
+     "id": "a9b08c37",
+     "konu": 7,
+     "t": "s",
+     "q": "Ermeni meselesi ilk kez hangi antlaşmalarla uluslararası oldu?",
+     "a": "1878 <strong>Ayastefanos</strong> (16. madde), yerine geçen <strong>Berlin</strong> (61. madde)."
+    },
+    {
+     "id": "a2cd936c",
+     "konu": 7,
+     "t": "s",
+     "q": "\"Soykırım\" sözcüğünü kim, ne zaman türetti? Tanımdaki kilit sözcük?",
+     "a": "Raphael Lemkin, 1944. Kilit: bir grubu yok etme <strong>kastı</strong>."
+    },
+    {
+     "id": "b004c2f2",
+     "konu": 7,
+     "t": "s",
+     "q": "Harbord, Bristol ve Milne adları neyle ilgili?",
+     "a": "Harbord: Ermeni meselesi raporu. Bristol: İzmir'in işgali raporu. Milne: Batı Anadolu'da Yunan işgal hattı."
+    },
+    {
+     "id": "b74b0101",
+     "konu": 7,
+     "t": "d",
+     "q": "\"Dört T\" planını sırala.",
+     "d": [
+      "Tanıtım",
+      "Tanınma",
+      "Tazminat",
+      "Toprak"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "ad": "Mondros, işgaller, cemiyetler",
+   "okuma": "ch08",
+   "oku": "<div class=\"rd-tree\"><p>30 EKİM 1918 MONDROS</p><ul><li>TUZAK MADDELER<ul><li>7 <span class=\"rd-note\">· \"güvenlik tehdidi\" → istediği yeri işgal</span></li><li>24 <span class=\"rd-note\">· altı doğu ili → karışıklık bahanesi</span></li></ul></li><li>İŞGALLER<ul><li>3 Kasım 1918 <span class=\"rd-note\">· Musul · İngiltere (ilk)</span></li><li>13 Kasım 1918 <span class=\"rd-note\">· İstanbul'a donanma geldi</span></li><li>15 Mayıs 1919 <span class=\"rd-note\">· İzmir · Yunanistan</span></li><li>16 Mart 1920 <span class=\"rd-note\">· İstanbul · resmen</span></li></ul></li><li>TEPKİ<ul><li>MİLLİ CEMİYETLER <span class=\"rd-note\">· bölgesel savunma</span></li><li>ZARARLI CEMİYETLER azınlıklar + mandacılar</li><li>KUVA-YI MİLLİYE <span class=\"rd-note\">· silahlı direniş</span></li><li>MİTİNGLER ve BASIN</li></ul></li></ul></div><ul><li><strong>30 Ekim 1918</strong>, Rauf Orbay. <strong>7. madde:</strong> istediği yeri işgal. <strong>24. madde:</strong> altı doğu ili (Trabzon yok).</li><li>İlk işgal <strong>Musul</strong> (İngiltere). <strong>İzmir</strong> 15 Mayıs 1919 (Yunanistan), ilk kurşun <strong>Hasan Tahsin</strong>.</li><li>Yararlı: Trakya–Paşaeli, Vilayat-ı Şarkiye, Kilikyalılar, Redd-i İlhak, Milli Kongre.</li><li>Zararlı: Mavri Mira, Pontus, Etnik-i Eterya; İngiliz Muhipleri, Wilson Prensipleri, Kürdistan Teali.</li></ul>",
+   "kartlar": [
+    {
+     "id": "c6942ef7",
+     "konu": 8,
+     "t": "t",
+     "q": "30 Ekim 1918 tarihinde imzalanan ve Osmanlı Devleti'ni fiilen bitiren mütareke hangisidir?",
+     "o": [
+      [
+       "Mudanya",
+       0
+      ],
+      [
+       "Mondros",
+       1
+      ],
+      [
+       "Montrö",
+       0
+      ],
+      [
+       "Sevr",
+       0
+      ],
+      [
+       "Brest-Litowsk",
+       0
+      ]
+     ],
+     "n": "Osmanlı fiilen Mondros'la, hukuken Mudanya'yla, resmen saltanatın kaldırılmasıyla bitti."
+    },
+    {
+     "id": "919d8ba6",
+     "konu": 8,
+     "t": "t",
+     "q": "Mondros Mütarekesi'nin 7. maddesine dayanarak ilk işgali başlatan devlet hangisidir?",
+     "o": [
+      [
+       "Yunanistan",
+       0
+      ],
+      [
+       "Fransa",
+       0
+      ],
+      [
+       "İngiltere",
+       1
+      ],
+      [
+       "İtalya",
+       0
+      ],
+      [
+       "Ermenistan",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "76f55b26",
+     "konu": 8,
+     "t": "t",
+     "q": "Mondros Mütarekesi'nin 24. maddesinde geçen “Vilayat-ı Sitte” arasında hangisi yoktur?",
+     "o": [
+      [
+       "Erzurum",
+       0
+      ],
+      [
+       "Van",
+       0
+      ],
+      [
+       "Trabzon",
+       1
+      ],
+      [
+       "Bitlis",
+       0
+      ],
+      [
+       "Diyarbakır",
+       0
+      ]
+     ],
+     "n": "Altı il: Erzurum, Van, Bitlis, Diyarbakır, Elazığ, Sivas. Trabzon kıyıda, listede yok."
+    },
+    {
+     "id": "69bcd728",
+     "konu": 8,
+     "t": "t",
+     "q": "Mondros Mütarekesi'ni Osmanlı Devleti adına Bahriye Nazırı sıfatıyla kim imzalamıştır?",
+     "o": [
+      [
+       "Damat Ferit Paşa",
+       0
+      ],
+      [
+       "Rauf Orbay",
+       1
+      ],
+      [
+       "Mustafa Kemal Paşa",
+       0
+      ],
+      [
+       "Ali Rıza Paşa",
+       0
+      ],
+      [
+       "Tevfik Paşa",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "3baed7d0",
+     "konu": 8,
+     "t": "t",
+     "q": "15 Mayıs 1919'da İzmir'in işgali sırasında ilk kurşunu atan gazeteci kimdir?",
+     "o": [
+      [
+       "Yunus Nadi",
+       0
+      ],
+      [
+       "Hasan Tahsin",
+       1
+      ],
+      [
+       "Falih Rıfkı Atay",
+       0
+      ],
+      [
+       "Ahmet Emin Yalman",
+       0
+      ],
+      [
+       "Ali Kemal",
+       0
+      ]
+     ],
+     "n": "Yurt genelinde ilk kurşun ise Dörtyol'da Fransızlara atıldı (Aralık 1918)."
+    },
+    {
+     "id": "41f30458",
+     "konu": 8,
+     "t": "t",
+     "q": "Rumlar tarafından Bizans İmparatorluğu'nu yeniden kurmak amacıyla oluşturulan cemiyet hangisidir?",
+     "o": [
+      [
+       "Hınçak",
+       0
+      ],
+      [
+       "Taşnak",
+       0
+      ],
+      [
+       "Mavri Mira",
+       1
+      ],
+      [
+       "Kürt Teali",
+       0
+      ],
+      [
+       "Alyans İsrailit",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "1f165b76",
+     "konu": 8,
+     "t": "t",
+     "q": "Doğu Anadolu'nun Ermenilere verilmesini önlemek amacıyla kurulan yararlı cemiyet hangisidir?",
+     "o": [
+      [
+       "Trakya Paşaeli",
+       0
+      ],
+      [
+       "Vilayat-ı Şarkiye Müdafaa-i Hukuk-ı Milliye",
+       1
+      ],
+      [
+       "Milli Kongre",
+       0
+      ],
+      [
+       "Karakol Cemiyeti",
+       0
+      ],
+      [
+       "Redd-i İlhak",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "44c2c5c0",
+     "konu": 8,
+     "t": "t",
+     "q": "Mustafa Kemal Paşa'nın yakın arkadaşı Fethi Okyar ile çıkardığı gazete hangisidir?",
+     "o": [
+      [
+       "İrade-i Milliye",
+       0
+      ],
+      [
+       "Hakimiyet-i Milliye",
+       0
+      ],
+      [
+       "Minber",
+       1
+      ],
+      [
+       "Tasvir-i Efkar",
+       0
+      ],
+      [
+       "Vakit",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "f8629453",
+     "konu": 8,
+     "t": "t",
+     "q": "İzmir'in işgali üzerine 14 Mayıs'ta halkın toplandığı parkın adı nedir?",
+     "o": [
+      [
+       "Gülhane",
+       0
+      ],
+      [
+       "Bahri Baba",
+       1
+      ],
+      [
+       "Süleymaniye",
+       0
+      ],
+      [
+       "Taksim",
+       0
+      ],
+      [
+       "Maçka",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "1646b9ea",
+     "konu": 8,
+     "t": "t",
+     "q": "Mondros sonrası işgal edilen ilk Osmanlı toprağı neresidir?",
+     "o": [
+      [
+       "İzmir",
+       0
+      ],
+      [
+       "İstanbul",
+       0
+      ],
+      [
+       "Musul",
+       1
+      ],
+      [
+       "Adana",
+       0
+      ],
+      [
+       "Samsun",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "be404c6e",
+     "konu": 8,
+     "t": "t",
+     "q": "\"Ya istiklal ya ölüm\" parolası hangi süreçte temel ilke olmuştur?",
+     "o": [
+      [
+       "Balkan Savaşları",
+       0
+      ],
+      [
+       "Trablusgarp",
+       0
+      ],
+      [
+       "Milli Mücadele (Kurtuluş Savaşı)",
+       1
+      ],
+      [
+       "I. Dünya Savaşı",
+       0
+      ],
+      [
+       "II. Meşrutiyet",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "ca5f1fcf",
+     "konu": 8,
+     "t": "t",
+     "q": "Aşağıdakilerden hangisi Milli Varlığa Düşman cemiyetlerden biridir?",
+     "o": [
+      [
+       "Kilikyalılar",
+       0
+      ],
+      [
+       "İngiliz Muhipleri",
+       1
+      ],
+      [
+       "Milli Kongre",
+       0
+      ],
+      [
+       "Trakya Paşaeli",
+       0
+      ],
+      [
+       "Redd-i İlhak",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "9b4270f4",
+     "konu": 8,
+     "t": "t",
+     "q": "Mondros sonrası İngilizlerin işgal ettiği ilk stratejik nokta neresidir?",
+     "o": [
+      [
+       "İzmir",
+       0
+      ],
+      [
+       "İstanbul",
+       0
+      ],
+      [
+       "Musul",
+       1
+      ],
+      [
+       "Çanakkale",
+       0
+      ],
+      [
+       "Batum",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "b0e507e5",
+     "konu": 8,
+     "t": "t",
+     "q": "Mondros Ateşkes Antlaşması'ndan sonra İttihat ve Terakki yönetiminin çekilmesiyle kurulan yeni hükümetin başkanı kimdir?",
+     "o": [
+      [
+       "Damat Ferit Paşa",
+       0
+      ],
+      [
+       "Ahmet İzzet Paşa",
+       1
+      ],
+      [
+       "Ali Rıza Paşa",
+       0
+      ],
+      [
+       "Tevfik Paşa",
+       0
+      ],
+      [
+       "Salih Paşa",
+       0
+      ]
+     ],
+     "n": "İzzet Paşa hükümeti İttihatçılar çekilince, Mondros'tan <strong>hemen önce</strong> (14 Ekim 1918) kuruldu; mütarekeyi o imzalattı."
+    },
+    {
+     "id": "202dc904",
+     "konu": 8,
+     "t": "t",
+     "q": "Mondros Ateşkesi sonrası ilk direniş cemiyeti olarak kabul edilen yapı hangisidir?",
+     "o": [
+      [
+       "İslam İhtilâli Komitesi",
+       1
+      ],
+      [
+       "Trakya-Paşaeli Cemiyeti",
+       0
+      ],
+      [
+       "Milli Kongre",
+       0
+      ],
+      [
+       "Karakol Cemiyeti",
+       0
+      ],
+      [
+       "Redd-i İlhak",
+       0
+      ]
+     ],
+     "n": "Kitapçığın anahtarı bu. Birçok ders kitabı ilk cemiyet olarak Trakya–Paşaeli'ni yazar."
+    },
+    {
+     "id": "43d1e24e",
+     "konu": 8,
+     "t": "t",
+     "q": "Trakya'yı Osmanlı'dan koparmaya yönelik girişimlere engel olmak, gerekirse bağımsız bir devlet kurmak amacıyla kurulan cemiyet hangisidir?",
+     "o": [
+      [
+       "Mavri Mira",
+       0
+      ],
+      [
+       "Kilikyalılar",
+       0
+      ],
+      [
+       "Trakya-Paşaeli Müdafaa-i Heyet-i Osmaniye",
+       1
+      ],
+      [
+       "Pontus Rum",
+       0
+      ],
+      [
+       "Kars İslam Şurası",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "98111f42",
+     "konu": 8,
+     "t": "t",
+     "q": "\"Kuvay-ı Milliye\" deyimini ilk kez kullanan teşkilat hangisidir?",
+     "o": [
+      [
+       "İzmir Müdafaa-i Hukuk",
+       0
+      ],
+      [
+       "Milli Kongre Cemiyeti",
+       1
+      ],
+      [
+       "Anadolu Kadınları Cemiyeti",
+       0
+      ],
+      [
+       "Vilayet-i Şarkiye",
+       0
+      ],
+      [
+       "Kilikyalılar",
+       0
+      ]
+     ],
+     "n": "Milli Kongre basın yayınla mücadele etti; öbürleri bölgeseldi."
+    },
+    {
+     "id": "680bef02",
+     "konu": 8,
+     "t": "t",
+     "q": "Adana ve çevresini Fransız ve Ermeni emellerine karşı korumak için kurulan cemiyet hangisidir?",
+     "o": [
+      [
+       "Taşnak",
+       0
+      ],
+      [
+       "Hınçak",
+       0
+      ],
+      [
+       "Kilikyalılar",
+       1
+      ],
+      [
+       "Pontus",
+       0
+      ],
+      [
+       "Mavri Mira",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "bcb57a77",
+     "konu": 8,
+     "t": "t",
+     "q": "Kürtlerin ayrı bir devlet olmasını sağlamak amacıyla İngiliz desteğiyle kurulan cemiyet hangisidir?",
+     "o": [
+      [
+       "Wilson Prensipleri",
+       0
+      ],
+      [
+       "İslam Teali",
+       0
+      ],
+      [
+       "Kürdistan Teali",
+       1
+      ],
+      [
+       "İngiliz Muhipleri",
+       0
+      ],
+      [
+       "Sulh ve Selamet-i Osmaniye",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "e6e6b8d4",
+     "konu": 8,
+     "t": "t",
+     "q": "Bizans İmparatorluğu'nu yeniden kurmayı hedefleyen (Megalo İdea) ve Rumlar tarafından kurulan cemiyet hangisidir?",
+     "o": [
+      [
+       "Pontus Rum",
+       0
+      ],
+      [
+       "Mavri Mira",
+       1
+      ],
+      [
+       "Etnik-i Eterya",
+       0
+      ],
+      [
+       "Alyans İsrailit",
+       0
+      ],
+      [
+       "Taşnak-Sütyun",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "8664c379",
+     "konu": 8,
+     "t": "t",
+     "q": "İzmir'in işgali üzerine hazırlanan ve işgalin haksız olduğunu, mütarekeden sonra Hristiyanların tehlikede olmadığını belirten uluslararası rapor hangisidir?",
+     "o": [
+      [
+       "Amiral Bristol Raporu",
+       0
+      ],
+      [
+       "General Harbord Raporu",
+       0
+      ],
+      [
+       "Uluslararası Soruşturma Komisyonu Raporu",
+       1
+      ],
+      [
+       "Milne Raporu",
+       0
+      ],
+      [
+       "Hrisantos Raporu",
+       0
+      ]
+     ],
+     "n": "Komisyonun başkanı Amiral Bristol'dür; iki ad da aynı raporu anlatır. Anahtar <strong>komisyon</strong> adını seçiyor."
+    },
+    {
+     "id": "17d68af5",
+     "konu": 8,
+     "t": "t",
+     "q": "Mustafa Kemal Paşa'nın 13 Kasım 1918'de İtilaf donanması için söylediği ünlü \"Geldikleri gibi giderler\" sözünü aktaran başyaveri kimdir?",
+     "o": [
+      [
+       "Cevat Abbas Gürer",
+       1
+      ],
+      [
+       "Salih Bozok",
+       0
+      ],
+      [
+       "Kılıç Ali",
+       0
+      ],
+      [
+       "Afet İnan",
+       0
+      ],
+      [
+       "Mazhar Müfit Kansu",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "66d1d745",
+     "konu": 8,
+     "t": "t",
+     "q": "Mustafa Kemal'in İstanbul'dayken Fethi Bey ile birlikte çıkardığı gazete hangisidir?",
+     "o": [
+      [
+       "İrade-i Milliye",
+       0
+      ],
+      [
+       "Hakimiyet-i Milliye",
+       0
+      ],
+      [
+       "Minber",
+       1
+      ],
+      [
+       "Tasvir-i Efkar",
+       0
+      ],
+      [
+       "Vakit",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "a43b4645",
+     "konu": 8,
+     "t": "s",
+     "q": "Mondros'un 7. maddesi neden en tehlikeli maddedir?",
+     "a": "\"Güvenlik tehdidi\" bahanesiyle <strong>her yerin</strong> işgaline kapı açar. 24. madde yalnız altı ili kapsar."
+    },
+    {
+     "id": "b56d60a5",
+     "konu": 8,
+     "t": "s",
+     "q": "İzmir neden İtalya'ya değil Yunanistan'a verildi?",
+     "a": "İngiltere, sömürge yolu üzerinde güçlü İtalya yerine kendine bağlı zayıf Yunanistan'ı istedi."
+    },
+    {
+     "id": "80e1cad4",
+     "konu": 8,
+     "t": "s",
+     "q": "Kuva-yı Milliye'nin bir artısı, bir eksisi?",
+     "a": "Artı: düşmanı yavaşlattı, zaman kazandırdı. Eksi: düzensizdi, kesin durduramadı → düzenli ordu."
+    },
+    {
+     "id": "d48549b2",
+     "konu": 8,
+     "t": "s",
+     "q": "Adana, Edirne ve Trabzon'u hangi cemiyetler savundu?",
+     "a": "<strong>Kilikyalılar</strong> · <strong>Trakya–Paşaeli</strong> · <strong>Trabzon Muhafaza-i Hukuk</strong>."
+    },
+    {
+     "id": "d6640308",
+     "konu": 8,
+     "t": "d",
+     "q": "Sırala.",
+     "d": [
+      "Mondros Mütarekesi",
+      "Musul'un işgali",
+      "İtilaf donanmasının İstanbul'a gelişi",
+      "İzmir'in işgali",
+      "İstanbul'un resmen işgali"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "ad": "Samsun'dan Misak-ı Milli'ye",
+   "okuma": "ch09",
+   "oku": "<div class=\"rd-tree\"><p>19 MAYIS 1919 SAMSUN</p><ul><li>HAVZA GENELGESİ <span class=\"rd-note\">· 28 Mayıs · \"miting yapın\"</span></li><li>AMASYA GENELGESİ <span class=\"rd-note\">· 22 Haziran · amaç, gerekçe, yöntem</span></li><li>(8–9 Temmuz askerlikten istifa)</li><li>ERZURUM KONGRESİ <span class=\"rd-note\">· 23 Tem–7 Ağu · toplanışı bölgesel, kararları ulusal</span></li><li>SİVAS KONGRESİ <span class=\"rd-note\">· 4–11 Eylül · her yönüyle ulusal, cemiyetler birleşti</span></li><li>AMASYA GÖRÜŞMELERİ <span class=\"rd-note\">· 20–22 Ekim · İstanbul bizi tanıdı</span></li><li>ANKARA'YA GELİŞ <span class=\"rd-note\">· 27 Aralık</span></li><li>MİSAK-I MİLLİ <span class=\"rd-note\">· 28 Ocak 1920</span></li><li>İSTANBUL İŞGAL <span class=\"rd-note\">· 16 Mart 1920 → TBMM</span></li></ul></div><ul><li><strong>Havza</strong> miting · <strong>Amasya</strong> amaç, gerekçe, yöntem · <strong>Erzurum</strong> toplanışı bölgesel, kararı ulusal, manda <strong>ilk</strong> ret · <strong>Sivas</strong> ulusal, cemiyetler <strong>birleşti</strong>, manda <strong>kesin</strong> ret.</li><li>Amasya <strong>Görüşmeleri</strong> (Ekim): İstanbul, Temsil Heyeti'ni ilk kez tanıdı.</li><li><strong>Misak-ı Milli</strong> son Osmanlı Mebuslar Meclisi'nde: kabul 28 Ocak, ilan 17 Şubat 1920 → İstanbul işgal edildi.</li></ul>",
+   "kartlar": [
+    {
+     "id": "bae479fa",
+     "konu": 9,
+     "t": "t",
+     "q": "Mustafa Kemal Paşa, IX. Ordu Müfettişi olarak Samsun'a çıktığında tarih neydi?",
+     "o": [
+      [
+       "30 Ekim 1918",
+       0
+      ],
+      [
+       "19 Mayıs 1919",
+       1
+      ],
+      [
+       "23 Nisan 1920",
+       0
+      ],
+      [
+       "29 Ekim 1923",
+       0
+      ],
+      [
+       "4 Eylül 1919",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "77ba5af0",
+     "konu": 9,
+     "t": "t",
+     "q": "Milli Mücadele'nin ilk genelgesi ve halkı mitinglere davet eden belge hangisidir?",
+     "o": [
+      [
+       "Amasya Genelgesi",
+       0
+      ],
+      [
+       "Havza Genelgesi",
+       1
+      ],
+      [
+       "Sivas Genelgesi",
+       0
+      ],
+      [
+       "Erzurum Genelgesi",
+       0
+      ],
+      [
+       "Bilecik Genelgesi",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "0459e2af",
+     "konu": 9,
+     "t": "t",
+     "q": "Milli Mücadele'nin \"amacı, gerekçesi ve yöntemi\" ilk kez nerede belirtilmiştir?",
+     "o": [
+      [
+       "Havza Tamimi",
+       0
+      ],
+      [
+       "Erzurum Kongresi",
+       0
+      ],
+      [
+       "Amasya Tamimi (Genelgesi)",
+       1
+      ],
+      [
+       "Sivas Kongresi",
+       0
+      ],
+      [
+       "Misak-ı Milli",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "0fa3d2df",
+     "konu": 9,
+     "t": "t",
+     "q": "\"Milletin istiklalini yine milletin azim ve kararı kurtaracaktır.\" maddesi hangi belgededir?",
+     "o": [
+      [
+       "Amasya Tamimi",
+       1
+      ],
+      [
+       "Erzurum Kongresi Kararları",
+       0
+      ],
+      [
+       "Sivas Kongresi Kararları",
+       0
+      ],
+      [
+       "Teşkilat-ı Esasiye",
+       0
+      ],
+      [
+       "Amasya Görüşmeleri",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "9bc972ee",
+     "konu": 9,
+     "t": "t",
+     "q": "Manda ve himaye fikri İLK KEZ nerede reddedilmiştir?",
+     "o": [
+      [
+       "Amasya Tamimi",
+       0
+      ],
+      [
+       "Havza Genelgesi",
+       0
+      ],
+      [
+       "Erzurum Kongresi",
+       1
+      ],
+      [
+       "Sivas Kongresi",
+       0
+      ],
+      [
+       "Misak-ı Milli",
+       0
+      ]
+     ],
+     "n": "Sivas'ta <strong>kesin</strong> ret, <strong>ilk</strong> ret Erzurum'da."
+    },
+    {
+     "id": "016aa71a",
+     "konu": 9,
+     "t": "t",
+     "q": "Bütün milli cemiyetlerin tek çatı altında birleştirildiği kongre hangisidir?",
+     "o": [
+      [
+       "Erzurum Kongresi",
+       0
+      ],
+      [
+       "Balıkesir Kongresi",
+       0
+      ],
+      [
+       "Alaşehir Kongresi",
+       0
+      ],
+      [
+       "Sivas Kongresi",
+       1
+      ],
+      [
+       "Nazilli Kongresi",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "6fbb5dde",
+     "konu": 9,
+     "t": "t",
+     "q": "Sivas Kongresi sonrası Temsil Heyeti'nin baskısıyla istifa eden hükümet hangisidir?",
+     "o": [
+      [
+       "Ali Rıza Paşa",
+       0
+      ],
+      [
+       "Damat Ferit Paşa",
+       1
+      ],
+      [
+       "Tevfik Paşa",
+       0
+      ],
+      [
+       "Salih Paşa",
+       0
+      ],
+      [
+       "Ahmet İzzet Paşa",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "c8800200",
+     "konu": 9,
+     "t": "t",
+     "q": "İstanbul Hükümeti, Temsil Heyeti'ni hukuken ilk kez nerede tanımıştır?",
+     "o": [
+      [
+       "Erzurum Kongresi",
+       0
+      ],
+      [
+       "Sivas Kongresi",
+       0
+      ],
+      [
+       "Amasya Görüşmeleri",
+       1
+      ],
+      [
+       "Misak-ı Milli'nin ilanı",
+       0
+      ],
+      [
+       "TBMM'nin açılışı",
+       0
+      ]
+     ],
+     "n": "Amasya <strong>Genelgesi</strong> ile karıştırma: Görüşmeler Ekim 1919, Salih Paşa ile."
+    },
+    {
+     "id": "7a0ac98d",
+     "konu": 9,
+     "t": "t",
+     "q": "Son Osmanlı Mebuslar Meclisi tarafından kabul edilen milli ant metni hangisidir?",
+     "o": [
+      [
+       "Teşkilat-ı Esasiye",
+       0
+      ],
+      [
+       "Misak-ı Milli",
+       1
+      ],
+      [
+       "Takvim-i Vekayi",
+       0
+      ],
+      [
+       "Kanun-ı Esasi",
+       0
+      ],
+      [
+       "Hıyanet-i Vataniye",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "0c205161",
+     "konu": 9,
+     "t": "t",
+     "q": "Mustafa Kemal'e IX. Ordu Müfettişliği görevini veren resmi belgeye ne ad verilir?",
+     "o": [
+      [
+       "Ferman",
+       0
+      ],
+      [
+       "İrade-i Seniyye",
+       1
+      ],
+      [
+       "Berat",
+       0
+      ],
+      [
+       "Mazbata",
+       0
+      ],
+      [
+       "Kanunname",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "d06ab871",
+     "konu": 9,
+     "t": "t",
+     "q": "Erzurum Kongresi'nin toplanma şekli ve aldığı kararların niteliği sırasıyla nasıldır?",
+     "o": [
+      [
+       "Ulusal – Bölgesel",
+       0
+      ],
+      [
+       "Bölgesel – Bölgesel",
+       0
+      ],
+      [
+       "Bölgesel – Ulusal",
+       1
+      ],
+      [
+       "Ulusal – Ulusal",
+       0
+      ],
+      [
+       "Evrensel – Bölgesel",
+       0
+      ]
+     ],
+     "n": "Sivas: ulusal – ulusal."
+    },
+    {
+     "id": "0e9509a9",
+     "konu": 9,
+     "t": "t",
+     "q": "Temsil Heyeti'nin merkezi olarak Ankara'nın seçilme nedeni nedir?",
+     "o": [
+      [
+       "Denize kıyısı olması",
+       0
+      ],
+      [
+       "Padişahın orada olması",
+       0
+      ],
+      [
+       "Güvenli olması ve Batı cephesine yakınlığı",
+       1
+      ],
+      [
+       "Sanayisinin gelişmiş olması",
+       0
+      ],
+      [
+       "İngiliz desteğі",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "4a2d177d",
+     "konu": 9,
+     "t": "t",
+     "q": "Misak-ı Milli Kararları hangi tarihte Mebusan Meclisi'nde ilan edilmiştir?",
+     "o": [
+      [
+       "28 Ocak 1920",
+       0
+      ],
+      [
+       "17 Şubat 1920",
+       1
+      ],
+      [
+       "16 Mart 1920",
+       0
+      ],
+      [
+       "23 Nisan 1920",
+       0
+      ],
+      [
+       "19 Mayıs 1919",
+       0
+      ]
+     ],
+     "n": "28 Ocak <strong>kabul</strong>, 17 Şubat <strong>ilan</strong>. Kitapçığın anahtarı 17 Şubat'ı seçiyor."
+    },
+    {
+     "id": "6cf6816e",
+     "konu": 9,
+     "t": "t",
+     "q": "6 Nisan 1920'de kurulan Milli Mücadele'nin haber kaynağı ajansı hangisidir?",
+     "o": [
+      [
+       "Türk Haberler Ajansı",
+       0
+      ],
+      [
+       "Anadolu Ajansı",
+       1
+      ],
+      [
+       "Havas",
+       0
+      ],
+      [
+       "Reuter",
+       0
+      ],
+      [
+       "İhlas",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "5902b7b4",
+     "konu": 9,
+     "t": "t",
+     "q": "\"Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır\" sözü neyin ilanıdır?",
+     "o": [
+      [
+       "Saltanatın",
+       0
+      ],
+      [
+       "Milli Egemenliğin (Milli İradenin)",
+       1
+      ],
+      [
+       "Meşrutiyetin",
+       0
+      ],
+      [
+       "Hilafetin",
+       0
+      ],
+      [
+       "Teokrasinin",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "5f403afa",
+     "konu": 9,
+     "t": "t",
+     "q": "Sivas Kongresi'nde kurulan Milli Mücadele gazetesi hangisidir?",
+     "o": [
+      [
+       "Minber",
+       0
+      ],
+      [
+       "İrade-i Milliye",
+       1
+      ],
+      [
+       "Hakimiyet-i Milliye",
+       0
+      ],
+      [
+       "Tanin",
+       0
+      ],
+      [
+       "Ulus",
+       0
+      ]
+     ],
+     "n": "Hakimiyet-i Milliye Ankara'da, 1920."
+    },
+    {
+     "id": "5e863485",
+     "konu": 9,
+     "t": "t",
+     "q": "Misak-ı Milli'de referandum (halk oylaması) istenen yerlerden biri hangisidir?",
+     "o": [
+      [
+       "İstanbul",
+       0
+      ],
+      [
+       "Ankara",
+       0
+      ],
+      [
+       "Batı Trakya",
+       1
+      ],
+      [
+       "Erzurum",
+       0
+      ],
+      [
+       "İzmir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "f8e37911",
+     "konu": 9,
+     "t": "t",
+     "q": "Mustafa Kemal'e Anadolu'ya geçişinde geniş yetkiler sağlayan \"Ordu Müfettişliği\" görev ve talimatını hazırlayan asker-siyaset adamı kimdir?",
+     "o": [
+      [
+       "Kazım Karabekir",
+       0
+      ],
+      [
+       "Kazım Paşa (Genelkurmay II. Başkanı)",
+       1
+      ],
+      [
+       "Fevzi Çakmak",
+       0
+      ],
+      [
+       "İsmet İnönü",
+       0
+      ],
+      [
+       "Rauf Orbay",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "7b97512e",
+     "konu": 9,
+     "t": "t",
+     "q": "Bandırma Vapuru ile Samsun'a giden Mustafa Kemal ve karargahı yola çıkmadan önce hangi ihtimalle İtilaf subaylarınca aranmıştır?",
+     "o": [
+      [
+       "Casusluk",
+       0
+      ],
+      [
+       "Altın taşıma",
+       0
+      ],
+      [
+       "Silah ve cephane",
+       1
+      ],
+      [
+       "Gizli belgeler",
+       0
+      ],
+      [
+       "Kaçak yolcu",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "55c26d40",
+     "konu": 9,
+     "t": "t",
+     "q": "Amasya Genelgesi'ni imzalayan veya onaylayan komutanlar arasında hangisi yoktur?",
+     "o": [
+      [
+       "Rauf Bey",
+       0
+      ],
+      [
+       "Refet Bey",
+       0
+      ],
+      [
+       "Ali Fuat Paşa",
+       0
+      ],
+      [
+       "Kazım Karabekir",
+       0
+      ],
+      [
+       "Enver Paşa",
+       1
+      ]
+     ],
+     "n": "Enver Paşa yurt dışındaydı."
+    },
+    {
+     "id": "70d282fb",
+     "konu": 9,
+     "t": "t",
+     "q": "Amasya Genelgesi'nin hangi maddesi \"milli irade ve milli hakimiyetten\" ilk kez bahsedildiğini kanıtlar?",
+     "o": [
+      [
+       "Vatanın bütünlüğü tehlikededir",
+       0
+      ],
+      [
+       "İstanbul Hükümeti sorumluluğunu yerine getirememektedir",
+       0
+      ],
+      [
+       "Ulusun bağımsızlığını yine ulusun azim ve kararı kurtaracaktır",
+       1
+      ],
+      [
+       "Sivas'ta milli bir kongre toplanacaktır",
+       0
+      ],
+      [
+       "Doğu illeri adına Erzurum'da kongre toplanacaktır",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "f1318c2b",
+     "konu": 9,
+     "t": "t",
+     "q": "Mustafa Kemal Paşa hangi olaydan sonra askerlik görevinden istifa ederek \"Sine-i Millete\" dönmüştür?",
+     "o": [
+      [
+       "Samsun'a çıkış",
+       0
+      ],
+      [
+       "Havza Genelgesi",
+       0
+      ],
+      [
+       "Amasya Genelgesi sonrası/Erzurum Kongresi öncesi",
+       1
+      ],
+      [
+       "Sivas Kongresi sonrası",
+       0
+      ],
+      [
+       "TBMM açılışı",
+       0
+      ]
+     ],
+     "n": "8–9 Temmuz 1919."
+    },
+    {
+     "id": "30ca03c2",
+     "konu": 9,
+     "t": "t",
+     "q": "Erzurum Kongresi'nde alınan karara göre vatanın bağımsızlığı sağlanamazsa ne yapılacaktır?",
+     "o": [
+      [
+       "Padişaha sığınılacaktır",
+       0
+      ],
+      [
+       "İngiliz mandası istenecektir",
+       0
+      ],
+      [
+       "Geçici bir hükümet kurulacaktır",
+       1
+      ],
+      [
+       "Rusya'dan yardım istenecektir",
+       0
+      ],
+      [
+       "Savaş sonlandırılacaktır",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "36991497",
+     "konu": 9,
+     "t": "t",
+     "q": "Sivas Kongresi'nde temsilci sayısının az olmasının temel sebebi nedir?",
+     "o": [
+      [
+       "Halkın ilgisizliği",
+       0
+      ],
+      [
+       "Ulaşım zorlukları ve engelleme girişimleri",
+       1
+      ],
+      [
+       "Kongrenin gizli yapılması",
+       0
+      ],
+      [
+       "İstanbul Hükümeti'nin desteği",
+       0
+      ],
+      [
+       "Azınlıkların baskısı",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "f27854ec",
+     "konu": 9,
+     "t": "t",
+     "q": "Sivas Kongresi'nde en çok tartışılan ve reddedilen siyasi görüş hangisidir?",
+     "o": [
+      [
+       "Cumhuriyet",
+       0
+      ],
+      [
+       "Meşrutiyet",
+       0
+      ],
+      [
+       "Manda ve Himaye",
+       1
+      ],
+      [
+       "Tam Bağımsızlık",
+       0
+      ],
+      [
+       "Saltanatçılık",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "c0cc96db",
+     "konu": 9,
+     "t": "t",
+     "q": "Sivas Kongresi sonrası Temsil Heyeti'nin yürütme yetkisini kullanarak Batı Cephesi Komutanlığı'na atadığı isim kimdir?",
+     "o": [
+      [
+       "İsmet Paşa",
+       0
+      ],
+      [
+       "Refet Bey",
+       0
+      ],
+      [
+       "Ali Fuat Paşa",
+       1
+      ],
+      [
+       "Kazım Karabekir",
+       0
+      ],
+      [
+       "Fevzi Paşa",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "346074ba",
+     "konu": 9,
+     "t": "t",
+     "q": "Temsil Heyeti'nin sesini duyurmak amacıyla Sivas'ta çıkardığı gazete hangisidir?",
+     "o": [
+      [
+       "Hakimiyet-i Milliye",
+       0
+      ],
+      [
+       "İrade-i Milliye",
+       1
+      ],
+      [
+       "Tasvir-i Efkar",
+       0
+      ],
+      [
+       "Tercüman-ı Hakikat",
+       0
+      ],
+      [
+       "Albayrak",
+       0
+      ]
+     ],
+     "n": "Ankara'daki Hakimiyet-i Milliye."
+    },
+    {
+     "id": "8538aacd",
+     "konu": 9,
+     "t": "t",
+     "q": "Sivas Kongresi sonrası Damat Ferit hükümetinin düşmesiyle kurulan ve Milli Mücadele ile ılımlı ilişkiler kuran hükümet hangisidir?",
+     "o": [
+      [
+       "Tevfik Paşa",
+       0
+      ],
+      [
+       "Salih Paşa",
+       0
+      ],
+      [
+       "Ali Rıza Paşa",
+       1
+      ],
+      [
+       "Ahmet İzzet Paşa",
+       0
+      ],
+      [
+       "Rauf Bey",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "d1a42254",
+     "konu": 9,
+     "t": "t",
+     "q": "Misak-ı Milli kararları nerede kabul edilmiştir?",
+     "o": [
+      [
+       "Erzurum Kongresi",
+       0
+      ],
+      [
+       "Sivas Kongresi",
+       0
+      ],
+      [
+       "Son Osmanlı Meclis-i Mebusanı",
+       1
+      ],
+      [
+       "Birinci TBMM",
+       0
+      ],
+      [
+       "Amasya Görüşmeleri",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "5e2f20a2",
+     "konu": 9,
+     "t": "t",
+     "q": "Misak-ı Milli'ye göre hangi üç ilde (Elviye-i Selâse) gerekirse tekrar halkoyuna başvurulabilecektir?",
+     "o": [
+      [
+       "İzmir-Aydın-Muğla",
+       0
+      ],
+      [
+       "Kars-Ardahan-Batum",
+       1
+      ],
+      [
+       "Edirne-Kırklareli-Tekirdağ",
+       0
+      ],
+      [
+       "Musul-Kerkük-Süleymaniye",
+       0
+      ],
+      [
+       "Antep-Maraş-Urfa",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "4b35036c",
+     "konu": 9,
+     "t": "t",
+     "q": "İstanbul'un 16 Mart 1920'de resmen işgal edilmesinin en temel sebebi nedir?",
+     "o": [
+      [
+       "Padişahın çağrısı",
+       0
+      ],
+      [
+       "Anadolu'daki isyanlar",
+       0
+      ],
+      [
+       "Misak-ı Milli'nin kabulü",
+       1
+      ],
+      [
+       "TBMM'nin açılması",
+       0
+      ],
+      [
+       "Gümrü Antlaşması",
+       0
+      ]
+     ],
+     "n": "TBMM işgalden <strong>sonra</strong> açıldı, neden olamaz."
+    },
+    {
+     "id": "30154148",
+     "konu": 9,
+     "t": "s",
+     "q": "Erzurum ve Sivas kongreleri manda konusunda nasıl ayrılır?",
+     "a": "Erzurum'da <strong>ilk kez</strong>, Sivas'ta <strong>kesin olarak</strong> reddedildi."
+    },
+    {
+     "id": "b18d6f25",
+     "konu": 9,
+     "t": "s",
+     "q": "Amasya Genelgesi ile Amasya Görüşmeleri'nin farkı?",
+     "a": "Genelge (Haziran): millete çağrı, amaç–gerekçe–yöntem. Görüşmeler (Ekim): İstanbul ile pazarlık, Temsil Heyeti tanındı."
+    },
+    {
+     "id": "ecfa4131",
+     "konu": 9,
+     "t": "s",
+     "q": "Misak-ı Milli hangi yerler için halk oylaması öngördü?",
+     "a": "Kars, Ardahan, Batum ve Batı Trakya; ayrıca Arap çoğunluklu işgal altındaki topraklar."
+    },
+    {
+     "id": "0875c937",
+     "konu": 9,
+     "t": "s",
+     "q": "Misak-ı Milli'nin kapitülasyonlarla ilgili tavrı?",
+     "a": "Siyasi, adli, mali gelişmeyi engelleyen sınırlamalar <strong>kabul edilemez</strong>."
+    },
+    {
+     "id": "5ffafdf0",
+     "konu": 9,
+     "t": "s",
+     "q": "Temsil Heyeti'nin ilk yürütme işi neydi?",
+     "a": "Ali Fuat Paşa'yı Batı Cephesi komutanlığına atamak."
+    },
+    {
+     "id": "e94ede50",
+     "konu": 9,
+     "t": "d",
+     "q": "Sırala.",
+     "d": [
+      "Samsun'a çıkış",
+      "Havza Genelgesi",
+      "Amasya Genelgesi",
+      "Askerlikten istifa",
+      "Erzurum Kongresi",
+      "Sivas Kongresi"
+     ]
+    },
+    {
+     "id": "ca931e97",
+     "konu": 9,
+     "t": "d",
+     "q": "Sivas Kongresi'nden sonrası: sırala.",
+     "d": [
+      "Amasya Görüşmeleri",
+      "Temsil Heyeti'nin Ankara'ya gelişi",
+      "Misak-ı Milli'nin kabulü",
+      "İstanbul'un resmen işgali",
+      "TBMM'nin açılışı"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "ad": "TBMM, isyanlar, Sevr",
+   "okuma": "ch10",
+   "oku": "<div class=\"rd-tree\"><p>23 NİSAN 1920 TBMM AÇILDI</p><ul><li>NASIL BİR MECLİS? <span class=\"rd-note\">· kuvvetler birliği, meclis hükümeti</span></li><li>OTORİTESİNE SALDIRI<ul><li>FETVA <span class=\"rd-note\">· Dürrizade'ye karşı Rıfat Efendi</span></li><li>İSYANLAR <span class=\"rd-note\">· Anzavur, Kuva-yı İnzibatiye, ...</span></li><li>ÖNLEM<ul><li>29 Nisan 1920 <span class=\"rd-note\">· Hıyanet-i Vataniye Kanunu</span></li><li>Eylül 1920 <span class=\"rd-note\">· İstiklal Mahkemeleri</span></li></ul></li></ul></li><li>DIŞARIDAN SALDIRI <span class=\"rd-note\">· 10 Ağustos 1920 SEVR → yok hükmünde</span></li><li>DÜZENLİ ORDU <span class=\"rd-note\">· Çerkes Ethem isyanı</span></li><li>20 OCAK 1921 <span class=\"rd-note\">· TEŞKİLAT-I ESASİYE</span></li></ul></div><ul><li><strong>23 Nisan 1920.</strong> Geçici başkan Şerif Bey. <strong>Kuvvetler birliği</strong>, meclis hükümeti.</li><li>Önlemler: Hıyanet-i Vataniye Kanunu, İstiklal Mahkemeleri, Rıfat Efendi'nin fetvası.</li><li>İstanbul'un isyanları: <strong>Anzavur</strong>, <strong>Kuva-yı İnzibatiye</strong>. Düzenli orduya karşı çıkan: <strong>Çerkes Ethem</strong>.</li><li><strong>Sevr</strong> 10 Ağustos 1920: meclis onaylamadı, geçersiz.</li><li><strong>Teşkilat-ı Esasiye</strong> 20 Ocak 1921, I. İnönü'den sonra.</li></ul>",
+   "kartlar": [
+    {
+     "id": "9c588c03",
+     "konu": 10,
+     "t": "t",
+     "q": "Türkiye Büyük Millet Meclisi hangi tarihte açılmıştır?",
+     "o": [
+      [
+       "23 Nisan 1920",
+       1
+      ],
+      [
+       "29 Ekim 1923",
+       0
+      ],
+      [
+       "19 Mayıs 1919",
+       0
+      ],
+      [
+       "30 Ağustos 1922",
+       0
+      ],
+      [
+       "13 Ekim 1923",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "544f8488",
+     "konu": 10,
+     "t": "t",
+     "q": "TBMM'nin otoritesini korumak ve isyanları önlemek için çıkardığı ilk kanun hangisidir?",
+     "o": [
+      [
+       "Medeni Kanun",
+       0
+      ],
+      [
+       "Teşkilat-ı Esasiye",
+       0
+      ],
+      [
+       "Hıyanet-i Vataniye Kanunu",
+       1
+      ],
+      [
+       "Tekâlif-i Milliye",
+       0
+      ],
+      [
+       "Şapka Kanunu",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "cc9f2677",
+     "konu": 10,
+     "t": "t",
+     "q": "Milli Mücadele'de düzenli orduya katılmayı reddederek isyan eden Kuva-yı Milliye lideri kimdir?",
+     "o": [
+      [
+       "Ahmet Anzavur",
+       0
+      ],
+      [
+       "Çerkes Ethem",
+       1
+      ],
+      [
+       "Şeyh Eşref",
+       0
+      ],
+      [
+       "Ali Batı",
+       0
+      ],
+      [
+       "Çopur Musa",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "a8c6cc9f",
+     "konu": 10,
+     "t": "t",
+     "q": "İtilaf Devletleri'nin Osmanlı'yı tasfiye planı olan ve 10 Ağustos 1920'de imzalanan antlaşma hangisidir?",
+     "o": [
+      [
+       "Mondros",
+       0
+      ],
+      [
+       "Sevr",
+       1
+      ],
+      [
+       "Lozan",
+       0
+      ],
+      [
+       "Versailles",
+       0
+      ],
+      [
+       "Neuilly",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "1f579755",
+     "konu": 10,
+     "t": "t",
+     "q": "TBMM hükümetinin ilk resmi gazetesi hangisidir?",
+     "o": [
+      [
+       "Takvim-i Vekayi",
+       0
+      ],
+      [
+       "Ceride-i Resmiye",
+       1
+      ],
+      [
+       "İrade-i Milliye",
+       0
+      ],
+      [
+       "Hakimiyet-i Milliye",
+       0
+      ],
+      [
+       "Tercüman-ı Ahval",
+       0
+      ]
+     ],
+     "n": "Takvim-i Vekayi Osmanlı'nın, Ceride-i Resmiye TBMM'nin."
+    },
+    {
+     "id": "f5762715",
+     "konu": 10,
+     "t": "t",
+     "q": "I. TBMM'nin sahip olduğu yasama, yürütme ve yargı güçlerinin mecliste toplanmasına ne denir?",
+     "o": [
+      [
+       "Güçler Ayrılığı",
+       0
+      ],
+      [
+       "Parlamenter Sistem",
+       0
+      ],
+      [
+       "Kuvvetler Birliği",
+       1
+      ],
+      [
+       "Kabine Sistemi",
+       0
+      ],
+      [
+       "Meşrutiyet",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "a09dcf30",
+     "konu": 10,
+     "t": "t",
+     "q": "20 Ocak 1921 tarihinde kabul edilen ilk anayasamız hangisidir?",
+     "o": [
+      [
+       "Kanun-ı Esasi",
+       0
+      ],
+      [
+       "Teşkilat-ı Esasiye Kanunu",
+       1
+      ],
+      [
+       "Medeni Kanun",
+       0
+      ],
+      [
+       "Hıyanet-i Vataniye",
+       0
+      ],
+      [
+       "Takrir-i Sükûn",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "cba53028",
+     "konu": 10,
+     "t": "t",
+     "q": "Milli Mücadele sırasında çıkan isyanları yargılamak için kurulan mahkemeler hangisidir?",
+     "o": [
+      [
+       "Yüce Divan",
+       0
+      ],
+      [
+       "İstiklal Mahkemeleri",
+       1
+      ],
+      [
+       "Sıkıyönetim Mahkemeleri",
+       0
+      ],
+      [
+       "DGM",
+       0
+      ],
+      [
+       "Nizamiye Mahkemeleri",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "e1532dc9",
+     "konu": 10,
+     "t": "t",
+     "q": "Aşağıdakilerden hangisi doğrudan İstanbul Hükümeti tarafından çıkarılan bir isyandır?",
+     "o": [
+      [
+       "Koçgiri",
+       0
+      ],
+      [
+       "Anzavur",
+       1
+      ],
+      [
+       "Çapanoğlu'lar",
+       0
+      ],
+      [
+       "Delibaş Mehmet",
+       0
+      ],
+      [
+       "Milli Aşiret",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "8a65c699",
+     "konu": 10,
+     "t": "t",
+     "q": "\"Halife Ordusu\" olarak da bilinen isyancı birlik hangisidir?",
+     "o": [
+      [
+       "Kuva-yı Milliye",
+       0
+      ],
+      [
+       "Kuva-yı İnzibatiye",
+       1
+      ],
+      [
+       "Nizam-ı Cedid",
+       0
+      ],
+      [
+       "Hareket Ordusu",
+       0
+      ],
+      [
+       "Hamidiye Alayları",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "01ce9dff",
+     "konu": 10,
+     "t": "t",
+     "q": "1921 ve 1924 anayasalarının ortak özelliği nedir?",
+     "o": [
+      [
+       "Güçler ayrılığı",
+       0
+      ],
+      [
+       "Güçler birliği (Kuvvetler birliği)",
+       1
+      ],
+      [
+       "Padişahın yetkili olması",
+       0
+      ],
+      [
+       "Devletin dini olmaması",
+       0
+      ],
+      [
+       "Tek partili sistem",
+       0
+      ]
+     ],
+     "n": "1921'de tam birlik, 1924'te yumuşamış birlik. Güçler ayrılığı 1961'de."
+    },
+    {
+     "id": "6da19ba4",
+     "konu": 10,
+     "t": "t",
+     "q": "TBMM'ye karşı çıkan isyanlara karşı 29 Nisan 1920'de hangi kanun çıkarılmıştır?",
+     "o": [
+      [
+       "Teşkilat-ı Esasiye",
+       0
+      ],
+      [
+       "Hıyanet-i Vataniye Kanunu",
+       1
+      ],
+      [
+       "Tekâlif-i Milliye",
+       0
+      ],
+      [
+       "Medeni Kanun",
+       0
+      ],
+      [
+       "Şapka Kanunu",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "20f866e7",
+     "konu": 10,
+     "t": "t",
+     "q": "Sevr Antlaşması'na göre Türk ordusunun sayısı en fazla kaç bin olabilirdi?",
+     "o": [
+      [
+       "15",
+       0
+      ],
+      [
+       "30",
+       0
+      ],
+      [
+       "50",
+       1
+      ],
+      [
+       "100",
+       0
+      ],
+      [
+       "250",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "4db653ae",
+     "konu": 10,
+     "t": "t",
+     "q": "1920-1923 döneminde görev yapan meclise ne ad verilir?",
+     "o": [
+      [
+       "I. TBMM",
+       0
+      ],
+      [
+       "Kurucu Meclis",
+       0
+      ],
+      [
+       "İhtilal Meclisi",
+       0
+      ],
+      [
+       "Gazi Meclis",
+       0
+      ],
+      [
+       "Hepsi",
+       1
+      ]
+     ],
+     "n": "Yeni devlet kurdu (kurucu), eski düzene karşı doğdu (ihtilal), savaşı yönetti (gazi)."
+    },
+    {
+     "id": "e22f9ac5",
+     "konu": 10,
+     "t": "t",
+     "q": "1921 Anayasası'nın temel dayanağı olan zafer hangisidir?",
+     "o": [
+      [
+       "Çanakkale",
+       0
+      ],
+      [
+       "I. İnönü",
+       1
+      ],
+      [
+       "Sakarya",
+       0
+      ],
+      [
+       "Dumlupınar",
+       0
+      ],
+      [
+       "Gümrü",
+       0
+      ]
+     ],
+     "n": "I. İnönü Ocak 1921, anayasa 20 Ocak 1921."
+    },
+    {
+     "id": "3134b369",
+     "konu": 10,
+     "t": "t",
+     "q": "I. TBMM binasının açılışında en yaşlı üye sıfatıyla geçici başkanlık yapan mebus kimdir?",
+     "o": [
+      [
+       "Mustafa Kemal",
+       0
+      ],
+      [
+       "Şerif Bey (Sinop Mebusu)",
+       1
+      ],
+      [
+       "Celal Bayar",
+       0
+      ],
+      [
+       "Adnan Adıvar",
+       0
+      ],
+      [
+       "Rauf Orbay",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "2633c52f",
+     "konu": 10,
+     "t": "t",
+     "q": "23 Nisan 1920'de açılan meclis, yetkilerini hangi esasa dayandırmıştır?",
+     "o": [
+      [
+       "Kuvvetler Ayrılığı",
+       0
+      ],
+      [
+       "Kuvvetler Birliği",
+       1
+      ],
+      [
+       "Meşruti Monarşi",
+       0
+      ],
+      [
+       "Manda Yönetimi",
+       0
+      ],
+      [
+       "Federasyon",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "a4aa9eb4",
+     "konu": 10,
+     "t": "t",
+     "q": "TBMM'ye karşı doğrudan İstanbul Hükümeti tarafından kurulan ve \"Halifelik Ordusu\" olarak bilinen yapı hangisidir?",
+     "o": [
+      [
+       "Kuva-yı Milliye",
+       0
+      ],
+      [
+       "Kuva-yı İnzibatiye",
+       1
+      ],
+      [
+       "Kuva-yı Seyyare",
+       0
+      ],
+      [
+       "Yeşil Ordu",
+       0
+      ],
+      [
+       "Hamidiye Alayları",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "643d1b3d",
+     "konu": 10,
+     "t": "t",
+     "q": "Milli Mücadele aleyhine Şeyhülislam Dürrizade'nin fetvasına karşı milli hareketi destekleyen fetvayı kim hazırlamıştır?",
+     "o": [
+      [
+       "Mehmet Akif Ersoy",
+       0
+      ],
+      [
+       "Said Nursi",
+       0
+      ],
+      [
+       "Börekçizade Rıfat Efendi",
+       1
+      ],
+      [
+       "Kazım Karabekir",
+       0
+      ],
+      [
+       "Fevzi Çakmak",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "ef924829",
+     "konu": 10,
+     "t": "t",
+     "q": "Sevr Antlaşması'nı imzalayan Osmanlı heyetini TBMM ne ilan etmiştir?",
+     "o": [
+      [
+       "Kahraman",
+       0
+      ],
+      [
+       "Elçi",
+       0
+      ],
+      [
+       "Vatan Haini",
+       1
+      ],
+      [
+       "Gazi",
+       0
+      ],
+      [
+       "Mebus",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "24c79d83",
+     "konu": 10,
+     "t": "t",
+     "q": "Sevr Antlaşması'na göre Türk ordusunda mecburi askerlik hakkında ne denilmiştir?",
+     "o": [
+      [
+       "Süresi uzatılacaktır",
+       0
+      ],
+      [
+       "Mecburi askerlik kaldırılacaktır",
+       1
+      ],
+      [
+       "Sadece Müslümanlar alınacaktır",
+       0
+      ],
+      [
+       "200 bin kişi olacaktır",
+       0
+      ],
+      [
+       "Alman subaylar eğitecektir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "74527b88",
+     "konu": 10,
+     "t": "t",
+     "q": "Kurtuluş Savaşı sürerken milli eğitimi düzenlemek ve programlamak amacıyla Ankara'da toplanan kongre hangisidir?",
+     "o": [
+      [
+       "İktisat Kongresi",
+       0
+      ],
+      [
+       "Maarif Kongresi",
+       1
+      ],
+      [
+       "Sivas Kongresi",
+       0
+      ],
+      [
+       "Pozantı Kongresi",
+       0
+      ],
+      [
+       "Kadınlar Kongresi",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "8ccc3b68",
+     "konu": 10,
+     "t": "s",
+     "q": "TBMM neden kuvvetler birliğini seçti?",
+     "a": "Savaşta hızlı karar almak, otoriteyi tek elde toplamak için."
+    },
+    {
+     "id": "8717d57b",
+     "konu": 10,
+     "t": "s",
+     "q": "Sevr hukuken neden geçersizdir?",
+     "a": "Kanun-ı Esasi'ye göre meclisin onayı gerekirdi; Mebuslar Meclisi kapalıydı. TBMM de tanımadı."
+    },
+    {
+     "id": "8b9ce972",
+     "konu": 10,
+     "t": "s",
+     "q": "İrade-i Milliye, Hakimiyet-i Milliye, Minber, Ceride-i Resmiye: hangisi nerede?",
+     "a": "<strong>Sivas</strong> · <strong>Ankara</strong> · <strong>İstanbul</strong> (Fethi Bey ile) · TBMM'nin <strong>resmi</strong> gazetesi."
+    },
+    {
+     "id": "fbe219ca",
+     "konu": 10,
+     "t": "s",
+     "q": "İsyanların Milli Mücadele'ye zararı ve beklenmedik yararı?",
+     "a": "Zarar: zaman ve güç kaybı. Yarar: bastırılınca TBMM'nin otoritesi arttı."
+    },
+    {
+     "id": "159656d2",
+     "konu": 10,
+     "t": "d",
+     "q": "Sırala.",
+     "d": [
+      "TBMM'nin açılışı",
+      "Hıyanet-i Vataniye Kanunu",
+      "Sevr Antlaşması",
+      "I. İnönü Savaşı",
+      "Teşkilat-ı Esasiye"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "ad": "Cepheler, Mudanya, Lozan",
+   "okuma": "ch11",
+   "oku": "<div class=\"rd-tree\"><p>SAVAŞ</p><ul><li>DOĞU <span class=\"rd-note\">· Ermenistan · Kazım Karabekir</span><ul><li>GÜMRÜ (Aralık 1920) → MOSKOVA (16 Mart 1921) → KARS (Ekim 1921)</li></ul></li><li>GÜNEY <span class=\"rd-note\">· Fransa · halk direnişi: Maraş, Urfa, Antep</span><ul><li>ANKARA ANTLAŞMASI (20 Ekim 1921)</li></ul></li><li>BATI <span class=\"rd-note\">· Yunanistan · düzenli ordu</span><ul><li>I. İNÖNÜ <span class=\"rd-note\">· Ocak 1921</span></li><li>II. İNÖNÜ <span class=\"rd-note\">· Mart–Nisan 1921</span></li><li>KÜTAHYA–ESKİŞEHİR <span class=\"rd-note\">· Temmuz 1921 · yenilgi</span></li><li>SAKARYA <span class=\"rd-note\">· 23 Ağu–13 Eyl 1921 · savunma biter</span></li><li>BÜYÜK TAARRUZ <span class=\"rd-note\">· 26 Ağu–9 Eyl 1922 · zafer</span></li></ul></li></ul><p>BARIŞ</p><ul><li>MUDANYA <span class=\"rd-note\">· 11 Ekim 1922 · askeri safha biter</span></li><li>LOZAN <span class=\"rd-note\">· 24 Temmuz 1923 · bağımsızlık tanınır</span></li></ul></div><ul><li>Doğu: <strong>Gümrü</strong> (Ermenistan, ilk antlaşma), Moskova, Kars. Güney: <strong>Ankara Antlaşması</strong> (Fransa).</li><li>Batı: I. İnönü → II. İnönü → Kütahya–Eskişehir (yenilgi) → <strong>Sakarya</strong> → <strong>Büyük Taarruz</strong>.</li><li><strong>Mudanya</strong> askeri safhayı, <strong>Lozan</strong> siyasi safhayı bitirdi.</li><li>Lozan: Meriç sınır, Karaağaç tazminat, Musul ertelendi, Boğazlar komisyonda, kapitülasyonlar kalktı.</li></ul>",
+   "kartlar": [
+    {
+     "id": "dbbc4b43",
+     "konu": 11,
+     "t": "t",
+     "q": "Sakarya Savaşı öncesi ordunun ihtiyacını karşılamak için yayınlanan emirler hangisidir?",
+     "o": [
+      [
+       "Misak-ı Milli",
+       0
+      ],
+      [
+       "Tekâlif-i Milliye Emirleri",
+       1
+      ],
+      [
+       "Takrir-i Sükûn",
+       0
+      ],
+      [
+       "Teşkilat-ı Esasiye",
+       0
+      ],
+      [
+       "Hıyanet-i Vataniye",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "70a2466e",
+     "konu": 11,
+     "t": "t",
+     "q": "Lozan Antlaşması'nda çözümü sonraya (ikili görüşmelere) bırakılan tek konu hangisidir?",
+     "o": [
+      [
+       "Kapitülasyonlar",
+       0
+      ],
+      [
+       "Borçlar",
+       0
+      ],
+      [
+       "Musul Sorunu (Irak Sınırı)",
+       1
+      ],
+      [
+       "Boğazlar",
+       0
+      ],
+      [
+       "Azınlık Hakları",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "575e1bce",
+     "konu": 11,
+     "t": "t",
+     "q": "Lozan Antlaşması'na göre Türkiye'nin Yunanistan sınırı hangi nehir olarak belirlenmiştir?",
+     "o": [
+      [
+       "Aras",
+       0
+      ],
+      [
+       "Meriç",
+       1
+      ],
+      [
+       "Fırat",
+       0
+      ],
+      [
+       "Nil",
+       0
+      ],
+      [
+       "Tuna",
+       0
+      ]
+     ],
+     "n": "Savaş tazminatı yerine de Karaağaç alındı."
+    },
+    {
+     "id": "83fd47f3",
+     "konu": 11,
+     "t": "t",
+     "q": "\"Ordular, ilk hedefiniz Akdeniz'dir. İleri!\" emri hangi savaşta verilmiştir?",
+     "o": [
+      [
+       "I. İnönü",
+       0
+      ],
+      [
+       "Sakarya",
+       0
+      ],
+      [
+       "Büyük Taarruz",
+       1
+      ],
+      [
+       "Çanakkale",
+       0
+      ],
+      [
+       "Trablusgarp",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "2bb5a556",
+     "konu": 11,
+     "t": "t",
+     "q": "Sakarya Zaferi sonrası Mustafa Kemal Paşa'ya hangi rütbe ve unvan verilmiştir?",
+     "o": [
+      [
+       "Mareşal ve Gazi",
+       1
+      ],
+      [
+       "Başkomutan ve Milli Şef",
+       0
+      ],
+      [
+       "Paşa ve Reis",
+       0
+      ],
+      [
+       "Sultan ve Halife",
+       0
+      ],
+      [
+       "Kurucu Lider",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "8e5b1fe2",
+     "konu": 11,
+     "t": "t",
+     "q": "Lozan Antlaşması'nda Türkiye'ye tazminat olarak verilen yer hangisidir?",
+     "o": [
+      [
+       "İzmir",
+       0
+      ],
+      [
+       "Edirne",
+       0
+      ],
+      [
+       "Karaağaç",
+       1
+      ],
+      [
+       "Musul",
+       0
+      ],
+      [
+       "Hatay",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "24e60b29",
+     "konu": 11,
+     "t": "t",
+     "q": "Mudanya Ateşkesi ile savaşsız kurtarılan yerler arasında hangisi yoktur?",
+     "o": [
+      [
+       "İstanbul",
+       0
+      ],
+      [
+       "Boğazlar",
+       0
+      ],
+      [
+       "Doğu Trakya",
+       0
+      ],
+      [
+       "Musul",
+       1
+      ],
+      [
+       "Hiçbiri (Hepsi vardır)",
+       0
+      ]
+     ],
+     "n": "Musul Lozan'da da çözülemedi, 1926'da Irak'a kaldı."
+    },
+    {
+     "id": "6a893bc2",
+     "konu": 11,
+     "t": "t",
+     "q": "Milli Mücadele'nin askeri safhasını resmen bitiren belge hangisidir?",
+     "o": [
+      [
+       "Mondros",
+       0
+      ],
+      [
+       "Mudanya",
+       1
+      ],
+      [
+       "Lozan",
+       0
+      ],
+      [
+       "Sevr",
+       0
+      ],
+      [
+       "Ankara",
+       0
+      ]
+     ],
+     "n": "Askeri safha Mudanya, siyasi safha Lozan."
+    },
+    {
+     "id": "bf03cde7",
+     "konu": 11,
+     "t": "t",
+     "q": "Osmanlı'dan kalan borçlar taksite bağlanarak hangi antlaşma ile çözülmüştür?",
+     "o": [
+      [
+       "Lozan",
+       1
+      ],
+      [
+       "Ankara",
+       0
+      ],
+      [
+       "Gümrü",
+       0
+      ],
+      [
+       "Moskova",
+       0
+      ],
+      [
+       "Kars",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "c26eace0",
+     "konu": 11,
+     "t": "t",
+     "q": "Lozan'da Türk heyetine başkanlık eden kişi kimdir?",
+     "o": [
+      [
+       "Mustafa Kemal",
+       0
+      ],
+      [
+       "Rauf Orbay",
+       0
+      ],
+      [
+       "İsmet İnönü",
+       1
+      ],
+      [
+       "Fevzi Çakmak",
+       0
+      ],
+      [
+       "Kazım Karabekir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "6a967088",
+     "konu": 11,
+     "t": "t",
+     "q": "TBMM hükümetini tanıyan ilk Avrupa devleti hangisidir?",
+     "o": [
+      [
+       "İngiltere",
+       0
+      ],
+      [
+       "Fransa",
+       0
+      ],
+      [
+       "Sovyet Rusya",
+       1
+      ],
+      [
+       "Ermenistan",
+       0
+      ],
+      [
+       "İtalya",
+       0
+      ]
+     ],
+     "n": "Moskova Antlaşması, 16 Mart 1921. İlk antlaşma imzalayan devlet ise Ermenistan (Gümrü)."
+    },
+    {
+     "id": "61066c3a",
+     "konu": 11,
+     "t": "t",
+     "q": "İstiklal Marşı'nın yazarı kimdir?",
+     "o": [
+      [
+       "Ziya Gökalp",
+       0
+      ],
+      [
+       "Mehmet Akif Ersoy",
+       1
+      ],
+      [
+       "Namık Kemal",
+       0
+      ],
+      [
+       "Tevfik Fikret",
+       0
+      ],
+      [
+       "Yahya Kemal",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "59433dcc",
+     "konu": 11,
+     "t": "t",
+     "q": "Batı Cephesi Komutanı olarak İnönü Savaşlarını kazanan komutan kimdir?",
+     "o": [
+      [
+       "Fevzi Çakmak",
+       0
+      ],
+      [
+       "Refet Bele",
+       0
+      ],
+      [
+       "İsmet İnönü",
+       1
+      ],
+      [
+       "Ali Fuat Cebesoy",
+       0
+      ],
+      [
+       "Kazım Karabekir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "c9dd8b57",
+     "konu": 11,
+     "t": "t",
+     "q": "Lozan Antlaşması'na göre azınlıkların hukuki statüsü nedir?",
+     "o": [
+      [
+       "Ayrıcalıklı vatandaş",
+       0
+      ],
+      [
+       "Türk vatandaşı",
+       1
+      ],
+      [
+       "Misafir vatandaş",
+       0
+      ],
+      [
+       "Özerk tebaa",
+       0
+      ],
+      [
+       "Hiçbiri",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "6c9395af",
+     "konu": 11,
+     "t": "t",
+     "q": "TBMM'nin yabancı bir devletle (Ermenistan) imzaladığı ilk antlaşma hangisidir?",
+     "o": [
+      [
+       "Moskova",
+       0
+      ],
+      [
+       "Kars",
+       0
+      ],
+      [
+       "Gümrü",
+       1
+      ],
+      [
+       "Ankara",
+       0
+      ],
+      [
+       "Lozan",
+       0
+      ]
+     ],
+     "n": "Aralık 1920, Doğu Cephesi."
+    },
+    {
+     "id": "b34b43ae",
+     "konu": 11,
+     "t": "t",
+     "q": "16 Mart 1921 tarihli Moskova Antlaşması hangi devletle imzalanmıştır?",
+     "o": [
+      [
+       "İngiltere",
+       0
+      ],
+      [
+       "Fransa",
+       0
+      ],
+      [
+       "Sovyet Rusya",
+       1
+      ],
+      [
+       "Afganistan",
+       0
+      ],
+      [
+       "İtalya",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "bd23ca1b",
+     "konu": 11,
+     "t": "t",
+     "q": "Sakarya Meydan Muharebesi sonrası Fransa ile imzalanan ve Güney Cephesi'ni kapatan antlaşma hangisidir?",
+     "o": [
+      [
+       "Gümrü",
+       0
+      ],
+      [
+       "Ankara Antlaşması",
+       1
+      ],
+      [
+       "Kars Antlaşması",
+       0
+      ],
+      [
+       "Mudanya",
+       0
+      ],
+      [
+       "Lozan",
+       0
+      ]
+     ],
+     "n": "20 Ekim 1921."
+    },
+    {
+     "id": "8b9f3171",
+     "konu": 11,
+     "t": "t",
+     "q": "Düzenli ordunun ilk askeri başarısı hangisidir?",
+     "o": [
+      [
+       "I. İnönü",
+       1
+      ],
+      [
+       "II. İnönü",
+       0
+      ],
+      [
+       "Sakarya",
+       0
+      ],
+      [
+       "Büyük Taarruz",
+       0
+      ],
+      [
+       "Çanakkale",
+       0
+      ]
+     ],
+     "n": "Ocak 1921. TBMM'nin ilk askeri başarısı ise Doğu Cephesi'nde."
+    },
+    {
+     "id": "808fac35",
+     "konu": 11,
+     "t": "t",
+     "q": "\"Hattı müdafaa yoktur, sathı müdafaa vardır. O sathı bütün vatandır\" sözü hangi savaşta söylenmiştir?",
+     "o": [
+      [
+       "I. İnönü",
+       0
+      ],
+      [
+       "Sakarya Meydan Muharebesi",
+       1
+      ],
+      [
+       "Büyük Taarruz",
+       0
+      ],
+      [
+       "II. İnönü",
+       0
+      ],
+      [
+       "Aslıhanlar",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "f9414e95",
+     "konu": 11,
+     "t": "t",
+     "q": "Sakarya Savaşı öncesi ordunun ihtiyaçlarını halktan karşılamak için yayınlanan emirler hangisidir?",
+     "o": [
+      [
+       "Teşkilat-ı Esasiye",
+       0
+      ],
+      [
+       "Tekâlif-i Milliye",
+       1
+      ],
+      [
+       "Misak-ı İktisadi",
+       0
+      ],
+      [
+       "Takrir-i Sükûn",
+       0
+      ],
+      [
+       "Hıyanet-i Vataniye",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "88b53664",
+     "konu": 11,
+     "t": "t",
+     "q": "Mudanya Ateşkes Antlaşması'nda TBMM'yi kim temsil etmiştir?",
+     "o": [
+      [
+       "Rauf Orbay",
+       0
+      ],
+      [
+       "Fevzi Çakmak",
+       0
+      ],
+      [
+       "İsmet Paşa",
+       1
+      ],
+      [
+       "Ali Fuat Paşa",
+       0
+      ],
+      [
+       "Kazım Karabekir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "2d033a30",
+     "konu": 11,
+     "t": "t",
+     "q": "Lozan Konferansı'na TBMM heyeti başkanı olarak kim gönderilmiştir?",
+     "o": [
+      [
+       "Rauf Orbay",
+       0
+      ],
+      [
+       "Bekir Sami Bey",
+       0
+      ],
+      [
+       "İsmet İnönü",
+       1
+      ],
+      [
+       "Yusuf Kemal Bey",
+       0
+      ],
+      [
+       "Celal Bayar",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "f4734fb0",
+     "konu": 11,
+     "t": "t",
+     "q": "Lozan'da Türk heyetinin kesinlikle taviz vermemesi istenen iki konu hangisidir?",
+     "o": [
+      [
+       "Musul ve Borçlar",
+       0
+      ],
+      [
+       "Boğazlar ve Sınırlar",
+       0
+      ],
+      [
+       "Ermeni Yurdu ve Kapitülasyonlar",
+       1
+      ],
+      [
+       "Azınlıklar ve Patrikhaneler",
+       0
+      ],
+      [
+       "İstanbul ve Adalar",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "b94ca767",
+     "konu": 11,
+     "t": "t",
+     "q": "Lozan Antlaşması'na göre Boğazların yönetimi nasıl olacaktı?",
+     "o": [
+      [
+       "Tamamen Türkiye'ye verilecektir",
+       0
+      ],
+      [
+       "İngiliz denetiminde olacaktı",
+       0
+      ],
+      [
+       "Başkanı Türk olan uluslararası bir komisyonca yönetilecektir",
+       1
+      ],
+      [
+       "BM tarafından yönetilecektir",
+       0
+      ],
+      [
+       "Rusya'ya bırakılacaktır",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "1632325b",
+     "konu": 11,
+     "t": "t",
+     "q": "Lozan'da çözümü dokuz ay sonrasına, ikili görüşmelere bırakılan konu hangisidir?",
+     "o": [
+      [
+       "Musul Sorunu (Irak Sınırı)",
+       1
+      ],
+      [
+       "Boğazlar",
+       0
+      ],
+      [
+       "Kapitülasyonlar",
+       0
+      ],
+      [
+       "Borçlar",
+       0
+      ],
+      [
+       "Azınlıklar",
+       0
+      ]
+     ],
+     "n": "1926 Ankara Antlaşması ile Irak'a kaldı."
+    },
+    {
+     "id": "15c92d66",
+     "konu": 11,
+     "t": "t",
+     "q": "Lozan Antlaşması'na göre Türkiye'deki tüm azınlıklar ne statüsünde kabul edilmiştir?",
+     "o": [
+      [
+       "Yabancı uyruklu",
+       0
+      ],
+      [
+       "Türk vatandaşı",
+       1
+      ],
+      [
+       "İmtiyazlı tebaa",
+       0
+      ],
+      [
+       "Özerk topluluk",
+       0
+      ],
+      [
+       "Mülteci",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "ba311241",
+     "konu": 11,
+     "t": "t",
+     "q": "Milli Mücadele'nin mali kaynaklarını sağlamak için halktan toplanan para ve mal bağışlarına ne ad verilir?",
+     "o": [
+      [
+       "Öşür",
+       0
+      ],
+      [
+       "Haraç",
+       0
+      ],
+      [
+       "Nakdi ve Ayni Teberru",
+       1
+      ],
+      [
+       "Cizye",
+       0
+      ],
+      [
+       "İltizam",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "9153391a",
+     "konu": 11,
+     "t": "t",
+     "q": "Tekâlif-i Milliye emirlerine göre halkın elindeki binek ve yük hayvanlarının yüzde kaçına el konulmuştur?",
+     "o": [
+      [
+       "%10",
+       0
+      ],
+      [
+       "%20",
+       1
+      ],
+      [
+       "%40",
+       0
+      ],
+      [
+       "%50",
+       0
+      ],
+      [
+       "%100",
+       0
+      ]
+     ],
+     "n": "%40, gıda ve giyecek stokları içindir."
+    },
+    {
+     "id": "2654f4fe",
+     "konu": 11,
+     "t": "t",
+     "q": "Milli Mücadele'ye en büyük dış yardımı (altın ve silah) sağlayan devlet hangisidir?",
+     "o": [
+      [
+       "Fransa",
+       0
+      ],
+      [
+       "İtalya",
+       0
+      ],
+      [
+       "Sovyet Rusya",
+       1
+      ],
+      [
+       "Afganistan",
+       0
+      ],
+      [
+       "Hindistan",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "2447c639",
+     "konu": 11,
+     "t": "t",
+     "q": "Hint Müslümanlarının gönderdiği yardımlar zaferden sonra hangi kurumun sermayesi yapılmıştır?",
+     "o": [
+      [
+       "Ziraat Bankası",
+       0
+      ],
+      [
+       "Türkiye İş Bankası",
+       1
+      ],
+      [
+       "Merkez Bankası",
+       0
+      ],
+      [
+       "Sümerbank",
+       0
+      ],
+      [
+       "Etibank",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "ceac0402",
+     "konu": 11,
+     "t": "t",
+     "q": "1922 yılında tarımsal üretimi korumak için çıkarılan ve imece usulünü de kapsayan düzenleme hangisidir?",
+     "o": [
+      [
+       "Aşar Kanunu",
+       0
+      ],
+      [
+       "Tarım Yükümlülüğü Tüzüğü",
+       1
+      ],
+      [
+       "Tekâlif-i Milliye",
+       0
+      ],
+      [
+       "Toprak Reformu",
+       0
+      ],
+      [
+       "Köy Kanunu",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "39f5c57c",
+     "konu": 11,
+     "t": "t",
+     "q": "Milli Mücadele sırasında çıkarılan ve ordunun beslenmesi için tarım ürünlerine el koyan emir hangisidir?",
+     "o": [
+      [
+       "1 Nolu Emir",
+       0
+      ],
+      [
+       "4 Nolu Emir",
+       1
+      ],
+      [
+       "7 Nolu Emir",
+       0
+      ],
+      [
+       "10 Nolu Emir",
+       0
+      ],
+      [
+       "2 Nolu Emir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "16f89e00",
+     "konu": 11,
+     "t": "s",
+     "q": "Gümrü, Moskova, Kars ve Ankara antlaşmaları kiminle?",
+     "a": "Ermenistan · Sovyet Rusya · üç Kafkas cumhuriyeti · <strong>Fransa</strong>."
+    },
+    {
+     "id": "67d0f989",
+     "konu": 11,
+     "t": "s",
+     "q": "Sakarya'nın \"dönüm noktası\" olmasının nedeni?",
+     "a": "1683'ten beri süren geri çekilme bitti; savunmadan <strong>taarruza</strong> geçildi."
+    },
+    {
+     "id": "adddebcb",
+     "konu": 11,
+     "t": "s",
+     "q": "I. İnönü'den sonra hangi gelişmeler oldu? Üç tane say.",
+     "a": "Teşkilat-ı Esasiye · Londra Konferansı · Moskova Antlaşması. (Afganistan dostluğu, İstiklal Marşı da olur.)"
+    },
+    {
+     "id": "d0bfc92d",
+     "konu": 11,
+     "t": "s",
+     "q": "Tekâlif-i Milliye ile teberru arasındaki fark?",
+     "a": "Tekâlif <strong>zorunlu</strong> emir, teberru <strong>gönüllü</strong> bağış."
+    },
+    {
+     "id": "a2c0ef2b",
+     "konu": 11,
+     "t": "s",
+     "q": "Lozan'da istediğimiz gibi çözülemeyen üç konu ve sonrası?",
+     "a": "<strong>Musul</strong> (1926'da Irak'a kaldı) · <strong>Boğazlar</strong> (1936 Montrö) · <strong>Hatay</strong> (1939 katıldı)."
+    },
+    {
+     "id": "3b383599",
+     "konu": 11,
+     "t": "d",
+     "q": "Batı Cephesi'ni sırala.",
+     "d": [
+      "I. İnönü",
+      "II. İnönü",
+      "Kütahya–Eskişehir",
+      "Sakarya",
+      "Büyük Taarruz"
+     ]
+    },
+    {
+     "id": "07abbdc9",
+     "konu": 11,
+     "t": "d",
+     "q": "Sırala.",
+     "d": [
+      "Büyük Taarruz",
+      "Mudanya Ateşkesi",
+      "Saltanatın kaldırılması",
+      "Lozan Antlaşması",
+      "Cumhuriyet'in ilanı"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 12,
+   "ad": "İnkılaplar",
+   "okuma": "ch12",
+   "oku": "<div class=\"rd-tree\"><p>İNKILAPLAR</p><ul><li>SİYASİ<ul><li>1 Kasım 1922 <span class=\"rd-note\">· saltanat kalktı</span></li><li>13 Ekim 1923 <span class=\"rd-note\">· Ankara başkent</span></li><li>29 Ekim 1923 <span class=\"rd-note\">· CUMHURİYET</span></li><li>3 Mart 1924 <span class=\"rd-note\">· halifelik kalktı</span></li><li>1924 anayasa, çok partili denemeler</li></ul></li><li>HUKUK<ul><li>1926 Türk Medeni Kanunu</li></ul></li><li>EĞİTİM VE KÜLTÜR<ul><li>3 Mart 1924 <span class=\"rd-note\">· Tevhid-i Tedrisat</span></li><li>1 Kasım 1928 <span class=\"rd-note\">· yeni harfler</span></li><li>1931 TTK, 1932 TDK, 1933 üniversite reformu</li></ul></li><li>TOPLUM<ul><li>1925 şapka, tekkeler, takvim ve saat</li><li>1934 soyadı</li><li>1930, 1933, 1934 kadınlara siyasi haklar</li></ul></li><li>EKONOMİ<ul><li>1923 İzmir İktisat Kongresi</li><li>1925 aşar kalktı · 1926 Kabotaj</li><li>1927 Teşvik-i Sanayi · 1933 sanayi planı</li></ul></li></ul></div><ul><li>1 Kasım 1922 saltanat · 13 Ekim 1923 Ankara · 29 Ekim 1923 Cumhuriyet · <strong>3 Mart 1924</strong> halifelik, Tevhid-i Tedrisat.</li><li>1926 Medeni Kanun ve Kabotaj · 1928 yeni harfler, din maddesi çıktı · <strong>1934</strong> Soyadı ve kadınlara milletvekilliği.</li><li>Partiler: Terakkiperver 1924, Serbest Fırka 1930.</li></ul>",
+   "kartlar": [
+    {
+     "id": "4cd5c10b",
+     "konu": 12,
+     "t": "t",
+     "q": "Cumhuriyet hangi tarihte ilan edilmiştir?",
+     "o": [
+      [
+       "23 Nisan 1920",
+       0
+      ],
+      [
+       "29 Ekim 1923",
+       1
+      ],
+      [
+       "1 Kasım 1922",
+       0
+      ],
+      [
+       "3 Mart 1924",
+       0
+      ],
+      [
+       "13 Ekim 1923",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "0314979a",
+     "konu": 12,
+     "t": "t",
+     "q": "Saltanatın kaldırılmasıyla (1 Kasım 1922) ortaya çıkan devlet başkanlığı sorunu ne ile çözülmüştür?",
+     "o": [
+      [
+       "Halifeliğin kaldırılması",
+       0
+      ],
+      [
+       "Cumhuriyetin ilanı",
+       1
+      ],
+      [
+       "Lozan Antlaşması",
+       0
+      ],
+      [
+       "Meclisin açılması",
+       0
+      ],
+      [
+       "Mudanya Mütarekesi",
+       0
+      ]
+     ],
+     "n": "Saltanat kalkınca devlet başkanı kalmadı; Cumhuriyet bu boşluğu doldurdu."
+    },
+    {
+     "id": "d761c24d",
+     "konu": 12,
+     "t": "t",
+     "q": "3 Mart 1924'te kabul edilen ve eğitimde birliği sağlayan kanun hangisidir?",
+     "o": [
+      [
+       "Medeni Kanun",
+       0
+      ],
+      [
+       "Tevhid-i Tedrisat Kanunu",
+       1
+      ],
+      [
+       "Kabotaj Kanunu",
+       0
+      ],
+      [
+       "Şapka Kanunu",
+       0
+      ],
+      [
+       "Harf İnkılabı",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "b5b06eff",
+     "konu": 12,
+     "t": "t",
+     "q": "1926 yılında kabul edilen ve kadınlara sosyal haklar tanıyan hukuk reformu hangisidir?",
+     "o": [
+      [
+       "Ceza Kanunu",
+       0
+      ],
+      [
+       "Borçlar Kanunu",
+       0
+      ],
+      [
+       "Türk Medeni Kanunu",
+       1
+      ],
+      [
+       "Ticaret Kanunu",
+       0
+      ],
+      [
+       "Anayasa",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "03650c1c",
+     "konu": 12,
+     "t": "t",
+     "q": "Atatürk'ün \"Benim en büyük eserim\" dediği ve meşruiyetini halktan alan yapı hangisidir?",
+     "o": [
+      [
+       "Nutuk",
+       0
+      ],
+      [
+       "Türk Dil Kurumu",
+       0
+      ],
+      [
+       "Türkiye Cumhuriyeti",
+       1
+      ],
+      [
+       "Anadolu Ajansı",
+       0
+      ],
+      [
+       "İstiklal Marşı",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "212213e2",
+     "konu": 12,
+     "t": "t",
+     "q": "13 Ekim 1923'te kabul edilen Türkiye'nin başkenti neresidir?",
+     "o": [
+      [
+       "İstanbul",
+       0
+      ],
+      [
+       "Erzurum",
+       0
+      ],
+      [
+       "Ankara",
+       1
+      ],
+      [
+       "Sivas",
+       0
+      ],
+      [
+       "İzmir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "bc257b52",
+     "konu": 12,
+     "t": "t",
+     "q": "1924 yılında kurulan Türkiye'nin ilk muhalefet partisi hangisidir?",
+     "o": [
+      [
+       "Halk Fırkası",
+       0
+      ],
+      [
+       "Terakkiperver Cumhuriyet Fırkası",
+       1
+      ],
+      [
+       "Serbest Cumhuriyet Fırkası",
+       0
+      ],
+      [
+       "Ahrar Fırkası",
+       0
+      ],
+      [
+       "Hürriyet ve İtilaf",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "4c82e9a3",
+     "konu": 12,
+     "t": "t",
+     "q": "1928 yılında Anayasa'dan çıkarılan madde hangisidir?",
+     "o": [
+      [
+       "Devletin başkenti Ankara'dır",
+       0
+      ],
+      [
+       "Devletin dili Türkçedir",
+       0
+      ],
+      [
+       "Devletin dini İslam'dır",
+       1
+      ],
+      [
+       "Egemenlik milletindir",
+       0
+      ],
+      [
+       "Cumhurbaşkanı 4 yıl için seçilir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "c1377981",
+     "konu": 12,
+     "t": "t",
+     "q": "Soyadı Kanunu ile Mustafa Kemal'e \"Atatürk\" soyadı hangi yıl verilmiştir?",
+     "o": [
+      [
+       "1923",
+       0
+      ],
+      [
+       "1926",
+       0
+      ],
+      [
+       "1930",
+       0
+      ],
+      [
+       "1934",
+       1
+      ],
+      [
+       "1937",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "36547cf3",
+     "konu": 12,
+     "t": "t",
+     "q": "Kadınlara seçme ve seçilme hakkı tam olarak hangi yıl tanınmıştır?",
+     "o": [
+      [
+       "1923",
+       0
+      ],
+      [
+       "1926",
+       0
+      ],
+      [
+       "1930",
+       0
+      ],
+      [
+       "1934",
+       1
+      ],
+      [
+       "1937",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "f118e6ab",
+     "konu": 12,
+     "t": "t",
+     "q": "1929 yılında köylüyü toprak sahibi yapmak için çıkarılan reform hangisidir?",
+     "o": [
+      [
+       "Aşar reformu",
+       0
+      ],
+      [
+       "Toprak Reformu",
+       1
+      ],
+      [
+       "Tekâlif-i Milliye",
+       0
+      ],
+      [
+       "Teşvik-i Sanayi",
+       0
+      ],
+      [
+       "Kabotaj",
+       0
+      ]
+     ],
+     "n": "Doğu illeriyle sınırlı bir kanundu; genel Çiftçiyi Topraklandırma Kanunu 1945'te."
+    },
+    {
+     "id": "19f15d97",
+     "konu": 12,
+     "t": "t",
+     "q": "1925 yılında şapka giyilmesi hakkında kanun nerede halka tanıtılmıştır?",
+     "o": [
+      [
+       "Ankara",
+       0
+      ],
+      [
+       "İstanbul",
+       0
+      ],
+      [
+       "Kastamonu",
+       1
+      ],
+      [
+       "Sivas",
+       0
+      ],
+      [
+       "Erzurum",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "ea502b0b",
+     "konu": 12,
+     "t": "t",
+     "q": "Takvim, saat ve ölçülerde yapılan değişikliklerin amacı nedir?",
+     "o": [
+      [
+       "Gelenekleri korumak",
+       0
+      ],
+      [
+       "Batı dünyası ile ticari ve sosyal uyum sağlamak",
+       1
+      ],
+      [
+       "Din işlerini düzenlemek",
+       0
+      ],
+      [
+       "Tarımı geliştirmek",
+       0
+      ],
+      [
+       "Nüfusu saymak",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "ece670a1",
+     "konu": 12,
+     "t": "t",
+     "q": "1924 Anayasası'na göre yürütme yetkisi kime aittir?",
+     "o": [
+      [
+       "Meclis Başkanı",
+       0
+      ],
+      [
+       "Padişah",
+       0
+      ],
+      [
+       "Cumhurbaşkanı ve Bakanlar Kurulu",
+       1
+      ],
+      [
+       "İstiklal Mahkemeleri",
+       0
+      ],
+      [
+       "Genelkurmay",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "40fa3210",
+     "konu": 12,
+     "t": "t",
+     "q": "Atatürk'ün \"Siyasi ve askeri zaferler ne kadar büyük olursa olsun, ekonomik zaferlerle taçlandırılmazlarsa sönüp giderler\" sözüyle toplanan kongre hangisidir?",
+     "o": [
+      [
+       "Maarif Kongresi",
+       0
+      ],
+      [
+       "Sivas Kongresi",
+       0
+      ],
+      [
+       "İzmir İktisat Kongresi",
+       1
+      ],
+      [
+       "Lozan Konferansı",
+       0
+      ],
+      [
+       "Afyon Kongresi",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "1fd2bc37",
+     "konu": 12,
+     "t": "s",
+     "q": "3 Mart 1924'te hangi üç düzenleme yapıldı?",
+     "a": "Halifelik kalktı · Tevhid-i Tedrisat · Şer'iye ve Evkaf Vekâleti kaldırıldı."
+    },
+    {
+     "id": "63989d4d",
+     "konu": 12,
+     "t": "s",
+     "q": "Saltanat neden Lozan'dan hemen önce kaldırıldı?",
+     "a": "İtilaf hem İstanbul'u hem Ankara'yı çağırdı; ikilikten yararlanmasınlar diye."
+    },
+    {
+     "id": "683f2f25",
+     "konu": 12,
+     "t": "s",
+     "q": "Kadınlara siyasi haklar hangi sırayla verildi?",
+     "a": "1930 belediye → 1933 muhtarlık → <strong>1934 milletvekilliği</strong>."
+    },
+    {
+     "id": "e355de88",
+     "konu": 12,
+     "t": "s",
+     "q": "Medeni Kanun kadına hangi hakkı vermedi?",
+     "a": "Seçme ve seçilme hakkını."
+    },
+    {
+     "id": "bd27acb2",
+     "konu": 12,
+     "t": "s",
+     "q": "Terakkiperver ve Serbest Fırka'nın kapanışı hangi olaylarla ilgili?",
+     "a": "Terakkiperver: <strong>Şeyh Sait İsyanı</strong> (1925). Serbest Fırka kendini kapattı; ardından <strong>Menemen Olayı</strong> (1930)."
+    },
+    {
+     "id": "96c216ee",
+     "konu": 12,
+     "t": "d",
+     "q": "Sırala.",
+     "d": [
+      "Saltanatın kaldırılması",
+      "Ankara'nın başkent olması",
+      "Cumhuriyet'in ilanı",
+      "Halifeliğin kaldırılması",
+      "Medeni Kanun",
+      "Yeni Türk harfleri"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 13,
+   "ad": "İlkeler ve dış politika",
+   "okuma": "ch13",
+   "oku": "<div class=\"rd-tree\"><p>ALTI İLKE <span class=\"rd-note\">· 1931 parti programı → 5 Şubat 1937 anayasa</span></p><ul><li>CUMHURİYETÇİLİK <span class=\"rd-note\">· yönetim milletin seçtiğinde</span></li><li>MİLLİYETÇİLİK <span class=\"rd-note\">· birlik ve bağımsızlık</span></li><li>HALKÇILIK <span class=\"rd-note\">· ayrıcalık yok, herkes eşit</span></li><li>DEVLETÇİLİK <span class=\"rd-note\">· devlet ekonomide yatırımcı</span></li><li>LAİKLİK <span class=\"rd-note\">· din ve devlet ayrı, akıl ve bilim</span></li><li>İNKILAPÇILIK <span class=\"rd-note\">· sürekli yenilenme</span></li></ul><p>BÜTÜNLEYENLER</p><ul><li>milli egemenlik · tam bağımsızlık · akılcılık ve bilimsellik <span class=\"rd-note\">· · yurtta barış dünyada barış · çağdaşlaşma</span></li></ul></div><ul><li>Cumhuriyetçilik seçim · Milliyetçilik birlik, bağımsızlık · Halkçılık eşitlik · Devletçilik devlet yatırımı · Laiklik din–devlet, akıl · İnkılapçılık yenilenme.</li><li><strong>Montrö 1936</strong> Boğazlar komisyonu kalktı · <strong>Hatay 1939</strong> · Musul 1926'da Irak'a.</li></ul>",
+   "kartlar": [
+    {
+     "id": "9e425823",
+     "konu": 13,
+     "t": "t",
+     "q": "Devletin ekonomik kalkınmada bizzat yatırımcı olmasını öngören Atatürk ilkesi hangisidir?",
+     "o": [
+      [
+       "Halkçılık",
+       0
+      ],
+      [
+       "Devletçilik",
+       1
+      ],
+      [
+       "Laiklik",
+       0
+      ],
+      [
+       "Milliyetçilik",
+       0
+      ],
+      [
+       "Cumhuriyetçilik",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "221c99dd",
+     "konu": 13,
+     "t": "t",
+     "q": "Din ve devlet işlerinin ayrılması, akıl ve bilimi esas alan ilke hangisidir?",
+     "o": [
+      [
+       "İnkılapçılık",
+       0
+      ],
+      [
+       "Laiklik",
+       1
+      ],
+      [
+       "Halkçılık",
+       0
+      ],
+      [
+       "Milliyetçilik",
+       0
+      ],
+      [
+       "Devletçilik",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "82978a4f",
+     "konu": 13,
+     "t": "t",
+     "q": "21. yüzyılda Türklerin durumu açısından Atatürk ilkelerinin en önemli özelliği nedir?",
+     "o": [
+      [
+       "Sadece askeri başarıya dayanması",
+       0
+      ],
+      [
+       "Bilimsellik ve akılcılıkla evrensel değer taşıması",
+       1
+      ],
+      [
+       "Tek partili sistemi zorunlu kılması",
+       0
+      ],
+      [
+       "Dini kuralları esas alması",
+       0
+      ],
+      [
+       "Batı'yı taklit etmesi",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "ccdd0b96",
+     "konu": 13,
+     "t": "t",
+     "q": "Atatürk'ün \"Türkiye halkına Türk Milleti denir\" sözü hangi ilkeye dayanır?",
+     "o": [
+      [
+       "Devletçilik",
+       0
+      ],
+      [
+       "Laiklik",
+       0
+      ],
+      [
+       "Milliyetçilik",
+       1
+      ],
+      [
+       "Halkçılık",
+       0
+      ],
+      [
+       "İnkılapçılık",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "0f7ddc1f",
+     "konu": 13,
+     "t": "t",
+     "q": "Boğazlar Komisyonu hangi belge ile kaldırılarak yetki Türkiye'ye geçmiştir?",
+     "o": [
+      [
+       "Lozan",
+       0
+      ],
+      [
+       "Mudanya",
+       0
+      ],
+      [
+       "Montrö Boğazlar Sözleşmesi",
+       1
+      ],
+      [
+       "Ankara Antlaşması",
+       0
+      ],
+      [
+       "Kars Antlaşması",
+       0
+      ]
+     ],
+     "n": "1936. Lozan'daki komisyon kalktı, Türkiye Boğazlarda asker bulundurma hakkı aldı."
+    },
+    {
+     "id": "3a8d0e25",
+     "konu": 13,
+     "t": "t",
+     "q": "Hatay (Sancak) hangi yıl anavatana katılmıştır?",
+     "o": [
+      [
+       "1923",
+       0
+      ],
+      [
+       "1930",
+       0
+      ],
+      [
+       "1934",
+       0
+      ],
+      [
+       "1938",
+       0
+      ],
+      [
+       "1939",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "e739c27f",
+     "konu": 13,
+     "t": "s",
+     "q": "Kabotaj Kanunu, aşarın kaldırılması, tekkelerin kapatılması: hangi ilkeler?",
+     "a": "<strong>Milliyetçilik</strong> · <strong>Halkçılık</strong> · <strong>Laiklik</strong>."
+    },
+    {
+     "id": "dcd623c7",
+     "konu": 13,
+     "t": "s",
+     "q": "Halkçılık ile Cumhuriyetçilik nasıl ayrılır?",
+     "a": "Yönetime <strong>katılma</strong> ise cumhuriyetçilik, <strong>eşitlik</strong> ise halkçılık."
+    },
+    {
+     "id": "e4b8f70c",
+     "konu": 13,
+     "t": "s",
+     "q": "Devletçilik özel girişime karşı mıdır?",
+     "a": "Hayır. Özel sermayenin gücünün yetmediği alanda devlet yatırım yapar."
+    },
+    {
+     "id": "74d37dad",
+     "konu": 13,
+     "t": "s",
+     "q": "Lozan ile Montrö'de Boğazlar nasıl farklı?",
+     "a": "Lozan: başkanı Türk uluslararası komisyon, silahsız bölge. Montrö: komisyon kalktı, Türkiye asker bulundurabilir."
+    },
+    {
+     "id": "106791f1",
+     "konu": 13,
+     "t": "s",
+     "q": "1921 ve 1926 Ankara antlaşmaları neyle ilgili?",
+     "a": "1921 Fransa: Güney Cephesi, Suriye sınırı. 1926 İngiltere: Musul, Irak sınırı."
+    },
+    {
+     "id": "612ed085",
+     "konu": 13,
+     "t": "d",
+     "q": "Dış politika olaylarını sırala.",
+     "d": [
+      "Musul'un Irak'a bırakılması",
+      "Milletler Cemiyeti'ne üyelik",
+      "Balkan Antantı",
+      "Montrö Boğazlar Sözleşmesi",
+      "Hatay'ın katılması"
+     ]
+    }
+   ]
+  }
+ ]
+}

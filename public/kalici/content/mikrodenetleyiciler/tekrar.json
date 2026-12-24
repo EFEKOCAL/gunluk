@@ -1,0 +1,1684 @@
+{
+ "ad": "Satırı sil, kaydediciyi doldur",
+ "yontem": "Bu derste sınav kodu ve kaydediciyi soruyor. Kartlar da üç kalıpta:<ul><li><strong>\"Bu satır silinirse ne olur?\"</strong> Cevabı bir cümleyle söyle.</li><li><strong>Kaydedici doldurma:</strong> bitleri kâğıda kutu kutu yaz, sonra on altılığa çevir.</li><li><strong>Hesap:</strong> Timer, ADC, PWM. Önce formülü yaz.</li></ul><p>\"Hocanın sorusu\" yazanlar deney föylerinden (A ve B grubu) ve slaytlardaki sorulardan. Kodu okumak yetmez; kâğıt kartında kodu gerçekten yaz.</p>",
+ "konular": [
+  {
+   "no": 1,
+   "ad": "Mikrodenetleyiciye giriş",
+   "okuma": "ch01",
+   "oku": "<ul><li>Mikrodenetleyici = CPU + bellek + giriş/çıkış, tek entegrede. PIC16F877A: 8 bit, <strong>Harvard</strong>, <strong>RISC</strong> (35 komut).</li><li>Makine döngüsü: getir → çöz → işle → yaz. <strong>1 komut = 4 saat darbesi</strong>, süre 4/Fosc.</li><li>Üç yol: adres, veri, kontrol. n adres hattı → 2<sup>n</sup> adres.</li></ul>",
+   "kartlar": [
+    {
+     "id": "76ec978c",
+     "konu": 1,
+     "t": "s",
+     "hoca": 1,
+     "q": "Mikrodenetleyici nedir, genel yapısı nelerden oluşur?",
+     "a": "CPU, bellek ve giriş/çıkış birimini tek entegrede toplayan küçük bilgisayar. Parçaları: CPU, RAM ve ROM, G/Ç birimi, aralarında yollar."
+    },
+    {
+     "id": "2c2af847",
+     "konu": 1,
+     "t": "s",
+     "hoca": 1,
+     "q": "İşlemci ne iş yapar?",
+     "a": "Komutu bellekten getirir, çözer, işler, sonucu yazar. Sistemdeki bütün işleri denetler."
+    },
+    {
+     "id": "1dc5fbb8",
+     "konu": 1,
+     "t": "s",
+     "hoca": 1,
+     "q": "Makine döngüsünü açıkla.",
+     "a": "Getir → çöz → işle → yaz. PIC16'da 4 saat darbesi sürer."
+    },
+    {
+     "id": "95f73bf9",
+     "konu": 1,
+     "t": "s",
+     "hoca": 1,
+     "q": "Genel olarak kaç anayol vardır?",
+     "a": "Üç: adres, veri, kontrol."
+    },
+    {
+     "id": "6e108ed3",
+     "konu": 1,
+     "t": "s",
+     "hoca": 1,
+     "q": "Programlama adımları neler?",
+     "a": "Kodu yaz → derle, .hex üret → programlayıcı ile program belleğine yaz."
+    },
+    {
+     "id": "91629ff3",
+     "konu": 1,
+     "t": "s",
+     "hoca": 1,
+     "q": "Bellek organizasyonunu açıkla.",
+     "a": "Üç bölüm: program belleği (Flash, 8K), veri belleği (RAM, 368 bayt + özel kaydediciler), EEPROM (256 bayt). Ayrıntısı Bölüm 2'de."
+    },
+    {
+     "id": "0d4937ef",
+     "konu": 1,
+     "t": "h",
+     "q": "8 MHz osilatörle 1000 komut ne kadar sürer?",
+     "a": "Bir komut 4 / 8 MHz = 0,5 µs. 1000 komut <strong>500 µs</strong>."
+    },
+    {
+     "id": "c51ed024",
+     "konu": 1,
+     "t": "s",
+     "q": "13 adres hattıyla kaç adres tanımlanır?",
+     "a": "2<sup>13</sup> = 8192 = <strong>8K</strong>. PIC16F877A'nın program sayacı bu yüzden 13 bittir."
+    },
+    {
+     "id": "5cd62671",
+     "konu": 1,
+     "t": "s",
+     "q": "Harvard neden daha hızlı?",
+     "a": "Komut ve veri ayrı yollardan aynı anda taşınır. Bir komut işlenirken sonraki getirilebilir."
+    },
+    {
+     "id": "930888c1",
+     "konu": 1,
+     "t": "t",
+     "q": "PIC16F877A için hangisi doğru?",
+     "o": [
+      [
+       "16 bit, Von Neumann, CISC",
+       0
+      ],
+      [
+       "8 bit, Harvard, RISC",
+       1
+      ],
+      [
+       "8 bit, Von Neumann, RISC",
+       0
+      ],
+      [
+       "32 bit, Harvard, CISC",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "fceafd61",
+     "konu": 1,
+     "t": "d",
+     "q": "Bir komut bellekten nasıl getirilir?",
+     "d": [
+      "Program sayacındaki adres, adres yoluna konur",
+      "OKU sinyali verilir",
+      "Komut kodu veri yoluna gelir",
+      "Komut kaydedicisine yüklenir",
+      "Program sayacı bir artar"
+     ]
+    },
+    {
+     "id": "639da6ad",
+     "konu": 1,
+     "t": "t",
+     "q": "20 MHz'te bir komut ne kadar sürer?",
+     "o": [
+      [
+       "0,05 µs",
+       0
+      ],
+      [
+       "0,2 µs",
+       1
+      ],
+      [
+       "1 µs",
+       0
+      ],
+      [
+       "4 µs",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "ad": "Kaydediciler ve Assembly",
+   "okuma": "ch02",
+   "oku": "<div class=\"rd-tree\"><p>PIC16F877A BELLEĞİ</p><ul><li>PROGRAM BELLEĞİ <span class=\"rd-note\">· Flash 8K, kalıcı, kod burada</span><ul><li>0000h <span class=\"rd-note\">· RESET vektörü</span></li><li>0004h <span class=\"rd-note\">· KESME vektörü</span></li></ul></li><li>VERİ BELLEĞİ <span class=\"rd-note\">· RAM, 4 bank</span><ul><li>ÖZEL kaydediciler <span class=\"rd-note\">· STATUS, PORTB, TRISB ...</span></li><li>GENEL alan <span class=\"rd-note\">· 368 bayt, değişkenler</span></li></ul></li><li>EEPROM <span class=\"rd-note\">· 256 bayt, kalıcı, dolaylı erişim</span></li></ul></div><ul><li>Program belleği 8K, RAM 368 bayt, EEPROM 256 bayt. Reset 0000h, kesme vektörü 0004h.</li><li><strong>PORT bank 0'da, TRIS bank 1'de.</strong> Bank: STATUS'ta RP1:RP0.</li><li><strong>TRIS: 1 giriş, 0 çıkış.</strong></li><li>Z: sonuç 0 ise 1. C: toplamada elde varsa 1; <strong>çıkarmada ödünç yoksa 1</strong>.</li><li><code>SUBLW k</code> → <strong>k − W</strong>.</li></ul>",
+   "kartlar": [
+    {
+     "id": "e5ce3eb5",
+     "konu": 2,
+     "t": "s",
+     "hoca": 1,
+     "q": "Bank yapısının avantajı nedir?",
+     "a": "Komutun içindeki adres alanı 7 bittir, yalnız 128 yeri gösterir. Banklarla aynı komut uzunluğuyla 512 yer adreslenir; komutlar kısa kalır."
+    },
+    {
+     "id": "79bcb0f2",
+     "konu": 2,
+     "t": "s",
+     "hoca": 1,
+     "q": "TRISA'nın adresi nedir?",
+     "a": "<strong>85h</strong> (bank 1)."
+    },
+    {
+     "id": "cc1e2ff1",
+     "konu": 2,
+     "t": "s",
+     "hoca": 1,
+     "q": "Program belleğine değişken tanımlayabilir miyim?",
+     "a": "Değeri çalışırken değişecek değişkeni hayır; program belleği Flash'tır. Değişmeyen sabitler <code>const code</code> ile oraya konabilir."
+    },
+    {
+     "id": "9cccec72",
+     "konu": 2,
+     "t": "s",
+     "hoca": 1,
+     "q": "104h adresine değişken tanımlayabilir miyim?",
+     "a": "Hayır. 104h, bank 2'deki <strong>FSR</strong> özel kaydedicisidir. Değişken yalnız genel amaçlı alana konur."
+    },
+    {
+     "id": "8385c1dc",
+     "konu": 2,
+     "t": "h",
+     "q": "W = 50 iken SUBLW 30 sonrası Z ve C?",
+     "a": "30 − 50 negatif → Z = 0, <strong>C = 0</strong>."
+    },
+    {
+     "id": "ecb52c16",
+     "konu": 2,
+     "t": "s",
+     "q": "EEPROM ile RAM farkı?",
+     "a": "EEPROM enerji kesilince silinmez ama doğrudan adreslenemez, dolaylı ve yavaştır. RAM hızlı ama geçicidir."
+    },
+    {
+     "id": "9bb71973",
+     "konu": 2,
+     "t": "s",
+     "q": "TRISB'ye yazmadan önce hangi bit ayarlanır?",
+     "a": "STATUS'ta RP0 = 1, RP1 = 0 (bank 1)."
+    },
+    {
+     "id": "595d2b4d",
+     "konu": 2,
+     "t": "h",
+     "q": "W = 23. <code>SUBLW 20</code>, <code>SUBLW 24</code>, <code>SUBLW 23</code> (her seferinde W = 23) sonrası Z ve C?",
+     "a": "20 − 23 &lt; 0 → <strong>Z 0, C 0</strong>. 24 − 23 = 1 → <strong>Z 0, C 1</strong>. 23 − 23 = 0 → <strong>Z 1, C 1</strong>."
+    },
+    {
+     "id": "c5c7dfac",
+     "konu": 2,
+     "t": "s",
+     "q": "Bu kodun <strong>son</strong> <code>BCF STATUS,RP0</code> satırı silinirse ne olur?<pre><code>BSF   STATUS,RP0\nMOVLW 0x00\nMOVWF TRISB\nBCF   STATUS,RP0\nMOVLW 0x3A\nMOVWF PORTB</code></pre>",
+     "a": "Hâlâ bank 1'desin. 3Ah, PORTB yerine <strong>TRISB</strong>'ye yazılır, LED'ler yanmaz."
+    },
+    {
+     "id": "8e2a0030",
+     "konu": 2,
+     "t": "t",
+     "hoca": 1,
+     "q": "Deney 2: <code>sayi1 = 0x0F; sayi2 = 0xF0; sonuc = sayi1 &amp; sayi2;</code> sonuç ve Z?",
+     "o": [
+      [
+       "FFh, Z = 0",
+       0
+      ],
+      [
+       "00h, Z = 1",
+       1
+      ],
+      [
+       "00h, Z = 0",
+       0
+      ],
+      [
+       "0Fh, Z = 1",
+       0
+      ]
+     ],
+     "n": "OR olsaydı FFh ve Z = 0."
+    },
+    {
+     "id": "459ef19f",
+     "konu": 2,
+     "t": "t",
+     "hoca": 1,
+     "q": "Deney 2: FFh + 2 işleminden sonra 8 bitlik sonuç ve C?",
+     "o": [
+      [
+       "101h, C = 0",
+       0
+      ],
+      [
+       "FFh, C = 1",
+       0
+      ],
+      [
+       "01h, C = 1",
+       1
+      ],
+      [
+       "01h, C = 0",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "7ba2c95c",
+     "konu": 2,
+     "t": "d",
+     "q": "\"B portunu çıkış yap, 0x3A yaz\" Assembly kalıbı?",
+     "d": [
+      "Bank 0'a geç, <code>CLRF PORTB</code>",
+      "Bank 1'e geç (RP0 = 1)",
+      "<code>TRISB</code>'ye 0 yaz",
+      "Bank 0'a dön",
+      "<code>MOVLW 0x3A</code>, <code>MOVWF PORTB</code>"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "ad": "MikroC",
+   "okuma": "ch03",
+   "oku": "<div class=\"rd-tree\"><p>MikroC</p><ul><li>TİPLER <span class=\"rd-note\">· kaç bayt, işaretli mi → taşma sorusu</span></li><li>YERLEŞTİRME <span class=\"rd-note\">· absolute (değişken), org (fonksiyon), code / data</span></li><li>OPERATÖRLER <span class=\"rd-note\">· bitwise &amp; | ^ ~ &lt;&lt; &gt;&gt; · ↔ · lojik &amp;&amp; || !</span></li><li>PORTA ERİŞİM PORTB = 0xF0; <span class=\"rd-note\">· PORTB.F3 = 1;</span></li></ul></div><ul><li>MikroC'de <code>int</code> <strong>2 bayt</strong>, <code>short</code> ve <code>char</code> <strong>1 bayt</strong>, <code>long</code> ve <code>float</code> 4 bayt.</li><li><code>absolute</code> değişkeni adrese koyar; küçük bayt önce yazılır.</li><li><code>&amp;</code> bit bit, <code>&amp;&amp;</code> lojik. 1 yap: <code>X | (1&lt;&lt;n)</code>, 0 yap: <code>X &amp; ~(1&lt;&lt;n)</code>, çevir: <code>X ^ (1&lt;&lt;n)</code>.</li><li>Watchdog açık kalırsa program sürekli baştan başlar.</li></ul>",
+   "kartlar": [
+    {
+     "id": "d2af53cd",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "Derleyici ile assembler farkı?",
+     "a": "Assembler Assembly'yi bire bir makine koduna çevirir. Derleyici yüksek seviyeli dili çevirir, bir satırdan çok komut üretir, kodu iyileştirir."
+    },
+    {
+     "id": "6a5b63ff",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "Osilatörün amacı?",
+     "a": "Komutların sırayla işlemesi için saat (kare dalga) sinyali üretmek. Hızı belirler."
+    },
+    {
+     "id": "2c6ca9b3",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "Debug nedir, ICD ne işe yarar?",
+     "a": "Debug: programı adım adım çalıştırıp hatayı bulmak. In-Circuit Debugger bunu <strong>gerçek çip üzerinde</strong> yapar; kaydedicileri canlı izlersin."
+    },
+    {
+     "id": "759b4833",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "Onluk 123 on altılık tabanda kaç?",
+     "a": "123 = 7·16 + 11 → <strong>7B</strong>"
+    },
+    {
+     "id": "bc2442cc",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "On altılık FB, ikilik ve onluk tabanda kaç?",
+     "a": "<strong>1111 1011</strong> = 15·16 + 11 = <strong>251</strong>"
+    },
+    {
+     "id": "bdb0ab43",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "−135 ve −248 sayılarını 2'ye tümleyenle, 16'lık yaz. Kaç bit gerekir?",
+     "a": "8 bite sığmazlar (en küçük −128), 16 bit gerekir.<ul><li>135 = 0087h → tersi FF78h → +1 = <strong>FF79h</strong></li><li>248 = 00F8h → tersi FF07h → +1 = <strong>FF08h</strong></li></ul>"
+    },
+    {
+     "id": "8cdb5594",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "IEEE 754 neyi tanımlar?",
+     "a": "Ondalıklı sayıların ikilik gösterimini: işaret, üs, kesir."
+    },
+    {
+     "id": "cc310fb9",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "1453, 40h adresindeki float'ta nasıl görünür?",
+     "a": "1453 = 1,0110101101b × 2<sup>10</sup>. Üs = 127 + 10 = 137 = 89h.<ul><li>IEEE 754 dizilişi: <strong>44 B5 A0 00</strong>.</li><li>MikroC, Microchip'in 32 bit dizilişini kullanır (üs önce, işaret sonra): <strong>89 35 A0 00</strong>. Küçük bayt önce yazıldığı için 40h'den başlayarak <strong>00 A0 35 89</strong> görünür.</li></ul>"
+    },
+    {
+     "id": "9c254d10",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "'A', 'a', '1' ASCII kodları (16'lık)?",
+     "a": "'A' = <strong>41</strong>, 'a' = <strong>61</strong>, '1' = <strong>31</strong>. Rakamın kodu = 30h + rakam."
+    },
+    {
+     "id": "b24ff16c",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "EasyPIC v7'nin grafik LCD çözünürlüğü?",
+     "a": "128 × 64."
+    },
+    {
+     "id": "61232b45",
+     "konu": 3,
+     "t": "s",
+     "q": "char x = 250; x = x + 10; sonuç?",
+     "a": "260 − 256 = <strong>4</strong>. 1 bayt taşar."
+    },
+    {
+     "id": "a2ac14a6",
+     "konu": 3,
+     "t": "s",
+     "q": "PORTB'nin 5. bitini öbürlerine dokunmadan çevir.",
+     "a": "<code>PORTB = PORTB ^ 0b00100000;</code> ya da <code>PORTB.F5 = ~PORTB.F5;</code>"
+    },
+    {
+     "id": "66e77732",
+     "konu": 3,
+     "t": "s",
+     "q": "float f absolute 0x24 hangi adresleri kaplar?",
+     "a": "24h, 25h, 26h, 27h."
+    },
+    {
+     "id": "87b527dd",
+     "konu": 3,
+     "t": "t",
+     "q": "MikroC'de <code>long j absolute 0x30; char i absolute 0x33;</code> sorunu nedir?",
+     "o": [
+      [
+       "Yok",
+       0
+      ],
+      [
+       "<code>long</code> 0x30–0x33'ü kaplar, <code>i</code> onunla çakışır",
+       1
+      ],
+      [
+       "<code>char</code> 2 bayttır",
+       0
+      ],
+      [
+       "0x33 özel kaydedicidir",
+       0
+      ]
+     ],
+     "n": "Hocanın \"problemi bul\" sorusu. Çözüm: <code>i</code> için 0x34."
+    },
+    {
+     "id": "a56ee4ea",
+     "konu": 3,
+     "t": "t",
+     "q": "<code>5 &amp; 2</code> ve <code>5 &amp;&amp; 2</code> sırasıyla kaçtır?",
+     "o": [
+      [
+       "0 ve 1",
+       1
+      ],
+      [
+       "1 ve 0",
+       0
+      ],
+      [
+       "7 ve 1",
+       0
+      ],
+      [
+       "0 ve 0",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "3a061756",
+     "konu": 3,
+     "t": "t",
+     "hoca": 1,
+     "q": "Deney 1: <code>signed short a = -250;</code> 1 bayta sığmaz. Bellekte ne görünür?",
+     "o": [
+      [
+       "FAh",
+       0
+      ],
+      [
+       "06h",
+       1
+      ],
+      [
+       "FFh",
+       0
+      ],
+      [
+       "82h",
+       0
+      ]
+     ],
+     "n": "−250 = FF06h, yalnız alt bayt kalır."
+    },
+    {
+     "id": "feab58b1",
+     "konu": 3,
+     "t": "s",
+     "q": "<code>if (X &amp; 1 == 0)</code> neden yanlış çalışır?",
+     "a": "<code>==</code> önceliği <code>&amp;</code>'den yüksek: önce <code>1 == 0</code> hesaplanır. Doğrusu <code>if ((X &amp; 1) == 0)</code>."
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "ad": "Port, LED, buton",
+   "okuma": "ch04",
+   "oku": "<div class=\"rd-tree\"><p>PORT KULLANMAK</p><ul><li>1 YÖN <span class=\"rd-note\">· TRISx · 1 = giriş · 0 = çıkış</span></li><li>2 DEĞER <span class=\"rd-note\">· PORTx · çıkışsa yaz, girişse oku</span></li><li>3 DEVRE<ul><li>LED <span class=\"rd-note\">· dirençle seri</span></li><li>BUTON <span class=\"rd-note\">· pull-up ya da pull-down</span></li></ul></li><li>4 SORUN <span class=\"rd-note\">· sıçrama (bounce) → bekle, yeniden bak</span></li></ul></div><ul><li>TRIS yönü, PORT değeri. A ve E portu açılışta analog: dijital için <code>ADCON1 = 0x06</code>.</li><li><strong>Pull-up:</strong> basılı değilken 1, basınca 0. <strong>Pull-down:</strong> tersi.</li><li>Sıçrama: basışı görünce 10–20 ms bekle, yeniden bak.</li><li>LED düzeni: ilk adımı ikilik yaz, sonra kaydırma mı XOR mu bak.</li></ul>",
+   "kartlar": [
+    {
+     "id": "31a26a82",
+     "konu": 4,
+     "t": "h",
+     "hoca": 1,
+     "q": "Föy sorusu: D7 ve D0'a bağlı iki butona aynı anda basılınca D4 ve D5'teki LED'ler yansın.",
+     "a": "<pre><code>void main() {\n  TRISD = 0b11001111;     // RD5, RD4 çıkış; öbürleri giriş\n  PORTD = 0;\n  while(1) {\n    if (PORTD.F7 == 1 &amp;&amp; PORTD.F0 == 1) { PORTD.F4 = 1; PORTD.F5 = 1; }\n    else                                { PORTD.F4 = 0; PORTD.F5 = 0; }\n  }\n}</code></pre>"
+    },
+    {
+     "id": "2c3fe66f",
+     "konu": 4,
+     "t": "h",
+     "q": "RC2 çıkış, C portunun ötekileri giriş. TRISC?",
+     "a": "1111 1011 = <strong>0xFB</strong>. Tek satır: <code>TRISC = 0xFB;</code>"
+    },
+    {
+     "id": "4187d590",
+     "konu": 4,
+     "t": "s",
+     "q": "Pull-up bağlı butonda \"basıldı\" koşulu nasıl yazılır?",
+     "a": "<code>if (PORTD.F0 == 0)</code>. Basınca bacak 0'a çekilir."
+    },
+    {
+     "id": "45bc175f",
+     "konu": 4,
+     "t": "h",
+     "q": "A portuna LED bağladın, yanmıyor. İlk bakılacak yer?",
+     "a": "<code>ADCON1 = 0x06;</code> yazılmış mı? A portu açılışta analogdur. RA4 ise ayrıca pull-up ister."
+    },
+    {
+     "id": "8debd977",
+     "konu": 4,
+     "t": "h",
+     "q": "Tek numaralı LED'ler ile çift numaralılar 1 sn arayla yer değiştirsin.",
+     "a": "<pre><code>PORTB = 0xAA;\nwhile(1) { Delay_ms(1000); PORTB = ~PORTB; }</code></pre>"
+    },
+    {
+     "id": "1f45aded",
+     "konu": 4,
+     "t": "t",
+     "q": "RB0–RB3 çıkış, RB4–RB7 giriş. TRISB?",
+     "o": [
+      [
+       "0x0F",
+       0
+      ],
+      [
+       "0xF0",
+       1
+      ],
+      [
+       "0xFF",
+       0
+      ],
+      [
+       "0x00",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "23a3831f",
+     "konu": 4,
+     "t": "t",
+     "hoca": 1,
+     "q": "Giriş yapılmış bacağa PORT ile 1 yazarsan ne olur?",
+     "o": [
+      [
+       "Bacak 5 V olur",
+       0
+      ],
+      [
+       "Bacak 0 V olur",
+       0
+      ],
+      [
+       "Etkilenmez, çıkış sürücüsü kapalı",
+       1
+      ],
+      [
+       "Entegre bozulur",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "5a94b924",
+     "konu": 4,
+     "t": "h",
+     "hoca": 1,
+     "q": "Tek LED RB0'dan RB7'ye yürüsün, 500 ms. Döngüyü yaz.",
+     "a": "<code>for (i = 0; i &lt;= 7; i++) { PORTB = 1 &lt;&lt; i; Delay_ms(500); }</code>"
+    },
+    {
+     "id": "26d23790",
+     "konu": 4,
+     "t": "h",
+     "hoca": 1,
+     "q": "Yan yana iki LED RB0'dan yukarı yürüsün (0x03, 0x06 … 0xC0). Döngü kaç kez döner?",
+     "a": "<code>for (i = 0; i &lt;= 6; i++) { PORTB = 3 &lt;&lt; i; Delay_ms(1500); }</code> → <strong>7</strong> adım."
+    },
+    {
+     "id": "cda9e442",
+     "konu": 4,
+     "t": "h",
+     "hoca": 1,
+     "q": "Uçlardan ortaya, sonra dışa: hangi değerler, hangi yöntem?",
+     "a": "<code>char d[6] = {0x81, 0x42, 0x24, 0x18, 0x24, 0x42};</code> dizisini sırayla PORTB'ye yaz. Hocanın yolu: <code>(128 &gt;&gt; i) ^ (1 &lt;&lt; i)</code>."
+    },
+    {
+     "id": "d1c773a5",
+     "konu": 4,
+     "t": "s",
+     "q": "Butonla sayarken <code>while (PORTD.F0 == 1);</code> satırı silinirse?",
+     "a": "Basılı tuttukça sayaç <strong>sürekli artar</strong>; satır bırakılana kadar bekletiyordu."
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "ad": "Kesmeler",
+   "okuma": "ch05",
+   "oku": "<div class=\"rd-tree\"><p>KESME <span class=\"rd-note\">· \"işini bırak, buna bak, sonra dön\"</span></p><ul><li>KAYNAK<ul><li>DIŞ <span class=\"rd-note\">· RB0/INT, RB4–RB7 değişimi</span></li><li>İÇ <span class=\"rd-note\">· Timer, ADC, USART, CCP</span></li></ul></li><li>ÜÇ KİLİT <span class=\"rd-note\">· kesme ancak hepsi açıksa çalışır</span><ul><li>kendi izin biti <span class=\"rd-note\">· INTE, TMR0IE, ADIE ...</span></li><li>PEIE <span class=\"rd-note\">· yalnız çevre birimleri için</span></li><li>GIE <span class=\"rd-note\">· ana şalter</span></li></ul></li><li>BAYRAK <span class=\"rd-note\">· INTF, TMR0IF ... · yazılımla SIFIRLA</span></li></ul></div><ul><li>Kesme için kilitler: kendi izin biti + (çevre birimiyse) <strong>PEIE</strong> + <strong>GIE</strong>.</li><li><strong>E</strong> ile biten izin, <strong>F</strong> ile biten bayrak. Bayrağı <strong>yazılımla sıfırla</strong>.</li><li>Sıra: PC yığına → 0004h'ye atla → alt program → geri dön.</li><li><code>INTCON = 0x90</code>: GIE + INTE. <code>0xA0</code>: GIE + TMR0IE.</li></ul>",
+   "kartlar": [
+    {
+     "id": "55cb3423",
+     "konu": 5,
+     "t": "s",
+     "hoca": 1,
+     "q": "Deney 4 (RB0 dış kesmesi, yükselen kenar, D portu çıkış): çalışırken TRISD, TRISB, PORTD, OPTION_REG ve INTCON kaç olur?",
+     "a": "<div class=\"rd-table\"><table><thead><tr><th>Kaydedici</th><th>Değer</th></tr></thead><tbody><tr><td>TRISD</td><td>00h</td></tr><tr><td>TRISB</td><td>FFh</td></tr><tr><td>PORTD</td><td>01h (LED yanıkken)</td></tr><tr><td>OPTION_REG</td><td>FFh (açılışta FFh, 6. bit zaten 1)</td></tr><tr><td>INTCON</td><td>90h (GIE, INTE). Kesme içinde donanım GIE'yi 0 yapar: 12h (INTE, INTF)</td></tr></tbody></table></div>"
+    },
+    {
+     "id": "dcd5dea8",
+     "konu": 5,
+     "t": "s",
+     "hoca": 1,
+     "q": "Deney 4: INTEDG, INTE ve GIE bitlerinin amacı ve programdaki değeri?",
+     "a": "<ul><li>INTEDG = 1: yükselen kenarda kesme.</li><li>INTE = 1: RB0 dış kesmesine izin.</li><li>GIE = 1: bütün kesmelere genel izin.</li></ul>"
+    },
+    {
+     "id": "a7cf5b38",
+     "konu": 5,
+     "t": "s",
+     "hoca": 1,
+     "q": "Deney 4: ana döngü RD0'ı hep 1 yapıyor; kesme RD0'ı 0 yapıp 1 sn bekliyor. RB0'daki butona basınca ne gözlenir?",
+     "a": "RD0'daki LED 1 saniye söner, sonra yeniden yanar."
+    },
+    {
+     "id": "cc354a05",
+     "konu": 5,
+     "t": "s",
+     "hoca": 1,
+     "q": "RB0 kesmesi LED'i 1 sn söndürüp çıkıyor, ana döngü LED'i yakıyor. Kesmedeki <code>INTCON.INTF = 0;</code> satırı silinirse ne olur, neden?",
+     "a": "LED bir kez söner ve <strong>sönük kalır</strong>. Bayrak 1 kaldığı için alt programdan çıkılır çıkılmaz yeniden kesmeye girilir. Ana program pratikte çalışamaz."
+    },
+    {
+     "id": "ff8594c5",
+     "konu": 5,
+     "t": "s",
+     "q": "ADC kesmesi çalışmıyor: ADIE = 1, GIE = 1. Eksik ne?",
+     "a": "<strong>PEIE = 1.</strong> ADC bir çevre birimidir."
+    },
+    {
+     "id": "74f3bcc3",
+     "konu": 5,
+     "t": "s",
+     "q": "INTCON = 0xB0 hangi kesmeleri açar?",
+     "a": "1011 0000 → GIE, TMR0IE, INTE. Timer0 ve RB0."
+    },
+    {
+     "id": "befe2c14",
+     "konu": 5,
+     "t": "h",
+     "q": "Düşen kenarda, RB0'a her basışta D portundaki sayı 1 artsın.",
+     "a": "<pre><code>void interrupt() { PORTD++; INTCON.INTF = 0; }\nvoid main() {\n  TRISB = 0x01; TRISD = 0; PORTD = 0;\n  OPTION_REG.F6 = 0;\n  INTCON = 0x90;\n  while(1);\n}</code></pre>"
+    },
+    {
+     "id": "3f10f28b",
+     "konu": 5,
+     "t": "s",
+     "q": "Kesme vektörü ve reset vektörü adresleri?",
+     "a": "0004h ve 0000h."
+    },
+    {
+     "id": "4d4af299",
+     "konu": 5,
+     "t": "d",
+     "q": "Kesme gelince sırayla ne olur?",
+     "d": [
+      "Kesme algılanır",
+      "PC yığına yazılır",
+      "PC'ye 0004h yüklenir",
+      "Kesme alt programı çalışır",
+      "Yığındaki adres geri alınır, program kaldığı yerden sürer"
+     ]
+    },
+    {
+     "id": "a3c462d8",
+     "konu": 5,
+     "t": "t",
+     "q": "Timer0 kesmesi için hangisi <strong>gerekmez</strong>?",
+     "o": [
+      [
+       "GIE",
+       0
+      ],
+      [
+       "TMR0IE",
+       0
+      ],
+      [
+       "PEIE",
+       1
+      ],
+      [
+       "Bayrağı temizlemek",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "cd7bc085",
+     "konu": 5,
+     "t": "h",
+     "q": "RB0 dış kesmesini yükselen kenarda açan üç satır?",
+     "a": "<code>OPTION_REG.F6 = 1;</code> · <code>INTCON.INTE = 1;</code> · <code>INTCON.GIE = 1;</code> (son ikisi <code>INTCON = 0x90;</code>). RB0 giriş olmalı."
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "ad": "Zamanlayıcı",
+   "okuma": "ch06",
+   "oku": "<div class=\"rd-tree\"><p>TIMER</p><ul><li>NE YAPAR? <span class=\"rd-note\">· saat darbesini sayar, taşınca kesme üretir</span></li><li>ÜÇ TANE<ul><li>Timer0 <span class=\"rd-note\">· 8 bit · önölçek 2 … 256</span></li><li>Timer1 <span class=\"rd-note\">· 16 bit · önölçek 1, 2, 4, 8</span></li><li>Timer2 <span class=\"rd-note\">· 8 bit · önölçek 1, 4, 16 · PR2'ye kadar sayar</span></li></ul></li><li>HESAP <span class=\"rd-note\">· TMR = max − süre × Fosc / (4 × önölçek)</span></li><li>KALIP <span class=\"rd-note\">· ayarla → başlangıç yükle → taşmada yeniden yükle</span></li></ul></div><ul><li><strong>TMR = 256 − süre × Fosc / (4 × önölçek)</strong>. Timer1'de 65536.</li><li>Negatif çıkarsa önölçeği büyüt. PS biti: önölçek = 2<sup>PS+1</sup>.</li><li>Kesmede TMR0'ı <strong>yeniden yükle</strong>, bayrağı temizle.</li><li>Kare dalga: f = 1 / (<strong>2</strong> × kesme süresi).</li></ul>",
+   "kartlar": [
+    {
+     "id": "9239780e",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "Fosc = 8 MHz, 100 µs. Timer0 için önölçek ve TMR0 değerleri?",
+     "a": "(100 µs × 8 MHz) / 4 = 200.<ul><li>1:2 → 256 − 100 = <strong>156</strong></li><li>1:4 → 256 − 50 = <strong>206</strong></li><li>1:8 → 256 − 25 = <strong>231</strong> (U17: <code>OPTION_REG = 2; TMR0 = 231;</code>)</li></ul>"
+    },
+    {
+     "id": "34195a46",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "Fosc = 16 MHz, 20 µs. Timer0 için önölçek ve TMR0 değerleri?",
+     "a": "(20 µs × 16 MHz) / 4 = 80.<ul><li>1:2 → 256 − 40 = <strong>216</strong> (U18: <code>OPTION_REG = 0; TMR0 = 216;</code>)</li><li>1:4 → <strong>236</strong>, 1:8 → <strong>246</strong></li></ul>"
+    },
+    {
+     "id": "cc67b0b5",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "Deney 5 A: OPTION_REG = 0, TMR0 = 6, 8 MHz; her kesmede bacak çevriliyor. Kare dalganın frekansı?",
+     "a": "Önölçek 1:2. Süre = 250 × 2 × 0,5 µs = <strong>250 µs</strong>. Frekans = 1 / 500 µs = <strong>2 kHz</strong>."
+    },
+    {
+     "id": "d9f4b7a5",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "Deney 5 B: OPTION_REG = 1, TMR0 = 6, 8 MHz; her kesmede bacak çevriliyor. Kare dalganın frekansı?",
+     "a": "Önölçek 1:4. Süre 500 µs → <strong>1 kHz</strong>."
+    },
+    {
+     "id": "e9795c6c",
+     "konu": 6,
+     "t": "s",
+     "hoca": 1,
+     "q": "Timer0 ne zaman kesme üretir? TMR0IF neden temizlenir?",
+     "a": "FFh'den 00h'a <strong>taşarken</strong>. O anda TMR0IF = 1 olur. Temizlenmezse kesmeden çıkınca hemen yeniden girilir."
+    },
+    {
+     "id": "d9bfa58a",
+     "konu": 6,
+     "t": "s",
+     "hoca": 1,
+     "q": "Saat girişi seçimi ve kenar seçimi nereden yapılır?",
+     "a": "Saat kaynağı: OPTION_REG, <strong>T0CS</strong>. Kenar: OPTION_REG, <strong>T0SE</strong>."
+    },
+    {
+     "id": "4876c1d6",
+     "konu": 6,
+     "t": "h",
+     "q": "Fosc = 20 MHz, 5 ms, Timer0. Önölçek ve TMR0?",
+     "a": "Sayım = 5 ms × 5 MHz = 25000. 1:128 → 195,3 (tam değil). 1:256 → 97,66. Tam değer yok; 1:128, TMR0 = 256 − 195 = <strong>61</strong> (yaklaşık 4,99 ms)."
+    },
+    {
+     "id": "c6cda6ed",
+     "konu": 6,
+     "t": "s",
+     "q": "OPTION_REG = 0b00000011. Önölçek?",
+     "a": "PS = 3 → 2<sup>4</sup> = <strong>1:16</strong>, Timer0'a bağlı, iç saat."
+    },
+    {
+     "id": "25894911",
+     "konu": 6,
+     "t": "h",
+     "q": "TMR0 = 131, 1:8, 4 MHz kesmesinde bacak çevriliyor. Çıkış frekansı?",
+     "a": "Süre = 125 × 8 µs = 1 ms. Frekans = <strong>500 Hz</strong> (U16)."
+    },
+    {
+     "id": "75fb5c48",
+     "konu": 6,
+     "t": "s",
+     "q": "RA4'e gelen darbeleri saymak için hangi bit?",
+     "a": "T0CS = 1. Önölçek istenmiyorsa PSA = 1."
+    },
+    {
+     "id": "2d34a215",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "Fosc = 4 MHz, 1 ms'de bir RB0'ı çeviren Timer0 kodu. OPTION_REG, TMR0, INTCON? Çıkış frekansı?",
+     "a": "1:4 → 256 − 250 = <strong>6</strong>. <code>OPTION_REG = 1; TMR0 = 6; INTCON = 0xA0;</code> Periyot 2 ms → <strong>500 Hz</strong>."
+    },
+    {
+     "id": "1c4f350b",
+     "konu": 6,
+     "t": "s",
+     "q": "Kesme içindeki <code>TMR0 = 6;</code> silinirse ne olur (4 MHz, 1:4)?",
+     "a": "Sayım 0'dan başlar, süre 256 × 4 µs = <strong>1,024 ms</strong> olur, frekans düşer."
+    },
+    {
+     "id": "511d8b93",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "Deney 5: 8 MHz'te 500 Hz kare dalga. Önölçek, TMR0, OPTION_REG?",
+     "a": "Yarım periyot 1 ms, sayım 2000. 1:8 → 250 → TMR0 = <strong>6</strong>, OPTION_REG = <strong>2</strong>."
+    },
+    {
+     "id": "6d708e4c",
+     "konu": 6,
+     "t": "h",
+     "q": "Fosc = 4 MHz, Timer1, önölçek 1:2, 100 ms. TMR1 değeri? 1 saniye nasıl elde edilir?",
+     "a": "65536 − 50000 = <strong>15536</strong> = 3CB0h. Kesmeyi değişkenle say: <strong>10 kesme</strong> = 1 sn."
+    },
+    {
+     "id": "2379da6f",
+     "konu": 6,
+     "t": "t",
+     "q": "Timer2 ne zaman sıfıra döner?",
+     "o": [
+      [
+       "FFh'yi geçince",
+       0
+      ],
+      [
+       "PR2'ye eşit olunca",
+       1
+      ],
+      [
+       "RA4'e darbe gelince",
+       0
+      ],
+      [
+       "Her komutta",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "1f4ed1a4",
+     "konu": 6,
+     "t": "t",
+     "hoca": 1,
+     "q": "Önölçek 1:16 iken TMR0'ın 1 artması için kaç darbe gerekir?",
+     "o": [
+      [
+       "4",
+       0
+      ],
+      [
+       "8",
+       0
+      ],
+      [
+       "16",
+       1
+      ],
+      [
+       "64",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "ad": "ADC",
+   "okuma": "ch07",
+   "oku": "<div class=\"rd-tree\"><p>ANALOG GERİLİM → SAYI</p><ul><li>KAVRAM<ul><li>örnekleme <span class=\"rd-note\">· fs ≥ 2 · fmax</span></li><li>çözünürlük <span class=\"rd-note\">· 2<sup>n</sup> basamak</span></li><li>basamak <span class=\"rd-note\">· Vref / 2<sup>n</sup></span></li></ul></li><li>KAYDEDİCİ<ul><li>ADCON0 <span class=\"rd-note\">· saat, KANAL, başlat, aç</span></li><li>ADCON1 <span class=\"rd-note\">· yasla, saat, hangi bacak analog</span></li><li>ADRESH:ADRESL <span class=\"rd-note\">· sonuç</span></li></ul></li><li>KALIP <span class=\"rd-note\">· ayarla → GO = 1 → GO 0 olana dek bekle → oku</span></li></ul></div><ul><li>Basamak = Vref / 2<sup>n</sup>; 10 bit 5 V'ta 4,88 mV. Nyquist: fs ≥ 2·fmax.</li><li>ADCON0: ADCS1:0 | CHS2:0 | GO | – | ADON. ADCON1: ADFM | ADCS2 | – – | PCFG3:0.</li><li>PCFG 1110 yalnız AN0, 011x hepsi dijital, 0000 hepsi analog, 0100 AN0 AN1 AN3.</li><li>ADFM = 0 <strong>sola</strong> yaslı (8 bit için ADRESH yeter), 1 <strong>sağa</strong> yaslı.</li><li>GO = 1 başlatır, bitince 0 olur.</li></ul>",
+   "kartlar": [
+    {
+     "id": "58be93e5",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "Fosc/4, yalnız RA0 analog, ötekiler dijital: ADCON0 ve ADCON1?",
+     "a": "Fosc/4 → ADCS2:1:0 = 100. ADCON0 = 00 000 0 0 1 = <strong>0x01</strong>. ADCON1 = 0 1 00 1110 = <strong>0x4E</strong> (sağa yaslı istersen 0xCE)."
+    },
+    {
+     "id": "647cc905",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "ADC saati Fosc/32, bütün bacaklar analog: ADCON0 ve ADCON1?",
+     "a": "ADCS = 010. ADCON0 = 10 000 0 0 1 = <strong>0x81</strong>. ADCON1 = 0 0 00 0000 = <strong>0x00</strong> (sağa yaslı 0x80)."
+    },
+    {
+     "id": "cad62654",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "ADRESH, ADRESL, ADIF, ADIE, ADON ne işe yarar?",
+     "a": "<ul><li>ADRESH:ADRESL → 10 bitlik sonuç; dağılımı ADFM belirler.</li><li>PIR1.ADIF → çevrim bitti bayrağı.</li><li>PIE1.ADIE → ADC kesmesine izin.</li><li>ADCON0.ADON → modülü açar.</li></ul>"
+    },
+    {
+     "id": "6f9c8008",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "ADC saati Fosc/8; AN0, AN1, AN3 analog, ötekiler dijital, dış referans yok: ADCON0 ve ADCON1?",
+     "a": "ADCON0 = <strong>0x41</strong>. PCFG = 0100 → ADCON1 = <strong>0x04</strong> (sağa yaslı 0x84)."
+    },
+    {
+     "id": "9c8ed3ae",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "ADC saati F<sub>RC</sub>, yalnız AN0 analog: ADCON0 ve ADCON1?",
+     "a": "ADCS1:0 = 11 → ADCON0 = 11 000 0 0 1 = <strong>0xC1</strong>. ADCON1 = <strong>0x0E</strong> (sağa yaslı 0x8E)."
+    },
+    {
+     "id": "58ca0bad",
+     "konu": 7,
+     "t": "s",
+     "hoca": 1,
+     "q": "GO/DONE, CHS, PCFG ve ADRESH:ADRESL ne işe yarar?",
+     "a": "Çevrimi başlatır ve bittiğini gösterir · kanalı seçer · bacakların analog/dijital ve referans ayarı · 10 bitlik sonuç."
+    },
+    {
+     "id": "8505bac9",
+     "konu": 7,
+     "t": "s",
+     "q": "10 bit, 5 V. ADC 512 okudu. Gerilim?",
+     "a": "512 × 4,88 mV = <strong>2,5 V</strong>."
+    },
+    {
+     "id": "540572b7",
+     "konu": 7,
+     "t": "s",
+     "q": "LM35 (10 mV/°C) bağlı; 10 bit, Vref = 5 V. ADC = 61. Sıcaklık?",
+     "a": "61 × 4,88 = 298 mV → <strong>≈ 29,8 °C</strong>."
+    },
+    {
+     "id": "6645395c",
+     "konu": 7,
+     "t": "h",
+     "q": "AN2'yi okumak için ADCON0 (Fosc/16)?",
+     "a": "01 010 0 0 1 = <strong>0x51</strong> (ADCS2 = 1 ADCON1'de)."
+    },
+    {
+     "id": "b9ad98ec",
+     "konu": 7,
+     "t": "s",
+     "q": "Vref 5 V yerine 2,5 V yapılırsa ne kazanılır, ne kaybedilir?",
+     "a": "Basamak 2,44 mV'a iner, hassasiyet artar. Ama 2,5 V üstü ölçülemez."
+    },
+    {
+     "id": "592ce965",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "10 bit, Vref = 5 V, giriş 3,25 V. ADC değeri?",
+     "a": "3250 / 4,882 = 665,7 → <strong>665</strong>."
+    },
+    {
+     "id": "d47d2ac1",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "<code>ADCON1 = 0x4E</code>, <code>ADCON0 = 0x45</code>. Bit bit ne diyor?",
+     "a": "0x4E = 0100 1110: <strong>sola yaslı</strong>, ADCS2 = 1, yalnız <strong>AN0</strong> analog. 0x45 = 01 000 1 0 1: ADCS 01, kanal 0, <strong>GO</strong>, <strong>ADON</strong>. ADCS2:0 = 101 → <strong>Fosc/16</strong>."
+    },
+    {
+     "id": "136344bb",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "Deney 6: 8 bit okuma, değer 140'ı geçince B portu yansın. Döngüyü yaz. 140 kaç volt?",
+     "a": "<pre><code>Delay_us(20);\nADCON0.GO = 1;\nwhile (ADCON0.GO);\nif (ADRESH &gt; 140) PORTB = 0xFF;\nelse              PORTB = 0x00;</code></pre><p>140 × 5/256 ≈ <strong>2,73 V</strong>. Sola yaslı olduğu için ADRESH yeter.</p>"
+    },
+    {
+     "id": "4829ed97",
+     "konu": 7,
+     "t": "t",
+     "q": "<code>carpan = 5000/1024;</code> satırı neden yanlış sonuç verir?",
+     "o": [
+      [
+       "1023 olmalı",
+       0
+      ],
+      [
+       "Tam sayı bölmesi: 4 çıkar",
+       1
+      ],
+      [
+       "Taşar",
+       0
+      ],
+      [
+       "<code>carpan</code> float olamaz",
+       0
+      ]
+     ],
+     "n": "<code>5000.0/1024</code> yaz."
+    },
+    {
+     "id": "df892ede",
+     "konu": 7,
+     "t": "t",
+     "q": "Sağa yaslı 10 bit sonuç nasıl okunur?",
+     "o": [
+      [
+       "<code>ADRESH</code>",
+       0
+      ],
+      [
+       "<code>ADRESL * 4</code>",
+       0
+      ],
+      [
+       "<code>((unsigned int)ADRESH &lt;&lt; 8) + ADRESL</code>",
+       1
+      ],
+      [
+       "<code>ADRESH + ADRESL</code>",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "ad": "7 parçalı gösterge",
+   "okuma": "ch08",
+   "oku": "<div class=\"rd-tree\"><p>7 PARÇALI GÖSTERGE</p><ul><li>TÜR<ul><li>ORTAK KATOT <span class=\"rd-note\">· ortak uç GND, segment 1 ile yanar</span></li><li>ORTAK ANOT <span class=\"rd-note\">· ortak uç +5V, segment 0 ile yanar</span></li></ul></li><li>SÜRME<ul><li>DOĞRUDAN <span class=\"rd-note\">· 7 bacak, kod tablosu</span></li><li>SÜRÜCÜ IC <span class=\"rd-note\">· 4 bacak (BCD): 4511, 74LS47</span></li></ul></li><li>ÇOK HANE<ul><li>MULTIPLEXING <span class=\"rd-note\">· segmentler ortak, haneler sırayla</span></li></ul></li></ul></div><ul><li>Ortak katot: segment <strong>1</strong> ile yanar. Ortak anot: <strong>0</strong> ile; kodu tersidir.</li><li>Kod ezberlenmez: yanan segmentleri bitlere yerleştir (kitte a = 0. bit).</li><li><strong>Multiplexing:</strong> haneleri kapat → kodu yaz → haneyi aç → 1–5 ms bekle.</li><li><code>PORTB = onlar*16 + birler</code> iki BCD rakamını paketler.</li></ul>",
+   "kartlar": [
+    {
+     "id": "992c0ec4",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "Deney 8 A: tek hanede RA4 sayacı artırsın, RA5 azaltsın, 0–9 arası dönsün. Kodu yaz.",
+     "a": "<pre><code>char kod[10] = {0x3F,0x06,0x5B,0x4F,0x66,0x6D,0x7D,0x07,0x7F,0x6F};\nchar s;\nvoid main() {\n  ADCON1 = 0x06;\n  TRISA = 0b00110000;            // RA4, RA5 giriş\n  TRISD = 0; PORTA = 0x01; s = 0;\n  while(1) {\n    if (PORTA.F4) { Delay_ms(20); if (s &lt; 9) s++; else s = 0; while (PORTA.F4); }\n    if (PORTA.F5) { Delay_ms(20); if (s &gt; 0) s--; else s = 9; while (PORTA.F5); }\n    PORTD = kod[s];\n  }\n}</code></pre>"
+    },
+    {
+     "id": "a6ea7b95",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "Deney 8 A: iki hanede 0–99 sayan program, multiplexing ile. Bekleme nasıl yapılır?",
+     "a": "<pre><code>char s, k;\nvoid main() {\n  ADCON1 = 0x06; TRISA = 0; TRISD = 0; s = 0;\n  while(1) {\n    for (k = 0; k &lt; 100; k++) {          // 100 × 10 ms = 1 sn\n      PORTA = 0; PORTD = kod[s % 10]; PORTA = 0x01; Delay_ms(5);\n      PORTA = 0; PORTD = kod[s / 10]; PORTA = 0x02; Delay_ms(5);\n    }\n    if (++s &gt; 99) s = 0;\n  }\n}</code></pre><p>Bekleme, taramanın <strong>kendisiyle</strong> yapılır; <code>Delay_ms(1000)</code> konsaydı tek hane yanardı.</p>"
+    },
+    {
+     "id": "d3f54c60",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "Deney 8 B: RA0 iki artırsın (9'da kalsın), RA1 üç azaltsın (0'da kalsın). Buton kısmını yaz.",
+     "a": "<pre><code>if (PORTA.F0) {\n  Delay_ms(20);\n  if (s + 2 &gt; 9) s = 9; else s = s + 2;\n  while (PORTA.F0);\n}\nif (PORTA.F1) {\n  Delay_ms(20);\n  if (s &lt; 3) s = 0; else s = s - 3;   // char eksiye inemez, önce sına\n  while (PORTA.F1);\n}</code></pre><p>RA0 ve RA1 giriş olduğu için hane seçimi başka bacaktan yapılmalı (ör. RA2).</p>"
+    },
+    {
+     "id": "2b92de55",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "Dört hanede aynı anda 1234 göstermek için adımlar?",
+     "a": "Bütün haneleri kapat → 1'in kodunu yaz, 1. haneyi aç, ~5 ms → kapat → 2'nin kodu, 2. hane → 3 → 4 → başa dön. Tur 20 ms'yi geçmesin (50 Hz)."
+    },
+    {
+     "id": "9aa664b0",
+     "konu": 8,
+     "t": "s",
+     "hoca": 1,
+     "q": "Butonda Delay_ms(20) neden var?",
+     "a": "Mekanik sıçrama birkaç ms sürer. 20 ms beklemek, tek basışın birden çok sayılmasını önler."
+    },
+    {
+     "id": "5f74089a",
+     "konu": 8,
+     "t": "s",
+     "q": "\"H\" harfinin kodu (ortak katot, a = 0. bit)?",
+     "a": "b, c, e, f, g yanar → 1110110 = <strong>76h</strong>."
+    },
+    {
+     "id": "523cc2a3",
+     "konu": 8,
+     "t": "s",
+     "q": "0x6D ortak anotta hangi kod olur?",
+     "a": "~6Dh = <strong>92h</strong>."
+    },
+    {
+     "id": "1ae65ae7",
+     "konu": 8,
+     "t": "s",
+     "q": "sayac = 83 iken PORTB = onlar*16 + birler?",
+     "a": "8 × 16 + 3 = 131 = <strong>83h</strong>."
+    },
+    {
+     "id": "2caceb1a",
+     "konu": 8,
+     "t": "s",
+     "q": "Tarama süresi hane başına 20 ms yapılırsa ne görülür?",
+     "a": "4 hanede tur 80 ms, 12,5 Hz. Göz <strong>titreme</strong> görür."
+    },
+    {
+     "id": "e668c75c",
+     "konu": 8,
+     "t": "t",
+     "q": "<code>ADCON1 = 0x06;</code> satırı silinirse (gösterge haneleri A portunda, butonlar da A'da)?",
+     "o": [
+      [
+       "Hiçbir şey değişmez",
+       0
+      ],
+      [
+       "A portu analog kalır, bacaktan okuma hep 0 döner",
+       1
+      ],
+      [
+       "D portu çalışmaz",
+       0
+      ],
+      [
+       "Program derlenmez",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "c25fd0e1",
+     "konu": 8,
+     "t": "d",
+     "q": "Multiplexing'de bir hane için adımlar?",
+     "d": [
+      "Bütün haneleri kapat",
+      "Hanenin segment kodunu yaz",
+      "Yalnız o haneyi aç",
+      "1–5 ms bekle"
+     ]
+    },
+    {
+     "id": "080c9e5a",
+     "konu": 8,
+     "t": "h",
+     "q": "Ortak katot, a = 0. bit. 2 ve 7'nin kodunu segmentlerden türet.",
+     "a": "2: a b d e g → 1011011 = <strong>5Bh</strong>. 7: a b c → 0000111 = <strong>07h</strong>."
+    },
+    {
+     "id": "550ed53a",
+     "konu": 8,
+     "t": "s",
+     "hoca": 1,
+     "q": "Deney 8 B: 0–99 sayan iki haneli programın sonunda <code>if (++s &gt; 99) s = 0;</code> var. 0–60 kronometre için ne değişir?",
+     "a": "Yalnız son satır: <code>if (++s &gt; 60) s = 0;</code>"
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "ad": "LCD",
+   "okuma": "ch09",
+   "oku": "<div class=\"rd-tree\"><p>KARAKTER LCD <span class=\"rd-note\">· 2x16 = 2 satır, 16 sütun</span></p><ul><li>BACAKLAR<ul><li>RS <span class=\"rd-note\">· 1 veri / 0 komut</span></li><li>R/W <span class=\"rd-note\">· 1 oku / 0 yaz · (GND'ye bağla)</span></li><li>E <span class=\"rd-note\">· 1'den 0'a DÜŞERKEN işler</span></li><li>D4–D7 <span class=\"rd-note\">· 4 bit kip</span></li></ul></li><li>BELLEK<ul><li>DDRAM <span class=\"rd-note\">· ekranda görünen karakterler (80)</span></li><li>CGRAM <span class=\"rd-note\">· senin çizdiğin karakterler</span></li></ul></li><li>MikroC<ul><li>Lcd_Init → Lcd_Cmd → Lcd_Out / Lcd_Chr</li></ul></li></ul></div><ul><li>RS: 1 veri, 0 komut. E <strong>düşen kenarda</strong> işler. R/W toprağa. VEE kontrast.</li><li><ol start=\"2\"><li>satırın başı 40h, komut 0xC0. DDRAM ekran, CGRAM kendi karakterin.</li></ol></li><li><code>Lcd_Out(satır, sütun, metin)</code>. LCD yalnız metin yazar: <code>IntToStr</code>, <code>FloatToStr</code>…</li><li>Rakamdan karaktere: +48.</li></ul>",
+   "kartlar": [
+    {
+     "id": "b65ac6b8",
+     "konu": 9,
+     "t": "s",
+     "hoca": 1,
+     "q": "<code>Lcd_Out(1, 5, \"LCD\"); Lcd_Out(2, 1, \"Bu kadar basit\");</code> Hangi yazı hangi satır ve sütunda?",
+     "a": "a) \"Bu kadar basit\": <strong>2. satır, 1. sütun</strong>. b) \"LCD\": <strong>1. satır, 5. sütun</strong>."
+    },
+    {
+     "id": "4756f8dd",
+     "konu": 9,
+     "t": "s",
+     "hoca": 1,
+     "q": "Deney 7: <code>t = i + 48</code> (ya da <code>i + '0'</code>) ne yapar, yazılmazsa ne olur?",
+     "a": "Rakamı <strong>ASCII karakterine</strong> çevirir. '0' = 48 olduğundan 3 → 51 = '3'. Çevrilmezse LCD, kodu 3 olan anlamsız karakteri gösterir."
+    },
+    {
+     "id": "b77259e2",
+     "konu": 9,
+     "t": "h",
+     "hoca": 1,
+     "q": "float 1.234 LCD'ye nasıl yazılır?",
+     "a": "<pre><code>float f = 1.234;\nchar yazi[15];\nFloatToStr(f, yazi);\nLcd_Out(1, 1, yazi);</code></pre>"
+    },
+    {
+     "id": "c72445b7",
+     "konu": 9,
+     "t": "h",
+     "hoca": 1,
+     "q": "signed long −125000 nasıl yazılır?",
+     "a": "<pre><code>char yazi[12];\nLongToStr(-125000, yazi);\nLcd_Out(1, 1, yazi);</code></pre>"
+    },
+    {
+     "id": "e750911d",
+     "konu": 9,
+     "t": "s",
+     "q": "RS = 0 iken D hattına 01h gönderip E'yi düşürdün. Ne olur?",
+     "a": "Komuttur: ekran silinir, imleç başa döner."
+    },
+    {
+     "id": "650a8d79",
+     "konu": 9,
+     "t": "s",
+     "q": "Ekran ışıklı ama yazı yok. İlk bakılacak iki şey?",
+     "a": "Kontrast (VEE potansiyometresi) ve E, RS, D4–D7 bağlantı tanımları."
+    },
+    {
+     "id": "5521ae83",
+     "konu": 9,
+     "t": "s",
+     "q": "\"23.5 C\" yazısını 2. satıra ortala (2x16).",
+     "a": "6 karakter → (16 − 6)/2 = 5 boşluk → <code>Lcd_Out(2, 6, \"23.5 C\");</code>"
+    },
+    {
+     "id": "5a10e0d6",
+     "konu": 9,
+     "t": "s",
+     "q": "int sayac'ı 1. satır 10. sütunda göster.",
+     "a": "<code>char s[7]; IntToStr(sayac, s); Lcd_Out(1, 10, s);</code> IntToStr sağa yaslı 6 karakter üretir; boşluk istemiyorsan <code>Ltrim(s)</code>."
+    },
+    {
+     "id": "a24545ae",
+     "konu": 9,
+     "t": "d",
+     "q": "LCD'ye ilk yazıya kadar yapılacaklar?",
+     "d": [
+      "Bağlantı ve yön tanımları (<code>sbit</code>)",
+      "<code>Lcd_Init();</code>",
+      "<code>Lcd_Cmd(_LCD_CLEAR);</code>",
+      "<code>Lcd_Cmd(_LCD_CURSOR_OFF);</code>",
+      "<code>Lcd_Out(1, 1, metin);</code>"
+     ]
+    },
+    {
+     "id": "b0363658",
+     "konu": 9,
+     "t": "t",
+     "q": "<code>int</code> sayıyı LCD'ye yazmak için en az kaç karakterlik dizi gerekir?",
+     "o": [
+      [
+       "4",
+       0
+      ],
+      [
+       "5",
+       0
+      ],
+      [
+       "7",
+       1
+      ],
+      [
+       "15",
+       0
+      ]
+     ],
+     "n": "<code>IntToStr</code> 6 karakter + '\\0' üretir."
+    },
+    {
+     "id": "4255986c",
+     "konu": 9,
+     "t": "d",
+     "q": "Voltmetrenin (ADC + LCD) işlem sırası?",
+     "d": [
+      "<code>ADC_Read(0)</code> ile oku",
+      "mV'a çevir (5000.0 / 1023.0)",
+      "<code>FloatToStr</code> ile metne çevir",
+      "Birimi ekle (<code>strcat</code>)",
+      "LCD'ye yaz"
+     ]
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "ad": "PWM ve CCP",
+   "okuma": "ch10",
+   "oku": "<div class=\"rd-tree\"><p>MİKRODENETLEYİCİDEN ANALOG ÇIKIŞ</p><ul><li>DAC entegresi <span class=\"rd-note\">· gerçek analog gerilim · MCP4725 (I2C)</span></li><li>PWM <span class=\"rd-note\">· hızlı aç-kapa, ortalaması analog</span><ul><li>PERİYOT <span class=\"rd-note\">· PR2 belirler</span></li><li>DOLULUK <span class=\"rd-note\">· CCPR1L + CCP1CON&lt;5:4&gt;</span></li><li>SAAT <span class=\"rd-note\">· Timer2</span></li></ul></li></ul><p>CCP MODÜLÜ <span class=\"rd-note\">· 2 tane: CCP1 = RC2, CCP2 = RC1</span></p><ul><li>CAPTURE <span class=\"rd-note\">· olayın ZAMANINI kaydet · Timer1</span></li><li>COMPARE <span class=\"rd-note\">· zaman gelince çıkışı değiştir · Timer1</span></li><li>PWM <span class=\"rd-note\">· darbe genişliği · Timer2</span></li></ul></div><ul><li>PWM: doluluk D = açık / periyot, ortalama gerilim D × V.</li><li>Periyot = (PR2 + 1) · <strong>4</strong> · Tosc · önölçek. Açık süre = değer · Tosc · önölçek (<strong>4 yok</strong>).</li><li>10 bitlik değerin üst 8 biti CCPR1L, alt 2 biti CCP1CON&lt;5:4&gt;. PWM kipi 11xx.</li><li><code>PWM1_Set_Duty(0–255)</code>: %50 → 127.</li><li>Capture zamanı kaydeder, Compare zamanı gelince çıkışı değiştirir (Timer1). PWM Timer2.</li></ul>",
+   "kartlar": [
+    {
+     "id": "dfbc63ee",
+     "konu": 10,
+     "t": "h",
+     "q": "Fosc = 8 MHz, 5 kHz, %30, önölçek 4. PR2, CCPR1L, CCP1CON?",
+     "a": "T = 200 µs, Tosc = 0,125. PR2 + 1 = 200/(4 × 0,125 × 4) = 100 → <strong>PR2 = 99</strong>.<p>Açık = 60 µs → y = 60/(0,125 × 4) = <strong>120</strong> = 00011110<strong>00</strong> → CCPR1L = <strong>0x1E</strong>, alt bitler 00 → CCP1CON = <strong>0x0C</strong>. T2CON = <strong>0x05</strong> (önölçek 4).</p>"
+    },
+    {
+     "id": "9cc1e41c",
+     "konu": 10,
+     "t": "h",
+     "q": "PR2 = 249, 4 MHz, önölçek 4. PWM frekansı?",
+     "a": "T = 250 × 4 × 0,25 × 4 = 1000 µs → <strong>1 kHz</strong>."
+    },
+    {
+     "id": "93eb5bfe",
+     "konu": 10,
+     "t": "h",
+     "q": "20 kHz, 20 MHz, önölçek 1: çözünürlük?",
+     "a": "log<sub>2</sub>(1000) = <strong>9,97 bit</strong>. Sonuç 10'dan büyük çıksaydı donanım sınırı 10 bit geçerli olurdu."
+    },
+    {
+     "id": "53b1c92e",
+     "konu": 10,
+     "t": "h",
+     "q": "Servo neden donanım PWM'iyle 50 Hz'te zor? (4 MHz)",
+     "a": "En uzun periyot: 256 × 4 × 0,25 × 16 = 4096 µs (244 Hz). 20 ms çıkmaz. Timer kesmesiyle ya da Compare ile üretilir."
+    },
+    {
+     "id": "04ce780e",
+     "konu": 10,
+     "t": "h",
+     "hoca": 1,
+     "q": "Fosc = 4 MHz, 10 kHz, %50 PWM. PR2, CCPR1L, CCP1CON, T2CON?",
+     "a": "PR2 = <strong>99</strong>. Açık 50 µs → 200 = 0011001000 → CCPR1L = <strong>0x32</strong>, CCP1CON = <strong>0x0C</strong>, T2CON = <strong>0x04</strong>. <code>TRISC.F2 = 0</code>."
+    },
+    {
+     "id": "2ccbee30",
+     "konu": 10,
+     "t": "t",
+     "q": "<code>PWM1_Set_Duty(50)</code> yüzde kaç doluluktur?",
+     "o": [
+      [
+       "%50",
+       0
+      ],
+      [
+       "%25",
+       0
+      ],
+      [
+       "yaklaşık %20",
+       1
+      ],
+      [
+       "%5",
+       0
+      ]
+     ],
+     "n": "Ölçek 0–255: 50/255."
+    },
+    {
+     "id": "07b53e95",
+     "konu": 10,
+     "t": "t",
+     "hoca": 1,
+     "q": "Dört butonla motor hızı: %75 için <code>Set_Duty</code> değeri?",
+     "o": [
+      [
+       "75",
+       0
+      ],
+      [
+       "127",
+       0
+      ],
+      [
+       "192",
+       1
+      ],
+      [
+       "255",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "639c0b7f",
+     "konu": 10,
+     "t": "t",
+     "q": "Bir sinyalin periyodunu ölçmek için hangi CCP kipi?",
+     "o": [
+      [
+       "Capture",
+       1
+      ],
+      [
+       "Compare",
+       0
+      ],
+      [
+       "PWM",
+       0
+      ],
+      [
+       "Hiçbiri",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "e7261272",
+     "konu": 10,
+     "t": "s",
+     "q": "PWM periyot formülünde 4 var, açık süre formülünde yok. Sonucu nedir?",
+     "a": "Tam dolulukta 10 bitlik değer <strong>4·(PR2 + 1)</strong> olur; açık süreye de 4 koyarsan sonuç 4 kat yanlış çıkar."
+    },
+    {
+     "id": "5460d9db",
+     "konu": 10,
+     "t": "s",
+     "q": "Motora ters bağlı diyot neden var?",
+     "a": "Motor kapanırken oluşan <strong>ters gerilimi</strong> yutar, transistörü korur."
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "ad": "Seri haberleşme",
+   "okuma": "ch11",
+   "oku": "<div class=\"rd-tree\"><p>SERİ HABERLEŞME <span class=\"rd-note\">· bitler tek hattan sırayla</span></p><ul><li>ASENKRON <span class=\"rd-note\">· saat hattı yok, hız önceden anlaşılır</span><ul><li>UART / RS-232, RS-485 <span class=\"rd-note\">· TX RC6, RX RC7</span></li></ul></li><li>SENKRON <span class=\"rd-note\">· saat hattı var</span><ul><li>I2C <span class=\"rd-note\">· 2 tel: SCL, SDA · adresle seçer</span></li><li>SPI <span class=\"rd-note\">· 4 tel: SCLK, MOSI, MISO, SS · bacakla seçer</span></li><li>(1-Wire: tek tel, saat yok, Dallas)</li></ul></li></ul></div><ul><li>UART: saat yok, start 0 + veri (önce <strong>LSB</strong>) + eşlik + stop 1. 8N1 = 10 bit.</li><li>RS-232 ters: 1 → −12 V, 0 → +12 V; araya MAX232.</li><li><strong>I2C</strong> 2 tel, adresle, pull-up ister, yarı çift. <strong>SPI</strong> 4 tel, SS ile, en hızlı, tam çift.</li><li>SPBRG = Fosc/(16·baud) − 1 (BRGH = 1).</li></ul>",
+   "kartlar": [
+    {
+     "id": "3598fed5",
+     "konu": 11,
+     "t": "s",
+     "q": "19200 bps, 8 bit, çift eşlik, 1 stop. 1 KB kaç saniyede gider?",
+     "a": "Karakter 11 bit. 1024 × 11 / 19200 = <strong>0,587 sn</strong>."
+    },
+    {
+     "id": "8f9a4a4b",
+     "konu": 11,
+     "t": "h",
+     "q": "'C' (43h) 8N1 çerçevesini yaz.",
+     "a": "43h = 0100 0011 → LSB'den: 0 | 1 1 0 0 0 0 1 0 | 1."
+    },
+    {
+     "id": "0bf70b6d",
+     "konu": 11,
+     "t": "s",
+     "q": "Üç algılayıcı, iki boş bacak. Hangi protokol?",
+     "a": "I2C. SPI en az 3 + 3 = 6 bacak isterdi."
+    },
+    {
+     "id": "753d9ffd",
+     "konu": 11,
+     "t": "h",
+     "q": "8 MHz, 9600, BRGH = 1: SPBRG?",
+     "a": "8000000 / 153600 − 1 = 51,08 → <strong>51</strong>."
+    },
+    {
+     "id": "5149b9a4",
+     "konu": 11,
+     "t": "h",
+     "q": "'A' (41h) 8N1 ile gönderiliyor. Hattaki bitler sırayla?",
+     "a": "41h = 0100 0001, önce LSB: <strong>0 | 1 0 0 0 0 0 1 0 | 1</strong>"
+    },
+    {
+     "id": "2f071715",
+     "konu": 11,
+     "t": "t",
+     "q": "9600 baud, 8N1: saniyede kaç karakter?",
+     "o": [
+      [
+       "1200",
+       0
+      ],
+      [
+       "960",
+       1
+      ],
+      [
+       "872",
+       0
+      ],
+      [
+       "9600",
+       0
+      ]
+     ],
+     "n": "Karakter başına 10 bit. Eşlikli çerçevede 11 bit → 872."
+    },
+    {
+     "id": "d2f7d2f7",
+     "konu": 11,
+     "t": "d",
+     "q": "I2C ile bir bayt yazma sırası?",
+     "d": [
+      "START",
+      "7 bit adres + yaz biti (0)",
+      "ACK",
+      "8 bit veri",
+      "ACK",
+      "STOP"
+     ]
+    },
+    {
+     "id": "efa8682b",
+     "konu": 11,
+     "t": "s",
+     "hoca": 1,
+     "q": "<code>if (UART1_Data_Ready())</code> satırı silinirse ne olur?",
+     "a": "Veri gelmeden <code>UART1_Read</code> çalışır; eski ya da anlamsız değer <strong>sürekli</strong> gönderilir."
+    },
+    {
+     "id": "e2235b4f",
+     "konu": 11,
+     "t": "t",
+     "q": "En hızlı ve tam çift yönlü olan hangisi?",
+     "o": [
+      [
+       "I2C",
+       0
+      ],
+      [
+       "UART",
+       0
+      ],
+      [
+       "SPI",
+       1
+      ],
+      [
+       "1-Wire",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 12,
+   "ad": "Tuş takımı ve algılayıcılar",
+   "okuma": "ch12",
+   "oku": "<div class=\"rd-tree\"><p>TUŞ TAKIMI <span class=\"rd-note\">· 4 satır × 3 sütun = 12 tuş, 7 bacak</span></p><ul><li>SATIRLAR ÇIKIŞ <span class=\"rd-note\">· sırayla biri 1 yapılır</span></li><li>SÜTUNLAR GİRİŞ <span class=\"rd-note\">· pull-down, okunur</span></li><li>1 görülen sütun + o anki satır = TUŞ</li></ul><p>ALGILAYICI</p><ul><li>direnç değişir → gerilim bölücü → ADC → formül → LCD<ul><li>LDR <span class=\"rd-note\">· ışık artar, direnç DÜŞER</span></li><li>NTC <span class=\"rd-note\">· sıcaklık artar, direnç DÜŞER</span></li><li>GERİLME <span class=\"rd-note\">· kuvvet artar, direnç çok az artar</span></li></ul></li></ul></div><ul><li>Tuş takımı: satırlar sırayla 1 yapılır, sütunlar okunur. 4×3 → 7 bacak.</li><li><code>strcmp</code> eşitse <strong>0</strong> döner; dizide '\\0' için bir fazla yer.</li><li>Algılayıcı: gerilim bölücü → ADC → iki noktadan doğru denklemi.</li><li>LDR'de ışık, NTC'de sıcaklık artınca direnç <strong>düşer</strong>.</li></ul>",
+   "kartlar": [
+    {
+     "id": "dea9366a",
+     "konu": 12,
+     "t": "s",
+     "q": "Tuş takımında satırlar RC0–RC3 (üstten alta), sütunlar soldan sağa RD2, RD1, RD0. RC2 = 1 iken RD0 = 1 okundu. Hangi tuş?",
+     "a": "3. satır, RD0 sütunu → <strong>9</strong>."
+    },
+    {
+     "id": "762399e1",
+     "konu": 12,
+     "t": "s",
+     "q": "4×4 tuş takımı kaç bacak ister?",
+     "a": "<strong>8</strong> (16 yerine)."
+    },
+    {
+     "id": "1b42e9a7",
+     "konu": 12,
+     "t": "s",
+     "q": "Termistör doğrusal kabul ediliyor: ADC 988 → 0 °C, 123 → 200 °C. ADC = 555 kaç derece?",
+     "a": "(988 − 555) × 200 / 865 = <strong>100 °C</strong> (100,1)."
+    },
+    {
+     "id": "f430faa7",
+     "konu": 12,
+     "t": "s",
+     "q": "LDR karanlıkta ADC neden yüksek?",
+     "a": "Karanlıkta LDR direnci çok büyür, gerilimin çoğu onun üzerinde kalır; ADC ucu 5 V'a yaklaşır."
+    },
+    {
+     "id": "fc212944",
+     "konu": 12,
+     "t": "s",
+     "q": "Bir algılayıcı 200'de 0 cm, 800'de 60 cm veriyor. 500 kaç cm?",
+     "a": "0 + (500 − 200) × 60 / 600 = <strong>30 cm</strong>."
+    },
+    {
+     "id": "cca519d8",
+     "konu": 12,
+     "t": "h",
+     "hoca": 1,
+     "q": "Tuş takımı slayt kodunda \"0\" tuşu bir an \"2\" okunuyor. Neden, çözüm?",
+     "a": "<code>PORTC.F3</code> turun sonunda 0'a dönmüyor; yeni turda RC0 ile <strong>birlikte 1</strong> oluyor. Sona <code>PORTC.F3 = 0;</code> ekle ya da PORTC'nin tamamını yaz."
+    },
+    {
+     "id": "c8257b45",
+     "konu": 12,
+     "t": "h",
+     "hoca": 1,
+     "q": "Termistör: ADC 988 → 0 °C, 123 → 200 °C. Dönüşüm satırı?",
+     "a": "<code>c = (988 - adc) * 200.0 / 865.0;</code> Payda ADC farkı: 988 − 123."
+    },
+    {
+     "id": "440c18a9",
+     "konu": 12,
+     "t": "s",
+     "q": "Gerilme ölçer doğrudan ADC'ye bağlanınca sorun nedir, çare ne?",
+     "a": "1000 N yalnız <strong>14 basamak</strong>, bir basamak ≈ 71 N. Çare <strong>yükselteç</strong> (Wheatstone köprüsü + fark yükselteci)."
+    },
+    {
+     "id": "4b8a7681",
+     "konu": 12,
+     "t": "t",
+     "hoca": 1,
+     "q": "Şifre dizisi 4 rakam için <code>girilen[5]</code>. Neden 5?",
+     "o": [
+      [
+       "Yedek",
+       0
+      ],
+      [
+       "Metnin sonundaki '\\0' için",
+       1
+      ],
+      [
+       "<code>strcmp</code> 5 karakter ister",
+       0
+      ],
+      [
+       "LCD sütunu 5'ten başlar",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 13,
+   "ad": "Deneme ve satır silme",
+   "okuma": "ch13",
+   "oku": "<ul><li>En çok sorulan: \"bu satır silinirse ne olur?\", kaydedici doldurma, Timer ve PWM hesabı.</li><li>Hesapta önce formülü yaz, sonra sayıyı koy.</li><li>En sık hatalar: TRIS'te 1–0, kare dalgada 2, çevre kesmesinde PEIE, <code>5000/1024</code> tam sayı bölmesi, <code>Set_Duty(50)</code>.</li></ul>",
+   "kartlar": [
+    {
+     "id": "b81c72b0",
+     "konu": 13,
+     "t": "s",
+     "q": "Satır silme: <code>INTCON.INTF = 0;</code> · <code>INTCON.GIE = 1;</code> · <code>ADCON0.GO = 1;</code> · <code>TRISC.F2 = 0;</code> silinirse ne olur?",
+     "a": "Kesmeye <strong>sürekli yeniden</strong> girilir · <strong>hiç kesme gelmez</strong> · <strong>çevrim başlamaz</strong>, sonuç değişmez · <strong>PWM bacağa çıkmaz</strong>."
+    },
+    {
+     "id": "54742135",
+     "konu": 13,
+     "t": "s",
+     "q": "<code>if (PORTD.F0 = 1)</code> neden hatalı?",
+     "a": "<code>=</code> atamadır: bacağa 1 yazar ve koşul <strong>hep doğru</strong> olur. <code>==</code> olmalı."
+    },
+    {
+     "id": "e358bddf",
+     "konu": 13,
+     "t": "h",
+     "q": "<code>MOVLW 0x2C</code>, <code>SUBLW 0x2C</code>, <code>ADDLW 0xFF</code>: her adımda W, Z, C?",
+     "a": "W = 2Ch. Sonra <strong>00h, Z = 1, C = 1</strong>. Sonra <strong>FFh, Z = 0, C = 0</strong>."
+    },
+    {
+     "id": "a796901a",
+     "konu": 13,
+     "t": "h",
+     "q": "RD0–RD2 buton, RD3–RD7 LED. TRISD? RD5'i öbürlerine dokunmadan yak ve çevir.",
+     "a": "<code>TRISD = 0x07;</code> Yak: <code>PORTD = PORTD | 0x20;</code> Çevir: <code>PORTD = PORTD ^ 0x20;</code>"
+    },
+    {
+     "id": "ef39e058",
+     "konu": 13,
+     "t": "h",
+     "q": "Fosc = 8 MHz, Timer0 ile RB0'da <strong>250 Hz</strong> kare dalga. Önölçek, TMR0, OPTION_REG?",
+     "a": "Yarım periyot 2 ms, sayım 4000. 1:16 → 250 → TMR0 = <strong>6</strong>, OPTION_REG = <strong>3</strong>, INTCON = 0xA0."
+    },
+    {
+     "id": "19931291",
+     "konu": 13,
+     "t": "h",
+     "q": "ADC: Fosc/16, 10 bit sağa yaslı, yalnız AN0 AN1 AN3 analog, kanal AN1. ADCON1, ADCON0? 3 V eşiği?",
+     "a": "ADCON1 = 1100 0100 = <strong>0xC4</strong>. ADCON0 = 01 001 0 0 1 = <strong>0x49</strong>. 3 × 1024/5 = 614,4 → <strong>614</strong>."
+    },
+    {
+     "id": "3bea7654",
+     "konu": 13,
+     "t": "h",
+     "q": "Fosc = 4 MHz, 2 kHz, %40 PWM. PR2, CCPR1L, CCP1CON, T2CON?",
+     "a": "Önölçek 4 → PR2 = <strong>124</strong>. Açık 200 µs → 200 → CCPR1L = <strong>0x32</strong>, CCP1CON = <strong>0x0C</strong>, T2CON = <strong>0x05</strong>."
+    },
+    {
+     "id": "2c1a44f0",
+     "konu": 13,
+     "t": "h",
+     "q": "'M' (4Dh), 8 bit, <strong>tek</strong> eşlik, 1 stop, 4800 baud. Bitler ve süre?",
+     "a": "Dört tane 1 → tek eşlik biti <strong>1</strong>. 0 | 1 0 1 1 0 0 1 0 | 1 | 1 → 11 bit, <strong>2,29 ms</strong>."
+    },
+    {
+     "id": "1beb1aea",
+     "konu": 13,
+     "t": "s",
+     "q": "Kesme ile yoklamanın farkı, birer örnekle?",
+     "a": "<strong>Yoklama:</strong> döngüde sürekli sorar, başka iş yapamaz (<code>while (ADCON0.GO);</code>). <strong>Kesme:</strong> olay olunca program bölünür, sonra kaldığı yerden sürer (acil durdurma butonu)."
+    }
+   ]
+  }
+ ]
+}

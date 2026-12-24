@@ -1,0 +1,87 @@
+{
+ "title": "Bölüm 9",
+ "name": "Bölüm 9: LCD",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>KARAKTER LCD <span class=\"rd-note\">· 2x16 = 2 satır, 16 sütun</span></p><ul><li>BACAKLAR<ul><li>RS <span class=\"rd-note\">· 1 veri / 0 komut</span></li><li>R/W <span class=\"rd-note\">· 1 oku / 0 yaz · (GND'ye bağla)</span></li><li>E <span class=\"rd-note\">· 1'den 0'a DÜŞERKEN işler</span></li><li>D4–D7 <span class=\"rd-note\">· 4 bit kip</span></li></ul></li><li>BELLEK<ul><li>DDRAM <span class=\"rd-note\">· ekranda görünen karakterler (80)</span></li><li>CGRAM <span class=\"rd-note\">· senin çizdiğin karakterler</span></li></ul></li><li>MikroC<ul><li>Lcd_Init → Lcd_Cmd → Lcd_Out / Lcd_Chr</li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Türler"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 10 · slayt 2–4</div><h2>2. Türler</h2><ul><li><strong>Karakter</strong> ve <strong>grafik</strong> LCD.</li><li><strong>Paralel:</strong> 8 ya da <strong>4 bit</strong>. 4 bit kipte toplam 7 bacak yeter (D4–D7, RS, E, R/W); R/W toprağa bağlanırsa <strong>6</strong>.</li><li><strong>Seri:</strong> tek veri bacağı.</li></ul><p>Neden 4 bit? Bacak tasarrufu. Her bayt iki yarım olarak gönderilir, biraz yavaşlar.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Bacaklar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 10 · slayt 5–6; Deney 7 föyü · slayt 2–4</div><h2>3. Bacaklar</h2><div class=\"rd-table\"><table><thead><tr><th>Bacak</th><th>Görevi</th><th>Hocanın bağlantısı</th></tr></thead><tbody><tr><td>VSS, VDD</td><td>GND, +5V</td><td></td></tr><tr><td><strong>VEE</strong> (V0)</td><td><strong>kontrast</strong></td><td>potansiyometre</td></tr><tr><td><strong>RS</strong></td><td>1 = karakter, 0 = komut</td><td>RB4</td></tr><tr><td><strong>R/W</strong></td><td>1 = oku, 0 = yaz</td><td>GND</td></tr><tr><td><strong>E</strong></td><td>düşen kenarda işle</td><td>RB5</td></tr><tr><td>D4, D5, D6, D7</td><td>veri</td><td>RB0, RB1, RB2, RB3</td></tr><tr><td>A, K</td><td>arka ışık</td><td>+5V, GND</td></tr></tbody></table></div><p>Bu tablo aynı zamanda <strong>Deney 7, 2. adımın</strong> cevabıdır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Bellek"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 10 · slayt 8–9; Deney 7 föyü · slayt 2–3</div><h2>4. Bellek</h2><ul><li><strong>DDRAM:</strong> 80 karakter. 1. satır <strong>00h–27h</strong>, 2. satır <strong>40h–67h</strong>. 2x16'da görünen: 00–0F ve 40–4F.</li><li><strong>CGRAM:</strong> kendi karakterin (ör. °, ğ), 8 adet.</li><li>Komutla konum: <code>0x80 + adres</code>. 2. satırın başı → <strong>0xC0</strong>.</li></ul><p><strong>Birkaç komut (RS = 0):</strong> 01h ekranı sil · 02h başa dön · 0Ch ekran açık, imleç kapalı · 38h 8 bit, 2 satır · 28h 4 bit, 2 satır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Kod kalıbı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 10 · slayt 11</div><h2>5. Kod kalıbı</h2><pre><code>sbit LCD_RS at RB4_bit;   sbit LCD_EN at RB5_bit;\nsbit LCD_D4 at RB0_bit;   sbit LCD_D5 at RB1_bit;\nsbit LCD_D6 at RB2_bit;   sbit LCD_D7 at RB3_bit;\nsbit LCD_RS_Direction at TRISB4_bit;  // ... altısı için de yön\n\nchar txt1[] = \"LCD\";\nchar txt2[] = \"Bu kadar basit\";\nvoid main() {\n  Lcd_Init();\n  Lcd_Cmd(_LCD_CLEAR);\n  Lcd_Cmd(_LCD_CURSOR_OFF);\n  Lcd_Out(1, 5, txt1);     // satır 1, sütun 5\n  Lcd_Out(2, 1, txt2);     // satır 2, sütun 1\n  while(1);\n}</code></pre><div class=\"rd-table\"><table><thead><tr><th>İşlev</th><th>Ne yapar</th></tr></thead><tbody><tr><td><code>Lcd_Out(satır, sütun, metin)</code></td><td>konuma metin</td></tr><tr><td><code>Lcd_Out_CP(metin)</code></td><td>imlecin olduğu yere</td></tr><tr><td><code>Lcd_Chr(satır, sütun, 'A')</code></td><td>tek karakter</td></tr><tr><td><code>Lcd_Cmd(komut)</code></td><td>komut</td></tr></tbody></table></div><p>LCD yalnız <strong>metin</strong> yazar. Sayıyı önce metne çevir:</p><div class=\"rd-table\"><table><thead><tr><th>Sayı türü</th><th>İşlev</th><th>Metin boyu en az</th></tr></thead><tbody><tr><td><code>char</code>, <code>unsigned short</code></td><td><code>ByteToStr</code></td><td>4</td></tr><tr><td><code>int</code></td><td><code>IntToStr</code></td><td>7</td></tr><tr><td><code>long</code></td><td><code>LongToStr</code></td><td>12</td></tr><tr><td><code>float</code></td><td><code>FloatToStr</code></td><td>15</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. ADC + LCD: voltmetre (H10 s.12, U28)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. ADC + LCD: voltmetre (H10 s.12, U28)</h2><pre><code>unsigned int adc;\nfloat mv;\nchar yazi[16];\n// ... LCD bağlantıları, Lcd_Init\nADCON1 = 0x4E;\nwhile(1) {\n  adc = ADC_Read(0);\n  mv  = adc * (5000.0 / 1023.0);\n  FloatToStr(mv, yazi);\n  strcat(yazi, \" mV\");\n  Lcd_Cmd(_LCD_CLEAR);\n  Lcd_Out(1, 1, yazi);\n  Delay_ms(1000);\n}</code></pre><p>(<code>ADC_Read</code> sonucu kendisi 0–1023 olarak verir. Kaydediciyi elle okuyacaksan sağa yaslı ayar gerekir: <code>ADCON1 = 0x8E</code>.)</p><p><strong>Akış:</strong> oku → gerçek değere çevir → metne çevir → birimi ekle → yaz.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Deney 7 A"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 7 föyü · slayt 4–6</div><h2>7. Deney 7 A</h2><details><summary>\"Bu kadar basit\" ve \"LCD\" hangi satır ve sütunda?</summary><p>a) \"Bu kadar basit\": <strong>2. satır, 1. sütun</strong>. b) \"LCD\": <strong>1. satır, 5. sütun</strong>.</p></details><details><summary>t = i + 48 ne yapar?</summary><p>Rakamı <strong>ASCII karakterine</strong> çevirir. '0' = 48 olduğundan 3 → 51 = '3'. Çevrilmezse LCD, kodu 3 olan anlamsız karakteri gösterir.</p></details><details><summary>6. adımdaki program ne gösterir?</summary><p>2 saniye \"Merhaba\" (1,1) ve \"LCD\" (2,6). Sonra ekran silinir, 2. satır 3. sütunda 0'dan 9'a saniyede bir sayar, başa döner.</p></details><details><summary>float 1.234 LCD'ye nasıl yazılır?</summary><pre><code>float f = 1.234;\nchar yazi[15];\nFloatToStr(f, yazi);\nLcd_Out(1, 1, yazi);</code></pre></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Deney 7 B"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Deney 7 B</h2><details><summary>t = i + '0' ne yapar?</summary><p><code>i + 48</code> ile <strong>aynı</strong>. Rakamı karaktere çevirir.</p></details><details><summary>signed long −125000 nasıl yazılır?</summary><pre><code>char yazi[12];\nLongToStr(-125000, yazi);\nLcd_Out(1, 1, yazi);</code></pre></details><p>\"MikroLab\" ile \"Çalışıyor\"un konumu, kodundaki <code>Lcd_Out(satır, sütun, …)</code> değerleridir. LCD'nin karakter tablosunda <strong>ş, ı, ğ yoktur</strong>; ya CGRAM ile çizilir ya da \"Calisiyor\" yazılır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>9. Kendini yokla</h2><details><summary>1. RS = 0 iken D hattına 01h gönderip E'yi düşürdün. Ne olur?</summary><p>Komuttur: ekran silinir, imleç başa döner.</p></details><details><summary>2. Ekran ışıklı ama yazı yok. İlk bakılacak iki şey?</summary><p>Kontrast (VEE potansiyometresi) ve E, RS, D4–D7 bağlantı tanımları.</p></details><details><summary>3. \"23.5 C\" yazısını 2. satıra ortala (2x16).</summary><p>6 karakter → (16 − 6)/2 = 5 boşluk → <code>Lcd_Out(2, 6, \"23.5 C\");</code></p></details><details><summary>4. int sayac'ı 1. satır 10. sütunda göster.</summary><p><code>char s[7]; IntToStr(sayac, s); Lcd_Out(1, 10, s);</code> IntToStr sağa yaslı 6 karakter üretir; boşluk istemiyorsan <code>Ltrim(s)</code>.</p></details></section>"
+  }
+ ]
+}

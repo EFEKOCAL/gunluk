@@ -1,0 +1,168 @@
+{
+ "title": "Bölüm 7",
+ "name": "Bölüm 7: Özyineleme (Recursion)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>ÖZYİNELEME: metot KENDİNİ daha küçük problemle çağırır</p><ul><li>İKİ PARÇA<ul><li>temel durum <span class=\"rd-note\">· cevabı belli, durdurur</span></li><li>özyinelemeli adım <span class=\"rd-note\">· her çağrı temel duruma YAKLAŞIR</span></li></ul></li><li>BELLEK<ul><li>çağrı yığını <span class=\"rd-note\">· son giren ilk çıkar</span></li><li>iniş: çağrılar birikir · çıkış: sonuçlar döner</li><li>temel durum yoksa <span class=\"rd-note\">· StackOverflowError</span></li></ul></li><li>ÖRNEKLER<ul><li>tek çağrı <span class=\"rd-note\">· faktöriyel · toplam · palindrom · EBOB</span></li><li>iki çağrı <span class=\"rd-note\">· Fibonacci (ağaç) · Hanoi 2<sup>n</sup> − 1</span></li><li>yarıya bölme <span class=\"rd-note\">· ikili arama</span></li><li>iç içe yapı <span class=\"rd-note\">· klasör boyutu · Sierpinski</span></li></ul></li><li>YARDIMCI METOT <span class=\"rd-note\">· low, high gibi ek parametre taşır</span></li><li>DÖNGÜYLE KIYAS<ul><li>kısa ve anlaşılır, ama yığın ve zaman harcar</li><li>kuyruk özyineleme: dönüşte yapılacak iş kalmaz</li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Fikir ve iki kural"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">18slide_Recursive.pdf · slayt 2–5, 31</div><h2>1. Fikir ve iki kural</h2><p>Matruşka bebeği gibi: açınca aynısının küçüğü çıkar, en küçüğü açılmaz. Orada durursun.</p><p>Her özyinelemeli metotta iki şey <strong>şart</strong>:</p><ol><li><strong>Temel durum</strong> (base case): cevabı doğrudan bilinen en basit hâl.</li><li><strong>Küçülme:</strong> her çağrı temel duruma biraz daha yaklaşır.</li></ol><p>Biri eksikse metot sonsuza kadar kendini çağırır, yığın dolar, program <code>StackOverflowError</code> ile çöker.</p><p><strong>Yazma reçetesi:</strong> (1) En basit hâl ne? (2) n için cevabı, n−1'in cevabını <strong>biliyormuş gibi</strong> nasıl bulurum? (3) Kodla: <code>if (temel) return ...; else return ... kendisi(küçük) ...;</code></p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Faktöriyel ve çağrı yığını"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">18slide_Recursive.pdf · slayt 5–27</div><h2>2. Faktöriyel ve çağrı yığını</h2><pre><code>public static long factorial(int n) {\n  if (n == 0)                       // temel durum\n    return 1;\n  else\n    return n * factorial(n - 1);    // küçülme\n}</code></pre><p><strong>İniş ve çıkış:</strong></p><pre><code>factorial(4)\n= 4 * factorial(3)\n= 4 * (3 * factorial(2))\n= 4 * (3 * (2 * factorial(1)))\n= 4 * (3 * (2 * (1 * factorial(0))))   ← dip\n= 4 * (3 * (2 * (1 * 1)))\n= 4 * (3 * (2 * 1))\n= 4 * (3 * 2)\n= 4 * 6 = 24</code></pre><p><strong>Bellekte:</strong> Her çağrı, parametresi ve yerel değişkenleri için <strong>çağrı yığınına</strong> (call stack) bir kat ekler. En üstteki biter, silinir, altındaki kaldığı yerden sürer.</p><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>Olay</th><th>Yığındaki factorial sayısı</th></tr></thead><tbody><tr><td>0–4</td><td>f(4), f(3), f(2), f(1), f(0) çağrılır</td><td>1 → 5</td></tr><tr><td>5</td><td>f(0) → 1</td><td>4</td></tr><tr><td>6</td><td>f(1) → 1</td><td>3</td></tr><tr><td>7</td><td>f(2) → 2</td><td>2</td></tr><tr><td>8</td><td>f(3) → 6</td><td>1</td></tr><tr><td>9</td><td>f(4) → 24</td><td>0</td></tr></tbody></table></div><p><code>factorial(n)</code> toplam <strong>n + 1</strong> çağrı yapar.</p><blockquote><p><strong>Slayta dikkat:</strong> Lab çözümünde temel durum <code>if (n == 1) return 1;</code>. <code>fact(0)</code> çağrılırsa 0, −1, −2… diye iner, hiç durmaz. Doğrusu <code>n == 0</code> ya da <code>n &lt;= 1</code>.</p></blockquote><p><strong>Aynı kalıp, toplam:</strong> f(0) = 0, f(n) = n + f(n−1). f(5) = 15.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Çağrıdan önce mi, sonra mı?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>3. Çağrıdan önce mi, sonra mı?</h2><p>Çıktı sorularının anahtarı: çağrıdan <strong>önceki</strong> satırlar inişte, <strong>sonraki</strong> satırlar çıkışta çalışır.</p><pre><code>static void g(int n) {\n  System.out.print(n + \" \");\n  if (n &gt; 0) {\n    g(n - 1);\n    System.out.print(n + \" \");\n  }\n}\n// g(3)  →  3 2 1 0 1 2 3</code></pre><p><code>nPrintln(\"Welcome\", 5)</code> örneği (R s.32): mesajı bir kez yaz, kalan 4'ü kendine yazdır. Temel durum <code>times == 0</code>: hiçbir şey yapma.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Fibonacci: iki çağrı, bir ağaç"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">18slide_Recursive.pdf · slayt 29–30</div><h2>4. Fibonacci: iki çağrı, bir ağaç</h2><p>0 1 1 2 3 5 8 13 21 34 55 89 …</p><pre><code>public static long fib(long i) {\n  if (i == 0) return 0;\n  else if (i == 1) return 1;\n  else return fib(i - 1) + fib(i - 2);\n}</code></pre><p><strong>İki</strong> temel durum var, çünkü iki geriye bakıyor. Çağrılar zincir değil <strong>ağaç</strong> olur:</p><div class=\"rd-tree\"><p>fib(4) = 3</p><ul><li>fib(3) = 2<ul><li>fib(2) = 1<ul><li>fib(1) = 1</li><li>fib(0) = 0</li></ul></li><li>fib(1) = 1</li></ul></li><li>fib(2) = 1 <span class=\"rd-note\">· AYNI HESAP YENİDEN</span><ul><li>fib(1) = 1</li><li>fib(0) = 0</li></ul></li></ul></div><p>Toplam <strong>9 çağrı</strong>. fib(5) 15, fib(6) 25 çağrı. Aynı değerler tekrar tekrar hesaplandığı için üssel büyür. Fibonacci'yi döngüyle yazmak çok daha hızlıdır:</p><pre><code>long a = 0, b = 1;\nfor (int i = 0; i &lt; n; i++) { long t = a + b; a = b; b = t; }\nreturn a;</code></pre><p>Çağrı sırası soldan sağa, önce derine: fib(4), fib(3), fib(2), fib(1), fib(0), fib(1), fib(2), fib(1), fib(0).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Palindrom ve yardımcı metot"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">18slide_Recursive.pdf · slayt 33–34</div><h2>5. Palindrom ve yardımcı metot</h2><p>Tersten de aynı okunan kelime: kayak, radar. Uçlar aynıysa <strong>ortadaki</strong> palindrom mu diye sor.</p><pre><code>public static boolean isPalindrome(String s) {\n  if (s.length() &lt;= 1) return true;                  // temel 1\n  else if (s.charAt(0) != s.charAt(s.length() - 1))\n    return false;                                    // temel 2\n  else\n    return isPalindrome(s.substring(1, s.length() - 1));\n}</code></pre><p><strong>Sorun:</strong> her çağrıda <code>substring</code> yeni bir String üretir. <strong>Çözüm:</strong> kelimeyi kesme, bakılacak aralığın uçlarını parametre olarak taşı.</p><pre><code>public static boolean isPalindrome(String s) {\n  return isPalindrome(s, 0, s.length() - 1);\n}\nprivate static boolean isPalindrome(String s, int low, int high) {\n  if (high &lt;= low) return true;\n  else if (s.charAt(low) != s.charAt(high)) return false;\n  else return isPalindrome(s, low + 1, high - 1);\n}</code></pre><p>İkinci metoda <strong>yardımcı metot</strong> (helper) denir: aynı ad, ek parametre (overload). Dışarıya basit bir kapı, işi içeride yürüten ikinci metot. Sıralama ve aramada da bu kalıp var.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Özyinelemeli seçmeli sıralama"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">18slide_Recursive.pdf · slayt 35</div><h2>6. Özyinelemeli seçmeli sıralama</h2><ol><li>En küçüğü bul, başa al. 2. Başı unut, kalanını aynı yöntemle sırala. Temel durum: tek eleman kaldı.</li></ol><pre><code>static void sort(int[] a, int start) {\n  if (start &gt;= a.length - 1) return;\n  int min = start;\n  for (int i = start + 1; i &lt; a.length; i++)\n    if (a[i] &lt; a[min]) min = i;\n  int t = a[start]; a[start] = a[min]; a[min] = t;\n  sort(a, start + 1);\n}</code></pre></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın sorusu: 64 34 25 12 22 11 90"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">NYP.pptx (özyineleme labı) · slayt 9</div><h3>Hocanın sorusu: 64 34 25 12 22 11 90</h3><p>Her çağrıdan sonra dizi nasıl görünür?</p><details><summary>Cevap</summary><div class=\"rd-table\"><table><thead><tr><th>start</th><th>En küçük</th><th>Dizi</th></tr></thead><tbody><tr><td>0</td><td>11</td><td>11 34 25 12 22 64 90</td></tr><tr><td>1</td><td>12</td><td>11 12 25 34 22 64 90</td></tr><tr><td>2</td><td>22</td><td>11 12 22 34 25 64 90</td></tr><tr><td>3</td><td>25</td><td>11 12 22 25 34 64 90</td></tr><tr><td>4</td><td>34</td><td>değişmez</td></tr><tr><td>5</td><td>64</td><td>değişmez</td></tr></tbody></table></div></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Özyinelemeli ikili arama"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">18slide_Recursive.pdf · slayt 36–37</div><h2>7. Özyinelemeli ikili arama</h2><p>Dizi <strong>sıralı</strong> olmalı. Ortaya bak, yarısını at.</p><pre><code>static int ara(int[] l, int key, int low, int high) {\n  if (low &gt; high) return -low - 1;            // yok\n  int mid = (low + high) / 2;\n  if (key &lt; l[mid])  return ara(l, key, low, mid - 1);\n  else if (key == l[mid]) return mid;         // buldum\n  else return ara(l, key, mid + 1, high);\n}</code></pre><p>İki temel durum: bulundu, aralık bitti. Bulunamazsa <code>-low - 1</code>: <code>low</code>, elemanın <strong>eklenmesi gereken</strong> yerdir. Eksi işaret \"yok\" der.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın sorusu: 2 4 6 8 10 12 14 16 18 içinde 8"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">NYP.pptx (özyineleme labı) · slayt 7</div><h3>Hocanın sorusu: 2 4 6 8 10 12 14 16 18 içinde 8</h3><details><summary>Cevap</summary><div class=\"rd-table\"><table><thead><tr><th>low</th><th>high</th><th>mid</th><th>l[mid]</th><th>Karar</th></tr></thead><tbody><tr><td>0</td><td>8</td><td>4</td><td>10</td><td>8 &lt; 10, sola</td></tr><tr><td>0</td><td>3</td><td>1</td><td>4</td><td>sağa</td></tr><tr><td>2</td><td>3</td><td>2</td><td>6</td><td>sağa</td></tr><tr><td>3</td><td>3</td><td>3</td><td>8</td><td><strong>indis 3</strong></td></tr></tbody></table></div><p>5 aransaydı: aralık [2,1] olunca biter, −2−1 = <strong>−3</strong> döner. Yani 5, 2. indise eklenmeli. (Lab çözümü bulunamayınca yalnız −1 döndürüyor, o da olur.)</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Klasör boyutu: özyinelemenin asıl yeri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">18slide_Recursive.pdf · slayt 38–39</div><h2>8. Klasör boyutu: özyinelemenin asıl yeri</h2><p>Klasörün içinde klasör, onun içinde klasör… Kaç kat olduğunu bilmiyorsun, döngüyle yazmak zor.</p><pre><code>static long getSize(File f) {\n  if (!f.isDirectory()) return f.length();   // temel: dosya\n  long size = 0;\n  File[] icerik = f.listFiles();\n  for (int i = 0; icerik != null &amp;&amp; i &lt; icerik.length; i++)\n    size += getSize(icerik[i]);\n  return size;\n}</code></pre><p>boyut(klasör) = dosyaların boyutları + alt klasörlerin boyutları.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Hanoi kuleleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">18slide_Recursive.pdf · slayt 40–43</div><h2>9. Hanoi kuleleri</h2><p>n disk A'da. Hepsini B'ye taşı, C yardımcı. Bir seferde bir disk, büyük küçüğün üstüne konmaz.</p><p><strong>Fikir:</strong> En büyüğü taşıyabilmek için üstündeki n−1 diski aradan çekmem gerekir.</p><pre><code>static void moveDisks(int n, char from, char to, char aux) {\n  if (n == 1)\n    System.out.println(\"Disk 1: \" + from + \" → \" + to);\n  else {\n    moveDisks(n - 1, from, aux, to);     // 1: üsttekiler kenara\n    System.out.println(\"Disk \" + n + \": \" + from + \" → \" + to);\n    moveDisks(n - 1, aux, to, from);     // 3: üsttekiler hedefe\n  }\n}</code></pre><p>3 disk: A→B, A→C, B→C, <strong>A→B</strong>, C→A, C→B, A→B. Yedi hamle. Genel: <strong>2<sup>n</sup> − 1</strong>. 10 disk 1023 hamle.</p><blockquote><p><strong>Tuzak:</strong> Parametre sırası. Birinci çağrıda hedef ile yardımcı, üçüncüde kaynak ile yardımcı yer değiştirir.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. EBOB: üç yol"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">18slide_Recursive.pdf · slayt 44–46</div><h2>10. EBOB: üç yol</h2><div class=\"rd-table\"><table><thead><tr><th>Yol</th><th>Fikir</th></tr></thead><tbody><tr><td>Kaba kuvvet</td><td>min(m, n)'den 1'e in, ikisini de bölen ilk sayı</td></tr><tr><td>Öklid, döngü</td><td>Kalan 0 olana dek (m, n) ← (n, m % n)</td></tr><tr><td>Öklid, özyineleme</td><td>Aynı kural, doğrudan</td></tr></tbody></table></div><pre><code>static int gcd(int m, int n) {\n  if (m % n == 0) return n;\n  return gcd(n, m % n);\n}</code></pre><p>gcd(25, 35) → gcd(35, 25) → gcd(25, 10) → gcd(10, 5) → <strong>5</strong>. İlk çağrıda küçük önce gelmişse yöntem kendiliğinden yer değiştirir.</p><blockquote><p><strong>Slayta dikkat:</strong> 44. slaytta gcd(205, 301) = 5 yazıyor. Yanlış: 205 = 5·41, 301 = 7·43, ortak bölen yok. Doğrusu <strong>1</strong>.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "11. Fraktal: Sierpinski üçgeni"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">18slide_Recursive.pdf · slayt 47–49</div><h2>11. Fraktal: Sierpinski üçgeni</h2><p>Fraktal, her parçası bütünün küçük kopyası olan şekil. Derece 0: bir üçgen. Derece 1: kenar ortalarını birleştir, ortadaki üçgene dokunma. Derece n: <strong>üç köşe üçgenine</strong> derece n−1'i uygula.</p><p>Temel durum: derece 0, üçgeni çiz. Çizilen üçgen sayısı 3<sup>n</sup>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "12. Özyineleme mi, döngü mü?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">18slide_Recursive.pdf · slayt 50–52</div><h2>12. Özyineleme mi, döngü mü?</h2><div class=\"rd-table\"><table><thead><tr><th></th><th>Özyineleme</th><th>Döngü</th></tr></thead><tbody><tr><td>Nasıl tekrar eder</td><td>Kendini çağırır</td><td>for / while</td></tr><tr><td>Ne zaman durur</td><td>Temel durum</td><td>Koşul yanlış olunca</td></tr><tr><td>Bellek</td><td>Her çağrı yığına kat ekler</td><td>Ek bellek yok</td></tr><tr><td>Hız</td><td>Çağrı yükü var</td><td>Genelde hızlı</td></tr><tr><td>En uygun</td><td>Klasör ağacı, Hanoi, fraktal</td><td>Toplam, sayma, dizi gezme</td></tr></tbody></table></div><p>Her özyinelemeli çözüm döngüyle de yazılabilir.</p><p><strong>Kuyruk özyineleme</strong> (tail recursion): çağrıdan dönünce <strong>yapılacak iş kalmıyor</strong>.</p><pre><code>// kuyruk DEĞİL: dönünce n ile çarpma bekliyor\nreturn n * factorial(n - 1);\n\n// kuyruk: sonuç parametrede birikiyor\nstatic long f(int n, long sonuc) {\n  if (n == 0) return sonuc;\n  return f(n - 1, n * sonuc);\n}\n// f(4, 1) → f(3, 4) → f(2, 12) → f(1, 24) → f(0, 24) → 24</code></pre><p>Neden istenir? Bazı derleyiciler bunu döngüye çevirip yığını büyütmez. <strong>Java bunu yapmaz</strong>, Scala ve Scheme yapar.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "13. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>13. Pratik</h2><p><strong>1.</strong> <code>x(6)</code> ne döner? <code>static int x(int n) { if (n &lt;= 1) return n; return x(n - 2) + 1; }</code></p><p><strong>2.</strong> Negatif olmayan bir sayının basamakları toplamını özyinelemeyle yaz. 12345 → 15.</p><p><strong>3.</strong> Bir String'i tersine çeviren özyinelemeli metot yaz.</p><p><strong>4.</strong> Hata nerede? <code>static int t(int n) { return n + t(n - 1); }</code></p><p><strong>5.</strong> a<sup>n</sup>'yi özyinelemeyle yaz (n ≥ 0). <code>us(2, 10)</code> kaç çağrı yapar?</p><p><strong>6.</strong> Yazmadan söyle: <code>static void b(int n) { if (n &gt; 0) { b(n / 2); System.out.print(n % 2); } }</code> için <code>b(13)</code>.</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> x(6) = x(4)+1 = x(2)+2 = x(0)+3 = <strong>3</strong>.</p><p><strong>2.</strong> <code>static int bt(int n) { return n &lt; 10 ? n : n % 10 + bt(n / 10); }</code> 5+4+3+2+1 = 15.</p><p><strong>3.</strong> <code>static String ters(String s) { return s.isEmpty() ? \"\" : ters(s.substring(1)) + s.charAt(0); }</code></p><p><strong>4.</strong> Temel durum yok, <code>StackOverflowError</code>. <code>if (n == 0) return 0;</code> eklenmeli.</p><p><strong>5.</strong> <code>static long us(int a, int n) { return n == 0 ? 1 : a * us(a, n - 1); }</code> 11 çağrı (n = 10'dan 0'a).</p><p><strong>6.</strong> <strong>1101</strong>. Çağrı yazdırmadan önce, demek ki basamaklar çıkışta, yani en yüksek basamak önce yazılır. 13'ün ikilik karşılığı.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "14. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>14. Özet</h2><ul><li>Temel durum + küçülme. Biri yoksa StackOverflowError.</li><li>Çağrıdan önceki satır inişte, sonraki çıkışta çalışır.</li><li>fib ağaçtır, aynı işi tekrar eder.</li><li>Yardımcı metot aralığı taşır, kopya üretmez.</li><li>Hanoi 2<sup>n</sup> − 1.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>factorial(6) kaç çağrı yapar?</li><li>fib'in neden iki temel durumu var?</li><li><code>g(3)</code> çıktısında 0 neden bir kez yazıldı?</li><li>İkili aramada <code>-low - 1</code> ne anlatır?</li><li>Hanoi'de 4 disk kaç hamle?</li><li>gcd(205, 301) kaç?</li><li>Kuyruk özyineleme ne demek, Java'da faydası var mı?</li><li>Klasör boyutunda temel durum nedir?</li></ol></section>"
+  }
+ ]
+}

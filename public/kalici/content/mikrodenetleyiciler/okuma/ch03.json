@@ -1,0 +1,105 @@
+{
+ "title": "Bölüm 3",
+ "name": "Bölüm 3: MikroC ile Programlama",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>MikroC</p><ul><li>TİPLER <span class=\"rd-note\">· kaç bayt, işaretli mi → taşma sorusu</span></li><li>YERLEŞTİRME <span class=\"rd-note\">· absolute (değişken), org (fonksiyon), code / data</span></li><li>OPERATÖRLER <span class=\"rd-note\">· bitwise &amp; | ^ ~ &lt;&lt; &gt;&gt; · ↔ · lojik &amp;&amp; || !</span></li><li>PORTA ERİŞİM PORTB = 0xF0; <span class=\"rd-note\">· PORTB.F3 = 1;</span></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. C mi Assembly mi?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 1–3</div><h2>2. C mi Assembly mi?</h2><p>Aynı iş, iki dil:</p><pre><code>while(1){\n  if(PORTB.F7 == 1) PORTB.F0 = 1;\n  else              PORTB.F0 = 0;\n}</code></pre><pre><code>L0: BTFSS PORTB,7    ; RB7 1 ise atla\n    GOTO  L2\n    BSF   PORTB,0\n    GOTO  L3\nL2: BCF   PORTB,0\nL3: GOTO  L0</code></pre><p>Assembly hızlı ve az yer tutar, C kolay okunur ve taşınır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Tipler ve sınırları (H3 s.4–5, D1)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>3. Tipler ve sınırları (H3 s.4–5, D1)</h2><div class=\"rd-table\"><table><thead><tr><th>Tip</th><th>Bayt</th><th>Aralık</th></tr></thead><tbody><tr><td><code>bit</code>, <code>sbit</code></td><td>1 bit</td><td>0–1</td></tr><tr><td><code>char</code>, <code>unsigned short</code></td><td>1</td><td>0 … 255</td></tr><tr><td><code>short</code>, <code>signed char</code></td><td>1</td><td>−128 … 127</td></tr><tr><td><code>int</code></td><td><strong>2</strong></td><td>−32768 … 32767</td></tr><tr><td><code>unsigned int</code></td><td>2</td><td>0 … 65535</td></tr><tr><td><code>long</code></td><td>4</td><td>±2,1 milyar</td></tr><tr><td><code>float</code>, <code>double</code></td><td>4</td><td>ondalıklı</td></tr></tbody></table></div><blockquote><p><strong>Tuzak:</strong> MikroC'de <code>int</code> <strong>2 bayt</strong>, <code>short</code> <strong>1 bayt</strong>tır. Bilgisayardaki C'den farklı.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Değişkeni adrese koymak: absolute"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 10–12</div><h2>4. Değişkeni adrese koymak: absolute</h2><pre><code>short x absolute 0x22;      // 1 bayt: 0x22\nint   y absolute 0x23;      // 2 bayt: 0x23 ve 0x24\nvoid f() org 0x200 { }      // fonksiyon 0x200'den başlar</code></pre><p><strong>Hocanın sorusu: problemi bul</strong></p><pre><code>long jjjj absolute 0x30;\nchar i    absolute 0x33;</code></pre><p><code>long</code> 4 bayttır: 0x30, 31, 32, <strong>33</strong>. <code>i</code> aynı yere yazılır, birini değiştirmek öbürünü bozar. Çözüm: <code>i</code> için <strong>0x34</strong>.</p><p>Aynı hata U2'de de var: <code>int y</code> 0x25–0x26'yı kaplar, <code>short t absolute 0x26</code> onunla çakışır.</p><p><strong>Bellek belirleyiciler:</strong> <code>const code</code> → program belleği; <code>data</code> → RAM; <code>rx</code> → çalışma kaydedicisi (<strong>16F877A'da kullanılamaz</strong>).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Diziler ve metin"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 6–7</div><h2>5. Diziler ve metin</h2><pre><code>int  gunler[12] = {31,28,31,30,31,30,31,31,30,31,30,31};\nchar msg[] = \"Test\";        // 5 bayt: sonda '\\0' var\nint  a[3][2] = {{1,2},{2,6},{3,7}};</code></pre><p><code>#define MAX 50</code> doğrudur. Slayttaki <code>#define MAX = 50</code> <strong>hatalıdır</strong>: MAX yerine \"= 50\" konur.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Bitwise ile lojik operatör"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 14–17</div><h2>6. Bitwise ile lojik operatör</h2><div class=\"rd-table\"><table><thead><tr><th>Bitwise</th><th>Ne yapar</th><th>Lojik karşılığı</th></tr></thead><tbody><tr><td><code>&amp;</code></td><td>bit bit VE</td><td><code>&amp;&amp;</code></td></tr><tr><td><code>|</code></td><td>bit bit VEYA</td><td><code>||</code></td></tr><tr><td><code>^</code></td><td>farklıysa 1 (XOR)</td><td></td></tr><tr><td><code>~</code></td><td>tersini al</td><td><code>!</code></td></tr><tr><td><code>&lt;&lt;</code> <code>&gt;&gt;</code></td><td>kaydır</td><td></td></tr></tbody></table></div><ul><li><code>5 &amp; 2</code> → 0101 &amp; 0010 = <strong>0</strong>. <code>5 &amp;&amp; 2</code> → ikisi de sıfır değil = <strong>1</strong>.</li><li><code>&lt;&lt; 1</code> ikiyle çarpar, <code>&gt;&gt; 1</code> ikiye böler.</li></ul><p><strong>Dört temel bit işi</strong> (X portu, n. bit)</p><pre><code>X = X |  (1 &lt;&lt; n);    // biti 1 yap\nX = X &amp; ~(1 &lt;&lt; n);    // biti 0 yap\nX = X ^  (1 &lt;&lt; n);    // biti çevir\nif (X &amp; (1 &lt;&lt; n)) ... // biti sına</code></pre><p><strong>Öncelik (yüksekten düşüğe):</strong> <code>! ~ ++ --</code> → <code>* / %</code> → <code>+ -</code> → <code>&lt;&lt; &gt;&gt;</code> → <code>&lt; &gt;</code> → <code>== !=</code> → <code>&amp;</code> → <code>^</code> → <code>|</code> → <code>&amp;&amp;</code> → <code>||</code></p><blockquote><p><strong>Tuzak:</strong> <code>if (X &amp; 1 == 0)</code> önce <code>1 == 0</code> hesaplanır. Parantez koy: <code>if ((X &amp; 1) == 0)</code>.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. C içinde Assembly"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 13</div><h2>7. C içinde Assembly</h2><pre><code>asm { bsf PORTB, 0 };\nDelay_ms(250);\nasm { bcf PORTB, 0 };</code></pre></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Proje ayarları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 1 föyü · slayt 2–3</div><h2>8. Proje ayarları</h2><ul><li><strong>Osilatör:</strong> föye göre 8 MHz'e kadar <strong>XT</strong>, 8 MHz ve üstünde <strong>HS</strong>. (Veri sayfasında sınır <strong>4 MHz</strong>'tir.)</li><li><strong>Watchdog Timer: kapalı.</strong> Açık kalırsa süre dolunca mikrodenetleyici kendini <strong>sıfırlar</strong>, program hep baştan başlar.</li><li>Proje adı ve yolunda Türkçe karakter kullanma.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Deney 1: bellekte ne görünür?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 1 föyü · slayt 4</div><h2>9. Deney 1: bellekte ne görünür?</h2><pre><code>signed short a absolute 0x20;   a = -250;\nsigned int   b absolute 0x21;   b = -250;\nunsigned short c absolute 0x23; c = 250;\nchar k absolute 0x28;           k = 'A';</code></pre><div class=\"rd-table\"><table><thead><tr><th>Değişken</th><th>Bellekte</th><th>Neden</th></tr></thead><tbody><tr><td>a (1 bayt)</td><td><strong>06h</strong></td><td>−250 = FF06h, 1 bayta yalnız alt kısmı sığar → değer bozulur (6 okunur)</td></tr><tr><td>b (2 bayt)</td><td>21h: <strong>06</strong>, 22h: <strong>FF</strong></td><td>küçük bayt önce yazılır</td></tr><tr><td>c</td><td><strong>FAh</strong></td><td>250</td></tr><tr><td>k</td><td><strong>41h</strong></td><td>'A'</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Deney 1 soruları ve ön çalışma"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 1 föyü · slayt 6–7</div><h2>10. Deney 1 soruları ve ön çalışma</h2><details><summary>Derleyici ile assembler farkı?</summary><p>Assembler Assembly'yi bire bir makine koduna çevirir. Derleyici yüksek seviyeli dili çevirir, bir satırdan çok komut üretir, kodu iyileştirir.</p></details><details><summary>Osilatörün amacı?</summary><p>Komutların sırayla işlemesi için saat (kare dalga) sinyali üretmek. Hızı belirler.</p></details><details><summary>Debug nedir, ICD ne işe yarar?</summary><p>Debug: programı adım adım çalıştırıp hatayı bulmak. In-Circuit Debugger bunu <strong>gerçek çip üzerinde</strong> yapar; kaydedicileri canlı izlersin.</p></details><details><summary>(123)10 = ( )16</summary><p>123 = 7·16 + 11 → <strong>7B</strong></p></details><details><summary>(FB)16 ikilik ve onluk tabanda?</summary><p><strong>1111 1011</strong> = 15·16 + 11 = <strong>251</strong></p></details><details><summary>−135 ve −248 (2'ye tümleyen, 16'lık)</summary><p>8 bite sığmazlar (en küçük −128), 16 bit gerekir.</p><ul><li>135 = 0087h → tersi FF78h → +1 = <strong>FF79h</strong></li><li>248 = 00F8h → tersi FF07h → +1 = <strong>FF08h</strong></li></ul></details><details><summary>IEEE 754 neyi tanımlar?</summary><p>Ondalıklı sayıların ikilik gösterimini: işaret, üs, kesir.</p></details><details><summary>1453, 40h adresindeki float'ta nasıl görünür?</summary><p>1453 = 1,0110101101b × 2<sup>10</sup>. Üs = 127 + 10 = 137 = 89h.</p><ul><li>IEEE 754 dizilişi: <strong>44 B5 A0 00</strong>.</li><li>MikroC, Microchip'in 32 bit dizilişini kullanır (üs önce, işaret sonra): <strong>89 35 A0 00</strong>. Küçük bayt önce yazıldığı için 40h'den başlayarak <strong>00 A0 35 89</strong> görünür.</li></ul></details><details><summary>'A', 'a', '1' ASCII kodları (16'lık)?</summary><p>'A' = <strong>41</strong>, 'a' = <strong>61</strong>, '1' = <strong>31</strong>. Rakamın kodu = 30h + rakam.</p></details><details><summary>EasyPIC v7'nin grafik LCD çözünürlüğü?</summary><p>128 × 64.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "11. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>11. Kendini yokla</h2><details><summary>1. char x = 250; x = x + 10; sonuç?</summary><p>260 − 256 = <strong>4</strong>. 1 bayt taşar.</p></details><details><summary>2. PORTB'nin 5. bitini öbürlerine dokunmadan çevir.</summary><p><code>PORTB = PORTB ^ 0b00100000;</code> ya da <code>PORTB.F5 = ~PORTB.F5;</code></p></details><details><summary>3. float f absolute 0x24 hangi adresleri kaplar?</summary><p>24h, 25h, 26h, 27h.</p></details></section>"
+  }
+ ]
+}

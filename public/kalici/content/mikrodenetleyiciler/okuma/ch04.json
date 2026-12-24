@@ -1,0 +1,87 @@
+{
+ "title": "Bölüm 4",
+ "name": "Bölüm 4: Portlar, LED ve Buton",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>PORT KULLANMAK</p><ul><li>1 YÖN <span class=\"rd-note\">· TRISx · 1 = giriş · 0 = çıkış</span></li><li>2 DEĞER <span class=\"rd-note\">· PORTx · çıkışsa yaz, girişse oku</span></li><li>3 DEVRE<ul><li>LED <span class=\"rd-note\">· dirençle seri</span></li><li>BUTON <span class=\"rd-note\">· pull-up ya da pull-down</span></li></ul></li><li>4 SORUN <span class=\"rd-note\">· sıçrama (bounce) → bekle, yeniden bak</span></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Beş port"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 49</div><h2>2. Beş port</h2><div class=\"rd-table\"><table><thead><tr><th>Port</th><th>Bacak</th><th>Öteki işi</th></tr></thead><tbody><tr><td><strong>A</strong></td><td>6</td><td>analog giriş (ADC)</td></tr><tr><td><strong>B</strong></td><td>8</td><td>RB0 dış kesme, programlama bacakları (RB6, RB7)</td></tr><tr><td><strong>C</strong></td><td>8</td><td>seri haberleşme, PWM (RC2, RC1)</td></tr><tr><td><strong>D</strong></td><td>8</td><td>paralel veri</td></tr><tr><td><strong>E</strong></td><td>3</td><td>analog giriş</td></tr></tbody></table></div><p>Toplam 33. <strong>A ve E açılışta analogdur:</strong> dijital kullanacaksan <code>ADCON1 = 0x06;</code></p><p><strong>Çalışmak için zorunlu bağlantılar (Deney 3, soru 2):</strong> MCLR = +5V (dirençle), VDD = +5V, VSS = GND, OSC1–OSC2 = kristal ve iki kondansatör.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. TRIS değerini bulma"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 4–5 · slayt 2–5; Deney 3 föyü · slayt 2–3</div><h2>3. TRIS değerini bulma</h2><p><strong>Reçete:</strong> RB7'den RB0'a sırala → giriş 1, çıkış 0 → dörderli grupla, 16'lığa çevir.</p><p><strong>Örnek 1:</strong> 0–3 çıkış, ötekiler giriş → 1111 0000 → <code>TRISB = 0xF0</code></p><p><strong>Örnek 2:</strong> 0, 2, 4, 6 çıkış, ötekiler giriş → 1010 1010 → <code>TRISB = 0xAA</code></p><p><strong>Örnek 3:</strong> çift numaralılara 5V → hepsi çıkış: <code>TRISB = 0x00</code>, değer 0101 0101 → <code>PORTB = 0x55</code></p><p><strong>Örnek 4 (Deney 3):</strong> <code>TRISD = 0xAA</code> → 7, 5, 3, 1 <strong>giriş</strong>; 6, 4, 2, 0 <strong>çıkış</strong>.</p><blockquote><p><strong>Soru (H4 s.5):</strong> Giriş yapılmış bacağa PORT ile 1 yazarsan ne olur? Bacak <strong>etkilenmez</strong>, çünkü çıkış sürücüsü kapalı.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Çıkış ve giriş devreleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 51–56</div><h2>4. Çıkış ve giriş devreleri</h2><div class=\"rd-table\"><table><thead><tr><th>Kavram</th><th>Özü</th></tr></thead><tbody><tr><td><strong>Totem-pole çıkış</strong></td><td>hem 1'i hem 0'ı kendi sürer, dış besleme gerekmez</td></tr><tr><td><strong>Açık drenaj / kollektör</strong></td><td>yalnız 0'a çeker; 1 için <strong>pull-up direnci</strong> ya da dış besleme şart (RA4 böyledir)</td></tr><tr><td><strong>Schmitt trigger</strong></td><td>iki eşik (histerezis): gürültülü, yavaş sinyali temiz 0–1'e çevirir</td></tr><tr><td><strong>Pull-up</strong></td><td>buton basılı <strong>değilken 1</strong>, basınca 0</td></tr><tr><td><strong>Pull-down</strong></td><td>buton basılı <strong>değilken 0</strong>, basınca 1</td></tr></tbody></table></div><p>Direnç neden var? Buton boştayken bacak havada kalmasın, değeri belli olsun.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Sıçrama (bounce) (H1 s.56, D8 ön çalışma)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Sıçrama (bounce) (H1 s.56, D8 ön çalışma)</h2><p>Buton mekaniktir: tek basışta birkaç ms boyunca 0–1–0–1 sıçrar, program bunu <strong>çok basış</strong> sanır.</p><ul><li><strong>Donanımla:</strong> RC süzgeç + Schmitt trigger.</li><li><strong>Yazılımla:</strong> basışı görünce 10–20 ms bekle, yeniden bak.</li></ul><pre><code>if (PORTD.F0 == 1) {\n  Delay_ms(20);              // sıçrama geçsin\n  if (PORTD.F0 == 1) {\n    sayac++;\n    while (PORTD.F0 == 1);   // bırakılana kadar bekle\n  }\n}</code></pre><p><code>while</code> satırı olmazsa basılı tuttukça sayaç artar.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. LED düzenleri: yedi örnek"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 4–5 · slayt 6–12</div><h2>6. LED düzenleri: yedi örnek</h2><p>Her satır bir adım, soldaki hane LED 0.</p><p><strong>1 · Hepsi yanıp sönsün, 1 sn (U4)</strong></p><pre><code>void main() {\n  TRISB = 0x00;\n  while(1) {\n    PORTB = 0x00; Delay_ms(1000);\n    PORTB = 0xFF; Delay_ms(1000);\n  }\n}</code></pre><p><strong>2 · Sırayla dolsun, 2 sn (U5):</strong> 1, 11, 111 …</p><pre><code>for (i = 0; i &lt;= 7; i++) { PORTB = PORTB*2 + 1; Delay_ms(2000); }\nPORTB = 0;</code></pre><p><strong>3 · Tek LED yürüsün, baştan (U6), 500 ms</strong></p><pre><code>for (i = 0; i &lt;= 7; i++) { PORTB = 1 &lt;&lt; i; Delay_ms(500); }</code></pre><p><strong>4 · Kara şimşek: gidip gelsin (U10), 750 ms</strong></p><pre><code>bit yon;\nyon = 0; PORTB = 1;\nwhile(1) {\n  Delay_ms(750);\n  if (yon == 0) PORTB = PORTB &lt;&lt; 1; else PORTB = PORTB &gt;&gt; 1;\n  if (PORTB == 128) yon = 1;\n  if (PORTB == 1)   yon = 0;\n}</code></pre><p><strong>5 · Uçlardan ortaya, sonra dışa (U7), 1200 ms</strong></p><pre><code>char d[6] = {0x81, 0x42, 0x24, 0x18, 0x24, 0x42};\nfor (i = 0; i &lt;= 5; i++) { PORTB = d[i]; Delay_ms(1200); }</code></pre><p>Hocanın U7'si aynı düzeni kaydırmayla kurar: <code>PORTB = (128 &gt;&gt; i) ^ (1 &lt;&lt; i);</code> (ortadaki ve uçtaki adım ikişer kez gösterilir). Kurala uymayan her düzende <strong>dizi</strong> işini görür.</p><p><strong>6 · Yan yana iki LED yürüsün, 1500 ms:</strong> 0x03, 0x06 … 0xC0</p><pre><code>for (i = 0; i &lt;= 6; i++) { PORTB = 3 &lt;&lt; i; Delay_ms(1500); }</code></pre><p><strong>7 · Üç LED geri gelsin ve çıksın, 600 ms:</strong> 0xE0, 0x70 … 0x07, 0x03, 0x01</p><pre><code>for (i = 0; i &lt;= 7; i++) { PORTB = 0xE0 &gt;&gt; i; Delay_ms(600); }</code></pre><blockquote><p><strong>Düzeni koda çevirme:</strong> ilk adımı ikilik yaz → sonraki adım kaydırma mı, toplama mı, XOR mu bak → döngü sayısını bul.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Buton örnekleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 4–5 · slayt 13–17</div><h2>7. Buton örnekleri</h2><p><strong>1 · Basılıyken RB3 yansın (U11)</strong></p><pre><code>void main() {\n  TRISB = 0x00;  TRISD = 0x01;   // RD0 giriş\n  while(1) {\n    if (PORTD.F0 == 1) PORTB.F3 = 1;\n    else               PORTB.F3 = 0;\n  }\n}</code></pre><p><strong>2 · Basılıyken hepsi yansın (U12):</strong> <code>PORTB = 0xFF</code> / <code>PORTB = 0x00</code>.</p><p><strong>3 · RD0 yaksın, RD1 söndürsün:</strong> <code>else</code> yok, son durum kalır.</p><pre><code>TRISD = 0x03;\nwhile(1) {\n  if (PORTD.F0 == 1) PORTB = 0xFF;\n  if (PORTD.F1 == 1) PORTB = 0x00;\n}</code></pre><p><strong>4 · RD0: hepsi 1 sn yanıp sönsün; RD1: kara şimşek</strong></p><pre><code>char mod, i;\nvoid main() {\n  TRISB = 0; TRISD = 0x03; PORTB = 0; mod = 0;\n  while(1) {\n    if (PORTD.F0) mod = 1;\n    if (PORTD.F1) mod = 2;\n    if (mod == 1) {\n      PORTB = 0xFF; Delay_ms(1000);\n      PORTB = 0x00; Delay_ms(1000);\n    }\n    if (mod == 2)\n    {\n      for (i = 0; i &lt;= 7; i++) { PORTB = 1 &lt;&lt; i; Delay_ms(200); }\n      for (i = 6; i &gt;= 1; i--) { PORTB = 1 &lt;&lt; i; Delay_ms(200); }\n    }\n  }\n}</code></pre><p>Eksiği: <code>Delay_ms</code> sürerken buton <strong>görülmez</strong>. Çaresi kesme (Bölüm 5).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Deney 3: iki buton, iki LED"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 3 föyü · slayt 3–7</div><h2>8. Deney 3: iki buton, iki LED</h2><pre><code>void main() {\n  TRISD = 0b01111110;     // RD7 ve RD0 çıkış\n  PORTD = 0;\n  while(1) {\n    if (PORTD.F2 == 1) { PORTD.F0 = 1; PORTD.F7 = 0; }\n    if (PORTD.F3 == 1) { PORTD.F7 = 1; PORTD.F0 = 0; }\n  }\n}</code></pre><p>(Föyün soru metni \"1 numaralı LED\" der, kod ve TRIS ise <strong>0</strong> numaraya göredir.)</p><details><summary>Föy sorusu: D7 ve D0'a bağlı iki butona aynı anda basılınca D4 ve D5'teki LED'ler yansın.</summary><pre><code>void main() {\n  TRISD = 0b11001111;     // RD5, RD4 çıkış; öbürleri giriş\n  PORTD = 0;\n  while(1) {\n    if (PORTD.F7 == 1 &amp;&amp; PORTD.F0 == 1) { PORTD.F4 = 1; PORTD.F5 = 1; }\n    else                                { PORTD.F4 = 0; PORTD.F5 = 0; }\n  }\n}</code></pre></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>9. Kendini yokla</h2><details><summary>1. RC2 çıkış, C portunun ötekileri giriş. TRISC?</summary><p>1111 1011 = <strong>0xFB</strong>. Tek satır: <code>TRISC = 0xFB;</code></p></details><details><summary>2. Pull-up bağlı butonda \"basıldı\" koşulu nasıl yazılır?</summary><p><code>if (PORTD.F0 == 0)</code>. Basınca bacak 0'a çekilir.</p></details><details><summary>3. A portuna LED bağladın, yanmıyor. İlk bakılacak yer?</summary><p><code>ADCON1 = 0x06;</code> yazılmış mı? A portu açılışta analogdur. RA4 ise ayrıca pull-up ister.</p></details><details><summary>4. Tek numaralı LED'ler ile çift numaralılar 1 sn arayla yer değiştirsin.</summary><pre><code>PORTB = 0xAA;\nwhile(1) { Delay_ms(1000); PORTB = ~PORTB; }</code></pre></details></section>"
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "title": "Bölüm 5",
+ "name": "Bölüm 5: Sistemlerin Özellikleri (System Properties)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>SİSTEME DÖRT SORU</p><ul><li>LİNEER Mİ? <span class=\"rd-note\">· T{a·x1 + b·x2} = a·y1 + b·y2</span><ul><li>hızlı test <span class=\"rd-note\">· giriş 0 iken çıkış 0 mı?</span></li><li>bozar <span class=\"rd-note\">· x², |x|, sin x, e<sup>x</sup>, +3</span></li></ul></li><li>ZAMANLA DEĞİŞMEZ Mİ? <span class=\"rd-note\">· girişi kaydırmak = çıkışı kaydırmak</span><ul><li>bozar <span class=\"rd-note\">· dışarıda açık t · içeride 2t ya da −t</span></li></ul></li><li>NEDENSEL Mİ? <span class=\"rd-note\">· yalnız ŞİMDİ ve GEÇMİŞ</span><ul><li>bozar <span class=\"rd-note\">· x(t+1), x(2t), x(−t)</span></li></ul></li><li>KARARLI MI? <span class=\"rd-note\">· sınırlı giriş → sınırlı çıkış</span><ul><li>bozar <span class=\"rd-note\">· t·x, ∫ −∞→t, x'e bölme</span></li></ul></li></ul><p>LİNEER + ZAMANLA DEĞİŞMEZ = LTI <span class=\"rd-note\">→ Bölüm 6</span></p></div><p>Bu dört soru sınavda genelde <strong>tek sistem</strong> için birlikte gelir. Dördünü de cevaplayacak şekilde yaz.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Lineerlik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 54–58</div><h2>1. Lineerlik</h2><p>İki kural birden: <strong>homojenlik</strong> (girişi k ile çarparsan çıkış k ile çarpılır) ve <strong>toplamsallık</strong> (toplamın çıkışı, çıkışların toplamı).</p><p><strong>Reçete:</strong></p><ol><li>y₁ = T{x₁}, y₂ = T{x₂} yaz.</li><li>a·x₁ + b·x₂'yi sisteme ver.</li><li>a·y₁ + b·y₂ ile karşılaştır.</li></ol><p><strong>y = x²:</strong> (ax₁ + bx₂)² = a²x₁² + 2ab·x₁x₂ + b²x₂² ≠ ax₁² + bx₂². <strong>Lineer değil.</strong> Sayıyla: 1 → 1, 2 → 4, 3 → 9 ama 1 + 4 = 5.</p><p><strong>y[n] = 2x[n] + 3:</strong> Giriş 0, çıkış 3. <strong>Lineer değil.</strong> Doğru denklemi gibi görünür ama sabit terim bozar.</p><p><strong>y[n] = x[n − 2]:</strong> a·x₁[n − 2] + b·x₂[n − 2]. <strong>Lineer.</strong></p><p><strong>dy/dt + 3y = x:</strong> Her terim lineer, sabit yok. <strong>Lineer.</strong> Denklemleri a ve b ile çarpıp topla, aynı biçim çıkar. (Başlangıç koşulu sıfır kabul edilir.)</p><blockquote><p><strong>Dur ve düşün:</strong> t·x(t) lineer mi? <strong>Evet.</strong> Lineerlik x'e göre bakılır, t yalnız bir katsayıdır.</p></blockquote><p><strong>Hocanın ödevleri:</strong> y = t·x(t) → lineer. y[n] = x[n]·u[n − 1] → lineer (sabit bir pencereyle çarpma).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Nedensellik ve bellek"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 59–60</div><h2>2. Nedensellik ve bellek</h2><p><strong>Nedensel</strong> (causal): çıkış girişin yalnız şimdiki ve geçmiş değerlerine bağlı. Gerçek zamanlı her sistem böyledir.</p><p><strong>Belleksiz:</strong> yalnız <strong>şimdiki</strong> değere bağlı. y = x²(t) belleksiz, y = x(t − 1) bellekli.</p><p><strong>Reçete:</strong> x'in içindeki her ifadeye bak: her t için ≤ t mi? <strong>Negatif t'yi de dene.</strong></p><div class=\"rd-table\"><table><thead><tr><th>Sistem</th><th>Nedensel mi</th><th>Neden</th></tr></thead><tbody><tr><td>x(t + 1) + 2x(t) − 3x(t − 1)</td><td>Hayır</td><td>t + 1 gelecek</td></tr><tr><td>3x[n − 1]</td><td>Evet</td><td>geçmiş</td></tr><tr><td>x[−n]</td><td>Hayır</td><td>n = −4 → x[4]</td></tr><tr><td>x[1 − n]</td><td>Hayır</td><td>n = 0 → x[1]</td></tr><tr><td>x(t)·cos(t + 1)</td><td><strong>Evet</strong></td><td>x'in içi t; cos sadece bilinen bir çarpan</td></tr></tbody></table></div><p><strong>Hocanın ödevleri:</strong> 2x(t) − x(t − 1) + 3x(t − 2) → nedensel. 2x²[n + 1] → nedensel <strong>değil</strong>.</p><blockquote><p><strong>Slayta dikkat:</strong> 59. sayfada x[n/2] nedensel örneği diye verilmiş. n = −2 koy: x[−1], yani −2'ye göre <strong>gelecek</strong>. Nedensel değildir.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Zamanla değişmezlik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 61–65</div><h2>3. Zamanla değişmezlik</h2><p>Notta adı \"ötelemeyle değişmeyen\". Bugün verdiğin girişle yarın verdiğin aynı giriş, aynı çıkışı (bir gün kaymış) üretiyorsa zamanla değişmez.</p><p><strong>Reçete, iki yazı:</strong></p><ol><li><strong>Girişi kaydır:</strong> sistemde x(·) içine −t₀ ekle. Sonuç A.</li><li><strong>Çıkışı kaydır:</strong> y'de <strong>her</strong> t yerine t − t₀ yaz. Sonuç B.</li><li>A = B ise değişmez.</li></ol><p><strong>y[n] = 3x[n − 1]:</strong> A = 3x[n − 1 − k], B = 3x[n − k − 1]. <strong>Değişmez.</strong></p><p><strong>y(t) = x(t)·cos(ω<sub>c</sub>t):</strong> A = x(t − t₀)·cos(ω<sub>c</sub><strong>t</strong>), B = x(t − t₀)·cos(ω<sub>c</sub><strong>(t − t₀)</strong>). <strong>Değişen.</strong></p><p><strong>y(t) = x(2t):</strong> A = x(2t − t₀), B = x(2t − 2t₀). <strong>Değişen.</strong> 2'ye kadar kaydırılan giriş, çıkışta yalnız 1 kayar.</p><p><strong>dy/dt + y = x:</strong> sabit katsayılı denklem, başlangıç koşulu sıfırsa <strong>değişmez</strong>.</p><p><strong>Hocanın ödevleri:</strong> ∫<sub>−∞</sub><sup>t</sup> x(τ)dτ → değişmez. 2n·x[n] → değişen. x(t − 3) → nedensel ve değişmez.</p><p><strong>Bakınca görme:</strong> x'i <strong>çarpan ya da ona eklenen</strong> açık t/n var mı? İçerisi t − t₀ biçiminden farklı mı (2t, −t, t²)? Birine evet → değişen. İntegralin üst sınırındaki t sayılmaz.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Kararlılık"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 66, 68</div><h2>4. Kararlılık</h2><p><strong>BIBO:</strong> sınırlı giriş → sınırlı çıkış. |x| ≤ k₁ iken |y| ≤ k₂.</p><p><strong>Kararlı</strong> demek için: |x| ≤ B al, |y|'yi sayıyla sınırla. <strong>Kararsız</strong> demek için: <strong>bir</strong> karşı örnek yeter, genelde x = 1 ya da u(t).</p><div class=\"rd-table\"><table><thead><tr><th>Sistem</th><th>Sonuç</th><th>Gerekçe</th></tr></thead><tbody><tr><td>sin(x(t))</td><td>Kararlı</td><td>|sin| ≤ 1</td></tr><tr><td>x[1 − n]</td><td>Kararlı</td><td>|y| ≤ B</td></tr><tr><td>e<sup>x(t)</sup></td><td>Kararlı</td><td>e<sup>−B</sup> ≤ y ≤ e<sup>B</sup></td></tr><tr><td>t·x(t)</td><td><strong>Kararsız</strong></td><td>x = 1 → y = t</td></tr><tr><td>∫<sub>−∞</sub><sup>t</sup> x (ödev)</td><td><strong>Kararsız</strong></td><td>x = u → y = r(t) büyür</td></tr><tr><td>2n·x[n] (ödev)</td><td><strong>Kararsız</strong></td><td>x = 1 → 2n</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Dört özellik bir arada"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 67</div><h2>5. Dört özellik bir arada</h2><p><strong>y[n] = x[1 − n]</strong></p><ul><li><strong>Zamanla:</strong> girişi kaydır: x[1 − n − N]. Çıkışı kaydır: x[1 − (n − N)] = x[1 − n + N]. Farklı → <strong>değişen</strong>.</li><li><strong>Lineer:</strong> a·x₁[1 − n] + b·x₂[1 − n] → <strong>lineer</strong>.</li><li><strong>Nedensel:</strong> y[0] = x[1], gelecek → <strong>değil</strong>.</li><li><strong>Kararlı:</strong> |y| ≤ B → <strong>kararlı</strong>.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın ödevi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 67</div><h3>Hocanın ödevi</h3><p>y(t) = x(t) / (1 + x(t − 1)) için dört özellik.</p><details><summary>Çözüm</summary><ul><li><strong>Zamanla değişmez:</strong> açık t yok. Girişi kaydırınca x(t − t₀)/(1 + x(t − 1 − t₀)), çıkışı kaydırınca aynısı.</li><li><strong>Lineer değil:</strong> girişi 2 yap: x = 1 → 1/2, x = 2 → 2/3 ≠ 1.</li><li><strong>Nedensel:</strong> t ve t − 1.</li><li><strong>Kararsız:</strong> x = −1 sabit girişinde payda 0, çıkış sonsuz.</li></ul></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Büyük tablo"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Büyük tablo</h2><div class=\"rd-table\"><table><thead><tr><th>Sistem</th><th>Lineer</th><th>Değişmez</th><th>Nedensel</th><th>Kararlı</th></tr></thead><tbody><tr><td>x²(t)</td><td>–</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>2x[n] + 3</td><td>–</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>t·x(t)</td><td>✓</td><td>–</td><td>✓</td><td>–</td></tr><tr><td>x(2t)</td><td>✓</td><td>–</td><td>–</td><td>✓</td></tr><tr><td>x(−t)</td><td>✓</td><td>–</td><td>–</td><td>✓</td></tr><tr><td>x(t)·cos(ω<sub>c</sub>t)</td><td>✓</td><td>–</td><td>✓</td><td>✓</td></tr><tr><td>∫<sub>−∞</sub><sup>t</sup> x</td><td>✓</td><td>✓</td><td>✓</td><td>–</td></tr><tr><td>x(t − 3)</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>e<sup>x(t)</sup></td><td>–</td><td>✓</td><td>✓</td><td>✓</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Pratik</h2><p>Dört özelliği yaz: <strong>1.</strong> y = |x(t)| <strong>2.</strong> y[n] = x[n] − x[n − 1] <strong>3.</strong> y(t) = x(t/2) <strong>4.</strong> y[n] = Σ x[k], k = −∞ → n <strong>5.</strong> y(t) = x(t) + t</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> Lineer değil (|−1| = 1 ≠ −1), değişmez, nedensel, kararlı.</p><p><strong>2.</strong> Dördü de evet. |y| ≤ 2B.</p><p><strong>3.</strong> Lineer, değişen, nedensel değil (t = −2 → x(−1)), kararlı.</p><p><strong>4.</strong> Lineer, değişmez, nedensel, <strong>kararsız</strong> (u[n] → n + 1).</p><p><strong>5.</strong> Lineer değil (x = 0 → t), değişen, nedensel, kararsız (t büyür).</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Özet</h2><ul><li>Sıfır giriş sıfır çıkış vermiyorsa lineer değil. Vermesi ise <strong>yetmez</strong> (x²).</li><li>Zamanla değişmezlik: iki yazıyı karşılaştır.</li><li>Nedensellikte negatif t'yi unutma.</li><li>Kararsızlık için bir karşı örnek yeter.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>t·x(t) neden lineer?</li><li>y = 0·x + 3 lineer mi?</li><li>x(t)cos(t + 1) neden nedensel?</li><li>x(2t) hangi t'de geleceğe bakar?</li><li>İntegral alan sistem neden kararsız?</li><li>Belleksiz sistem nedensel midir?</li><li>Zamanla değişmezlikte B yazısında neyi değiştirirsin?</li><li>LTI ne demek?</li></ol></section>"
+  }
+ ]
+}

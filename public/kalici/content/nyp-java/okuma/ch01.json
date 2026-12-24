@@ -1,0 +1,204 @@
+{
+ "title": "Bölüm 1",
+ "name": "Bölüm 1: Nesneler ve Sınıflar (Objects and Classes)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Bu dersi nasıl çalışacaksın?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Bu dersi nasıl çalışacaksın?</h2><p>NYP'de sınav üç şey sorar: <strong>boşluk doldurma</strong> (kavram), <strong>çıktı ne olur</strong> (kod izleme), <strong>kodu tamamla / tasarla</strong> (yazma). O yüzden yöntem şu:</p><ol><li>Bölümün haritasını deftere çiz.</li><li>Kodu oku ama çıktıyı <strong>kapat</strong>. Kâğıtta bellek kutularını çizerek kendin bul, sonra karşılaştır.</li><li>Kodu bakmadan yeniden yaz. Yalnız okuyarak kod öğrenilmez.</li><li>\"Hocanın sorusu\" yazan yerler ödevlerden ve geçen yılın vizesinden geldi. Bunları mutlaka kendin çöz.</li></ol><blockquote><p><strong>Sınav notu:</strong> Final notun %50'si. Vizeden sonraki konular (Bölüm 4–9) ağırlıklı beklenir ama hepsi Bölüm 1–2'nin üstüne kurulu.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Dersin büyük haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Dersin büyük haritası</h2><div class=\"rd-tree\"><p>NESNE YÖNELİMLİ PROGRAMLAMA</p><ul><li>TEMEL<ul><li>sınıf, nesne, yapıcı, static, private <span class=\"rd-note\">→ Bölüm 1</span></li><li>kalıtım, override, polimorfizm <span class=\"rd-note\">→ Bölüm 2</span></li><li>istisna (try, catch, throw) <span class=\"rd-note\">→ Bölüm 3</span></li></ul></li><li>TASARIM<ul><li>soyut sınıf ve arayüz <span class=\"rd-note\">→ Bölüm 4</span></li><li>generic sınıflar <span class=\"rd-note\">→ Bölüm 8</span></li><li>tasarım kalıpları <span class=\"rd-note\">→ Bölüm 9</span></li></ul></li><li>GÖRSEL PROGRAM<ul><li>olay ve dinleyici <span class=\"rd-note\">→ Bölüm 5</span></li><li>JavaFX kontrolleri <span class=\"rd-note\">→ Bölüm 6</span></li></ul></li><li>TEKNİK<ul><li>özyineleme <span class=\"rd-note\">→ Bölüm 7</span></li></ul></li></ul><p>Çıkmış sorular, plan, deneme <span class=\"rd-note\">→ Bölüm 10</span></p></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Defter haritası: sınıf ve nesne"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>2. Defter haritası: sınıf ve nesne</h2><div class=\"rd-tree\"><p>SINIF = kalıp · NESNE = kalıptan çıkan ürün</p><ul><li>İÇİNDE NE VAR?<ul><li>veri alanı <span class=\"rd-note\">· durum: radius</span></li><li>metot <span class=\"rd-note\">· davranış: getArea()</span></li><li>yapıcı <span class=\"rd-note\">· new ile çalışır, ilk değerleri verir</span></li></ul></li><li>BELLEK<ul><li>ilkel tip <span class=\"rd-note\">· kutuda DEĞER durur</span></li><li>nesne <span class=\"rd-note\">· kutuda ADRES (referans) durur</span></li></ul></li><li>KİME AİT?<ul><li>örnek (instance) <span class=\"rd-note\">· her nesnenin kendi kopyası</span></li><li>static <span class=\"rd-note\">· bütün nesnelere ortak, tek kopya</span></li></ul></li><li>KİM GÖREBİLİR?<ul><li>private &lt; (yazılmaz) &lt; protected &lt; public</li></ul></li><li>this<ul><li>this.x = x <span class=\"rd-note\">· gizlenen alana ulaş</span></li><li>this(...) <span class=\"rd-note\">· aynı sınıfın başka yapıcısını çağır</span></li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Sınıf ve nesne"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide01_BPII.pdf · slayt 7–13</div><h2>3. Sınıf ve nesne</h2><p><strong>Nesne</strong> (object), kimliği, durumu ve davranışı olan bir varlıktır. Öğrenci, daire, buton, hatta bir borç bile nesne olabilir. <strong>Durum</strong> veri alanlarıyla, <strong>davranış</strong> metotlarla tanımlanır.</p><p><strong>Sınıf</strong> (class) aynı türden nesnelerin kalıbıdır. Kek kalıbı bir tane, kek istediğin kadar.</p><pre><code>class Circle {\n  double radius = 1.0;           // veri alanı\n\n  Circle() { }                   // yapıcı\n  Circle(double newRadius) {     // yapıcı\n    radius = newRadius;\n  }\n\n  double getArea() {             // metot\n    return radius * radius * 3.14159;\n  }\n}</code></pre><p><strong>UML diyagramı:</strong> üç katlı kutu. Üstte sınıf adı, ortada alanlar, altta yapıcılar ve metotlar.</p><pre><code>+--------------------------+\n| Circle                   |\n+--------------------------+\n| radius: double           |\n+--------------------------+\n| Circle()                 |\n| Circle(newRadius: double)|\n| getArea(): double        |\n+--------------------------+</code></pre><p><code>+</code> public, <code>-</code> private, <code>#</code> protected demek. Altı çizili üye <strong>static</strong>'tir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Yapıcılar (Constructors)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide01_BPII.pdf · slayt 14–17</div><h2>4. Yapıcılar (Constructors)</h2><p>Yapıcı, <code>new</code> dediğin anda çalışan özel metottur. Üç kuralı var:</p><ol><li>Adı sınıfın adıyla <strong>aynı</strong>.</li><li>Dönüş türü <strong>yok</strong>, <code>void</code> bile yazılmaz.</li><li>Normal metot gibi çağrılmaz: <code>new</code> ile ya da başka bir yapıcının ilk satırındaki <code>this(...)</code> / <code>super(...)</code> ile çalışır.</li></ol><p>Birden çok yapıcı yazabilirsin (aşırı yükleme).</p><p><strong>Varsayılan yapıcı</strong> (default constructor): Hiç yapıcı yazmazsan Java senin yerine boş, parametresiz bir tane koyar. <strong>Bir tane bile yazarsan koymaz.</strong></p><blockquote><p><strong>Dur ve düşün:</strong> <code>class A { A(int x) { } }</code> yazdın. <code>new A()</code> derlenir mi? Hayır. Yapıcı yazdığın için varsayılan yapıcı artık yok. Bölüm 2'deki \"Fruit–Apple\" hatası da bundan çıkar.</p></blockquote><blockquote><p><strong>Slayta dikkat:</strong> Lab slaytı yapıcı için \"void'tir\" ve \"public'tir\" diyor. Yapıcının dönüş türü hiç yoktur ve public olması zorunlu değildir. Bölüm 9'da bilerek private yapacağız.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Nesne oluşturma ve bellek"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide01_BPII.pdf · slayt 18–33</div><h2>5. Nesne oluşturma ve bellek</h2><pre><code>Circle c1 = new Circle(5.0);</code></pre><p>Bu tek satırda üç iş var: <code>c1</code> adında kutu açılır → bellekte nesne oluşur → nesnenin adresi kutuya yazılır. Nesneye nokta ile ulaşırsın: <code>c1.radius</code>, <code>c1.getArea()</code>.</p><p><strong>En önemli fark:</strong></p><div class=\"rd-table\"><table><thead><tr><th></th><th>İlkel tip (<code>int</code>, <code>double</code>…)</th><th>Nesne tipi (<code>Circle</code>, <code>String</code>…)</th></tr></thead><tbody><tr><td>Kutuda ne var?</td><td>Değerin kendisi</td><td>Nesnenin adresi</td></tr><tr><td><code>a = b</code> ne yapar?</td><td>Değeri kopyalar</td><td>Adresi kopyalar, <strong>ikisi aynı nesneyi gösterir</strong></td></tr></tbody></table></div><pre><code>Circle c1 = new Circle(5);\nCircle c2 = new Circle(9);\nc1 = c2;\nc1.radius = 100;\nSystem.out.println(c2.radius);   // 100.0</code></pre><p><code>c1 = c2</code> satırından sonra ikisi de aynı daireyi gösterir. Birinden değiştirince ötekinden de değişmiş görürsün.</p><p><strong>Çöp toplama</strong> (garbage collection): Yarıçapı 5 olan eski daireyi artık kimse göstermiyor. JVM onu kendiliğinden siler. İşin bitince değişkene <code>null</code> atayarak bunu kolaylaştırabilirsin.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Varsayılan değerler ve null"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide01_BPII.pdf · slayt 28–31</div><h2>6. Varsayılan değerler ve null</h2><p>Alanlara değer vermezsen Java verir:</p><div class=\"rd-table\"><table><thead><tr><th>Tür</th><th>Varsayılan</th></tr></thead><tbody><tr><td>sayılar</td><td>0</td></tr><tr><td><code>boolean</code></td><td><code>false</code></td></tr><tr><td><code>char</code></td><td><code>'\\u0000'</code></td></tr><tr><td>referans (<code>String</code>, <code>Circle</code>…)</td><td><code>null</code></td></tr></tbody></table></div><p><code>null</code> \"hiçbir nesneyi göstermiyor\" demek. <code>null</code> olan bir değişkenle örnek metodu çağırırsan <code>NullPointerException</code> alırsın.</p><p><strong>Metot içindeki yerel değişkene varsayılan değer verilmez.</strong> <code>int x; System.out.println(x);</code> derlenmez.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Hazır iki sınıf: Date ve Random"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide01_BPII.pdf · slayt 36–39</div><h2>7. Hazır iki sınıf: Date ve Random</h2><ul><li><code>new java.util.Date()</code> şu anki zamanı tutar. <code>toString()</code> yazı, <code>getTime()</code> 1 Ocak 1970'ten bu yana geçen milisaniyeyi verir.</li><li><code>Random r = new Random();</code> → <code>r.nextInt(100)</code> 0–99 arası, <code>r.nextDouble()</code> 0,0–1,0 (1 hariç), <code>r.nextBoolean()</code>.</li></ul><p><strong>Tohum</strong> (seed): <code>new Random(3)</code> ile kurulan iki nesne <strong>aynı sayı dizisini</strong> üretir. <code>nextInt(1000)</code> ile ikisi de 734 660 210 581 128 … verir. Rastgelelik tohumdan hesaplanır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. static: sınıfa ait olan"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide01_BPII.pdf · slayt 40–46</div><h2>8. static: sınıfa ait olan</h2><ul><li><strong>Örnek değişkeni:</strong> her nesnenin kendisinde ayrı.</li><li><strong>static değişken:</strong> sınıfta tek, hepsi paylaşır.</li><li><strong>static metot:</strong> nesne olmadan çağrılır: <code>Math.sqrt(4)</code>. Belirli bir nesneye bağlı olmadığı için içinden doğrudan örnek alanına <strong>ulaşamaz</strong>, <code>this</code> kullanamaz.</li><li><strong>Sabit:</strong> <code>static final double PI = 3.14159;</code></li></ul><pre><code>class Circle {\n  double radius;\n  static int numberOfObjects = 0;\n  Circle() { radius = 1; numberOfObjects++; }\n}</code></pre><p>İki daire oluşturursan ikisinin de <code>numberOfObjects</code>'i 2'dir, çünkü aynı kutuya bakıyorlar.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın sorusu: Counter"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">NYP_AraSinavTaslak_2025_2026.docx · slayt 4</div><h3>Hocanın sorusu: Counter</h3><p>Geçen yılın vizesi: ekrana ne yazılır, <code>count</code> neden bu değeri alır?</p><pre><code>class Counter {\n  static int count = 0;\n  public Counter() {\n    count++;\n    System.out.println(\"Constructor called\");\n  }\n  public void showCount() {\n    System.out.println(\"Count = \" + count);\n  }\n}\n// main:\nCounter c1 = new Counter();\nCounter c2 = new Counter();\nc1.showCount();\nc2.showCount();</code></pre><details><summary>Cevap</summary><pre><code>Constructor called\nConstructor called\nCount = 2\nCount = 2</code></pre><p><code>count</code> static, yani iki nesne aynı değişkeni paylaşır. Yapıcı iki kez çalıştığı için 2 olur. <code>static</code> silinseydi her nesnenin kendi <code>count</code>'u olur, ikisi de 1 yazardı.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Kapsülleme (Encapsulation)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide01_BPII.pdf · slayt 47–54</div><h2>9. Kapsülleme (Encapsulation)</h2><p>Veriyi gizle, erişimi metotla ver. Nedenleri: veriyi korumak ve sınıfı kolayca değiştirebilmek.</p><pre><code>class Circle {\n  private double radius = 1;\n  public double getRadius() { return radius; }\n  public void setRadius(double r) {\n    radius = (r &gt;= 0) ? r : 0;     // denetim burada\n  }\n}</code></pre><ul><li><strong>getter:</strong> <code>getAd()</code>. Dönüş <code>boolean</code> ise <code>isPremium()</code>.</li><li><strong>setter:</strong> <code>setAd(...)</code>. Kural koyabileceğin yer burasıdır.</li></ul><p><strong>Kim nereden erişir?</strong></p><div class=\"rd-table\"><table><thead><tr><th>Belirteç</th><th>Aynı sınıf</th><th>Aynı paket</th><th>Başka paketteki alt sınıf</th><th>Her yer</th></tr></thead><tbody><tr><td><code>public</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td><code>protected</code></td><td>✓</td><td>✓</td><td>✓</td><td>–</td></tr><tr><td>(yazılmaz)</td><td>✓</td><td>✓</td><td>–</td><td>–</td></tr><tr><td><code>private</code></td><td>✓</td><td>–</td><td>–</td><td>–</td></tr></tbody></table></div><blockquote><p><strong>Slayta dikkat:</strong> Lab slaytında geçen <code>internal</code> Java'da yok, C# dilinindir. Java'da dört düzey var, yukarıdaki tablo.</p></blockquote><p><code>private</code> <strong>sınıfa</strong> göredir, nesneye göre değil. <code>Foo</code> sınıfının içindeki bir metot, başka bir <code>Foo</code> nesnesinin private alanını okuyabilir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Nesneyi metoda geçirmek"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide01_BPII.pdf · slayt 55–56</div><h2>10. Nesneyi metoda geçirmek</h2><p>Java her zaman <strong>değeri</strong> kopyalar. İlkel tipte değer sayının kendisi, nesnede değer <strong>adrestir</strong>.</p><pre><code>static void yaz(Circle c, int times) {\n  while (times &gt;= 1) {\n    c.setRadius(c.getRadius() + 1);\n    times--;\n  }\n}\n// main: n = 5, daire yarıçapı 1\nyaz(daire, n);\n// sonra: n hâlâ 5, daire.getRadius() 6.0</code></pre><p><code>times</code> kopyaydı, <code>n</code> değişmedi. <code>c</code> de kopyaydı ama aynı adresi taşıdığı için asıl daire değişti.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "11. Değişmez sınıf (Immutable)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide01_BPII.pdf · slayt 57–59</div><h2>11. Değişmez sınıf (Immutable)</h2><p>Oluştuktan sonra içeriği değişmeyen nesne. <code>String</code> böyledir. Üç şart birden gerekir:</p><ol><li>Bütün alanlar <code>private</code>.</li><li>Setter yok.</li><li>Getter, <strong>değiştirilebilir</strong> bir iç nesnenin adresini dışarı vermiyor.</li></ol><p>Yapıcıya dışarıdan gelen değiştirilebilir nesne de kopyalanarak saklanmalı (ek bilgi).</p><p>Üçüncü şart tuzaktır. <code>Student</code> sınıfında setter yok ama <code>getBirthDate()</code> iç nesneyi veriyor. Dışarıdan <code>student.getBirthDate().setYear(2010)</code> diyen doğum yılını değiştirir. Demek ki <code>Student</code> değişmez <strong>değil</strong>. Çözüm: kopyasını döndür.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "12. Kapsam ve this"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide01_BPII.pdf · slayt 60–66</div><h2>12. Kapsam ve this</h2><p>Alanlar sınıfın her yerinde geçerli. Yerel değişken, tanımlandığı satırdan bloğun sonuna kadar yaşar ve kullanılmadan önce değer almalıdır.</p><p>Parametrenin adı alanla aynıysa alan <strong>gizlenir</strong>. Alana ulaşmak için <code>this</code> yazarsın:</p><pre><code>public class Circle {\n  private double radius;\n  public Circle(double radius) {\n    this.radius = radius;    // alan = parametre\n  }\n  public Circle() {\n    this(1.0);               // öteki yapıcı\n  }\n}</code></pre><p><code>this(...)</code> yapıcının <strong>ilk satırı</strong> olmak zorunda. Static alan gizlendiyse <code>SinifAdi.alan</code> yazılır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "13. Diziler ve ArrayList"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide01_BPII.pdf · slayt 67–89</div><h2>13. Diziler ve ArrayList</h2><p><strong>Nesne dizisi aslında referans dizisidir.</strong> <code>Circle[] d = new Circle[10];</code> on daire oluşturmaz, on tane <code>null</code> kutu açar. Tek tek doldurursun:</p><pre><code>for (int i = 0; i &lt; d.length; i++)\n  d[i] = new Circle();</code></pre><p><strong>Dizinin iki kısıtı:</strong> boyutu sonradan değişmez, ekleme/silme desteği zayıftır. <strong>ArrayList</strong> bunu çözer: içinde dizi tutar, dolunca daha büyüğünü (slayta göre iki katını) açıp kopyalar.</p><div class=\"rd-table\"><table><thead><tr><th>İş</th><th>Metot</th></tr></thead><tbody><tr><td>Sona ekle</td><td><code>add(o)</code></td></tr><tr><td>Araya ekle (sağdakiler kayar)</td><td><code>add(i, o)</code></td></tr><tr><td>Oku / değiştir</td><td><code>get(i)</code> / <code>set(i, o)</code></td></tr><tr><td>Sil</td><td><code>remove(i)</code> ya da <code>remove(o)</code></td></tr><tr><td>Ara</td><td><code>contains(o)</code>, <code>indexOf(o)</code>, <code>lastIndexOf(o)</code></td></tr><tr><td>Boyut</td><td><code>size()</code>, <code>isEmpty()</code>, <code>clear()</code></td></tr></tbody></table></div><p>Diziden liste: <code>new ArrayList&lt;&gt;(Arrays.asList(dizi))</code> (<code>String[]</code>, <code>Integer[]</code> gibi nesne dizilerinde; <code>int[]</code> için döngü yaz). Dizide <code>length</code>, listede <code>size()</code>, String'de <code>length()</code>.</p><p><strong>Hangisini seçeyim?</strong> Eleman sayısı belliyse dizi, değişecekse ArrayList.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab örneği: Marvel listesi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">NYP_Hafta3.1.pptx · slayt 7–8</div><h3>Lab örneği: Marvel listesi</h3><p>Liste: Iron Man, Dr. Strange, Thor, Captain America, Hulk. Sırayla <code>remove(\"Hulk\")</code> ve <code>remove(2)</code> çalışıyor. Ne kalır?</p><details><summary>Cevap</summary><p><code>remove(\"Hulk\")</code> nesneyi, <code>remove(2)</code> 2. indisteki Thor'u siler. Kalan: Iron Man, Dr. Strange, Captain America.</p><p><strong>Tuzak:</strong> <code>ArrayList&lt;Integer&gt;</code> içinde <code>remove(1)</code> \"1 sayısını\" değil <strong>1. indisi</strong> siler. Sayının kendisini silmek için <code>remove(Integer.valueOf(1))</code> yazarsın.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "14. Java hatırlatma: lab 1"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">NYP-hafta1.pptx · slayt 5–21</div><h2>14. Java hatırlatma: lab 1</h2><p><strong>Scanner:</strong> <code>nextInt()</code> tam sayı, <code>nextDouble()</code> ondalıklı, <code>next()</code> tek kelime, <code>nextLine()</code> bütün satır.</p><p><strong>Metot aşırı yükleme</strong> (overloading): aynı ad, farklı parametre listesi. <code>toplama(int a, int b)</code> ve <code>toplama(int a, int b, int c)</code> yan yana durabilir. Yalnız dönüş türü farklıysa yetmez.</p><p><strong>Tam sayı bölmesi:</strong> <code>5 / 12</code> sonucu 0'dır. Lab'daki hesap makinesi 5 ve 12 için 17, −7, 60 ve 0 yazar.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın sorusu: Ödev 1"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">NYP-hafta1.pptx · slayt 21</div><h3>Hocanın sorusu: Ödev 1</h3><p>a) 1'den 50'ye kadar tek ve çift sayıların toplamlarını ayrı ayrı bul. b) 12345 sayısının içinde 7 rakamı var mı?</p><details><summary>Cevap</summary><pre><code>int tek = 0, cift = 0;\nfor (int i = 1; i &lt;= 50; i++)\n  if (i % 2 == 0) cift += i; else tek += i;\n// tek = 625, cift = 650</code></pre><pre><code>int sayi = 12345;\nboolean var = false;\nwhile (sayi &gt; 0) {\n  if (sayi % 10 == 7) var = true;  // son basamak\n  sayi /= 10;                      // son basamağı at\n}\n// var = false</code></pre><p><code>% 10</code> son basamağı verir, <code>/ 10</code> onu atar. Basamak sorularının hepsi bu iki satırla çözülür.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab uygulaması: Okul"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">NYP_Hafta3.pptx · slayt 15–26</div><h3>Lab uygulaması: Okul</h3><p><code>OgrenciBilgileri</code> sınıfı veriyi tutar (numara, ad, TC, yaş), <code>OgrenciIslemleri</code> sınıfı işi yapar (ekle, sil, güncelle). İşlem metotları parametre olarak <code>OgrenciBilgileri</code> nesnesini alır. Alanlar önce açıktı, sonra <code>private</code> yapıldı ve <code>Main</code> hata verdi: <em>\"ogrenciNumarasi has private access\"</em>. Çözüm getter ve setter.</p><p>Buradaki ders: <strong>veri sınıfı ile işlem sınıfını ayır</strong>, her sınıfın tek işi olsun.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "15. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>15. Pratik</h2><p><strong>1.</strong> Çıktı nedir?</p><pre><code>Circle a = new Circle(3);\nCircle b = a;\nb.setRadius(7);\na = new Circle(1);\nSystem.out.println(b.getRadius());</code></pre><p><strong>2.</strong> <code>TV</code> sınıfı yaz: kanal (1–120), ses (1–7), açık mı. Kanal ve ses yalnız televizyon <strong>açıkken</strong> değişsin.</p><p><strong>3.</strong> Bir sınıf değişmez olsun istiyorsun, içinde <code>java.util.Date</code> alanı var. Getter'ı nasıl yazarsın?</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> 7.0. <code>b</code> ve <code>a</code> aynı daireyi gösteriyordu, o dairenin yarıçapı 7 oldu. Sonra <code>a</code> başka daireye geçti, <code>b</code> eskisinde kaldı.</p><p><strong>2.</strong></p><pre><code>public class TV {\n  private int channel = 1, volume = 1;\n  private boolean on = false;\n  public void turnOn()  { on = true; }\n  public void turnOff() { on = false; }\n  public void setChannel(int c) {\n    if (on &amp;&amp; c &gt;= 1 &amp;&amp; c &lt;= 120) channel = c;\n  }\n  public void setVolume(int v) {\n    if (on &amp;&amp; v &gt;= 1 &amp;&amp; v &lt;= 7) volume = v;\n  }\n}</code></pre><p><strong>3.</strong> Kopyasını ver: <code>return new Date(tarih.getTime());</code></p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "16. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>16. Özet</h2><ul><li>Sınıf kalıp, nesne ürün. Nesne değişkeni <strong>adres</strong> tutar.</li><li>Yapıcı: aynı ad, dönüş türü yok, <code>new</code> ile çalışır. Bir tane yazarsan varsayılan kaybolur.</li><li>static tek kopya, sınıfa ait.</li><li>Alanlar private, erişim getter/setter ile.</li><li>Java değeri kopyalar; nesnede kopyalanan değer adrestir.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>Varsayılan yapıcı ne zaman kaybolur?</li><li><code>c1 = c2</code> sonrası <code>c1</code>'i değiştirmek <code>c2</code>'yi neden etkiler?</li><li>Yerel değişkenin varsayılan değeri nedir?</li><li>static metot neden <code>this</code> kullanamaz?</li><li><code>protected</code> ile belirteç yazmamak arasındaki fark ne?</li><li>Setter'ı olmayan sınıf ne zaman yine de değişebilir?</li><li><code>this(...)</code> nerede yazılır?</li><li><code>ArrayList&lt;Integer&gt;</code>'da <code>remove(1)</code> neyi siler?</li></ol></section>"
+  }
+ ]
+}

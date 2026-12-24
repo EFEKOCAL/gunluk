@@ -1,0 +1,132 @@
+{
+ "title": "Bölüm 5",
+ "name": "Bölüm 5: Olaya Dayalı Programlama (Event-Driven Programming)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>OLAY: \"bir şey oldu\" sinyali · kod, olay olunca çalışır</p><ul><li>ÜÇ OYUNCU<ul><li>kaynak <span class=\"rd-note\">· olayı çıkaran bileşen (JButton)</span></li><li>olay <span class=\"rd-note\">· ActionEvent nesnesi · getSource()</span></li><li>dinleyici <span class=\"rd-note\">· arayüzü uygulayan nesne (ActionListener)</span></li></ul></li><li>ÜÇ ADIM<ul><li>1 dinleyici sınıfı yaz <span class=\"rd-note\">· implements ActionListener</span></li><li>2 metodunu doldur <span class=\"rd-note\">· actionPerformed(e)</span></li><li>3 kaynağa kaydet <span class=\"rd-note\">· buton.addActionListener(d)</span></li></ul></li><li>DİNLEYİCİYİ NEREYE YAZARIM?<ul><li>iç sınıf · anonim iç sınıf · lambda</li><li>tek dinleyici + getSource()</li><li>pencerenin kendisi <span class=\"rd-note\">· addActionListener(this)</span></li></ul></li><li>ÖTEKİ OLAYLAR<ul><li>pencere · fare · klavye</li><li>Timer <span class=\"rd-note\">· belli aralıkla ActionEvent çıkarır</span></li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Fikir"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide05_BPII.pdf · slayt 2–7</div><h2>1. Fikir</h2><p><strong>Prosedürel</strong> programda sırayı sen belirlersin: önce oku, sonra hesapla, sonra yaz. <strong>Olaya dayalı</strong> programda sırayı kullanıcı belirler. Sen \"şu butona basılırsa şunu yap\" dersin ve beklersin.</p><p><strong>Olay</strong> (event), programa gelen \"bir şey oldu\" sinyalidir. Fare tıklaması, tuşa basma gibi kullanıcı eyleminden ya da zamanlayıcıdan doğar.</p><blockquote><p><strong>Dur ve düşün:</strong> Kapı zili gibi düşün. Zil = kaynak, çalması = olay, kapıya bakan = dinleyici. Zile kablo bağlamazsan (kaydetmezsen) çalsa da kimse duymaz.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Olay sınıfları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide05_BPII.pdf · slayt 8–10</div><h2>2. Olay sınıfları</h2><p>Bütün olaylar <code>EventObject</code>'ten türer. Ortak metot <strong><code>getSource()</code></strong>: olayı kim çıkardı?</p><div class=\"rd-table\"><table><thead><tr><th>Kullanıcı ne yaptı?</th><th>Kaynak</th><th>Olay</th></tr></thead><tbody><tr><td>Butona bastı</td><td><code>JButton</code></td><td><code>ActionEvent</code></td></tr><tr><td>Metin kutusunda Enter'a bastı</td><td><code>JTextField</code></td><td><code>ActionEvent</code></td></tr><tr><td>Onay kutusunu işaretledi</td><td><code>JCheckBox</code></td><td><code>ItemEvent</code>, <code>ActionEvent</code></td></tr><tr><td>Radyo düğmesini seçti</td><td><code>JRadioButton</code></td><td><code>ItemEvent</code>, <code>ActionEvent</code></td></tr><tr><td>Listeden seçti</td><td><code>JComboBox</code></td><td><code>ItemEvent</code>, <code>ActionEvent</code></td></tr><tr><td>Pencereyi açtı, kapattı</td><td><code>Window</code></td><td><code>WindowEvent</code></td></tr><tr><td>Fareye bastı, bıraktı</td><td><code>Component</code></td><td><code>MouseEvent</code></td></tr><tr><td>Tuşa bastı, bıraktı</td><td><code>Component</code></td><td><code>KeyEvent</code></td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Yetkilendirme modeli"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide05_BPII.pdf · slayt 11–15</div><h2>3. Yetkilendirme modeli</h2><p>Kaynak işi kendisi yapmaz, dinleyiciye <strong>devreder</strong> (delegation model). İki şart var:</p><ol><li>Dinleyici, doğru <strong>arayüzü</strong> uygulamalı.</li><li>Kaynağa <strong>kaydedilmeli</strong>.</li></ol><p>Ad kalıbı neredeyse hep aynı (<code>MouseMotionListener</code> dışında): <code>XEvent</code> olayı → <code>XListener</code> arayüzü → <code>addXListener(...)</code> kaydı.</p><pre><code>JButton jbt = new JButton(\"OK\");\nActionListener listener = new OKListener();\njbt.addActionListener(listener);</code></pre><p><strong>İçeride ne oluyor?</strong> Buton, dinleyicilerini bir <strong>listede</strong> tutar. Tıklanınca <code>ActionEvent</code> nesnesi oluşturur ve listedeki herkesin <code>actionPerformed(event)</code> metodunu sırayla çağırır. Yani bir butona birden çok dinleyici, bir dinleyiciye birden çok buton bağlanabilir.</p><div class=\"rd-table\"><table><thead><tr><th>Olay</th><th>Arayüz</th><th>Metotlar</th></tr></thead><tbody><tr><td><code>ActionEvent</code></td><td><code>ActionListener</code></td><td><code>actionPerformed</code></td></tr><tr><td><code>ItemEvent</code></td><td><code>ItemListener</code></td><td><code>itemStateChanged</code></td></tr><tr><td><code>WindowEvent</code></td><td><code>WindowListener</code></td><td><code>windowOpened</code>, <code>windowClosing</code>, <code>windowClosed</code>, <code>windowIconified</code>, <code>windowDeiconified</code>, <code>windowActivated</code>, <code>windowDeactivated</code></td></tr><tr><td><code>MouseEvent</code></td><td><code>MouseListener</code></td><td><code>mousePressed</code>, <code>mouseReleased</code>, <code>mouseClicked</code>, <code>mouseEntered</code>, <code>mouseExited</code></td></tr><tr><td><code>MouseEvent</code></td><td><code>MouseMotionListener</code></td><td><code>mouseDragged</code>, <code>mouseMoved</code></td></tr><tr><td><code>KeyEvent</code></td><td><code>KeyListener</code></td><td><code>keyPressed</code>, <code>keyReleased</code>, <code>keyTyped</code></td></tr></tbody></table></div><p><code>ActionEvent</code>'in metotları: <code>getActionCommand()</code> (butonun yazısı), <code>getWhen()</code> (zaman).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. İlk program: butona basınca yaz (Lab1_Buton.java)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>4. İlk program: butona basınca yaz (Lab1_Buton.java)</h2><pre><code>import javax.swing.*;\nimport java.awt.*;\nimport java.awt.event.*;\n\npublic class Lab1_Buton extends JFrame {\n  JButton buton = new JButton(\"Tıkla\");\n  JLabel mesaj = new JLabel(\"Butona basılmadı\");\n\n  public Lab1_Buton() {\n    setTitle(\"Buton Olayı\");\n    setSize(400, 200);\n    setLayout(new FlowLayout());\n    buton.addActionListener(new ActionListener() {\n      @Override\n      public void actionPerformed(ActionEvent e) {\n        mesaj.setText(\"Butona basıldı!\");\n      }\n    });\n    add(buton);\n    add(mesaj);\n    setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);\n    setLocationRelativeTo(null);     // ortala\n    setVisible(true);\n  }\n  public static void main(String[] args) {\n    SwingUtilities.invokeLater(() -&gt; new Lab1_Buton());\n  }\n}</code></pre><p><strong>Ezberlenecek üç import</strong> (hoca ayrıca paylaştı): <code>javax.swing.*</code>, <code>java.awt.*</code>, <code>java.awt.event.*</code>.</p><p>Swing penceresinin iskeleti hep aynı: <code>extends JFrame</code> → başlık, boyut, düzen → bileşenleri oluştur → dinleyici bağla → <code>add</code> → kapanış davranışı → <code>setVisible(true)</code>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. İç sınıflar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide05_BPII.pdf · slayt 18–22</div><h2>5. İç sınıflar</h2><p>Dinleyici yalnız bu pencerede işe yarar. O yüzden onu pencere sınıfının <strong>içine</strong> yazarız: <strong>iç sınıf</strong> (inner class).</p><pre><code>public class OuterClass {\n  private int data;\n  public void m() { }\n  class InnerClass {\n    public void mi() {\n      data++;       // dış sınıfın private alanı\n      m();          // dış sınıfın metodu\n    }\n  }\n}</code></pre><ul><li><strong>Asıl faydası:</strong> Dış sınıfın alanlarına ve metotlarına, <code>private</code> olsalar bile doğrudan ulaşır. Referans geçirmen gerekmez.</li><li>Dosya adı <code>OuterClass$InnerClass.class</code> olur.</li><li><code>public</code>, <code>protected</code>, <code>private</code> olabilir.</li><li><code>static</code> olabilir. Static iç sınıf, dış sınıfın static <strong>olmayan</strong> üyelerine doğrudan (elinde nesne olmadan) ulaşamaz.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Anonim iç sınıf ve lambda"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide05_BPII.pdf · slayt 23–24</div><h2>6. Anonim iç sınıf ve lambda</h2><p>Dinleyiciyi bir kez kullanacaksan ad vermeye gerek yok. Tanımla ve oluştur, tek adımda:</p><pre><code>buton.addActionListener(new ActionListener() {\n  @Override\n  public void actionPerformed(ActionEvent e) {\n    sayac++;\n  }\n});</code></pre><p><strong>Kuralları:</strong></p><ul><li>Ya bir üst sınıfı genişletir ya bir arayüzü uygular, ama <code>extends</code>/<code>implements</code> <strong>yazılmaz</strong>.</li><li>Bütün soyut metotları yazmak zorunda.</li><li>Genelde üst sınıfın <strong>parametresiz</strong> yapıcısı çalışır. Arayüzden geliyorsa <code>Object()</code> çalışır.</li><li>Dosya adı numaralı: <code>Test$1.class</code>, <code>Test$2.class</code>.</li></ul><p><strong>Lambda (Java 8):</strong> Arayüzde tek soyut metot varsa daha da kısalır. JavaFX kodlarında hep bunu göreceksin.</p><pre><code>buton.addActionListener(e -&gt; sayac++);</code></pre><blockquote><p><strong>Slayta dikkat:</strong> Slayt \"her zaman boş yapıcı kullanılır\" diyor. Bu sık görülen durum; üst sınıfın parametreli yapıcısı varsa <code>new Sinif(5) { ... }</code> de yazılabilir (ek bilgi).</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Tek dinleyici, çok buton"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide05_BPII.pdf · slayt 25–26</div><h2>7. Tek dinleyici, çok buton</h2><p>Üç butona üç ayrı dinleyici yazmak yerine tek dinleyici yazıp <code>getSource()</code> ile <strong>kim bastı</strong> diye sorabilirsin. Lab 2'deki sayaç böyle:</p><pre><code>ActionListener dinleyici = new ActionListener() {\n  @Override\n  public void actionPerformed(ActionEvent e) {\n    if (e.getSource() == artir)        sayac++;\n    else if (e.getSource() == azalt)   sayac--;\n    else if (e.getSource() == sifirla) sayac = 0;\n    sonuc.setText(\"Sayaç: \" + sayac);\n  }\n};\nartir.addActionListener(dinleyici);\nazalt.addActionListener(dinleyici);\nsifirla.addActionListener(dinleyici);</code></pre><p><code>getSource()</code> için <code>==</code> doğru, çünkü \"aynı nesne mi\" diye soruyoruz. <code>sayac</code> <strong>alan</strong> olmalı, çünkü değeri değişiyor. Dinleyiciyi ayrı bir sınıfa ya da metoda taşırsan butonlar da alan olmalı.</p><p><strong>Başka bir yol:</strong> Pencerenin kendisi dinleyici olur.</p><pre><code>class Pencere extends JFrame implements ActionListener {\n  Pencere() { buton.addActionListener(this); }\n  public void actionPerformed(ActionEvent e) { ... }\n}</code></pre><div class=\"rd-table\"><table><thead><tr><th>Yol</th><th>Ne zaman</th></tr></thead><tbody><tr><td>Anonim / lambda</td><td>Kısa iş, tek buton</td></tr><tr><td>Tek dinleyici + <code>getSource</code></td><td>Benzer işi yapan birçok buton</td></tr><tr><td>Adlı iç sınıf</td><td>Uzun ya da tekrar kullanılan iş</td></tr><tr><td><code>this</code></td><td>Küçük program</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. ControlCircle: fikrin özü"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide05_BPII.pdf · slayt 16–17</div><h2>8. ControlCircle: fikrin özü</h2><p>İki buton (Büyüt, Küçült) dairenin boyutunu değiştirir. İlk sürümde dinleyici yok, butonlar görünür ama <strong>hiçbir şey olmaz</strong>. İkinci sürümde Büyüt'e dinleyici bağlanır:</p><pre><code>class EnlargeListener implements ActionListener {\n  @Override\n  public void actionPerformed(ActionEvent e) {\n    canvas.enlarge();        // yarıçapı artır, yeniden çiz\n  }\n}</code></pre><p><code>enlarge()</code> içinde değişiklikten sonra <strong><code>repaint()</code></strong> çağrılır. Çağırmazsan değer değişir ama ekran eski kalır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Pencere, fare ve klavye olayları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide05_BPII.pdf · slayt 28–36</div><h2>9. Pencere, fare ve klavye olayları</h2><p><strong>Pencere:</strong> <code>WindowListener</code>'da 7 metot var. Yalnız birini istesen de hepsini yazman gerekir. Bunu kolaylaştıran hazır sınıflara <strong>adaptör</strong> (<code>WindowAdapter</code>, <code>MouseAdapter</code>, <code>KeyAdapter</code>) denir: bütün metotları boş yazılmıştır, sen istediğini override edersin.</p><pre><code>addWindowListener(new WindowAdapter() {\n  @Override\n  public void windowClosing(WindowEvent e) {\n    System.out.println(\"Kapanıyor\");\n  }\n});</code></pre><p><strong>Fare:</strong> <code>getX()</code>, <code>getY()</code>, <code>getPoint()</code>, <code>getClickCount()</code>, <code>getButton()</code>; ayrıca <code>isShiftDown()</code>, <code>isControlDown()</code>, <code>isAltDown()</code>.</p><ul><li><code>MouseListener</code>: basma, bırakma, tıklama, girme, çıkma.</li><li><code>MouseMotionListener</code>: <strong>sürükleme</strong> (basılıyken hareket) ve <strong>hareket</strong> (basılı değilken).</li></ul><p>Yazıyı fareyle taşıma: <code>mouseDragged</code> içinde <code>x = e.getX(); y = e.getY(); repaint();</code></p><p><strong>Klavye:</strong></p><div class=\"rd-table\"><table><thead><tr><th>Metot</th><th>Ne zaman</th></tr></thead><tbody><tr><td><code>keyPressed</code></td><td>Tuşa basıldı</td></tr><tr><td><code>keyReleased</code></td><td>Tuş bırakıldı</td></tr><tr><td><code>keyTyped</code></td><td>Karakter üreten tuşa basıldı</td></tr></tbody></table></div><p><code>getKeyChar()</code> harfi, <code>getKeyCode()</code> tuşun kodunu verir. Ok tuşlarının harfi yoktur, o yüzden <code>keyPressed</code> + <code>getKeyCode()</code>: <code>KeyEvent.VK_UP</code>, <code>VK_DOWN</code>, <code>VK_LEFT</code>, <code>VK_RIGHT</code>, <code>VK_HOME</code>…</p><blockquote><p><strong>Tuzak:</strong> Bileşen odakta (focus) değilse klavye olayı almaz: <code>panel.setFocusable(true)</code>.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Timer: kendi kendine gelen olay"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Slide05_BPII.pdf · slayt 37–38</div><h2>10. Timer: kendi kendine gelen olay</h2><p><code>javax.swing.Timer</code> belli aralıkla <code>ActionEvent</code> çıkarır. Animasyon ve saat için.</p><pre><code>Timer t = new Timer(1000, e -&gt; {   // 1000 ms\n  saat.setCurrentTime();\n  saat.repaint();\n});\nt.start();</code></pre><p><code>start()</code>, <code>stop()</code>, <code>setDelay(ms)</code>. Aralığı küçültürsen animasyon hızlanır.</p><p>Slayttaki \"saat neden ilerlemiyor?\" sorusunun cevabı: saat bir kez çizildi. Her saniye <strong>yeni zamanla yeniden çizmek</strong> gerekir, bunu da Timer tetikler.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "11. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>11. Pratik</h2><p><strong>1.</strong> Yazdığın programda butona basınca hiçbir şey olmuyor. İki olası sebep yaz.</p><p><strong>2.</strong> \"Topla\" butonu, iki metin kutusundaki sayıları toplayıp etikete yazsın. Sayı değilse \"Geçerli sayı gir\" desin. Yalnız dinleyiciyi yaz.</p><p><strong>3.</strong> Lab 2'deki sayacı üç ayrı <strong>lambda</strong> ile yaz.</p><p><strong>4.</strong> <code>MouseListener</code> uygulayıp yalnız <code>mouseClicked</code> yazarsan ne olur? Çözüm?</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> Dinleyici <code>addActionListener</code> ile kaydedilmemiştir. Ya da değer değişiyor ama ekran güncellenmiyordur (<code>setText</code> / <code>repaint</code> yok).</p><p><strong>2.</strong></p><pre><code>topla.addActionListener(e -&gt; {\n  try {\n    double a = Double.parseDouble(tf1.getText());\n    double b = Double.parseDouble(tf2.getText());\n    sonuc.setText(\"Sonuç: \" + (a + b));\n  } catch (NumberFormatException ex) {\n    sonuc.setText(\"Geçerli sayı gir\");\n  }\n});</code></pre><p><strong>3.</strong></p><pre><code>artir.addActionListener(e -&gt; { sayac++; goster(); });\nazalt.addActionListener(e -&gt; { sayac--; goster(); });\nsifirla.addActionListener(e -&gt; { sayac = 0; goster(); });\n// void goster() { sonuc.setText(\"Sayaç: \" + sayac); }</code></pre><p><strong>4.</strong> Derlenmez, 5 metodun hepsi yazılmalı. <code>MouseAdapter</code>'ı genişletirsen yalnız istediğini yazarsın.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "12. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>12. Özet</h2><ul><li>Kaynak → olay → dinleyici. Kaydetmezsen çalışmaz.</li><li><code>XEvent</code>, <code>XListener</code>, <code>addXListener</code>.</li><li>İç sınıf dış sınıfın private üyelerini görür.</li><li>Adaptör: istemediğin metotları yazmaktan kurtarır.</li><li>Değişiklikten sonra ekranı yenile.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>Bir butona iki dinleyici bağlanırsa ne olur?</li><li><code>getSource()</code> neden <code>==</code> ile karşılaştırılır?</li><li>Anonim iç sınıfın dosya adı nasıl olur?</li><li>Static iç sınıf neye ulaşamaz?</li><li><code>mouseMoved</code> ile <code>mouseDragged</code> farkı ne?</li><li>Ok tuşları için neden <code>getKeyChar</code> yetmez?</li><li>Timer hangi olayı çıkarır?</li><li><code>repaint()</code> unutulursa ne görürsün?</li></ol></section>"
+  }
+ ]
+}

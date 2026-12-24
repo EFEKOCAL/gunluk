@@ -1,0 +1,96 @@
+{
+ "title": "Bölüm 1",
+ "name": "Bölüm 1: Yapay Zekaya Bakış",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Bu dersi nasıl çalışacaksın?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Bu dersi nasıl çalışacaksın?</h2><p>Bu derste iki tür soru var: <strong>\"neden?\"</strong> soruları ve <strong>elle hesap</strong>. Derste aldığın notlara göre hoca işin <strong>mantığını</strong> sorgulatmayı seviyor. Yöntem:</p><ol><li>Bölümün haritasını deftere çiz.</li><li>Her kavramı <strong>kendi cümlenle</strong>, bir arkadaşına anlatır gibi söyle. Takıldığın yer eksik yerindir.</li><li>Hesap konularında (algılayıcı, ADALINE, geri yayılım) örneği kapat, kâğıtta baştan yap.</li><li>\"Neden?\" kutularını önce kendin cevapla, sonra aç.</li></ol><p>Kaynaklar: hocanın dört sunumu (P1 yapay zeka, P2 YSA giriş, P3 tek katmanlı, P4 çok katmanlı) ve XOR sunumu (X). Vize P4'ün 25. sayfasına kadardı; <strong>final hepsini kapsar</strong>, ağırlık geri yayılımda beklenir. Slaytlardaki YouTube videoları izlenmedi.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Dersin büyük haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Dersin büyük haritası</h2><div class=\"rd-tree\"><p>YAPAY SİNİR AĞLARI</p><ul><li>NEREDEYİZ?<ul><li>yapay zeka, Turing, Çin odası <span class=\"rd-note\">→ Bölüm 1</span></li><li>makine öğrenmesi, öğrenme türleri <span class=\"rd-note\">→ Bölüm 2</span></li></ul></li><li>YAPI TAŞI<ul><li>beyin, tarihçe, artı ve eksiler <span class=\"rd-note\">→ Bölüm 3</span></li><li>tek hücre: topla, aktive et <span class=\"rd-note\">→ Bölüm 4</span></li></ul></li><li>TEK KATMAN<ul><li>algılayıcı (perceptron) <span class=\"rd-note\">→ Bölüm 5</span></li><li>ADALINE, MADALINE <span class=\"rd-note\">→ Bölüm 6</span></li></ul></li><li>ÇOK KATMAN<ul><li>yapı, epoch, momentum <span class=\"rd-note\">→ Bölüm 7</span></li><li>gradyan azalması <span class=\"rd-note\">→ Bölüm 8</span></li><li>geri yayılım <span class=\"rd-note\">→ Bölüm 9</span></li><li>XOR, baştan sona <span class=\"rd-note\">→ Bölüm 10</span></li></ul></li><li>İYİ EĞİTMEK<ul><li>veri, ölçekleme, ezberleme <span class=\"rd-note\">→ Bölüm 11</span></li><li>uygulama, derin öğrenme <span class=\"rd-note\">→ Bölüm 12</span></li></ul></li></ul><p>Deneme ve formül kartı <span class=\"rd-note\">→ Bölüm 13</span></p></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Zeka ve yapay zeka"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">1_AI.pptx · slayt 2–7</div><h2>2. Zeka ve yapay zeka</h2><ul><li><strong>Zeka:</strong> öğrenme, anlama, soyut düşünme, planlama, problem çözme gibi zihinsel işlevlerin toplamı.</li><li><strong>Gardner'ın çoklu zekası:</strong> dilsel, sosyal, mantık–matematik, görsel, müzik, bedensel, içe dönük. \"Zeki mi?\" değil, \"hangi alanda zeki?\" diye sorulur.</li><li><strong>Öğrenme ile zeka</strong> iç içedir: çevresinden öğrenen varlık daha zeki davranır.</li><li><strong>Yapay zeka:</strong> algılama, karar verme, bilgi çıkarma gibi insana özgü yetenekleri makineye kazandırma bilimi.</li></ul><p><strong>Su içmek</strong> neden örnek veriliyor? Sıradan bir iş bile yüzlerce algı ve denge işini aynı anda ister. Bunların <strong>kuralını yazamayız</strong> ama yapabiliriz. Öğrenen sistemlere bu yüzden ihtiyaç var.</p><p><strong>Akıllı sistem (s.9):</strong> isteneni yapar, istenmeyeni yapmaz; hatasından öğrenir; çevresine uyar; kendi davranışını değerlendirir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Geleneksel programlama ve makine öğrenmesi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">1_AI.pptx · slayt 8; 2_YSA_Giris.pptx · slayt 13</div><h2>3. Geleneksel programlama ve makine öğrenmesi</h2><div class=\"rd-tree\"><p>GELENEKSEL <span class=\"rd-note\">· veri + PROGRAM → bilgisayar → çıktı</span></p><p>MAKİNE ÖĞR. <span class=\"rd-note\">· veri + ÇIKTI · → bilgisayar → PROGRAM</span></p></div><p><strong>Fark:</strong> kuralı insan yazmaz, bilgisayar örneklerden <strong>bulur</strong>.</p><p><strong>Örnek:</strong> istenmeyen e-posta. \"Şu sözcük varsa at\" diye kural yazmak yerine binlerce etiketli e-posta gösterilir.</p><details><summary>Neden? Hangi işte öğrenme şart olur?</summary><p>Kuralını söyleyemediğimiz işlerde: yüz tanıma, el yazısı, konuşma. Yaparız ama nasıl yaptığımızı anlatamayız; anlatamadığımızı programlayamayız.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Zayıf ve kuvvetli yapay zeka"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">1_AI.pptx · slayt 11–14</div><h2>4. Zayıf ve kuvvetli yapay zeka</h2><div class=\"rd-table\"><table><thead><tr><th></th><th>Zayıf YZ</th><th>Kuvvetli YZ</th></tr></thead><tbody><tr><td>Makine düşünür mü?</td><td>hayır, yalnız öyle davranır</td><td>evet</td></tr><tr><td>Davranış</td><td>önceden kurgulanmış</td><td>kendi çıkarımını yapar, bilgisine ekler</td></tr><tr><td>Örnek</td><td>Siri, Cortana, satranç programı</td><td>henüz yok</td></tr></tbody></table></div><p><strong>Bugünkü bütün uygulamalar zayıf YZ'dir.</strong> AlphaGo, Go'da insanı yener ama başka iş yapamaz ve bilinci yoktur.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Turing testi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">1_AI.pptx · slayt 16–25</div><h2>5. Turing testi</h2><p>Alan Turing, 1950, <em>Mind</em> dergisi: \"Makineler düşünebilir mi?\"</p><ol><li><strong>Faz 1, taklit oyunu:</strong> erkek, kadın, hakem ayrı odalarda, yalnız yazışarak. Hakem erkeği bulmaya çalışır; kadın şaşırtır. (Turing'in 1950 makalesinde roller terstir: erkek şaşırtır, kadın yardım eder. Sınavda slayttakini yaz.)</li><li><strong>Faz 2:</strong> kadın–erkek yerine <strong>insan–makine</strong>. Hakemin isabeti %50'yi geçmiyorsa makine zeki sayılır.</li><li><strong>Faz 3:</strong> tek katılımcı: insan mı, makine mi?</li></ol><p><strong>Ölçüt:</strong> sonucun <strong>nasıl</strong> alındığı değil, insanınkine <strong>benzemesi</strong>.</p><p><strong>Geçmek için dört yetenek:</strong> doğal dil işleme, bilgi temsili, makine öğrenmesi, otomatik muhakeme. Loebner Ödülü (1991) bu testi yarışmaya çevirdi.</p><p>Makine bazen <strong>yalan</strong> söylemeli: 34957 + 70764 sorusuna 30 saniye bekleyip 105621 der. Doğrusu 105721'dir; hem yavaş hem yanlış, tam insan gibi.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Çin odası ve ELIZA"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">1_AI.pptx · slayt 26–28</div><h2>6. Çin odası ve ELIZA</h2><p><strong>Çin odası (John Searle):</strong> Çince bilmeyen biri, elindeki kural kitabıyla gelen Çince sorulara doğru kâğıdı verir. Dışarıdakiler onun Çince bildiğini sanır.</p><p><strong>Sonuç:</strong> simgeleri doğru işlemek, <strong>anlamak değildir</strong>. Turing testini geçmek düşünmenin kanıtı olmaz. Kuvvetli YZ'ye itirazdır.</p><p><strong>ELIZA (Weizenbaum, 1966):</strong> terapist taklidi. \"Başım ağrıyor\" → \"Neden başının ağrıdığını söylüyorsun?\" Cümleyi soruya çevirir, hiçbir şey anlamaz. Çin odasının çalışan örneği.</p><p><strong>Robot</strong> sözcüğü: Karel Čapek'in 1920 tarihli <strong>R.U.R.</strong> oyunu.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Kolay ve zor"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">1_AI.pptx · slayt 60–64</div><h2>7. Kolay ve zor</h2><div class=\"rd-table\"><table><thead><tr><th>İnsana zor, makineye kolay</th><th>İnsana kolay, makineye zor</th></tr></thead><tbody><tr><td>satranç, teorem ispatı, uçuş planlama</td><td>konuşma ve yüz tanıma</td></tr><tr><td>kredi kartı sahteciliği bulma</td><td>yürümek, dil anlamak, beste yapmak</td></tr></tbody></table></div><p><strong>Neden?</strong> Soldakilerin kuralı kesindir. Sağdakileri farkında olmadan yaparız, kuralını bilmeyiz.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Yapay zeka</th><th>Doğal zeka</th></tr></thead><tbody><tr><td>Kalıcılık</td><td>unutmaz</td><td>unutur</td></tr><tr><td>Kopyalama</td><td>kolay</td><td>yıllarca eğitim ister</td></tr><tr><td>Maliyet</td><td>çoğu alanda ucuz</td><td>pahalı</td></tr><tr><td>Tutarlılık</td><td>tutarlı</td><td>değişken</td></tr><tr><td>Yaratıcılık</td><td>yok</td><td><strong>var</strong></td></tr><tr><td>Deneyim</td><td>sembolik girdi</td><td>duyularla öğrenir</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Etik ve sürdürülebilirlik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">1_AI.pptx · slayt 43–48, 66–69</div><h2>8. Etik ve sürdürülebilirlik</h2><ul><li><strong>Etik içerik:</strong> teknolojinin kendisi doğru mu? <strong>Etik süreç:</strong> geliştirilirken ve sürdürülürken doğru mu?</li><li><strong>Sürücüsüz araba çarparsa suçlu kim?</strong> Araba hukuken kişi değil. Tasarlayan <strong>şirket</strong> ve denetim yükümlülüğü varsa <strong>sürücü</strong> tartışılır. Tek doğru cevap yok, <strong>gerekçe</strong> aranır.</li><li><strong>Enerji (ders notun):</strong> büyük modeller çok elektrik tüketir, soğutma için su harcar. Veri merkezini uzaya taşıma fikrinin artısı kesintisiz güneş; eksisi vakumda ısının yalnız ışınımla atılabilmesi, fırlatma maliyeti, radyasyon, bakım.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>9. Kendini yokla</h2><details><summary>1. Çin odası Turing testine nasıl itiraz eder?</summary><p>Turing yalnız davranışa bakar. Çin odası, doğru davranışın anlamadan da üretilebileceğini gösterir.</p></details><details><summary>2. Siri neden kuvvetli YZ değil?</summary><p>Davranışı önceden kurgulanmıştır; kendi düşünme yapısını geliştirmez, bilinçli değildir.</p></details><details><summary>3. Makine öğrenmesinde bilgisayara ne verilir, ne alınır?</summary><p>Veri ve doğru çıktılar verilir; aradaki kural (program, model) alınır.</p></details><details><summary>4. Turing testini geçmek için robot kolu gerekir mi?</summary><p>Hayır. Test yazışmayla yapılır; dil, bilgi, öğrenme ve muhakeme yeter.</p></details></section>"
+  }
+ ]
+}

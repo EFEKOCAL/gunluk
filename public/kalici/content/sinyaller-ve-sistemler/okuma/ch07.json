@@ -1,0 +1,123 @@
+{
+ "title": "Bölüm 7",
+ "name": "Bölüm 7: Ayrık LTI ve h'den Özellik Okuma (Discrete LTI Systems)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>AYRIK LTI: y[n] = x[n] * h[n] = Σ x[k]·h[n−k]</p><ul><li>KISA DİZİ <span class=\"rd-note\">· çarpma tablosu: elle çarpma gibi</span><ul><li>uzunluk = L1 + L2 − 1</li><li>başlangıç = başlangıçların toplamı</li></ul></li><li>SONSUZ DİZİ <span class=\"rd-note\">· geometrik toplam</span><ul><li>a<sup>n</sup> u * b<sup>n</sup> u = (a<sup>n+1</sup> − b<sup>n+1</sup>) / (a − b) · u[n]</li></ul></li><li>BASAMAK CEVABI<ul><li>s[n] = h * u = Σ h[k]</li><li>h[n] = s[n] − s[n−1]</li></ul></li><li>h'YE BAK, SÖYLE<ul><li>belleksiz <span class=\"rd-note\">· h = K·δ</span></li><li>nedensel <span class=\"rd-note\">· t &lt; 0 için h = 0</span></li><li>kararlı <span class=\"rd-note\">· ∫|h| ya da Σ|h| sonlu</span></li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Konvolüsyon toplamı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 90</div><h2>1. Konvolüsyon toplamı</h2><p><strong>y[n] = Σ x[k]·h[n − k]</strong>, k = −∞ → ∞. Özellikler süreklidekiyle aynı. x * δ = x ve x[n − m] * h[n − k] = y[n − m − k].</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Kısa diziler: çarpma tablosu"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 92–95</div><h2>2. Kısa diziler: çarpma tablosu</h2><p><strong>Örnek:</strong> x = {1, 1, 1} (n = 1, 2, 3), h = {1, 1, 1} (n = 0, 1, 2).</p><p>Notun iki yolu: δ ile (x[n] + x[n−1] + x[n−2]) ve grafikle katla-kaydır. En hızlısı elde çarpma:</p><pre><code>        1 1 1        (x)\n      × 1 1 1        (h)\n      -------\n        1 1 1\n      1 1 1\n    1 1 1\n    ---------\n    1 2 3 2 1</code></pre><p>Elde <strong>yok</strong>, sütunları topla. Başlangıç: 1 + 0 = 1. Sonuç: n = 1, 2, 3, 4, 5'te <strong>1, 2, 3, 2, 1</strong>.</p><p><strong>Sağlama:</strong> Çıkışın toplamı = toplamların çarpımı: 9 = 3·3 ✓</p><blockquote><p><strong>Slayta dikkat:</strong> 94. sayfada \"n = 0, 1, …, 5 için y = 1\" yazıyor. Doğrusu y[0…5] = 0, 1, 2, 3, 2, 1.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın ödevi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 95</div><h3>Hocanın ödevi</h3><p>x = {1, 1} (n = 0, 1), h = {3, 2, 1} (n = 0, 1, 2)</p><details><summary>Çözüm</summary><p>3, 2, 1 ile bir kaymış 3, 2, 1'i topla: <strong>y = {3, 5, 3, 1}</strong>, n = 0…3. Toplam 12 = 2·6 ✓</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Sonsuz diziler"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 91–92, 95–96</div><h2>3. Sonsuz diziler</h2><p><strong>Reçete:</strong> u[k]·u[n − k] sınırı verir: 0 ≤ k ≤ n → n &lt; 0 için 0 → k'sız çarpanı dışarı al → geometrik toplam.</p><p><strong>u * u:</strong> Σ 1, k = 0 → n = <strong>(n + 1)·u[n]</strong>. Dikkat, n değil n + 1.</p><p><strong>(0,7)<sup>n</sup>u * (0,2)<sup>n</sup>u:</strong> (0,2)<sup>n</sup>·Σ(0,7/0,2)<sup>k</sup> = <strong>2[(0,7)<sup>n+1</sup> − (0,2)<sup>n+1</sup>]u[n]</strong></p><p><strong>Kalıp:</strong> a<sup>n</sup>u * b<sup>n</sup>u = [a<sup>n+1</sup> − b<sup>n+1</sup>]/(a − b)·u[n]. u[n] için b = 1 koy. a = b ise (n + 1)a<sup>n</sup>u[n].</p><blockquote><p><strong>Slayta dikkat:</strong> 96. sayfanın ilk satırında üs n − 1 yazılmış, doğrusu <strong>n + 1</strong>. Terim sayısı n + 1'dir.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın ödevleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 92, 96</div><h3>Hocanın ödevleri</h3><p>(a) u[n] * a<sup>n</sup>u[n], 0 &lt; a &lt; 1 (b) 4<sup>n</sup>u[n] * u[n]</p><details><summary>Çözüm</summary><p><strong>(a)</strong> b = 1: <strong>(1 − a<sup>n+1</sup>)/(1 − a)·u[n]</strong></p><p><strong>(b)</strong> <strong>(4<sup>n+1</sup> − 1)/3·u[n]</strong>. Kontrol: n = 1 → 1 + 4 = 5 = (16 − 1)/3 ✓</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. İki yanlı h"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 97</div><h2>4. İki yanlı h</h2><p>h[n] = (1/4)<sup>n</sup>u[n] + 4<sup>n</sup>u[−n], x = u[n]. Not burada yarım bırakıyor. Paralel gibi ayır:</p><p><strong>y₁</strong> = (1/4)<sup>n</sup>u * u = (4/3)[1 − (1/4)<sup>n+1</sup>]u[n]</p><p><strong>y₂</strong> = Σ 4<sup>k</sup>, k ≤ n ve k ≤ 0:</p><ul><li>n &lt; 0: 4<sup>n</sup>(1 + 1/4 + 1/16 + …) = (4/3)·4<sup>n</sup></li><li>n ≥ 0: k = 0'da durur: 4/3</li></ul><p><strong>Toplam:</strong> n &lt; 0 için <strong>4<sup>n+1</sup>/3</strong>, n ≥ 0 için <strong>8/3 − (1/3)(1/4)<sup>n</sup></strong>.</p><p>Kontrol: n = 0 → 8/3 − 1/3 = 7/3. Doğrudan: h'nin n ≤ 0 toplamı 1 (ilk terimden) + 4/3 = 7/3 ✓</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Basamak cevabı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 98–99</div><h2>5. Basamak cevabı</h2><p>s[n] = h[n] * u[n] = h'nin <strong>o ana kadarki toplamı</strong>. Tersi: <strong>h[n] = s[n] − s[n − 1]</strong>.</p><p><strong>Örnek:</strong> h = 3δ[n] + δ[n − 1] → s = 3u[n] + u[n − 1]. Yani 3, 4, 4, 4, …</p><p>Süreklide aynı: s(t) = ∫h, h = ds/dt.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. h'ye bakıp özellik söyleme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 87–89, 99–100</div><h2>6. h'ye bakıp özellik söyleme</h2><div class=\"rd-table\"><table><thead><tr><th>Özellik</th><th>Sürekli</th><th>Ayrık</th></tr></thead><tbody><tr><td>Belleksiz</td><td>h = K·δ(t)</td><td>h = K·δ[n]</td></tr><tr><td>Nedensel</td><td>t &lt; 0 için h = 0</td><td>n &lt; 0 için h = 0</td></tr><tr><td>Kararlı</td><td>∫|h| dt &lt; ∞</td><td>Σ|h[n]| &lt; ∞</td></tr></tbody></table></div><p><strong>Üç soru, üç bakış:</strong> Yalnız 0'da mı var? Solda bir şey var mı? Mutlak alanı sonlu mu?</p><div class=\"rd-table\"><table><thead><tr><th>h</th><th>Bellek</th><th>Nedensel</th><th>Kararlı</th></tr></thead><tbody><tr><td>e<sup>−t</sup>u(t)</td><td><strong>bellekli</strong></td><td>evet</td><td>evet, alan 1</td></tr><tr><td>4δ(t)</td><td>belleksiz</td><td>evet</td><td>evet, alan 4</td></tr><tr><td>n·u[n]</td><td><strong>bellekli</strong></td><td>evet</td><td>hayır, toplam ∞</td></tr></tbody></table></div><blockquote><p><strong>Slayta dikkat:</strong> 88. sayfada e<sup>−t</sup>u(t), 100. sayfada n·u[n] için \"belleksiz\" yazıyor. İkisi de yanlış. Belleksiz olmak için h <strong>yalnız 0'da</strong> sıfırdan farklı olmalı (notun kendi 87 ve 99. sayfasındaki kural). Bunlarda h(1) ≠ 0, demek ki <strong>bellekli</strong>. Hocanın yazılı cevabı farklı olduğu için sınavda kuralı yazıp gerekçeni göster.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın ödevleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 89, 100</div><h3>Hocanın ödevleri</h3><p>(a) h = cos(πt)·u(t + 1) (b) h = α<sup>n−1</sup>u[n − 2], |α| &lt; 1</p><details><summary>Çözüm</summary><p><strong>(a)</strong> Bellekli. u(t + 1), −1'de başlıyor, −1 &lt; t &lt; 0'da h ≠ 0: <strong>nedensel değil</strong>. |cos| sönmüyor, alan sonsuz: <strong>kararsız</strong>.</p><p><strong>(b)</strong> n ≥ 2'de var: bellekli, <strong>nedensel</strong>. Σ|α|<sup>n−1</sup>, n = 2 → ∞ = |α|/(1 − |α|), sonlu: <strong>kararlı</strong>.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Pratik</h2><p><strong>1.</strong> {1, 2, 3} * {1, −1}, ikisi de 0'dan başlıyor <strong>2.</strong> (0,5)<sup>n</sup>u * u, n → ∞ iken? <strong>3.</strong> s[n] = n·u[n] ise h? <strong>4.</strong> h = e<sup>2t</sup>u(−t): üç özellik <strong>5.</strong> h = (−1)<sup>n</sup>u[n] kararlı mı?</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> 1, 2, 3 eksi bir kaymışı: <strong>{1, 1, 1, −3}</strong>. Toplam 0 = 6·0 ✓</p><p><strong>2.</strong> 2[1 − (0,5)<sup>n+1</sup>] → <strong>2</strong> = 1/(1 − 0,5).</p><p><strong>3.</strong> n·u[n] − (n − 1)·u[n − 1] = <strong>u[n − 1]</strong>.</p><p><strong>4.</strong> Bellekli, nedensel değil (solda var), kararlı (∫e<sup>2t</sup>, −∞ → 0 = 1/2).</p><p><strong>5.</strong> Hayır. Σ|h| = 1 + 1 + 1 + … = ∞. Değerin sınırlı olması yetmez.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Özet</h2><ul><li>Kısa dizide çarpma tablosu, sonsuzda geometrik toplam.</li><li>u * u = (n + 1)u[n].</li><li>s, h'nin toplamı; h, s'nin farkı.</li><li>h'den: 0 dışında var mı, solda var mı, mutlak toplam sonlu mu?</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>Uzunlukları 4 ve 5 olan dizilerin konvolüsyonu kaç eleman?</li><li>Toplamla sağlama nasıl yapılır?</li><li>e<sup>−t</sup>u(t) neden bellekli?</li><li>n·u[n] neden kararsız?</li><li>s[n]'den h[n] nasıl bulunur?</li><li>a<sup>n</sup>u * a<sup>n</sup>u ne?</li><li>u(t + 1) çarpanı neyi bozar?</li><li>Nedensel olmayan sistem kararlı olabilir mi?</li></ol></section>"
+  }
+ ]
+}

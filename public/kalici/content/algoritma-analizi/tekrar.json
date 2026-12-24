@@ -1,0 +1,1503 @@
+{
+ "ad": "Tekniği seç, elle iz sür",
+ "yontem": "Bu dersin sınavı iki şey istiyor: <strong>hangi tekniğin</strong> uygun olduğunu görmek ve algoritmayı <strong>elle yürütmek</strong>. Kartlar da böyle:<ul><li><strong>\"Hangi teknik?\" ve \"sınıfı ne?\"</strong> kartları hızlıdır, birkaç saniyede cevap ver.</li><li><strong>Kâğıt kartında</strong> diziyi, ağacı ya da tabloyu gerçekten çiz; ara adımlar da puan getirir.</li></ul><p>\"Hocanın sorusu\" yazanlar geçmiş vize ve finalden, lablardan ve slaytlardaki sorulardan. Karışık prova bu derste çok işe yarar: konu adını görmeden tekniği seçmeye alışırsın.</p>",
+ "konular": [
+  {
+   "no": 1,
+   "ad": "Analizin temelleri",
+   "okuma": "ch01",
+   "oku": "<div class=\"rd-tree\"><p>ALGORİTMA: girdi → sonlu, net adımlar → doğru çıktı</p><ul><li>ANALİZ (ne kadar iş yapıyor?)<ul><li>1 girdi boyutu n</li><li>2 temel işlem (en iç döngüdeki)</li><li>3 sayı girdiye göre değişiyor mu?<ul><li>evet → en iyi / en kötü / ortalama</li><li>hayır → tek formül</li></ul></li><li>4 C(n) = toplam (Σ)</li><li>5 büyüme derecesi<ul><li>O <span class=\"rd-note\">· üst sınır · (en fazla)</span></li><li>Ω <span class=\"rd-note\">· alt sınır · (en az)</span></li><li>Θ <span class=\"rd-note\">· ikisi de · (tam)</span></li><li>limit t(n)/g(n)<ul><li>0 → t daha yavaş büyür</li><li>sabit → aynı büyür</li><li>∞ → t daha hızlı büyür</li></ul></li></ul></li></ul></li></ul><p>1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2<sup>n</sup> &lt; n!</p></div><ul><li>Saniye değil <strong>temel işlem</strong> sayılır. T(n) ≈ c<sub>op</sub>·C(n).</li><li>Döngülü kod: toplam yaz, çöz. İç içe çarpılır, art arda toplanır.</li><li>İçerik sayıyı değiştiriyorsa en iyi/en kötü/ortalama ayrı incelenir.</li><li>O üst, Ω alt, Θ tam sınır. Karşılaştırmada en pratik yol limit.</li><li>Sıra: 1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2<sup>n</sup> &lt; n!</li></ul>",
+   "kartlar": [
+    {
+     "id": "0708a944",
+     "konu": 1,
+     "t": "s",
+     "q": "Neden çalışma süresini saniyeyle değil temel işlem sayısıyla ölçeriz?",
+     "a": "Saniye bilgisayara, derleyiciye, koda bağlıdır. İşlem sayısı yalnız algoritmaya bağlıdır."
+    },
+    {
+     "id": "1caae1a9",
+     "konu": 1,
+     "t": "s",
+     "q": "Temel işlemi nasıl seçersin?",
+     "a": "Genellikle en iç döngüde, en çok tekrarlanan işlem."
+    },
+    {
+     "id": "3d892054",
+     "konu": 1,
+     "t": "s",
+     "q": "\"En büyük elemanı bul\" algoritmasında neden en iyi/en kötü ayrımı yok?",
+     "a": "Dizinin içeriği ne olursa olsun n−1 karşılaştırma yapılır."
+    },
+    {
+     "id": "0e708589",
+     "konu": 1,
+     "t": "s",
+     "q": "n² algoritmasında girdiyi 3 katına çıkarırsan süre kaç kat olur?",
+     "a": "9 kat."
+    },
+    {
+     "id": "bb37fb04",
+     "konu": 1,
+     "t": "s",
+     "q": "n ∈ O(n²) doğru mu? n ∈ Θ(n²)?",
+     "a": "İlki doğru (üst sınır gevşek olabilir), ikincisi yanlış."
+    },
+    {
+     "id": "624eebcf",
+     "konu": 1,
+     "t": "s",
+     "q": "Limit 0 çıkarsa ne dersin?",
+     "a": "Paydaki fonksiyon daha yavaş büyür: t ∈ O(g), ama Θ(g) değil."
+    },
+    {
+     "id": "bd83a830",
+     "konu": 1,
+     "t": "s",
+     "q": "<code>for i=1..n, i*=2</code> neden log n?",
+     "a": "i her turda ikiye katlanır; n'ye ulaşması log₂n tur sürer."
+    },
+    {
+     "id": "7a67aa57",
+     "konu": 1,
+     "t": "s",
+     "q": "O(n) ve ardından O(n log n) çalışan iki parçanın toplamı nedir?",
+     "a": "O(n log n), büyük olan kalır."
+    },
+    {
+     "id": "4a914ad1",
+     "konu": 1,
+     "t": "t",
+     "q": "<code>for i=1..n: for j=1..n, j*=2: f()</code> hangi sınıftadır?",
+     "o": [
+      [
+       "O(n)",
+       0
+      ],
+      [
+       "O(log n)",
+       0
+      ],
+      [
+       "O(n log n)",
+       1
+      ],
+      [
+       "O(n²)",
+       0
+      ]
+     ],
+     "n": "Dış döngü n, iç döngü log n; iç içe olduğu için çarpılır."
+    },
+    {
+     "id": "1de0d34a",
+     "konu": 1,
+     "t": "t",
+     "q": "<code>for i=1..n: f()</code> ardından <code>for i=1..n: for j=1..n: f()</code>?",
+     "o": [
+      [
+       "O(n²)",
+       1
+      ],
+      [
+       "O(n³)",
+       0
+      ],
+      [
+       "O(n)",
+       0
+      ],
+      [
+       "O(2n)",
+       0
+      ]
+     ],
+     "n": "Art arda parçalar toplanır, büyüğü kalır."
+    },
+    {
+     "id": "7c691946",
+     "konu": 1,
+     "t": "h",
+     "q": "<code>gcd(1112, 695)</code> değerini Öklid ile satır satır bul.",
+     "a": "(1112, 695) → (695, 417) → (417, 278) → (278, 139) → (139, 0). Cevap <strong>139</strong>."
+    },
+    {
+     "id": "013d469b",
+     "konu": 1,
+     "t": "h",
+     "q": "100n + 5 ∈ O(n²) olduğunu göster. Bir c ve n₀ ver.",
+     "a": "n ≥ 5 için 100n + 5 ≤ 101n ≤ 101n². <strong>c = 101, n₀ = 5</strong>."
+    },
+    {
+     "id": "0f3ee34e",
+     "konu": 1,
+     "t": "t",
+     "q": "n(n+1)/2 için hangisi <strong>yanlıştır</strong>?",
+     "o": [
+      [
+       "O(n³)",
+       0
+      ],
+      [
+       "O(n²)",
+       0
+      ],
+      [
+       "Ω(n)",
+       0
+      ],
+      [
+       "Θ(n³)",
+       1
+      ]
+     ],
+     "n": "O gevşek olabilir, Θ olamaz."
+    },
+    {
+     "id": "3a174471",
+     "konu": 1,
+     "t": "s",
+     "q": "<code>Enigma(A)</code>: i&lt;j için A[i,j] ≠ A[j,i] ise false döndürüyor. Ne yapar, en kötü kaç karşılaştırma?",
+     "a": "Matris <strong>simetrik mi</strong> diye bakar. En kötü (simetrikse) <strong>n(n−1)/2</strong>, Θ(n²). En iyi 1."
+    },
+    {
+     "id": "5b10f417",
+     "konu": 1,
+     "t": "d",
+     "q": "Döngülü kodu analiz etme reçetesi?",
+     "d": [
+      "Girdi boyutunu söyle",
+      "Temel işlemi söyle",
+      "Sayı girdinin içeriğine bağlı mı, bak",
+      "C(n)'i toplam (Σ) olarak yaz",
+      "Toplamı çöz, büyüme derecesini söyle"
+     ]
+    },
+    {
+     "id": "10823aae",
+     "konu": 1,
+     "t": "t",
+     "q": "Büyüme sırası hangisinde doğru?",
+     "o": [
+      [
+       "log n &lt; n &lt; n² &lt; n log n",
+       0
+      ],
+      [
+       "log n &lt; n &lt; n log n &lt; n²",
+       1
+      ],
+      [
+       "n &lt; log n &lt; n log n &lt; n²",
+       0
+      ],
+      [
+       "log n &lt; n log n &lt; n &lt; n²",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "ad": "Özyinelemeli analiz",
+   "okuma": "ch02",
+   "oku": "<div class=\"rd-tree\"><p>KENDİNİ ÇAĞIRAN KOD</p><ul><li>1 girdi boyutu n</li><li>2 temel işlem</li><li>3 bağıntı yaz<ul><li>M(n) = (kaç çağrı) · M(küçük n) + (bu adımdaki iş)</li><li>M(durma noktası) = … <span class=\"rd-note\">· başlangıç koşulu ŞART</span></li></ul></li><li>4 çöz: geriye doğru yerine koy<ul><li>üç kez aç</li><li>örüntüyü yaz (i. adım)</li><li>i'yi durma noktasına götür</li></ul></li></ul></div><ul><li>Özyinelemeli kod → bağıntı + başlangıç koşulu.</li><li>Bağıntı = çağrı sayısı × küçük problemin işi + bu adımdaki iş.</li><li>Aç, örüntüyü bul, durma noktasına kadar götür, küçük n ile sağla.</li><li>Ek iş sabitse: tek çağrı ve −1 → n; tek çağrı ve ÷2 → log n; iki çağrı ve −1 → 2<sup>n</sup>.</li></ul>",
+   "kartlar": [
+    {
+     "id": "bfb6d0db",
+     "konu": 2,
+     "t": "s",
+     "q": "Başlangıç koşulunu kodun neresinden okursun?",
+     "a": "Çağrının durduğu <code>if</code> satırından."
+    },
+    {
+     "id": "65bb323d",
+     "konu": 2,
+     "t": "s",
+     "q": "F(0) = 1 iken neden M(0) = 0?",
+     "a": "n = 0'da sonuç 1 döner ama hiç çarpma yapılmaz."
+    },
+    {
+     "id": "b03f20f7",
+     "konu": 2,
+     "t": "s",
+     "q": "M(n) = M(n−1) + 1 ile M(n) = M(n/2) + 1 arasındaki fark nedir?",
+     "a": "İlki n adım (Θ(n)), ikincisi log₂n adım (Θ(log n))."
+    },
+    {
+     "id": "54560cab",
+     "konu": 2,
+     "t": "s",
+     "q": "Bölmeli bağıntıda neden n = 2<sup>k</sup> alırız?",
+     "a": "Bölme hep tam çıksın, k'yi sayarak çözebilelim diye."
+    },
+    {
+     "id": "36096c7d",
+     "konu": 2,
+     "t": "s",
+     "q": "Hanoi'de 5 disk kaç hamle?",
+     "a": "2⁵ − 1 = 31."
+    },
+    {
+     "id": "463cb788",
+     "konu": 2,
+     "t": "s",
+     "q": "Hanoi üssel olduğu hâlde neden kötü algoritma demeyiz?",
+     "a": "Bulmacanın gerektirdiği en az hamle zaten 2<sup>n</sup> − 1."
+    },
+    {
+     "id": "6125662f",
+     "konu": 2,
+     "t": "s",
+     "q": "x(n) = x(n−1) + n hangi sınıftadır?",
+     "a": "n(n+1)/2 → Θ(n²)."
+    },
+    {
+     "id": "5945b498",
+     "konu": 2,
+     "t": "s",
+     "q": "<code>return A(n-1)+A(n-1)</code> satırı neden tehlikeli?",
+     "a": "Aynı alt problemi iki kez çözer, iş üssel olur."
+    },
+    {
+     "id": "580dc595",
+     "konu": 2,
+     "t": "h",
+     "q": "x(n) = x(n−1) + 5, x(1) = 0. Çöz.",
+     "a": "Örüntü x(n−i) + 5i, i = n−1: <strong>5(n−1)</strong>. Sağlama x(2) = 5 ✓"
+    },
+    {
+     "id": "4abfecd9",
+     "konu": 2,
+     "t": "h",
+     "q": "x(n) = 3x(n−1), x(1) = 4. Çöz.",
+     "a": "<strong>4·3<sup>n−1</sup></strong>. x(2) = 12 ✓"
+    },
+    {
+     "id": "0e489038",
+     "konu": 2,
+     "t": "h",
+     "q": "x(n) = x(n/2) + n, x(1) = 1, n = 2<sup>k</sup>. Çöz.",
+     "a": "1 + 2 + 4 + … + 2<sup>k</sup> = 2<sup>k+1</sup> − 1 = <strong>2n − 1</strong>."
+    },
+    {
+     "id": "1f54c5fc",
+     "konu": 2,
+     "t": "h",
+     "q": "x(n) = 2x(n/2) + n, x(1) = 0, n = 2<sup>k</sup>. Çöz.",
+     "a": "Her açılışta bir tane daha 2<sup>k</sup> gelir, k kez: <strong>n·log₂n</strong>."
+    },
+    {
+     "id": "4717c6d6",
+     "konu": 2,
+     "t": "s",
+     "q": "<code>Riddle(A[0..n-1])</code>: n = 1 ise A[0]; yoksa temp = Riddle(ilk n−1), temp ≤ A[n−1] ise temp, değilse A[n−1]. Ne bulur, kaç karşılaştırma?",
+     "a": "<strong>En küçük</strong> elemanı. C(n) = C(n−1) + 1, C(1) = 0 → <strong>n − 1</strong>."
+    },
+    {
+     "id": "be21b616",
+     "konu": 2,
+     "t": "d",
+     "q": "Bağıntıyı geriye doğru yerine koymayla çözme sırası?",
+     "d": [
+      "Bağıntıyı üç kez aç",
+      "i. adımdaki örüntüyü yaz",
+      "Durma noktasına götüren i'yi bul",
+      "Yerine koy",
+      "Küçük bir n ile sağla"
+     ]
+    },
+    {
+     "id": "22ed55d5",
+     "konu": 2,
+     "t": "h",
+     "q": "S(n) = S(n−1) + n·n·n (S(1) = 1) kodunda kaç çarpma yapılır?",
+     "a": "Adım başına <strong>2</strong> çarpma: M(n) = M(n−1) + 2, M(1) = 0 → <strong>2(n−1)</strong>, Θ(n)."
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "ad": "Kaba kuvvet, DFS, BFS",
+   "okuma": "ch03",
+   "oku": "<div class=\"rd-tree\"><p>KABA KUVVET = tanımı olduğu gibi uygula, hepsini dene</p><ul><li>SIRALA<ul><li>Seçmeli: en küçüğü bul, başa koy <span class=\"rd-note\">· n(n-1)/2, hep Θ(n²)</span></li><li>Kabarcık: komşuyu karşılaştır, <span class=\"rd-note\">· büyük sona \"yüzer\" <span class=\"rd-note\">· n(n-1)/2, Θ(n²)</span></span></li></ul></li><li>ARA<ul><li>Sıralı arama <span class=\"rd-note\">· O(n)</span></li><li>Metinde desen (m uzunlukta) <span class=\"rd-note\">· O(nm)</span></li></ul></li><li>GEOMETRİ<ul><li>En yakın çift: bütün çiftler <span class=\"rd-note\">· Θ(n²)</span></li><li>Dışbükey gövde <span class=\"rd-note\">· O(n³)</span></li></ul></li><li>ETRAFLI ARAMA (bütün olasılıklar)<ul><li>Gezgin satıcı <span class=\"rd-note\">→ sıralamalar (n-1)!</span></li><li>Sırt çantası <span class=\"rd-note\">→ alt kümeler 2<sup>n</sup></span></li><li>İşe alma <span class=\"rd-note\">→ eşleştirmeler n!</span></li></ul></li></ul></div><ul><li>Kaba kuvvet: tanımı uygula, hepsini dene. Doğru ama çoğu zaman yavaş.</li><li>Seçmeli ve kabarcık n(n−1)/2 karşılaştırma. Desen arama O(nm). En yakın çift Θ(n²).</li><li>Etraflı arama: tur (n−1)!, alt küme 2<sup>n</sup>, eşleştirme n!.</li><li>DFS yığın + geri ayrıt, BFS kuyruk + çapraz ayrıt + en az ayrıtlı yol.</li></ul>",
+   "kartlar": [
+    {
+     "id": "35f54091",
+     "konu": 3,
+     "t": "s",
+     "q": "Seçmeli sıralamanın sıralı dizideki karşılaştırma sayısı kaç?",
+     "a": "n(n−1)/2, diziden bağımsız."
+    },
+    {
+     "id": "5823b401",
+     "konu": 3,
+     "t": "s",
+     "q": "Kabarcık ne zaman O(n) olur?",
+     "a": "\"Takas olmadıysa dur\" bayrağı varsa ve dizi sıralıysa."
+    },
+    {
+     "id": "70312b42",
+     "konu": 3,
+     "t": "s",
+     "q": "Desen aramada en kötü durumu hangi metin/desen oluşturur?",
+     "a": "0000…0 metninde 00…01 deseni: her denemede son harfe kadar gidilir."
+    },
+    {
+     "id": "42a6237b",
+     "konu": 3,
+     "t": "s",
+     "q": "En yakın çiftte neden karekök almayız?",
+     "a": "Kareler aynı sırayı verir, karekök pahalı ve gereksiz."
+    },
+    {
+     "id": "06e07522",
+     "konu": 3,
+     "t": "s",
+     "q": "10 nesnelik sırt çantasında kaç alt küme denenir?",
+     "a": "2¹⁰ = 1024."
+    },
+    {
+     "id": "02e88a52",
+     "konu": 3,
+     "t": "s",
+     "q": "DFS'te çıkmaza girince ne olur?",
+     "a": "Düğüm yığından çekilir, bir önceki düğümden devam edilir."
+    },
+    {
+     "id": "4d00d331",
+     "konu": 3,
+     "t": "s",
+     "q": "En az ayrıtlı yolu hangi gezme bulur, neden?",
+     "a": "BFS. Düğümlere başlangıçtan uzaklık sırasıyla varır."
+    },
+    {
+     "id": "cd42b9b6",
+     "konu": 3,
+     "t": "s",
+     "q": "Komşuluk listesi neden seyrek grafta daha iyi?",
+     "a": "Yalnız var olan ayrıtlara bakar: Θ(V+E), matriste hep Θ(V²)."
+    },
+    {
+     "id": "cd8776a8",
+     "konu": 3,
+     "t": "h",
+     "q": "64 25 12 22 11 dizisini <strong>seçmeli</strong> sıralamayla sırala. Kaç karşılaştırma?",
+     "a": "11 25 12 22 64 → 11 12 25 22 64 → 11 12 22 25 64 → 11 12 22 25 64. <strong>10</strong> karşılaştırma."
+    },
+    {
+     "id": "e8ffeffa",
+     "konu": 3,
+     "t": "h",
+     "q": "64 25 12 22 11 dizisini <strong>kabarcıkla</strong> sırala, tur sonlarını yaz.",
+     "a": "25 12 22 11 <strong>64</strong> → 12 22 11 <strong>25 64</strong> → 12 11 <strong>22 25 64</strong> → <strong>11 12 22 25 64</strong>"
+    },
+    {
+     "id": "fc488dd1",
+     "konu": 3,
+     "t": "h",
+     "q": "Graf iki satır: a—b—c—d ve e—f—g—h; ayrıca a—e, b—f, c—g, d—h. a'dan alfabetik DFS giriş ve çıkış sırası, BFS sırası?",
+     "a": "DFS giriş: <strong>a b c d h g f e</strong>. Çıkış: <strong>e f g h d c b a</strong>. BFS: <strong>a b e c f d g h</strong>."
+    },
+    {
+     "id": "38a94769",
+     "konu": 3,
+     "t": "h",
+     "hoca": 1,
+     "q": "Satıcı 6 şehirden 4 şehirlik kapalı tur yapacak. AB 9, AF 4, BC 5, BE 3, BF 1, CD 8, CE 3, DE 7, EF 2. En kısası? (2024 vize ve Lab 1)",
+     "a": "B-C-E-F-B: 5 + 3 + 2 + 1 = <strong>11</strong>. (A-B-E-F-A 18, B-C-D-E-B 23.) Dönüşsüz yorumlarsan B-F-E-C = 6; hangi yorumu seçtiğini <strong>yaz</strong>."
+    },
+    {
+     "id": "49ccc3f6",
+     "konu": 3,
+     "t": "t",
+     "hoca": 1,
+     "q": "1000 tane 0'dan oluşan metinde 00001 deseni kaba kuvvetle aranıyor. Kaç karşılaştırma?",
+     "o": [
+      [
+       "996",
+       0
+      ],
+      [
+       "1000",
+       0
+      ],
+      [
+       "4980",
+       1
+      ],
+      [
+       "5000",
+       0
+      ]
+     ],
+     "n": "996 deneme × 5. 10000 deseninde 996, 01000'de 1992 olurdu."
+    },
+    {
+     "id": "b90ded20",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "Düz yol üstündeki n köye postane kurulacak, uzaklıkların <strong>toplamı</strong> en küçük olsun. Kaba kuvvet ve kestirme?",
+     "a": "Kaba: her köy için toplamı hesapla, <strong>Θ(n²)</strong>. Kestirme: cevap <strong>ortanca</strong> köydür; köyler sıralıysa Θ(1)."
+    },
+    {
+     "id": "e54750ce",
+     "konu": 3,
+     "t": "h",
+     "q": "0/1 çanta, kapasite 10: (7 kg, 42), (3, 12), (4, 40), (5, 25). Bütün alt kümelerden en iyisi?",
+     "a": "3. ve 4. nesne: 9 kg, <strong>65</strong>. (1. ve 2.: 10 kg, 54.) Çantayı doldurmak şart değil."
+    },
+    {
+     "id": "5d3443cc",
+     "konu": 3,
+     "t": "t",
+     "q": "DFS ormanındaki geri ayrıt neyi gösterir?",
+     "o": [
+      [
+       "Graf bağlantılı değil",
+       0
+      ],
+      [
+       "Çevrim var",
+       1
+      ],
+      [
+       "En kısa yol bulundu",
+       0
+      ],
+      [
+       "Graf iki parça",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "ad": "Azalt ve fethet",
+   "okuma": "ch04",
+   "oku": "<div class=\"rd-tree\"><p>AZALT-FETHET: problemi BİR küçüğüne indir → onu çöz → genişlet</p><ul><li>SABİT AZALT (n → n-1)<ul><li>a<sup>n</sup> = a<sup>n-1</sup>·a <span class=\"rd-note\">· n çarpma</span></li><li>Eklemeli sıralama <span class=\"rd-note\">· iyi n · kötü n²</span></li><li>Topolojik sıralama <span class=\"rd-note\">· Θ(V+E)</span><ul><li>kaynak silme (gireni olmayan)</li><li>DFS çıkış sırasının tersi</li></ul></li><li>Permütasyon (Johnson-Trotter) n!</li><li>Alt küme (bit dizisi) <span class=\"rd-note\">· 2<sup>n</sup></span></li></ul></li><li>SABİT ORAN (n → n/2) <span class=\"rd-note\">→ log n</span><ul><li>a<sup>n</sup> = (a<sup>n/2</sup>)²</li><li>İkili arama</li><li>Sahte para (üçe böl)</li><li>Rus köylüsü çarpımı</li></ul></li><li>DEĞİŞKEN (kaç azalacağı girdiye bağlı)<ul><li>Öklid EBOB</li></ul></li></ul></div><ul><li>Tek bir küçük probleme indir: −1, ÷2 ya da değişken.</li><li>Eklemeli: sıralıda Θ(n), ters sıralıda Θ(n²).</li><li>Topolojik sıra yalnız DAG'da var. Kaynak silme ya da DFS çıkışının tersi, O(V+E).</li><li>İkili arama Θ(log n), ama dizi sıralı olmalı.</li></ul>",
+   "kartlar": [
+    {
+     "id": "f926715d",
+     "konu": 4,
+     "t": "s",
+     "q": "Azalt-fethet ile böl-fethet arasındaki fark?",
+     "a": "Birinde tek küçük problem çözülür, diğerinde birkaç parça çözülüp birleştirilir."
+    },
+    {
+     "id": "d44ca64d",
+     "konu": 4,
+     "t": "s",
+     "q": "a¹⁶ yarıya indirerek kaç çarpma?",
+     "a": "4."
+    },
+    {
+     "id": "b539e848",
+     "konu": 4,
+     "t": "s",
+     "q": "Eklemeli sıralamanın en iyi durumu hangi dizi?",
+     "a": "Zaten sıralı dizi: n−1 karşılaştırma."
+    },
+    {
+     "id": "5bbeedc4",
+     "konu": 4,
+     "t": "s",
+     "q": "Kaynak silmede çevrimi nasıl anlarsın?",
+     "a": "Düğüm kalmış ama gireni 0 olan yoksa."
+    },
+    {
+     "id": "d8ab929f",
+     "konu": 4,
+     "t": "s",
+     "q": "DFS ile topolojik sırayı nasıl elde edersin?",
+     "a": "Yığından çıkış sırasını ters çevirerek."
+    },
+    {
+     "id": "b4f6d4d1",
+     "konu": 4,
+     "t": "s",
+     "q": "1000 elemanlı sıralı dizide ikili arama en fazla kaç bakış?",
+     "a": "⌊log₂1000⌋ + 1 = 10."
+    },
+    {
+     "id": "7ff19488",
+     "konu": 4,
+     "t": "s",
+     "q": "9 paradan hafif sahteyi en az kaç tartıda bulursun?",
+     "a": "⌈log₃9⌉ = 2."
+    },
+    {
+     "id": "7a34a74d",
+     "konu": 4,
+     "t": "s",
+     "q": "4 elemanlı kümenin kaç alt kümesi var?",
+     "a": "16."
+    },
+    {
+     "id": "ccb9bb84",
+     "konu": 4,
+     "t": "h",
+     "q": "6 2 8 4 9 1 dizisini <strong>eklemeli</strong> sıralamayla sırala, her satırı yaz.",
+     "a": "2 6 8 4 9 1 → 2 6 8 4 9 1 → 2 4 6 8 9 1 → 2 4 6 8 9 1 → <strong>1 2 4 6 8 9</strong>"
+    },
+    {
+     "id": "0999765f",
+     "konu": 4,
+     "t": "h",
+     "hoca": 1,
+     "q": "Topolojik sıra (eşitlikte alfabetik): a→b a→c b→e b→g c→f d→a d→b d→c d→f d→g g→e g→f",
+     "a": "Kaynak yalnız d. <strong>d, a, b, c, g, e, f</strong>"
+    },
+    {
+     "id": "943bc513",
+     "konu": 4,
+     "t": "s",
+     "hoca": 1,
+     "q": "a→b b→c c→d d→g g→e e→a, f→b f→c f→e f→g. Neden topolojik sırası yok?",
+     "a": "Çevrim var: <strong>a→b→c→d→g→e→a</strong>. f silinince gireni 0 olan düğüm kalmaz."
+    },
+    {
+     "id": "189c14c7",
+     "konu": 4,
+     "t": "d",
+     "hoca": 1,
+     "q": "Lab 2 fabrika: geçerli bir iş sırası? (Motor testi motor montajından, gövde şasiden sonra; son montaj ikisini de bekler.) Önce motor hattını bitir.",
+     "d": [
+      "Motor montajı",
+      "Motor testi",
+      "Şasi",
+      "Gövde montajı",
+      "Son montaj",
+      "Kalite kontrol",
+      "Sevkiyat"
+     ],
+     "n": "Başka geçerli sıralar da var; motor hattı ile şasi hattı aynı anda yürüyebilir."
+    },
+    {
+     "id": "c5b79b77",
+     "konu": 4,
+     "t": "h",
+     "q": "3 14 27 31 39 42 55 70 74 81 85 93 98 dizisinde 40'ı ikili aramayla ara. Kaç bakışta \"yok\" dersin?",
+     "a": "55 → 27 → 39 → 42 → dur. <strong>4 bakış</strong>."
+    },
+    {
+     "id": "76f2eaa7",
+     "konu": 4,
+     "t": "h",
+     "q": "26 × 47'yi Rus köylüsü yöntemiyle hesapla.",
+     "a": "26/47, 13/<strong>94</strong>, 6/188, 3/<strong>376</strong>, 1/<strong>752</strong> → 94 + 376 + 752 = <strong>1222</strong>"
+    },
+    {
+     "id": "4f226539",
+     "konu": 4,
+     "t": "t",
+     "q": "\"Neredeyse sıralı bir dizi var.\" Hangi sıralama?",
+     "o": [
+      [
+       "Seçmeli",
+       0
+      ],
+      [
+       "Eklemeli",
+       1
+      ],
+      [
+       "Quick (ilk eleman pivot)",
+       0
+      ],
+      [
+       "Heap",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "e8ee7eec",
+     "konu": 4,
+     "t": "t",
+     "q": "İkili aramada K = 70, dizi sırasız. Ne yaparsın (tek arama)?",
+     "o": [
+      [
+       "Sırala, ikili ara",
+       0
+      ],
+      [
+       "Sıralı arama yap",
+       1
+      ],
+      [
+       "Doğrudan ikili ara",
+       0
+      ],
+      [
+       "Heap kur",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "ad": "Böl ve fethet",
+   "okuma": "ch05",
+   "oku": "<div class=\"rd-tree\"><p>BÖL-FETHET: BÖL → her parçayı çöz → BİRLEŞTİR</p><ul><li>T(n) = a·T(n/b) + n<sup>d</sup><ul><li>a = kaç parça çözülüyor</li><li>b = parça kaç kat küçük</li><li>n<sup>d</sup> = bölme + birleştirme işi</li></ul></li><li>MASTER: a ile b<sup>d</sup>'yi karşılaştır<ul><li>a &lt; b<sup>d</sup> → n<sup>d</sup> <span class=\"rd-note\">· iş tepede</span></li><li>a = b<sup>d</sup> → n<sup>d</sup> · log n <span class=\"rd-note\">· her katta eşit</span></li><li>a &gt; b<sup>d</sup> → n<sup>log_b a</sup> <span class=\"rd-note\">· iş yapraklarda</span></li></ul></li><li>SIRALAMA<ul><li>Merge: yere göre böl, iş BİRLEŞTİRMEDE <span class=\"rd-note\">· hep n log n · ek bellek n · kararlı</span></li><li>Quick: değere göre böl, iş BÖLMEDE <span class=\"rd-note\">· iyi/ort n log n · kötü n²</span></li></ul></li><li>SAYI/MATRİS (çarpma sayısını azalt)<ul><li>Karatsuba 4→3 <span class=\"rd-note\">· n<sup>1,585</sup></span></li><li>Strassen <span class=\"rd-note\">· 8→7 · n<sup>2,807</sup></span></li></ul></li><li>GEOMETRİ<ul><li>En yakın çift <span class=\"rd-note\">· n log n (+orta şerit)</span></li><li>Quickhull <span class=\"rd-note\">· ort n · kötü n²</span></li></ul></li><li>MAKS. ALT DİZİ <span class=\"rd-note\">· sol | sağ | ortadan geçen · n log n</span></li></ul></div><ul><li>T(n) = aT(n/b) + n<sup>d</sup>; a ile b<sup>d</sup>'yi karşılaştır.</li><li>Merge: hep n log n, ek bellek ister. Quick: ortalama n log n, en kötü n², yerinde.</li><li>Çarpma sayısını azaltmak (4→3, 8→7) üssü düşürür.</li><li>En yakın çift ve maksimum alt dizide <strong>ortadan geçen</strong> durumu unutma.</li></ul>",
+   "kartlar": [
+    {
+     "id": "e40b79ea",
+     "konu": 5,
+     "t": "s",
+     "q": "T(n) = 2T(n/2) + n'in sınıfı nedir?",
+     "a": "a = b<sup>d</sup> = 2 → Θ(n log n)."
+    },
+    {
+     "id": "f7f170b6",
+     "konu": 5,
+     "t": "s",
+     "q": "Merge ile quick'te asıl iş nerede yapılır?",
+     "a": "Merge'de birleştirmede, quick'te bölmede."
+    },
+    {
+     "id": "959ba165",
+     "konu": 5,
+     "t": "s",
+     "q": "Sıralı dizi quick sort için neden kötü olabilir?",
+     "a": "Pivot ilk elemansa hep en küçüktür, bir taraf boş kalır: Θ(n²)."
+    },
+    {
+     "id": "bd3744e4",
+     "konu": 5,
+     "t": "s",
+     "q": "Hangi sıralama en kötü durumda da n log n, ama ek bellek ister?",
+     "a": "Merge sort."
+    },
+    {
+     "id": "7ccd1d2e",
+     "konu": 5,
+     "t": "s",
+     "q": "Büyük sayı çarpımını dörde bölmek neden kazandırmaz?",
+     "a": "4M(n/2) yine n² verir."
+    },
+    {
+     "id": "410736d1",
+     "konu": 5,
+     "t": "s",
+     "q": "Strassen neyi azaltır?",
+     "a": "Çarpma sayısını, 8'den 7'ye."
+    },
+    {
+     "id": "5f4fbaee",
+     "konu": 5,
+     "t": "s",
+     "q": "En yakın çiftte şerit neden gerekir?",
+     "a": "En yakın iki nokta çizginin iki yanında kalabilir."
+    },
+    {
+     "id": "864134e4",
+     "konu": 5,
+     "t": "s",
+     "q": "Maksimum alt dizide üç olasılık nedir?",
+     "a": "Solda, sağda, ortadan geçen."
+    },
+    {
+     "id": "8d1179b4",
+     "konu": 5,
+     "t": "h",
+     "q": "Master ile çöz: a) 2T(n/2) + n² b) 3T(n/2) + n c) T(n/2) + 1 d) 9T(n/3) + n² e) 8T(n/2) + n²",
+     "a": "a) 2 &lt; 4 → <strong>Θ(n²)</strong> b) 3 &gt; 2 → <strong>Θ(n<sup>log₂3</sup>)</strong> c) 1 = 1 → <strong>Θ(log n)</strong> d) 9 = 9 → <strong>Θ(n² log n)</strong> e) 8 &gt; 4 → <strong>Θ(n³)</strong>"
+    },
+    {
+     "id": "3b3287b0",
+     "konu": 5,
+     "t": "t",
+     "q": "T(n) = 4T(n/2) + n² sınıfı?",
+     "o": [
+      [
+       "Θ(n²)",
+       0
+      ],
+      [
+       "Θ(n² log n)",
+       1
+      ],
+      [
+       "Θ(n³)",
+       0
+      ],
+      [
+       "Θ(n log n)",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "9c755af8",
+     "konu": 5,
+     "t": "h",
+     "q": "6 2 8 4 9 1 7 3 dizisini birleştirmeli sırala. Kaç karşılaştırma?",
+     "a": "2 6 | 4 8 | 1 9 | 3 7 → 2 4 6 8 | 1 3 7 9 → 1 2 3 4 6 7 8 9. 4 + 6 + 7 = <strong>17</strong>."
+    },
+    {
+     "id": "fcb07b51",
+     "konu": 5,
+     "t": "h",
+     "q": "6 2 8 4 9 1 7 3, pivot = ilk eleman, Hoare. İlk bölmeden sonra dizi?",
+     "a": "8↔3, 9↔1, sonra pivot 1 ile takas: <strong>1 2 3 4 [6] 9 7 8</strong>"
+    },
+    {
+     "id": "cdeb1594",
+     "konu": 5,
+     "t": "h",
+     "hoca": 1,
+     "q": "Lab 6: [−8, 4, −2, 7, −3, 5, −9, 2] dizisinin maksimum alt dizisi, böl-fethetle?",
+     "a": "Sol 9, sağ 5, ortadan geçen 9 + 2 = <strong>11</strong> → [4, −2, 7, −3, 5]."
+    },
+    {
+     "id": "9733bbb1",
+     "konu": 5,
+     "t": "h",
+     "q": "[3, −5, 6, −1, 4, −7, 2, 1] için maksimum alt dizi?",
+     "a": "Sol 6, sağ 4, ortadan 5 + 4 = <strong>9</strong> → [6, −1, 4]."
+    },
+    {
+     "id": "117301c4",
+     "konu": 5,
+     "t": "s",
+     "hoca": 1,
+     "q": "2025 final: \"YARIYIL_SONU\" harflerini bir böl-fethet algoritmasıyla sırala. Hangi algoritma, sınıfı, sonuç?",
+     "a": "Birleştirmeli sıralama: <strong>_ A I I L N O R S U Y Y</strong>. C(n) = 2C(n/2) + n − 1 → <strong>Θ(n log n)</strong>. <code>_</code>'yi nereye koyduğunu yaz."
+    },
+    {
+     "id": "c699fd30",
+     "konu": 5,
+     "t": "t",
+     "q": "Hangi sıralama en kötü durumda Θ(n²)'dir?",
+     "o": [
+      [
+       "Merge",
+       0
+      ],
+      [
+       "Heap",
+       0
+      ],
+      [
+       "Quick",
+       1
+      ],
+      [
+       "Hepsi n log n",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "f529dc91",
+     "konu": 5,
+     "t": "s",
+     "q": "Karatsuba ve Strassen neyi azaltarak hızlanır?",
+     "a": "<strong>Çarpma sayısını.</strong> Karatsuba 4 → 3 (n<sup>1,585</sup>), Strassen 8 → 7 (n<sup>2,807</sup>)."
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "ad": "Dönüştür ve fethet, heap",
+   "okuma": "ch06",
+   "oku": "<div class=\"rd-tree\"><p>DÖNÜŞTÜR-FETHET: önce şeklini değiştir, sonra kolayca çöz</p><ul><li>DURUMU BASİTLEŞTİR <span class=\"rd-note\">· (aynı problem, daha rahat girdi)</span><ul><li>Önsıralama → eşsiz mi? mod? en yakın iki sayı? <span class=\"rd-note\">· n² yerine n log n + n = n log n</span></li><li>Gauss elemesi → üst üçgen matris <span class=\"rd-note\">· ≈ n³/3</span></li></ul></li><li>GÖSTERİMİ DEĞİŞTİR <span class=\"rd-note\">· (aynı veri, başka yapı)</span><ul><li>Horner → polinomu iç içe yaz <span class=\"rd-note\">· n çarpma</span></li><li>Heap → dizi = ağaç<ul><li>şekil: soldan dolu ikili ağaç</li><li>ebeveyn ≥ çocuk</li><li>i → çocuk 2i, 2i+1 · ebeveyn i/2</li><li>kur (aşağıdan yukarı) <span class=\"rd-note\">· O(n)</span></li><li>ekle / kökü sil <span class=\"rd-note\">· O(log n)</span></li><li>heapsort = kur + n kez sil <span class=\"rd-note\">· O(n log n)</span></li></ul></li></ul></li><li>PROBLEMİ İNDİRGE <span class=\"rd-note\">· (çözümü bilinen probleme çevir)</span></li></ul></div><ul><li>Önsıralama n² taramaları n log n yapar.</li><li>Gauss ≈ n³/3, pivot 0 olmasın diye satır değiştir.</li><li>Horner: çarp, ekle. Eksik derece = 0.</li><li>Heap: ebeveyn ≥ çocuk, çocuklar 2i ve 2i+1. Kur O(n), ekle/sil O(log n), heapsort Θ(n log n).</li></ul>",
+   "kartlar": [
+    {
+     "id": "6cf48c2b",
+     "konu": 6,
+     "t": "s",
+     "q": "Üç dönüşüm türünü birer örnekle söyle.",
+     "a": "Basitleştirme: önsıralama. Gösterim: Horner ya da heap. İndirgeme: EKOK'u EBOB'dan bulmak."
+    },
+    {
+     "id": "501576e9",
+     "konu": 6,
+     "t": "s",
+     "q": "Tek bir arama için diziyi sıralamak neden mantıksız?",
+     "a": "n log n + log n, doğrudan aramadan (n) pahalı."
+    },
+    {
+     "id": "5c88674a",
+     "konu": 6,
+     "t": "s",
+     "q": "Kısmi pivotlama neyi çözer?",
+     "a": "Pivotun 0 ya da çok küçük olmasını."
+    },
+    {
+     "id": "9bc501d9",
+     "konu": 6,
+     "t": "s",
+     "q": "n. dereceden polinomda Horner kaç çarpma yapar?",
+     "a": "n."
+    },
+    {
+     "id": "7cacfc1b",
+     "konu": 6,
+     "t": "s",
+     "q": "Heap'te 6. hücrenin ebeveyni ve çocukları hangi hücrelerde?",
+     "a": "Ebeveyn 3, çocuklar 12 ve 13."
+    },
+    {
+     "id": "388aeef4",
+     "konu": 6,
+     "t": "s",
+     "q": "Aşağıdan yukarı kurarken neden n/2'den başlarız?",
+     "a": "Sonrakiler yaprak, çocukları yok."
+    },
+    {
+     "id": "e3eb71ee",
+     "konu": 6,
+     "t": "s",
+     "q": "Heap'ten en küçük elemanı bulmak kolay mı?",
+     "a": "Hayır, yapraklardan herhangi biri olabilir, hepsine bakmak gerekir: O(n)."
+    },
+    {
+     "id": "369fb46d",
+     "konu": 6,
+     "t": "s",
+     "q": "Heapsort neden küçükten büyüğe sıralı sonuç verir?",
+     "a": "Her silinen en büyük eleman dizinin sonuna, bir öncekinin önüne yerleşir."
+    },
+    {
+     "id": "56face33",
+     "konu": 6,
+     "t": "h",
+     "q": "4 1 3 2 16 9 10 14 8 7 dizisinden <strong>aşağıdan yukarı</strong> heap kur.",
+     "a": "<strong>16 14 10 8 7 9 3 2 4 1</strong>. i = 5'ten başla: 2↔14, 3↔10, 1↔16↔7, 4↔16↔14↔8."
+    },
+    {
+     "id": "02f595da",
+     "konu": 6,
+     "t": "h",
+     "q": "3 7 1 9 4 8 için heap kur, sonra kökü bir kez sil.",
+     "a": "Heap: <strong>9 7 8 3 4 1</strong>. Silince: <strong>8 7 1 3 4</strong> (9 sona gitti)."
+    },
+    {
+     "id": "7dbbc084",
+     "konu": 6,
+     "t": "h",
+     "q": "3x⁴ − x³ + 2x + 5 polinomunu x = 2 için Horner ile hesapla.",
+     "a": "Katsayılar 3, −1, <strong>0</strong>, 2, 5 → 3, 5, 10, 22, <strong>49</strong>. x² katsayısı 0'ı unutma."
+    },
+    {
+     "id": "ca100d38",
+     "konu": 6,
+     "t": "h",
+     "q": "Gauss: x₁ + x₂ + x₃ = 2, 2x₁ + x₂ + x₃ = 3, x₁ − x₂ + 3x₃ = 8.",
+     "a": "x₃ = <strong>2</strong>, x₂ = <strong>−1</strong>, x₁ = <strong>1</strong>"
+    },
+    {
+     "id": "bf8a17c8",
+     "konu": 6,
+     "t": "t",
+     "q": "Hangisi heap <strong>değildir</strong>?",
+     "o": [
+      [
+       "9 8 7 3 2 6 5 1",
+       0
+      ],
+      [
+       "9 5 8 6 1 7",
+       1
+      ],
+      [
+       "9 6 8 2 5 7",
+       0
+      ],
+      [
+       "16 14 10 8",
+       0
+      ]
+     ],
+     "n": "2. hücre 5, çocuğu (4. hücre) 6 ondan büyük."
+    },
+    {
+     "id": "4e596699",
+     "konu": 6,
+     "t": "s",
+     "hoca": 1,
+     "q": "Lab 4: n ürünün en pahalı 10'u. İki yolun sınıfları?",
+     "a": "10 kez en büyüğü tara: <strong>Θ(kn)</strong>. Heap kur, k kez kökü sil: <strong>O(n + k log n)</strong>."
+    },
+    {
+     "id": "e854743f",
+     "konu": 6,
+     "t": "s",
+     "hoca": 1,
+     "q": "Farkı en küçük iki sayıyı bulmak için önsıralama neden doğru sonuç verir?",
+     "a": "Sıralı dizide komşu olmayan iki sayının farkı, aralarındaki <strong>komşu farklarından küçük olamaz</strong>. Yalnız komşulara bakmak yeter: Θ(n log n)."
+    },
+    {
+     "id": "703de17a",
+     "konu": 6,
+     "t": "t",
+     "q": "Aşağıdan yukarı heap kurmanın sınıfı?",
+     "o": [
+      [
+       "O(n)",
+       1
+      ],
+      [
+       "O(n log n)",
+       0
+      ],
+      [
+       "O(log n)",
+       0
+      ],
+      [
+       "O(n²)",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "ad": "Alan–zaman takası",
+   "okuma": "ch07",
+   "oku": "<div class=\"rd-tree\"><p>ALAN-ZAMAN TAKASI: önce bir tablo hazırla, sonra hızlı çöz</p><ul><li>GİRDİ İYİLEŞTİRME (girdiyi önişle, bilgiyi sakla)<ul><li>Sayarak sıralama<ul><li>karşılaştırarak <span class=\"rd-note\">· \"benden küçük kaç var?\" · Θ(n²)</span></li><li>dağılımla <span class=\"rd-note\">· frekans → birikimli · Θ(n+k)</span></li></ul></li><li>Horspool (metinde desen)<ul><li>kaydırma tablosu t(c)</li><li>SAĞDAN SOLA karşılaştır</li><li>metnin son hizalı harfine göre kay <span class=\"rd-note\">· kötü O(nm) · ortalama Θ(n), çoğu harfe hiç bakmaz</span></li></ul></li></ul></li><li>ÖNYAPILANDIRMA (veriyi hızlı erişilecek yere koy)<ul><li>Hash tablosu<ul><li>indis = anahtar mod boyut</li><li>çakışma çözümü<ul><li>zincir <span class=\"rd-note\">· hücrede liste</span></li><li>doğrusal yoklama <span class=\"rd-note\">· sıradaki boş hücre</span></li></ul></li><li>yük faktörü α = n / boyut</li><li>ortalama Θ(1) · kötü Θ(n)</li></ul></li></ul></li></ul></div><ul><li>Tablo hazırla, sonra hızlı çöz. Bellek ver, zaman al.</li><li>Dağılımla sayma Θ(n + k), yalnız küçük değer aralığında.</li><li>Horspool: sağdan sola karşılaştır, son hizalı harfe göre kay.</li><li>Hash: ortalama Θ(1), en kötü Θ(n). Çakışma: zincir ya da yoklama.</li></ul>",
+   "kartlar": [
+    {
+     "id": "cd62ec8b",
+     "konu": 7,
+     "t": "s",
+     "q": "Girdi iyileştirme nedir?",
+     "a": "Girdiyi önişleyip elde edilen bilgiyi tabloda saklamak."
+    },
+    {
+     "id": "2d6a7e6e",
+     "konu": 7,
+     "t": "s",
+     "q": "Karşılaştırarak saymada sayaç neyi gösterir?",
+     "a": "Kendinden küçük eleman sayısını, yani sıralı dizideki indisini."
+    },
+    {
+     "id": "55971842",
+     "konu": 7,
+     "t": "s",
+     "q": "Dağılımla sayma ne zaman işe yaramaz?",
+     "a": "Değer aralığı (k) n'den çok büyükse."
+    },
+    {
+     "id": "0475e3aa",
+     "konu": 7,
+     "t": "s",
+     "q": "t(c) tablosunda desenin son harfi neden dışarıda bırakılır?",
+     "a": "Dâhil edilse kaydırma 0 olurdu, desen yerinde sayardı."
+    },
+    {
+     "id": "9cd34701",
+     "konu": 7,
+     "t": "s",
+     "q": "Horspool'da hangi harfe göre kaydırırsın?",
+     "a": "Metinde desenin son harfinin hizasındaki harfe."
+    },
+    {
+     "id": "b43ffddf",
+     "konu": 7,
+     "t": "s",
+     "q": "Doğrusal yoklamada kümeleme nedir?",
+     "a": "Dolu hücrelerin yan yana birikip yoklamayı uzatması."
+    },
+    {
+     "id": "e3ef88e0",
+     "konu": 7,
+     "t": "s",
+     "q": "10 hücreli tabloda 7 eleman varsa α kaç?",
+     "a": "0,7."
+    },
+    {
+     "id": "1141f591",
+     "konu": 7,
+     "t": "s",
+     "q": "Hash'te en kötü durum neden Θ(n)?",
+     "a": "Bütün anahtarlar aynı hücreye düşebilir."
+    },
+    {
+     "id": "efccfd34",
+     "konu": 7,
+     "t": "h",
+     "q": "BARBER deseninin Horspool kaydırma tablosu?",
+     "a": "B <strong>2</strong>, A <strong>4</strong>, R <strong>3</strong>, E <strong>1</strong>, diğerleri <strong>6</strong>. t = m − 1 − (ilk m−1 harfteki en sağ indis)."
+    },
+    {
+     "id": "0857933f",
+     "konu": 7,
+     "t": "h",
+     "q": "KEDI desenini <code>EVDE_IKI_KEDI_VAR</code> metninde Horspool ile ara. Kaydırmalar ve indis?",
+     "a": "K 3, E 2, D 1, diğer 4. Son hizalı harf E → <strong>2</strong>, I → <strong>4</strong>, K → <strong>3</strong>, sonra bulundu: <strong>indis 9</strong>."
+    },
+    {
+     "id": "92abf2ed",
+     "konu": 7,
+     "t": "t",
+     "q": "Horspool'da son harf uydu, ondan önceki uymadı. Neye göre kaydırırsın?",
+     "o": [
+      [
+       "Uymayan metin harfine",
+       0
+      ],
+      [
+       "Desenin son harfinin hizasındaki metin harfine",
+       1
+      ],
+      [
+       "Hep bir",
+       0
+      ],
+      [
+       "Desenin ilk harfine",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "0f6362bd",
+     "konu": 7,
+     "t": "h",
+     "q": "11, 22, 13, 9, 3, 16, 19, 1 → boyut 8, mod 8, doğrusal yoklama. Son tablo?",
+     "a": "<strong>16 9 1 11 3 13 22 19</strong>. 19, beş hücreye baktı (3, 4, 5, 6, 7)."
+    },
+    {
+     "id": "84297828",
+     "konu": 7,
+     "t": "h",
+     "q": "15, 22, 8, 29, 36, 5 → boyut 7, doğrusal yoklama. Tablo ve α?",
+     "a": "<strong>– 15 22 8 29 36 5</strong>, α = 6/7 ≈ <strong>0,86</strong>."
+    },
+    {
+     "id": "6335e76d",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "13 11 12 13 12 12 dizisini dağılımla sayarak sırala. Frekans ve birikimli tablo?",
+     "a": "Frekans 11→1, 12→3, 13→2. Birikimli 1, 4, 6. Sağdan sola yerleştir: <strong>11 12 12 12 13 13</strong>. Θ(n + k)."
+    },
+    {
+     "id": "43f02002",
+     "konu": 7,
+     "t": "s",
+     "hoca": 1,
+     "q": "Lab 4: mükerrer öğrenci numarasını üç yolla bul; sınıfları ve bellekleri?",
+     "a": "Kaba kuvvet <strong>Θ(n²)</strong>, ek bellek yok. Sırala + komşuya bak <strong>Θ(n log n)</strong>. Hash ortalama <strong>Θ(n)</strong>, ama Θ(n) ek bellek."
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "ad": "Açgözlü algoritmalar",
+   "okuma": "ch08",
+   "oku": "<div class=\"rd-tree\"><p>AÇGÖZLÜ: her adımda ŞU AN en iyi görüneni al, geri dönme</p><ul><li>seçim: uygulanabilir + yerel en iyi + geri alınamaz</li><li>HER ZAMAN OPTİMUM<ul><li>Prim, Kruskal <span class=\"rd-note\">· minimum kapsama ağacı</span></li><li>Dijkstra <span class=\"rd-note\">· en kısa yol (ağırlık ≥ 0)</span></li><li>Huffman <span class=\"rd-note\">· en kısa kod</span></li><li>Etkinlik seçimi <span class=\"rd-note\">· en erken BİTEN</span></li><li>Kesirli çanta <span class=\"rd-note\">· değer/ağırlık en yüksek</span></li></ul></li><li>GARANTİ YOK<ul><li>Para üstü {1,3,4} ile 6 → 4+1+1 (doğrusu 3+3)</li><li>0/1 sırt çantası <span class=\"rd-note\">→ Dinamik programlama (Böl. 9)</span></li></ul></li></ul></div><ul><li>Uygulanabilir, yerel en iyi, geri alınamaz. Doğruluğu kanıt ister, yanlışlığı tek örnek.</li><li>Prim düğüm büyütür, Kruskal ayrıt toplar, ikisi de aynı MST ağırlığını bulur.</li><li>Dijkstra = kaynağa toplam uzaklık, negatif ağırlık yok.</li><li>Huffman = en hafif ikiyi birleştir, önek kodu, O(n log n).</li></ul>",
+   "kartlar": [
+    {
+     "id": "06b51e08",
+     "konu": 8,
+     "t": "s",
+     "q": "20 düğümlü MST'de kaç ayrıt var?",
+     "a": "19."
+    },
+    {
+     "id": "5e271eca",
+     "konu": 8,
+     "t": "s",
+     "q": "Kruskal'da ara adımda kopuk parçalar sorun mu?",
+     "a": "Hayır, sonunda birleşirler."
+    },
+    {
+     "id": "12fa5a1c",
+     "konu": 8,
+     "t": "s",
+     "q": "Prim'i Dijkstra'dan ayıran tek satır nedir?",
+     "a": "Etiket güncellemesi: Prim ayrıt ağırlığını, Dijkstra kaynağa toplamı tutar."
+    },
+    {
+     "id": "43ce172e",
+     "konu": 8,
+     "t": "s",
+     "q": "Önek kodu ne demek, neden gerekir?",
+     "a": "Hiçbir kod diğerinin başı değildir. Kod sınırları belirsiz kalmasın diye."
+    },
+    {
+     "id": "55c6e346",
+     "konu": 8,
+     "t": "s",
+     "q": "A=0, B=01 geçerli bir önek kodu mu?",
+     "a": "Hayır, 0 kodu 01'in başıdır."
+    },
+    {
+     "id": "d08ee0fd",
+     "konu": 8,
+     "t": "s",
+     "q": "Etkinlik seçiminde doğru kural nedir?",
+     "a": "En erken biteni seç."
+    },
+    {
+     "id": "a11a854a",
+     "konu": 8,
+     "t": "s",
+     "q": "Kesirli çantada açgözlü neden çalışır, 0/1'de neden garanti etmez?",
+     "a": "Kesirlide boş yer kalmaz, her kg en verimli ürünle dolar. 0/1'de sığmayan ürün boşluk bırakabilir."
+    },
+    {
+     "id": "7733bc0d",
+     "konu": 8,
+     "t": "s",
+     "q": "Yoğun grafta Prim'in hangi hâlini seçersin?",
+     "a": "Matris ve dizi: Θ(V²). E ≈ V² iken heap V² log V olurdu."
+    },
+    {
+     "id": "7e67fe4f",
+     "konu": 8,
+     "t": "h",
+     "q": "Graf: ab 4, ac 2, bc 1, bd 5, cd 8, ce 10, de 2, df 6, ef 3. a'dan Prim: hangi ayrıtlar, toplam?",
+     "a": "ac 2, cb 1, bd 5, de 2, ef 3 → <strong>13</strong>"
+    },
+    {
+     "id": "ac82ac7f",
+     "konu": 8,
+     "t": "h",
+     "q": "Graf (ab 4, ac 2, bc 1, bd 5, cd 8, ce 10, de 2, df 6, ef 3): a'dan Dijkstra uzaklıkları?",
+     "a": "c <strong>2</strong>, b <strong>3</strong>, d <strong>8</strong>, e <strong>10</strong>, f <strong>13</strong>. b'ye doğrudan 4 değil, c üzerinden 3."
+    },
+    {
+     "id": "7cd6f312",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "2025 final: Huffman. Ankara 20, Bursa 15, Edirne 15, İstanbul 30, Manisa 20. Kodlar ve ortalama?",
+     "a": "15+15 = 30, 20+20 = 40, 30+30 = 60, 100. Örnek: Ankara 00, Manisa 01, İstanbul 10, Bursa 110, Edirne 111. Ortalama <strong>2,3 bit</strong>."
+    },
+    {
+     "id": "b5dfe828",
+     "konu": 8,
+     "t": "h",
+     "q": "Frekanslar a 5, b 9, c 12, d 13, e 16, f 45. Huffman ile toplam bit? Sabit uzunlukta?",
+     "a": "f 1 bit, c d e 3 bit, a b 4 bit: 45 + 36 + 39 + 48 + 20 + 36 = <strong>224</strong>. Sabit 3 bitle 300."
+    },
+    {
+     "id": "7a4d41d9",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "Lab: MÜ grafı, Kruskal. ab 15, ac 2, bc 2, ad 5, be 10, de 16, bf 7, fg 8, gh 20, hi 25, ij 24, fk 10, kl 11, gl 18, km 25, ln 1, mn 4, nj 40, io 12, jo 50. Toplam?",
+     "a": "ln 1, ac 2, bc 2, mn 4, ad 5, bf 7, fg 8, be 10, fk 10, kl 11, io 12, gh 20, ij 24, hi 25: 14 ayrıt, <strong>141</strong>."
+    },
+    {
+     "id": "8927a9d4",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "Lab 5: paralar {1, 3, 4}, miktar 6. Açgözlü ve en iyi?",
+     "a": "Açgözlü 4+1+1 = 3 para. En iyi <strong>3+3 = 2 para</strong>. Tek karşı örnek açgözlüyü çürütür."
+    },
+    {
+     "id": "f19c07eb",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "Etkinlikler: A 9–11, B 10–12, C 11–12, D 12–14, E 13–15, F 14–16, G 15–17, H 16–18. En çok kaç, hangileri?",
+     "a": "En erken <strong>biteni</strong> seç: A, C, D, F, H → <strong>5</strong>."
+    },
+    {
+     "id": "bc98aa70",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "Kesirli çanta, 50 kg: F 5 kg 350, A 10 kg 600, B 20 kg 1000, C 30 kg 1200, D 15 kg 450, E 25 kg 750. En çok kazanç?",
+     "a": "Oran sırası F 70, A 60, B 50, C 40: F + A + B (35 kg) + C'nin yarısı (15 kg, 600) = <strong>2550 TL</strong>."
+    },
+    {
+     "id": "97c6ee49",
+     "konu": 8,
+     "t": "t",
+     "q": "Prim ile Dijkstra'nın etiketi arasındaki fark?",
+     "o": [
+      [
+       "Fark yok",
+       0
+      ],
+      [
+       "Prim ağaca olan ayrıtı, Dijkstra kaynağa toplam uzaklığı tutar",
+       1
+      ],
+      [
+       "Prim kaynağa toplamı, Dijkstra ayrıtı tutar",
+       0
+      ],
+      [
+       "Prim yönlü grafta çalışır",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "ad": "Dinamik programlama",
+   "okuma": "ch09",
+   "oku": "<div class=\"rd-tree\"><p>DİNAMİK PROGRAMLAMA: küçük cevapları TABLOYA yaz, büyüğü ondan kur</p><ul><li>NE ZAMAN?<ul><li>alt problemler ÇAKIŞIYOR</li><li>en iyi çözüm, küçük en iyilerden oluşuyor</li></ul></li><li>REÇETE<ul><li>1 F(i) ne demek? <span class=\"rd-note\">· tek cümleyle yaz</span></li><li>2 bağıntı <span class=\"rd-note\">· son adımda seçeneklerim ne?</span></li><li>3 başlangıç hücreleri</li><li>4 tabloyu doldur</li><li>5 geri izle <span class=\"rd-note\">· hangi seçimleri yaptım?</span></li></ul></li><li>ÖRNEKLER<ul><li>Sıralı para <span class=\"rd-note\">· max(cᵢ + F(i−2), F(i−1)) · Θ(n)</span></li><li>Para üstü <span class=\"rd-note\">· min F(n−d) + 1 · Θ(nm)</span></li><li>Robot <span class=\"rd-note\">· max(yukarı, sol) + c · Θ(nm)</span></li><li>Sırt çantası <span class=\"rd-note\">· max(alma, v + F(i−1, j−w)) · Θ(nW)</span></li><li>LCS <span class=\"rd-note\">· eşitse çapraz + 1, değilse max · Θ(nm)</span></li></ul></li></ul></div><ul><li>Çakışan alt problem → her birini bir kez çöz, tabloya yaz.</li><li>Önce F'nin anlamı, sonra bağıntı, sonra tablo, en son geri izleme.</li><li>Bağıntıyı bulmanın sorusu: \"<strong>Son adımda</strong> seçeneklerim neydi?\"</li><li>Tablonun hücre sayısı × hücre başına iş = karmaşıklık.</li></ul>",
+   "kartlar": [
+    {
+     "id": "509b5a17",
+     "konu": 9,
+     "t": "s",
+     "q": "DP ile böl-fethet arasındaki temel fark nedir?",
+     "a": "DP'de alt problemler çakışır ve sonuçlar saklanır."
+    },
+    {
+     "id": "9e0d7cc6",
+     "konu": 9,
+     "t": "s",
+     "q": "Para üstü bağıntısında +1 nereden gelir?",
+     "a": "Verilen son paradan."
+    },
+    {
+     "id": "f3ccfdf2",
+     "konu": 9,
+     "t": "s",
+     "q": "Sıralı parada neden F(i−2)'ye bakarız?",
+     "a": "i'yi alınca komşusu i−1 alınamaz."
+    },
+    {
+     "id": "2d2a14ac",
+     "konu": 9,
+     "t": "s",
+     "q": "Robot probleminde neden yalnız iki komşu yeter?",
+     "a": "Robot yalnız sağa ve aşağı gidebilir; hücreye soldan ya da yukarıdan gelir."
+    },
+    {
+     "id": "210604b4",
+     "konu": 9,
+     "t": "s",
+     "q": "Geri izleme ne işe yarar?",
+     "a": "En iyi değerin hangi seçimlerle elde edildiğini bulur."
+    },
+    {
+     "id": "d04473c2",
+     "konu": 9,
+     "t": "s",
+     "q": "0/1 çanta tablosunun boyutu nedir?",
+     "a": "(n+1) × (W+1)."
+    },
+    {
+     "id": "0e8fc86f",
+     "konu": 9,
+     "t": "s",
+     "q": "0/1 çantada satır i, neden satır i−1'e bakar da i'ye bakmaz?",
+     "a": "i'ye baksaydı aynı ürünü birden çok kez alabilirdi."
+    },
+    {
+     "id": "2c75f716",
+     "konu": 9,
+     "t": "s",
+     "q": "{1, 3, 4} ile 6 için açgözlü ve DP kaç para verir?",
+     "a": "Açgözlü 3, DP 2."
+    },
+    {
+     "id": "d2bfafa6",
+     "konu": 9,
+     "t": "h",
+     "q": "Sıralı para: 7, 2, 4, 9, 3, 8 (komşu iki para alınamaz). En çok kaç, hangi paralar?",
+     "a": "F: 0 7 7 11 16 16 <strong>24</strong>. Paralar 7 + 9 + 8."
+    },
+    {
+     "id": "83270a66",
+     "konu": 9,
+     "t": "h",
+     "q": "Paralar {1, 3, 4}. F tablosunu 10'a kadar yaz. 10 nasıl verilir?",
+     "a": "F(0..10): 0 1 2 1 1 2 2 2 2 3 3. <strong>4 + 3 + 3</strong>."
+    },
+    {
+     "id": "9b72f8bc",
+     "konu": 9,
+     "t": "h",
+     "q": "0/1 çanta, kapasite 5: 2 kg/12, 1/10, 3/20, 2/15. En iyi değer ve ürünler?",
+     "a": "<strong>37</strong>: 1., 2. ve 4. ürün (2 + 1 + 2 = 5 kg)."
+    },
+    {
+     "id": "079c59d2",
+     "konu": 9,
+     "t": "h",
+     "hoca": 1,
+     "q": "0/1 çanta, kapasite 8: 3/30, 4/50, 2/15, 5/60. DP ne verir, açgözlü (oran) ne verir?",
+     "a": "DP <strong>90</strong> (3/30 + 5/60). Açgözlü önce 4/50'yi alır, 5/60 sığmaz: <strong>80</strong>."
+    },
+    {
+     "id": "9db08e05",
+     "konu": 9,
+     "t": "h",
+     "hoca": 1,
+     "q": "KALEM ile KELAM'ın en uzun ortak alt dizisi (LCS) kaç?",
+     "a": "<strong>3</strong> (KLM, KEM ya da KAM). Harf eşitse çapraz + 1, değilse yukarı ve solun büyüğü."
+    },
+    {
+     "id": "d568ea1b",
+     "konu": 9,
+     "t": "d",
+     "q": "Dinamik programlama reçetesi?",
+     "d": [
+      "F'nin ne demek olduğunu bir cümleyle yaz",
+      "Son adımdaki seçeneklerden bağıntıyı kur",
+      "Başlangıç hücrelerini doldur",
+      "Tabloyu sırayla doldur",
+      "Geri izleyip seçimleri bul"
+     ]
+    },
+    {
+     "id": "074a1136",
+     "konu": 9,
+     "t": "t",
+     "q": "Robot yalnız sağa ve aşağı gidiyor. F(i, j) bağıntısı?",
+     "o": [
+      [
+       "F(i−1, j−1) + c",
+       0
+      ],
+      [
+       "max(F(i−1, j), F(i, j−1)) + c",
+       1
+      ],
+      [
+       "min(F(i−1, j), F(i, j−1)) + c",
+       0
+      ],
+      [
+       "F(i−1, j) + F(i, j−1)",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "ad": "Çıkmış sorular: hangi teknik?",
+   "okuma": "ch10",
+   "oku": "<ul><li>\"Tasarla ve analiz et\" sorusunda önce <strong>tekniği seç</strong>: eksik ya da tekrar eden → işaret dizisi, sırala, hash; \"önce şu\" → topolojik; en ucuz bağla → MST; en kısa yol → Dijkstra; kısıtla en çok → önce açgözlüyü dene, karşı örnek çıkarsa DP.</li><li>Dört parça yaz: <strong>fikir → sözde kod → temel işlem ve C(n) → sınıf</strong>. Sonra daha yavaş bir yolla kıyasla.</li><li>Varsayımını belirt: pivot hangisi, eşitlikte kural ne.</li><li>Çıkmış final 65 dakikaydı.</li></ul>",
+   "kartlar": [
+    {
+     "id": "bb4f6cd9",
+     "konu": 10,
+     "t": "s",
+     "q": "Hangi teknik? \"52 kartlık desteden eksik kartları bul.\"",
+     "a": "<strong>İşaret dizisi</strong> (alan–zaman takası). Değerler küçük aralıkta: Θ(n)."
+    },
+    {
+     "id": "b2bac43f",
+     "konu": 10,
+     "t": "s",
+     "q": "Hangi teknik? \"Önce şu iş, sonra bu iş; sırayı bul.\"",
+     "a": "<strong>Topolojik sıralama</strong>, Θ(V + E)."
+    },
+    {
+     "id": "4f85bf83",
+     "konu": 10,
+     "t": "s",
+     "q": "Hangi teknik? \"Bütün binaları en az kabloyla bağla.\" Peki \"A'dan bütün binalara en kısa yol\"?",
+     "a": "İlki <strong>MST</strong> (Prim / Kruskal), ikincisi <strong>Dijkstra</strong>."
+    },
+    {
+     "id": "f10d4e9b",
+     "konu": 10,
+     "t": "s",
+     "q": "Hangi teknik? \"Kapasite sınırlı, ürünler bölünemez, en yüksek değer.\"",
+     "a": "<strong>Dinamik programlama</strong> (0/1 çanta). Bölünebilseydi açgözlü."
+    },
+    {
+     "id": "7b04c7cf",
+     "konu": 10,
+     "t": "t",
+     "q": "\"Milyon ürünün en pahalı 10'u.\" En uygunu?",
+     "o": [
+      [
+       "Kabarcık sıralama",
+       0
+      ],
+      [
+       "Merge sort",
+       0
+      ],
+      [
+       "Heap: kur, 10 kez kökü sil",
+       1
+      ],
+      [
+       "İkili arama",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "7fc281a1",
+     "konu": 10,
+     "t": "h",
+     "hoca": 1,
+     "q": "2025 final: 52'lik destede eksik kart var mı, hangileri? Algoritmayı yaz ve analiz et.",
+     "a": "<pre><code>var[0..51] = yanlış\nfor i = 0 to n-1:\n    no = 13*renk(D[i]) + deger(D[i])\n    var[no] = doğru\nfor k = 0 to 51:\n    if var[k] yanlış: yaz k</code></pre><p>n + 52 adım: <strong>Θ(n)</strong>, sabit ek bellek. Toplam hilesi yetmez, birden çok kart eksik olabilir.</p>"
+    },
+    {
+     "id": "514aa3ee",
+     "konu": 10,
+     "t": "h",
+     "hoca": 1,
+     "q": "2024 vize: 1–90 tombala taşlarından <strong>biri</strong> eksik. Bul ve analiz et.",
+     "a": "Toplam hilesi: 90·91/2 = <strong>4095</strong>; eksik = 4095 − eldeki 89 taşın toplamı. <strong>Θ(n)</strong>, ek bellek Θ(1)."
+    },
+    {
+     "id": "50db87ff",
+     "konu": 10,
+     "t": "s",
+     "hoca": 1,
+     "q": "2024 vize: Bu kod ne yapar, en iyi ve en kötü durumu?<pre><code>while (n % 2 == 0) { yaz 2; n = n / 2; }\nfor (i = 3; i * i &lt;= n; i = i + 2)\n    while (n % i == 0) { yaz i; n = n / i; }\nif (n &gt; 2) yaz n;</code></pre>",
+     "a": "n'yi <strong>asal çarpanlarına</strong> ayırır (84 → 2 2 3 7). En kötü n asal: <strong>O(√n)</strong>. En iyi n = 2<sup>k</sup>: <strong>O(log n)</strong>."
+    },
+    {
+     "id": "f4f6bfa1",
+     "konu": 10,
+     "t": "s",
+     "hoca": 1,
+     "q": "2024 vize: \"Linking Objects → Tree → DFS → Topological Sort, Linking Objects → Graph → DFS, Stack → Topological Sort\" grafı neyi gösterir?",
+     "a": "<strong>Önkoşul</strong> ilişkisi: yönlü çevrimsiz graf (DAG), bir <strong>topolojik sıralama</strong> problemi. Oklar \"bunu bilmeden şunu öğrenemezsin\" der."
+    },
+    {
+     "id": "ac706b05",
+     "konu": 10,
+     "t": "h",
+     "q": "n sayılık dizide toplamı S olan iki sayı var mı? Üç yol ve sınıfları?",
+     "a": "<strong>Kaba kuvvet</strong> Θ(n²). <strong>Sırala + iki işaretçi</strong> Θ(n log n). <strong>Hash</strong> (S − x tabloda mı?) ortalama Θ(n), Θ(n) ek bellek."
+    },
+    {
+     "id": "ab98a507",
+     "konu": 10,
+     "t": "h",
+     "q": "Frekanslar A 10, B 15, C 30, D 16, E 29. Huffman ortalama uzunluğu?",
+     "a": "A+B = 25, D+25 = 41, C+E = 59. Kodlar D, E, C 2 bit; A, B 3 bit. <strong>2,25 bit</strong>."
+    },
+    {
+     "id": "dff7ba39",
+     "konu": 10,
+     "t": "d",
+     "q": "Tasarım sorusunda yazacağın dört parça hangi sırayla?",
+     "d": [
+      "Fikir, tek cümle",
+      "Sözde kod",
+      "Temel işlem ve C(n)",
+      "Sınıf, en iyi ve en kötü durum"
+     ]
+    }
+   ]
+  }
+ ]
+}

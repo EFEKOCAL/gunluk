@@ -1,0 +1,96 @@
+{
+ "title": "Bölüm 10",
+ "name": "Bölüm 10: Sınava Hazırlık (Exam Preparation)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Soru gelince ne yapacaksın?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Soru gelince ne yapacaksın?</h2><p>Final, notun %50'si.</p><div class=\"rd-tree\"><p>SORU TİPİ NE?</p><ul><li>BOŞLUK DOLDUR<ul><li>anahtar kelime ezberi <span class=\"rd-note\">· §2'deki tablo</span></li></ul></li><li>ÇIKTI NE OLUR?<ul><li>1 derlenir mi? <span class=\"rd-note\">· final, erişim, catch sırası, eksik yapıcı</span></li><li>2 yapıcı varsa <span class=\"rd-note\">· zinciri yukarı kadar yaz</span></li><li>3 metot varsa <span class=\"rd-note\">· nesnenin GERÇEK tipi</span></li><li>4 özyineleme <span class=\"rd-note\">· iniş ve çıkışı ayır</span></li><li>5 try varsa <span class=\"rd-note\">· finally her zaman</span></li></ul></li><li>HATAYI BUL<ul><li>satır no + neden + düzeltme + yeni çıktı</li></ul></li><li>KODU TAMAMLA<ul><li>önce sınıf başlıkları (extends, implements), sonra gövde</li></ul></li><li>TASARLA<ul><li>ortak veri <span class=\"rd-note\">→ soyut üst sınıf</span></li><li>ek yetenek <span class=\"rd-note\">→ arayüz</span></li><li>her türlü tip <span class=\"rd-note\">→ generic</span></li><li>kural ihlali <span class=\"rd-note\">→ istisna</span></li><li>uyuşmayan kütüphane <span class=\"rd-note\">→ adapter</span></li><li>tek nesne <span class=\"rd-note\">→ singleton</span></li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Finale kadar plan"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Finale kadar plan</h2><p>Kişisel çalışma planı: yalnızca site sahibi giriş yapınca görünür.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Boşluk doldurma tablosu"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>2. Boşluk doldurma tablosu</h2><div class=\"rd-table\"><table><thead><tr><th>Boşluk</th><th>Cevap</th></tr></thead><tbody><tr><td>Kalıtım anahtar kelimesi</td><td><code>extends</code></td></tr><tr><td>Arayüz uygulama</td><td><code>implements</code></td></tr><tr><td>Üst sınıfın yapıcısı</td><td><code>super(...)</code>, ilk satır</td></tr><tr><td>Aynı sınıfın yapıcısı</td><td><code>this(...)</code>, ilk satır</td></tr><tr><td><code>final</code> metot</td><td>override edilemez</td></tr><tr><td><code>final</code> sınıf</td><td>genişletilemez</td></tr><tr><td><code>instanceof</code> ne zaman, ne döner</td><td>çalışma zamanında, <code>boolean</code></td></tr><tr><td>Arayüz alanları</td><td><code>public static final</code></td></tr><tr><td>Boş arayüz</td><td>işaretçi (marker): <code>Cloneable</code></td></tr><tr><td>Doğal sıralama</td><td><code>Comparable</code>, <code>compareTo</code></td></tr><tr><td>Üst tipten alt tipe çevirme</td><td>casting (açık)</td></tr><tr><td>Hangi gövdenin çalışacağını JVM'in seçmesi</td><td>dinamik bağlama</td></tr><tr><td>Üst tip değişkenin alt tip nesne tutması</td><td>polimorfizm</td></tr><tr><td>İstisna fırlat / bildir / yakala</td><td><code>throw</code> / <code>throws</code> / <code>catch</code></td></tr><tr><td>Olayı çıkaran / dinleyen</td><td>kaynak / dinleyici</td></tr><tr><td>Olayın kaynağını verme</td><td><code>getSource()</code></td></tr><tr><td>Radyo düğmelerini gruplama</td><td><code>ToggleGroup</code> (Swing: <code>ButtonGroup</code>)</td></tr><tr><td>Özyinelemeyi durduran</td><td>temel durum</td></tr><tr><td>Yığın taşması</td><td><code>StackOverflowError</code></td></tr><tr><td>Tip parametresine sınır</td><td><code>&lt;E extends Comparable&lt;E&gt;&gt;</code></td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Geçen yılın vizesi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">NYP_AraSinavTaslak_2025_2026.docx · slayt 1–6</div><h2>3. Geçen yılın vizesi</h2><p>Kazım Hoca 11 Kasım'da \"geçen yıl vize soruları örnektir\" diye paylaştı. Final için de biçimi gösteriyor.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Soru 1 (15 puan): boşluklar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">NYP_AraSinavTaslak_2025_2026.docx · slayt 1</div><h3>Soru 1 (15 puan): boşluklar</h3><p>a) <code>final</code> metot alt sınıfta ……… edilemez. b) <code>instanceof</code> ……… zamanında test eder ve ……… döndürür. c) Kalıtım ………, arayüz ……… ile yapılır. d) İki arayüzde aynı imza, farklı dönüş tipi ……… hatası verir. e) <code>Cloneable</code> ……… arayüzüdür; klonlanabilir olduğunu ……… için kullanılır. f) Soyut metotlar ……… edilmezse alt sınıf da ……… olmalı. g) <code>Comparable</code> uygulayan ……… metodunu override eder. h) Kopyalama için ……… override edilir. i) ……… nesnenin başka sınıfın örneğine dönüştürülmesidir. j) Hatayı yakalamak için ……… bloğu. k) ……… istisna fırlatır.</p><details><summary>Cevaplar</summary><p>a) override (geçersiz kılma) b) çalışma, boolean c) extends, implements d) derleme e) işaretçi (marker), belirtmek f) override (uygulanmaz), soyut (abstract) g) compareTo h) clone i) casting (aslında nesne değil, <strong>referansın tipi</strong> değişir) j) catch (try–catch) k) throw</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Soru 2–5: kod soruları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Soru 2–5: kod soruları</h3><p>Bunlar konularının içinde çözüldü. Süre tutup buradan aç, bakmadan çöz:</p><div class=\"rd-table\"><table><thead><tr><th>Soru</th><th>Puan</th><th>Yer</th><th>Cevabın kısası</th></tr></thead><tbody><tr><td>Shape / Circle çıktısı</td><td>15 (üçü)</td><td>Bölüm 2 §3</td><td>Area = 10</td></tr><tr><td>A, B, C yapıcıları</td><td></td><td>Bölüm 2 §2</td><td>18, 20, C()</td></tr><tr><td>İç içe try</td><td></td><td>Bölüm 3 §4</td><td>ABCD / E / G</td></tr><tr><td>TestCount hatası</td><td>15</td><td>Bölüm 4 §4</td><td>11. satır, sabit artırılamaz</td></tr><tr><td>Counter</td><td>15</td><td>Bölüm 1 §8</td><td>2 ve 2, static</td></tr><tr><td>Akıllı ev kodu</td><td>40</td><td>Bölüm 4 §13</td><td>B1–B21</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Deneme sınavı (90 dakika)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>4. Deneme sınavı (90 dakika)</h2><p>Vizeden sonraki konulara ağırlık verildi. Gerçek sınavın içeriğini bilmiyorum; dağılım ders programına ve hocanın ödevlerine göre benim tahminim.</p><p><strong>1. (15 p) Boşluklar.</strong> a) Anonim iç sınıf derlenince dosya adı ……… olur. b) <code>XEvent</code> olayını dinleyen arayüz ………, kayıt metodu ………. c) Dikey ScrollBar'da değer ……… doğru artar. d) JavaFX'te pencereye ……… denir. e) Özyinelemede her çağrı ……… yaklaşmalıdır. f) Java'da generic bilgisi derlemeden sonra ………. g) Telafi adımları ……… sırayla çalışır.</p><p><strong>2. (15 p) Çıktı nedir?</strong></p><pre><code>abstract class X {\n  X() { System.out.print(\"X \"); goster(); }\n  abstract void goster();\n}\nclass Y extends X {\n  int k = 5;\n  Y() { System.out.print(\"Y \"); goster(); }\n  void goster() { System.out.print(k + \" \"); }\n}\n// new Y();</code></pre><p><strong>3. (15 p) Çıktı nedir?</strong></p><pre><code>static int s(int n) {\n  if (n &lt; 2) return n;\n  System.out.print(n + \" \");\n  int t = s(n / 2) + s(n - 2);\n  System.out.print(\"[\" + t + \"] \");\n  return t;\n}\n// System.out.println(s(5));</code></pre><p><strong>4. (20 p)</strong> Bir <code>TextField</code>'a yazılan sayının faktöriyelini \"Hesapla\" butonuna basınca <code>Label</code>'a yazan JavaFX kodunu yaz. Sayı değilse ya da negatifse uyar. Faktöriyel özyinelemeli olsun.</p><p><strong>5. (20 p)</strong> <code>SiraliListe&lt;E&gt;</code> generic sınıfını yaz: <code>ekle(E e)</code> elemanı doğru yerine koysun, <code>enBuyuk()</code> en büyüğü dönsün, boşsa istisna atsın.</p><p><strong>6. (15 p)</strong> Uygulamanın bildirimleri e-posta ve SMS kütüphaneleriyle gidiyor: <code>MailApi.send(String to, String body)</code> başarılıysa <code>true</code>; <code>SmsClient.gonder(String metin, long numara)</code> başarılıysa 1 dönüyor. Hangi kalıp? Arayüzü ve SMS sınıfını yaz.</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> a) <code>DisSinif$1.class</code> b) <code>XListener</code>, <code>addXListener</code> c) aşağı d) Stage e) temel duruma f) silinir g) ters</p><p><strong>2.</strong> <code>X 0 Y 5</code>. <code>new Y()</code> önce <code>X()</code>'i çalıştırır. Oradaki <code>goster()</code> dinamik bağlamayla <code>Y</code>'ninkidir, ama <code>Y</code>'nin alanları <strong>henüz atanmadı</strong>, <code>k</code> 0. Sonra <code>k = 5</code>, \"Y\", 5. Ders: yapıcıda override edilebilir metot çağırma.</p><p><strong>3.</strong> <code>s(5)</code>: 5 yaz → <code>s(2)</code>: 2 yaz → s(1) + s(0) = 1 → [1] → <code>s(3)</code>: 3 yaz → s(1) + s(1) = 2 → [2] → t = 3 → [3]. Çıktı: <code>5 2 [1] 3 [2] [3] 3</code></p><p><strong>4.</strong></p><pre><code>public class Fakt extends Application {\n  static long f(int n) { return n == 0 ? 1 : n * f(n - 1); }\n  @Override\n  public void start(Stage st) {\n    TextField tf = new TextField();\n    Button bt = new Button(\"Hesapla\");\n    Label lbl = new Label();\n    bt.setOnAction(e -&gt; {\n      try {\n        int n = Integer.parseInt(tf.getText().trim());\n        if (n &lt; 0) throw new IllegalArgumentException();\n        lbl.setText(n + \"! = \" + f(n));\n      } catch (IllegalArgumentException ex) {\n        lbl.setText(\"Negatif olmayan tam sayı gir\");\n      }\n    });\n    st.setScene(new Scene(new VBox(10, tf, bt, lbl), 300, 150));\n    st.show();\n  }\n  public static void main(String[] a) { launch(); }\n}</code></pre><p><code>NumberFormatException</code>, <code>IllegalArgumentException</code>'ın alt sınıfı olduğu için tek catch yeter. (20'den sonra <code>long</code> taşar.)</p><p><strong>5.</strong></p><pre><code>class SiraliListe&lt;E extends Comparable&lt;E&gt;&gt; {\n  private final ArrayList&lt;E&gt; l = new ArrayList&lt;&gt;();\n  void ekle(E e) {\n    int i = 0;\n    while (i &lt; l.size() &amp;&amp; l.get(i).compareTo(e) &lt; 0) i++;\n    l.add(i, e);\n  }\n  E enBuyuk() {\n    if (l.isEmpty()) throw new IllegalStateException(\"Liste boş\");\n    return l.get(l.size() - 1);\n  }\n}</code></pre><p><strong>6.</strong> Adapter.</p><pre><code>interface Bildirim { boolean gonder(String alici, String mesaj); }\nclass SmsAdapter implements Bildirim {\n  private final SmsClient c;\n  SmsAdapter(SmsClient c) { this.c = c; }\n  @Override\n  public boolean gonder(String alici, String mesaj) {\n    return c.gonder(mesaj, Long.parseLong(alici)) == 1;\n  }\n}</code></pre><p>Parametre sırası, numara türü ve başarı bilgisi: üç çeviri de adapter'ın içinde.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Kod kalıpları kartı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Kod kalıpları kartı</h2><div class=\"rd-tree\"><p>EZBERE YAZABİLMELİSİN</p><ul><li>equals <span class=\"rd-note\">· instanceof → cast → alan karşılaştır</span></li><li>compareTo <span class=\"rd-note\">· return Integer.compare(a, b)</span></li><li>clone <span class=\"rd-note\">· super.clone() + iç nesneyi kopyala</span></li><li>kendi istisnan <span class=\"rd-note\">· extends Exception + super(mesaj)</span></li><li>sorana kadar <span class=\"rd-note\">· while + try + nextLine()</span></li><li>Swing dinleyici <span class=\"rd-note\">· addActionListener(e -&gt; ...)</span></li><li>JavaFX iskelet <span class=\"rd-note\">· extends Application, start(Stage)</span></li><li>özyineleme <span class=\"rd-note\">· if (temel) return; return küçük</span></li><li>generic <span class=\"rd-note\">· class K&lt;T&gt; · static &lt;E&gt; void m(E[] a)</span></li><li>singleton <span class=\"rd-note\">· private yapıcı + Holder + getInstance</span></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Sınavda puan toplama sırası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Sınavda puan toplama sırası</h2><ol><li>Boşlukları doldur, hızlı puan.</li><li>Çıktı sorularında <strong>önce \"derlenir mi\"</strong> diye bak.</li><li>Kod tamamlamada sınıf başlıklarını, alanları ve yapıcıları hemen yaz. Gövde yetişmese de puan getirir.</li><li><code>@Override</code>, <code>private</code>, <code>super(...)</code> unutma: puanlama maddeleri bunlar.</li><li>Son 5 dakika: noktalı virgül, parantez, dönüş türü.</li></ol></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>\"Derlenir mi\" kontrolünde baktığın dört şey ne?</li><li>Yapıcıda override edilen metot çağrılırsa alanlar hangi değerdedir?</li><li>Tasarım sorusunda ortak veri nereye, yetenek nereye?</li><li>Hata bulma sorusunda hangi dört şeyi yazarsın?</li></ol></section>"
+  }
+ ]
+}

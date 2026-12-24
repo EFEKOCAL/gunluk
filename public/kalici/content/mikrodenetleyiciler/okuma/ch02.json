@@ -1,0 +1,96 @@
+{
+ "title": "Bölüm 2",
+ "name": "Bölüm 2: PIC16F877A, Kaydediciler ve Assembly",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>PIC16F877A BELLEĞİ</p><ul><li>PROGRAM BELLEĞİ <span class=\"rd-note\">· Flash 8K, kalıcı, kod burada</span><ul><li>0000h <span class=\"rd-note\">· RESET vektörü</span></li><li>0004h <span class=\"rd-note\">· KESME vektörü</span></li></ul></li><li>VERİ BELLEĞİ <span class=\"rd-note\">· RAM, 4 bank</span><ul><li>ÖZEL kaydediciler <span class=\"rd-note\">· STATUS, PORTB, TRISB ...</span></li><li>GENEL alan <span class=\"rd-note\">· 368 bayt, değişkenler</span></li></ul></li><li>EEPROM <span class=\"rd-note\">· 256 bayt, kalıcı, dolaylı erişim</span></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Kimlik kartı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 29</div><h2>2. Kimlik kartı</h2><div class=\"rd-table\"><table><thead><tr><th>Özellik</th><th>Değer</th></tr></thead><tbody><tr><td>Program belleği</td><td>8K (100.000 kez yazılabilir)</td></tr><tr><td>RAM / EEPROM</td><td><strong>368</strong> bayt / <strong>256</strong> bayt</td></tr><tr><td>En yüksek saat</td><td>20 MHz</td></tr><tr><td>Komut sayısı</td><td>35</td></tr><tr><td>Zamanlayıcı</td><td>3 (Timer0, 1, 2)</td></tr><tr><td>CCP–PWM</td><td>2</td></tr><tr><td>ADC</td><td><strong>10 bit, 8 kanal</strong></td></tr><tr><td>Haberleşme</td><td>USART, I2C, SPI</td></tr><tr><td>G/Ç bacağı</td><td>33</td></tr></tbody></table></div><p><strong>Program sayacı kaç bit olmalı?</strong> (H1 s.30) 8K = 2<sup>13</sup> → <strong>13 bit</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Bank yapısı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 33–34</div><h2>3. Bank yapısı</h2><p>RAM 4 banka bölünür. Hangi bankta olduğunu STATUS'taki <strong>RP1:RP0</strong> söyler.</p><div class=\"rd-table\"><table><thead><tr><th>RP1 RP0</th><th>Bank</th><th>Adres</th><th>Örnek</th></tr></thead><tbody><tr><td>0 0</td><td>0</td><td>00h–7Fh</td><td><strong>PORT</strong>A–E, ADCON0 (1Fh)</td></tr><tr><td>0 1</td><td>1</td><td>80h–FFh</td><td><strong>TRIS</strong>A–E (85h–89h), OPTION_REG</td></tr><tr><td>1 0</td><td>2</td><td>100h–17Fh</td><td></td></tr><tr><td>1 1</td><td>3</td><td>180h–1FFh</td><td></td></tr></tbody></table></div><ul><li>Kolay kural: <strong>PORT bank 0'da, TRIS bank 1'de.</strong></li><li>Genel alan: bank 0'da 20h–7Fh, bank 1'de A0h–EFh.</li><li>MikroC'de bank seçimini <strong>derleyici</strong> yapar, Assembly'de sen yaparsın.</li></ul><blockquote><p><strong>Föyde düzeltme:</strong> Deney 2 metni \"TRISD 86h ve 186h\" yazar. O adresler <strong>TRISB</strong>'nindir. TRISD'nin adresi <strong>88h</strong>.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Dört temel kaydedici"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 42</div><h2>4. Dört temel kaydedici</h2><div class=\"rd-table\"><table><thead><tr><th>Kaydedici</th><th>Görevi</th></tr></thead><tbody><tr><td><strong>W</strong></td><td>ALU'nun çalışma kaydedicisi, işlemlerin çoğu buradan geçer</td></tr><tr><td><strong>STATUS</strong></td><td>sonucun durumu (sıfır mı, elde var mı) + bank seçimi</td></tr><tr><td><strong>TRISx</strong></td><td>bacağın yönü: <strong>1 = giriş (1nput), 0 = çıkış (0utput)</strong></td></tr><tr><td><strong>PORTx</strong></td><td>bacağın değeri</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. STATUS bitleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 43–45</div><h2>5. STATUS bitleri</h2><div class=\"rd-table\"><table><thead><tr><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>0</th></tr></thead><tbody><tr><td>IRP</td><td>RP1</td><td>RP0</td><td>TO</td><td>PD</td><td><strong>Z</strong></td><td>DC</td><td><strong>C</strong></td></tr></tbody></table></div><ul><li><strong>Z:</strong> sonuç 0 ise 1.</li><li><strong>C:</strong> toplamada elde varsa 1. <strong>Çıkarmada ters:</strong> ödünç <strong>yoksa</strong> 1.</li><li><strong>DC:</strong> 3. bitten 4. bite elde.</li></ul><p><code>SUBLW k</code> işlemi <strong>k − W</strong> yapar. Karşılaştırma tablosu:</p><div class=\"rd-table\"><table><thead><tr><th>Durum</th><th>Z</th><th>C</th></tr></thead><tbody><tr><td>k &gt; W</td><td>0</td><td>1</td></tr><tr><td>k = W</td><td>1</td><td>1</td></tr><tr><td>k &lt; W</td><td>0</td><td>0</td></tr></tbody></table></div><p><strong>Hocanın örneği:</strong> W = 23.</p><ul><li><code>SUBLW 20</code> → 20 − 23 = −3 → Z=0, <strong>C=0</strong> (küçük)</li><li><code>SUBLW 24</code> → 1 → Z=0, C=1 (büyük)</li><li><code>SUBLW 23</code> → 0 → Z=1, C=1 (eşit)</li></ul><p><strong>Taşma örneği:</strong> F0h + 10h = 100h. W 8 bit, içinde <strong>00h</strong> kalır → Z=1, C=1.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Assembly satırının yapısı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 38–41</div><h2>6. Assembly satırının yapısı</h2><pre><code>main:                  ; etiket\n    MOVLW  d'23'       ; mnemonic + operand ; yorum\n    ADDLW  0x06</code></pre><div class=\"rd-table\"><table><thead><tr><th>Komut</th><th>Ne yapar?</th></tr></thead><tbody><tr><td><code>MOVLW k</code></td><td>W ← k</td></tr><tr><td><code>ADDLW k</code></td><td>W ← W + k</td></tr><tr><td><code>SUBLW k</code></td><td>W ← <strong>k − W</strong></td></tr><tr><td><code>MOVWF f</code></td><td>f ← W</td></tr><tr><td><code>CLRF f</code></td><td>f ← 0</td></tr><tr><td><code>BSF f,b</code> / <code>BCF f,b</code></td><td>f'nin b bitini 1 / 0 yap</td></tr><tr><td><code>BTFSS f,b</code></td><td>bit <strong>1 ise</strong> sonraki komutu atla</td></tr><tr><td><code>GOTO etiket</code></td><td>atla</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Adresleme modları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 46–47</div><h2>7. Adresleme modları</h2><div class=\"rd-table\"><table><thead><tr><th>Mod</th><th>Veri nerede?</th><th>Örnek</th></tr></thead><tbody><tr><td><strong>Sabit</strong> (immediate)</td><td>komutun içinde</td><td><code>MOVLW 0x04</code></td></tr><tr><td><strong>Kaydedici</strong></td><td>kaydedicide</td><td><code>MOVWF STATUS</code> (slaytın örneği; PIC16'da kaydediciler de RAM adresi olduğundan aslında doğrudan adreslemedir)</td></tr><tr><td><strong>Doğrudan</strong> (direct)</td><td>verilen RAM adresinde</td><td><code>MOVWF 0x20</code></td></tr><tr><td><strong>Dolaylı</strong> (indirect)</td><td>adresi bir kaydedici tutar</td><td>PIC'te FSR ve INDF</td></tr><tr><td><strong>İndeksli</strong></td><td>iki kaydedicinin toplamı adres</td><td>dizi mantığı</td></tr><tr><td><strong>Bellek dolaylı</strong></td><td>adresin gösterdiği yerdeki adres</td><td>işaretçinin işaretçisi</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Örnek: iki sayıyı topla, B portunda göster"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 57–58</div><h2>8. Örnek: iki sayıyı topla, B portunda göster</h2><pre><code>    BCF   STATUS,RP0   ; bank 0\n    BCF   STATUS,RP1\n    CLRF  PORTB        ; önce portu temizle\n    BSF   STATUS,RP0   ; bank 1 (TRIS burada)\n    MOVLW 0x00\n    MOVWF TRISB        ; B portu çıkış\n    BCF   STATUS,RP0   ; bank 0'a dön\n    MOVLW 0x34\n    ADDLW 0x06         ; W = 3Ah\n    MOVWF PORTB        ; LED'ler: 0011 1010\n    END</code></pre><p><strong>Kalıp:</strong> bank 0 → portu temizle → bank 1 → TRIS → bank 0 → iş.</p><blockquote><p><strong>Satır silme sorusu:</strong> Son <code>BCF STATUS,RP0</code> silinirse? Hâlâ bank 1'desin. 3Ah, PORTB yerine <strong>TRISB</strong>'ye yazılır; LED'ler yanmaz.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Deney 2: kaydedicileri gözle"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 2 föyü · slayt 6–8</div><h2>9. Deney 2: kaydedicileri gözle</h2><pre><code>unsigned short sayi1, sayi2, sonuc;\nvoid main() {\n  sayi1 = 0x0F;  sayi2 = 0xF0;\n  sonuc = sayi1 &amp; sayi2;\n}</code></pre><div class=\"rd-table\"><table><thead><tr><th>Soru</th><th>Cevap</th></tr></thead><tbody><tr><td><code>&amp;</code> ile</td><td>sonuc = <strong>00h</strong>, <strong>Z = 1</strong></td></tr><tr><td>AND yerine OR ( | ) ile</td><td>sonuc = <strong>FFh</strong>, Z = 0</td></tr><tr><td><code>sonuc = sayi1</code> OR <code>0xFF</code>, sonra <code>sonuc + 2</code></td><td>FFh + 2 = 101h → <strong>01h</strong>, <strong>C = 1</strong>, DC = 1, Z = 0</td></tr></tbody></table></div><details><summary>Bank yapısının avantajı nedir?</summary><p>Komutun içindeki adres alanı 7 bittir, yalnız 128 yeri gösterir. Banklarla aynı komut uzunluğuyla 512 yer adreslenir; komutlar kısa kalır.</p></details><details><summary>TRISA'nın adresi nedir?</summary><p><strong>85h</strong> (bank 1).</p></details><details><summary>Program belleğine değişken tanımlayabilir miyim?</summary><p>Değeri çalışırken değişecek değişkeni hayır; program belleği Flash'tır. Değişmeyen sabitler <code>const code</code> ile oraya konabilir.</p></details><details><summary>104h adresine değişken tanımlayabilir miyim?</summary><p>Hayır. 104h, bank 2'deki <strong>FSR</strong> özel kaydedicisidir. Değişken yalnız genel amaçlı alana konur.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>10. Kendini yokla</h2><details><summary>1. W = 50 iken SUBLW 30 sonrası Z ve C?</summary><p>30 − 50 negatif → Z = 0, <strong>C = 0</strong>.</p></details><details><summary>2. EEPROM ile RAM farkı?</summary><p>EEPROM enerji kesilince silinmez ama doğrudan adreslenemez, dolaylı ve yavaştır. RAM hızlı ama geçicidir.</p></details><details><summary>3. TRISB'ye yazmadan önce hangi bit ayarlanır?</summary><p>STATUS'ta RP0 = 1, RP1 = 0 (bank 1).</p></details></section>"
+  }
+ ]
+}

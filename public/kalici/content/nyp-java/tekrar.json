@@ -1,0 +1,1683 @@
+{
+ "ad": "Kodu kafanda çalıştır",
+ "yontem": "Bu derste sınav kod gösterip \"ne yazar?\", \"hata nerede?\" diye soruyor. O yüzden kartların çoğu kod: <strong>önce çıktıyı kafanda bul, sonra cevabı aç</strong>. Kod sıralama soruları da var; dağınık satırları doğru sıraya dizmek, araştırmalara göre kodu baştan yazmak kadar öğretiyor ama daha kısa sürüyor.<p>Bilemediğin kart birkaç soru sonra yeniden gelir. Yanlışının nedenini yüksek sesle söyle: \"derleyici neye bakıyor, çalışırken ne oluyor?\"</p>",
+ "konular": [
+  {
+   "no": 1,
+   "ad": "Nesneler ve sınıflar",
+   "okuma": "ch01",
+   "oku": "<div class=\"rd-tree\"><p>SINIF = kalıp · NESNE = kalıptan çıkan ürün</p><ul><li>İÇİNDE NE VAR?<ul><li>veri alanı <span class=\"rd-note\">· durum: radius</span></li><li>metot <span class=\"rd-note\">· davranış: getArea()</span></li><li>yapıcı <span class=\"rd-note\">· new ile çalışır, ilk değerleri verir</span></li></ul></li><li>BELLEK<ul><li>ilkel tip <span class=\"rd-note\">· kutuda DEĞER durur</span></li><li>nesne <span class=\"rd-note\">· kutuda ADRES (referans) durur</span></li></ul></li><li>KİME AİT?<ul><li>örnek (instance) <span class=\"rd-note\">· her nesnenin kendi kopyası</span></li><li>static <span class=\"rd-note\">· bütün nesnelere ortak, tek kopya</span></li></ul></li><li>KİM GÖREBİLİR?<ul><li>private &lt; (yazılmaz) &lt; protected &lt; public</li></ul></li><li>this<ul><li>this.x = x <span class=\"rd-note\">· gizlenen alana ulaş</span></li><li>this(...) <span class=\"rd-note\">· aynı sınıfın başka yapıcısını çağır</span></li></ul></li></ul></div><ul><li><strong>Sınıf</strong> kalıp, <strong>nesne</strong> üründür. Nesne değişkeninde nesnenin kendisi değil <strong>adresi</strong> durur.</li><li><strong>Yapıcı:</strong> adı sınıfla aynı, dönüş türü yok, <code>new</code> ile çalışır. Hiç yazmazsan Java boş bir tane koyar; bir tane yazarsan koymaz.</li><li><strong>static:</strong> sınıfa ait tek kopya. Static metot <code>this</code> kullanamaz.</li><li><strong>Kapsülleme:</strong> alan <code>private</code>, erişim getter ve setter ile. Kural setter'a yazılır.</li><li>Java metoda hep <strong>kopya</strong> verir. Nesnede kopyalanan adrestir, o yüzden asıl nesne değişebilir.</li><li><strong>Değişmez sınıf:</strong> alanlar private, setter yok, iç nesnenin adresi dışarı verilmez.</li></ul>",
+   "kartlar": [
+    {
+     "id": "ca978207",
+     "konu": 1,
+     "t": "s",
+     "hoca": 1,
+     "q": "Çıktı nedir, <code>count</code> neden bu değeri alır?<pre><code>class Counter {\n  static int count = 0;\n  public Counter() {\n    count++;\n    System.out.println(\"Constructor called\");\n  }\n  public void showCount() {\n    System.out.println(\"Count = \" + count);\n  }\n}\n// main:\nCounter c1 = new Counter();\nCounter c2 = new Counter();\nc1.showCount();\nc2.showCount();</code></pre>",
+     "a": "İki kez <code>Constructor called</code>, sonra iki kez <code>Count = 2</code>.<p><code>count</code> <strong>static</strong>, iki nesne aynı değişkeni paylaşır. Yapıcı iki kez çalıştı.</p>",
+     "n": "<code>static</code> silinseydi her nesnenin kendi sayacı olur, ikisi de 1 yazardı."
+    },
+    {
+     "id": "75ccc4a6",
+     "konu": 1,
+     "t": "t",
+     "q": "Çıktı nedir?<pre><code>Circle c1 = new Circle(5);\nCircle c2 = new Circle(9);\nc1 = c2;\nc1.radius = 100;\nSystem.out.println(c2.radius);</code></pre>",
+     "o": [
+      [
+       "100.0",
+       1
+      ],
+      [
+       "9.0",
+       0
+      ],
+      [
+       "5.0",
+       0
+      ],
+      [
+       "Derlenmez",
+       0
+      ]
+     ],
+     "n": "<code>c1 = c2</code> adresi kopyalar. İkisi artık aynı daireyi gösterir."
+    },
+    {
+     "id": "ceb86e3e",
+     "konu": 1,
+     "t": "t",
+     "q": "<code>class A { A(int x) { } }</code> yazılı. <code>new A()</code> ne olur?",
+     "o": [
+      [
+       "Çalışır, x 0 olur",
+       0
+      ],
+      [
+       "Çalışırken hata verir",
+       0
+      ],
+      [
+       "Derlenmez",
+       1
+      ],
+      [
+       "Çalışır, varsayılan yapıcı kullanılır",
+       0
+      ]
+     ],
+     "n": "Bir yapıcı yazdığın için Java varsayılan yapıcıyı artık koymaz."
+    },
+    {
+     "id": "bfce16df",
+     "konu": 1,
+     "t": "s",
+     "q": "Yapıcıyı normal metottan ayıran üç kural nedir?",
+     "a": "Adı <strong>sınıfın adıyla aynı</strong>. <strong>Dönüş türü yok</strong>, <code>void</code> bile yazılmaz. <code>new</code> ile (ya da <code>this(...)</code> / <code>super(...)</code> ile) çalışır, normal metot gibi çağrılmaz."
+    },
+    {
+     "id": "53530ae3",
+     "konu": 1,
+     "t": "s",
+     "q": "<code>int x; System.out.println(x);</code> metodun içinde yazılırsa ne olur? Aynı <code>int x</code> sınıfın alanı olsaydı?",
+     "a": "Metot içinde <strong>derlenmez</strong>: yerel değişkene varsayılan değer verilmez. Alan olsaydı varsayılan <strong>0</strong> olurdu."
+    },
+    {
+     "id": "7b46a33a",
+     "konu": 1,
+     "t": "s",
+     "q": "static metot neden örnek alanına doğrudan ulaşamaz?",
+     "a": "Static metot <strong>nesne olmadan</strong> çağrılır. \"Hangi nesnenin alanı?\" sorusunun cevabı yoktur, <code>this</code> de yoktur."
+    },
+    {
+     "id": "274853f8",
+     "konu": 1,
+     "t": "s",
+     "q": "Bu metot çağrısından sonra <code>n</code> ve dairenin yarıçapı kaç?<pre><code>static void yaz(Circle c, int times) {\n  while (times &gt;= 1) {\n    c.setRadius(c.getRadius() + 1);\n    times--;\n  }\n}\n// n = 5, dairenin yarıçapı 1\nyaz(daire, n);</code></pre>",
+     "a": "<code>n</code> hâlâ <strong>5</strong>, yarıçap <strong>6.0</strong>.<p><code>times</code>, n'nin kopyasıydı. <code>c</code> de kopyaydı ama aynı <strong>adresi</strong> taşıdığı için asıl daire değişti.</p>"
+    },
+    {
+     "id": "93da1d6c",
+     "konu": 1,
+     "t": "t",
+     "q": "<code>Circle[] d = new Circle[10];</code> satırından sonra bellekte kaç daire var?",
+     "o": [
+      [
+       "Hiç yok, 10 tane null kutu var",
+       1
+      ],
+      [
+       "10 daire",
+       0
+      ],
+      [
+       "1 daire",
+       0
+      ],
+      [
+       "9 daire",
+       0
+      ]
+     ],
+     "n": "Nesne dizisi referans dizisidir. Her kutuyu ayrıca <code>new Circle()</code> ile doldurursun."
+    },
+    {
+     "id": "58a86361",
+     "konu": 1,
+     "t": "t",
+     "q": "<code>ArrayList&lt;Integer&gt;</code> içinde sırayla 1, 5, 7 var. <code>remove(1)</code> hangi sayıyı siler?",
+     "o": [
+      [
+       "1",
+       0
+      ],
+      [
+       "5",
+       1
+      ],
+      [
+       "7",
+       0
+      ],
+      [
+       "Derlenmez",
+       0
+      ]
+     ],
+     "n": "Sayı burada <strong>indistir</strong>, 1. indiste 5 var. 1 değerini silmek için <code>remove(Integer.valueOf(1))</code>."
+    },
+    {
+     "id": "a876b7e9",
+     "konu": 1,
+     "t": "s",
+     "q": "Setter'ı olmayan bir sınıf ne zaman yine de <strong>değişebilir</strong>?",
+     "a": "Getter, değiştirilebilir bir iç nesnenin (ör. <code>Date</code>) <strong>adresini</strong> dışarı veriyorsa. Çözüm: kopyasını döndür, <code>return new Date(tarih.getTime());</code>"
+    },
+    {
+     "id": "8d6bab46",
+     "konu": 1,
+     "t": "t",
+     "q": "Hangi belirteç \"aynı paket + başka paketteki alt sınıflar\" demektir?",
+     "o": [
+      [
+       "private",
+       0
+      ],
+      [
+       "(yazılmaz)",
+       0
+      ],
+      [
+       "protected",
+       1
+      ],
+      [
+       "public",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "ca0eace7",
+     "konu": 1,
+     "t": "h",
+     "hoca": 1,
+     "q": "12345 sayısında 7 rakamı var mı? Rakam arayan döngüyü yaz.",
+     "a": "<pre><code>int sayi = 12345;\nboolean var = false;\nwhile (sayi &gt; 0) {\n  if (sayi % 10 == 7) var = true;\n  sayi /= 10;\n}</code></pre><p>Sonuç <code>false</code>. <code>% 10</code> son basamağı verir, <code>/ 10</code> onu atar.</p>"
+    },
+    {
+     "id": "c81908eb",
+     "konu": 1,
+     "t": "t",
+     "hoca": 1,
+     "q": "1'den 50'ye kadar tek sayıların toplamı ve çift sayıların toplamı sırasıyla kaçtır?",
+     "o": [
+      [
+       "600 ve 675",
+       0
+      ],
+      [
+       "625 ve 650",
+       1
+      ],
+      [
+       "650 ve 625",
+       0
+      ],
+      [
+       "1275 ve 1275",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "ad": "Kalıtım ve çok biçimlilik",
+   "okuma": "ch02",
+   "oku": "<div class=\"rd-tree\"><p>KALITIM: ortak olanı bir kez yaz, alt sınıflar devralsın</p><ul><li>extends<ul><li>alan ve metotlar miras kalır</li><li>yapıcılar MİRAS KALMAZ <span class=\"rd-note\">· super(...) ile çağrılır</span></li></ul></li><li>super<ul><li>super(...) <span class=\"rd-note\">· üst sınıfın yapıcısı, ilk satır</span></li><li>super.metot() <span class=\"rd-note\">· üst sınıftaki hâli</span></li></ul></li><li>AYNI AD, İKİ AYRI ŞEY<ul><li>override <span class=\"rd-note\">· aynı imza, alt sınıfta yeniden yaz</span></li><li>overload <span class=\"rd-note\">· aynı ad, FARKLI parametre</span></li></ul></li><li>POLİMORFİZM: üst tip değişken, alt tip nesne tutar<ul><li>derleyici <span class=\"rd-note\">· değişkenin tipine bakar: metot var mı?</span></li><li>JVM <span class=\"rd-note\">· nesnenin gerçek tipine bakar: hangisi çalışacak?</span></li></ul></li><li>CASTING<ul><li>alttan üste <span class=\"rd-note\">· kendiliğinden</span></li><li>üstten alta <span class=\"rd-note\">· (Circle) yaz, önce instanceof sor</span></li></ul></li><li>final<ul><li>sınıf <span class=\"rd-note\">· genişletilemez</span></li><li>metot <span class=\"rd-note\">· override edilemez</span></li><li>değişken <span class=\"rd-note\">· sabit</span></li></ul></li></ul></div><ul><li><code>extends</code>: alt sınıf alanları ve metotları devralır. <strong>Yapıcılar miras kalmaz</strong>, <code>super(...)</code> ile çağrılır.</li><li>Yapıcının ilk satırında <code>this(...)</code> ya da <code>super(...)</code> yoksa derleyici <code>super();</code> koyar. Gövdeler <strong>yukarıdan aşağıya</strong> çalışır.</li><li><strong>Override:</strong> aynı imza, alt sınıfta yeniden yazma. <strong>Overload:</strong> aynı ad, farklı parametre.</li><li><strong>Derleyici</strong> değişkenin tipine bakar (metot var mı?). <strong>JVM</strong> nesnenin gerçek tipine bakar (hangi gövde?).</li><li>Üstten alta dönüşümden önce <code>instanceof</code> sor.</li><li><code>==</code> adresi, override edilmiş <code>equals</code> içeriği karşılaştırır.</li></ul>",
+   "kartlar": [
+    {
+     "id": "c91b3171",
+     "konu": 2,
+     "t": "s",
+     "hoca": 1,
+     "q": "Çıktı nedir?<pre><code>class Shape {\n  int area = 1;\n  public void resize(int factor) { area *= factor; }\n}\nclass Circle extends Shape {\n  public void resize() { area += 3; }\n  public void resize(int factor) {\n    resize();\n    super.resize(factor);\n    area += 2;\n  }\n}\n// main:\nCircle c = new Circle();\nc.resize(2);\nSystem.out.println(\"Area = \" + c.area);</code></pre>",
+     "a": "<strong>Area = 10</strong><p>1 → <code>resize()</code> ile 4 → <code>super.resize(2)</code> ile 8 → <code>+2</code> ile 10. <code>resize()</code> overload, <code>resize(int)</code> override.</p>"
+    },
+    {
+     "id": "d8e2b0c6",
+     "konu": 2,
+     "t": "s",
+     "hoca": 1,
+     "q": "<code>new C();</code> ne yazar?<pre><code>class A {\n  public A() { this(5); System.out.println(\"A()\"); }\n  public A(int x) { System.out.println(\"A(int): \" + x); }\n}\nclass B extends A {\n  public B() { this(10); System.out.println(\"B()\"); }\n  public B(int y) {\n    super(y - 2);\n    System.out.println(\"B(int): \" + y);\n  }\n}\nclass C extends B {\n  public C() { super(20); System.out.println(\"C()\"); }\n}</code></pre>",
+     "a": "<code>A(int): 18</code>, sonra <code>B(int): 20</code>, sonra <code>C()</code>.<p><code>C()</code> → <code>super(20)</code> → <code>B(20)</code> → <code>super(18)</code> → <code>A(18)</code>. Dönüşte gövdeler yazar. <code>A()</code> ve <code>B()</code> hiç çalışmaz, kimse çağırmadı.</p>"
+    },
+    {
+     "id": "392dbfb7",
+     "konu": 2,
+     "t": "t",
+     "q": "<code>class Fruit { Fruit(String name) { } }</code> ve <code>class Apple extends Fruit { }</code>. Sonuç?",
+     "o": [
+      [
+       "Sorunsuz derlenir",
+       0
+      ],
+      [
+       "Derlenmez, <code>Fruit</code>'ta parametresiz yapıcı yok",
+       1
+      ],
+      [
+       "<code>new Apple()</code> çalışırken hata verir",
+       0
+      ],
+      [
+       "<code>name</code> null olur",
+       0
+      ]
+     ],
+     "n": "<code>Apple</code>'a konan varsayılan yapıcı <code>super()</code> der. Çözüm: <code>Fruit() { }</code> ekle ya da <code>Apple</code>'da <code>super(\"elma\")</code> yaz."
+    },
+    {
+     "id": "675a4014",
+     "konu": 2,
+     "t": "d",
+     "q": "<code>new Faculty()</code> hangi sırayla yazar? <code>Faculty extends Employee extends Person</code>. <code>Employee()</code> ilk satırda <code>this(\"2\")</code> çağırıyor.",
+     "d": [
+      "Person() gövdesi",
+      "Employee(String) gövdesi",
+      "Employee() gövdesinin kalanı",
+      "Faculty() gövdesi"
+     ],
+     "n": "Zincir yukarı kadar çıkar, gövdeler yukarıdan aşağıya çalışır."
+    },
+    {
+     "id": "f0547779",
+     "konu": 2,
+     "t": "t",
+     "q": "<code>B x = new C(); x.n();</code> ne yazar? <code>A.m()</code> A, <code>B.m()</code> B, <code>C.m()</code> C yazıyor; <code>n()</code> yalnız <code>B</code>'de ve içinde <code>m();</code> var.",
+     "o": [
+      [
+       "A",
+       0
+      ],
+      [
+       "B",
+       0
+      ],
+      [
+       "C",
+       1
+      ],
+      [
+       "Derlenmez",
+       0
+      ]
+     ],
+     "n": "<code>n()</code> içindeki <code>m()</code> aslında <code>this.m()</code>. <code>this</code> gerçekte bir C nesnesi."
+    },
+    {
+     "id": "85516f3f",
+     "konu": 2,
+     "t": "s",
+     "q": "Hangi satır derlenmez, hangisi çalışırken patlar?<pre><code>Object o = new Circle(5);\no.getArea();                   // a\nCircle c = o;                  // b\nRectangle r = (Rectangle) o;   // c\nSystem.out.println(o);         // d</code></pre>",
+     "a": "<strong>a</strong> derlenmez (<code>Object</code>'te <code>getArea</code> yok). <strong>b</strong> derlenmez (açık cast gerekir). <strong>c</strong> derlenir ama çalışırken <code>ClassCastException</code>. <strong>d</strong> sorunsuz."
+    },
+    {
+     "id": "77deae84",
+     "konu": 2,
+     "t": "s",
+     "q": "Override ile overload farkını üç başlıkta söyle: nerede, parametreler, ne zaman seçilir.",
+     "a": "<strong>Override:</strong> alt sınıfta, parametreler <strong>aynı</strong>, <strong>çalışırken</strong> JVM seçer. <strong>Overload:</strong> aynı ya da alt sınıfta, parametreler <strong>farklı</strong>, <strong>derlerken</strong> derleyici seçer."
+    },
+    {
+     "id": "521cbd76",
+     "konu": 2,
+     "t": "t",
+     "q": "<code>B</code>'de <code>p(double i)</code> <code>i * 2</code> yazıyor. <code>A extends B</code>, <code>A</code>'da <code>p(int i)</code> <code>i</code> yazıyor. <code>a.p(10)</code> ve <code>a.p(10.0)</code>?",
+     "o": [
+      [
+       "10 ve 10.0",
+       0
+      ],
+      [
+       "20.0 ve 20.0",
+       0
+      ],
+      [
+       "10 ve 20.0",
+       1
+      ],
+      [
+       "Derlenmez",
+       0
+      ]
+     ],
+     "n": "Parametreler farklı olduğu için bu overload. <code>A</code>'nın iki <code>p</code>'si var."
+    },
+    {
+     "id": "c5918219",
+     "konu": 2,
+     "t": "t",
+     "q": "<code>equals(Circle c)</code> diye yazılan metot neden sorun çıkarır?",
+     "o": [
+      [
+       "<code>boolean</code> döndüremez",
+       0
+      ],
+      [
+       "<code>Object.equals</code> override edilmez, overload olur; <code>ArrayList.contains</code> onu kullanmaz",
+       1
+      ],
+      [
+       "<code>private</code> alanlara ulaşamaz",
+       0
+      ],
+      [
+       "Derlenmez",
+       0
+      ]
+     ],
+     "n": "Parametre <code>Object</code> olmalı. <code>@Override</code> yazsaydın derleyici uyarırdı."
+    },
+    {
+     "id": "5059ade5",
+     "konu": 2,
+     "t": "s",
+     "hoca": 1,
+     "q": "Mini Spotify: numarası 100 olan iki ayrı şarkı var, <code>equals</code> yalnız <code>icerikNo</code>'ya bakıyor. <code>s1 == s2</code> ve <code>s1.equals(s2)</code> ne verir?",
+     "a": "<code>==</code> <strong>false</strong> (iki ayrı nesne), <code>equals</code> <strong>true</strong> (numaralar aynı). Listenin <code>contains</code>'i de <code>equals</code> kullandığı için ikinci şarkı \"zaten var\" sayılır."
+    },
+    {
+     "id": "99b21de6",
+     "konu": 2,
+     "t": "s",
+     "hoca": 1,
+     "q": "Mini Spotify'da <code>listeyiOynat()</code> her içerik için <code>i.oynat()</code> diyor. Şarkı mı podcast mi olduğunu kim seçiyor? <code>getSanatci()</code> için neden cast gerekiyor?",
+     "a": "<strong>JVM</strong>, nesnenin gerçek tipine bakarak (polimorfizm). <code>getSanatci()</code> ise <code>Icerik</code> sınıfında yok; derleyici değişkenin tipine baktığı için önce <code>instanceof Sarki</code>, sonra <code>(Sarki) i</code> gerekir."
+    },
+    {
+     "id": "41076938",
+     "konu": 2,
+     "t": "s",
+     "q": "<code>final</code> sınıfta, metotta ve değişkende ne demek?",
+     "a": "Sınıfta <strong>genişletilemez</strong> (<code>String</code>, <code>Math</code>). Metotta <strong>override edilemez</strong>. Değişkende <strong>sabit</strong>."
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "ad": "İstisna yönetimi",
+   "okuma": "ch03",
+   "oku": "<div class=\"rd-tree\"><p>İSTİSNA: çalışırken çıkan sorun, bir NESNE olarak fırlatılır</p><ul><li>AİLE (Throwable)<ul><li>Error <span class=\"rd-note\">· JVM'in sorunu, yapacak bir şey az</span></li><li>Exception<ul><li>RuntimeException <span class=\"rd-note\">· DENETİMSİZ · programcı hatası</span></li><li>diğerleri <span class=\"rd-note\">· DENETİMLİ · derleyici zorlar (IOException)</span></li></ul></li></ul></li><li>ÜÇ İŞ<ul><li>bildir <span class=\"rd-note\">· throws · metot başlığında</span></li><li>at <span class=\"rd-note\">· throw · gövdede, new ile</span></li><li>yakala <span class=\"rd-note\">· try–catch · önce ÖZEL, sonra GENEL</span></li></ul></li><li>finally <span class=\"rd-note\">· her durumda çalışır</span></li><li>YAYILMA <span class=\"rd-note\">· yakalanmazsa çağırana geçer, en son program durur</span></li><li>KENDİ İSTİSNAN <span class=\"rd-note\">· extends Exception + super(mesaj)</span></li></ul></div><ul><li>İstisna, çalışırken çıkan sorunun <strong>nesnesi</strong>dir. Sorunu <strong>bulan</strong> yer ile <strong>çözen</strong> yeri ayırır.</li><li><strong>Denetimsiz:</strong> <code>RuntimeException</code> ve <code>Error</code> ailesi. <strong>Denetimli:</strong> geri kalanlar (<code>IOException</code>…); ya yakala ya <code>throws</code> ile bildir, yoksa derlenmez.</li><li><code>throw</code> gövdede fırlatır, <code>throws</code> başlıkta bildirir, <code>catch</code> yakalar, <code>finally</code> <strong>her durumda</strong> çalışır.</li><li>Catch sırası: önce <strong>özel</strong>, sonra genel.</li><li>Kendi istisnan: <code>extends Exception</code> + <code>super(mesaj)</code>.</li><li>Önce bütün kontroller, en sonda değişiklik.</li></ul>",
+   "kartlar": [
+    {
+     "id": "f437ba5e",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "Çıktı ne olur?<pre><code>try {\n  int x = 0;\n  int y = 5 / x;\n}\ncatch (Exception e) {\n  System.out.println(\"Exception\");\n}\ncatch (ArithmeticException ae) {\n  System.out.println(\"Arithmetic Exception\");\n}\nSystem.out.println(\"finished\");</code></pre>",
+     "a": "<strong>Derlenmez.</strong> Üstteki <code>Exception</code> zaten her şeyi yakalıyor, <code>ArithmeticException</code>'a sıra gelmez: \"already been caught\".",
+     "n": "Yerlerini değiştirirsen <code>Arithmetic Exception</code> ve <code>finished</code> yazar."
+    },
+    {
+     "id": "fba52b48",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "Çıktı nedir?<pre><code>int a = 0, b = 5;\nString[] c = {\"A\", \"B\", \"C\"};\ntry {\n  System.out.print(c[a / b]);\n  try {\n    for (int i = 1; i &lt; 4; i++)\n      System.out.print(c[i]);\n  } catch (Exception e) {\n    System.out.println(\"D\");\n  } finally {\n    System.out.println(\"E\");\n  }\n} catch (Exception e) {\n  System.out.println(\"F\");\n} finally {\n  System.out.println(\"G\");\n}</code></pre>",
+     "a": "<code>ABCD</code>, <code>E</code>, <code>G</code> (üç satır).<p>0/5 = 0, hata yok, A yazar. Döngü B ve C'yi yazar, <code>c[3]</code> sınır dışı: iç catch D, sonra E. İstisna yakalandığı için F yazılmaz, en sonda G.</p>"
+    },
+    {
+     "id": "e515a284",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "ATM kodu: adım 1 → <code>nextInt()</code> → adım 2 → <code>paraCek</code> (içinde 7; tutar ≤ 0 ise 8, yetersizse 9 yazıp <code>IllegalArgumentException</code>) → adım 3. Catch: tam sayı değilse 4, <code>IllegalArgumentException</code> ise 5. Finally 6. Bakiye 1000. Girişler <code>300</code>, <code>5000</code>, <code>abc</code> için hangi adımlar yazılır?",
+     "a": "<strong>300:</strong> 1, 2, 7, 3, 6<p><strong>5000:</strong> 1, 2, 7, 9, 5, 6</p><p><strong>abc:</strong> 1, 4, 6 (<code>nextInt</code> patladı, 2'ye gelinmedi)</p>"
+    },
+    {
+     "id": "66ed6762",
+     "konu": 3,
+     "t": "t",
+     "q": "<code>k = 2</code> için çıktı nedir?<pre><code>try {\n  print(\"a \");\n  if (k == 1) throw new RuntimeException();\n  if (k == 2) throw new Exception();\n  print(\"b \");\n} catch (RuntimeException e) { print(\"c \"); }\n  catch (Exception e)        { print(\"d \"); }\n  finally                    { print(\"e \"); }\nprint(\"f\");</code></pre>",
+     "o": [
+      [
+       "a b e f",
+       0
+      ],
+      [
+       "a c e f",
+       0
+      ],
+      [
+       "a d e f",
+       1
+      ],
+      [
+       "a d e",
+       0
+      ]
+     ],
+     "n": "k = 0 için a b e f, k = 1 için a c e f."
+    },
+    {
+     "id": "ed8c5444",
+     "konu": 3,
+     "t": "t",
+     "q": "Hangisi <strong>denetimli</strong> istisnadır?",
+     "o": [
+      [
+       "NullPointerException",
+       0
+      ],
+      [
+       "NumberFormatException",
+       0
+      ],
+      [
+       "IOException",
+       1
+      ],
+      [
+       "IllegalArgumentException",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "72df4f4d",
+     "konu": 3,
+     "t": "s",
+     "q": "<code>throw</code> ile <code>throws</code> farkı?",
+     "a": "<code>throw</code> <strong>gövdede</strong>, bir istisna <strong>nesnesi fırlatır</strong>. <code>throws</code> metot <strong>başlığında</strong>, \"bu metot şunu atabilir\" diye <strong>bildirir</strong>."
+    },
+    {
+     "id": "8c38712c",
+     "konu": 3,
+     "t": "t",
+     "q": "<code>try { return 1; } finally { print(\"f\"); }</code> ne yapar?",
+     "o": [
+      [
+       "1 döner, f yazılmaz",
+       0
+      ],
+      [
+       "Önce f yazar, sonra 1 döner",
+       1
+      ],
+      [
+       "Önce döner, sonra f yazar",
+       0
+      ],
+      [
+       "Derlenmez",
+       0
+      ]
+     ],
+     "n": "<code>return</code> bile finally'yi atlatamaz."
+    },
+    {
+     "id": "2506ba51",
+     "konu": 3,
+     "t": "s",
+     "q": "Kullanıcı harf girince <code>nextInt()</code> patlıyor, döngü sonsuza gidiyor. Hangi satır eksik?",
+     "a": "catch içinde <code>input.nextLine();</code>. Hatalı girdi tamponda kalırsa her turda yeniden okunur."
+    },
+    {
+     "id": "fb423677",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "<code>{\"1\", \"6\", \"1g\", \"10\", \"d\"}</code> dizisindeki hatalı numaraları nasıl bulursun?",
+     "a": "Döngünün <strong>içinde</strong> <code>try { Integer.parseInt(x); } catch (NumberFormatException e) { … }</code>.<p>Çıktı: <code>1g</code> ve <code>d</code>. try döngünün dışında olsaydı ilk hatada dururdu.</p>"
+    },
+    {
+     "id": "43e55036",
+     "konu": 3,
+     "t": "d",
+     "hoca": 1,
+     "q": "<code>KucukDegerHatasi</code> istisnasını yazıp kullanmanın sırası nedir?",
+     "d": [
+      "<code>class KucukDegerHatasi extends Exception</code> yaz",
+      "Yapıcısında <code>super(n + \" not olarak eklenemez\")</code> çağır",
+      "<code>notEkle</code> başlığına <code>throws KucukDegerHatasi</code> ekle",
+      "Gövdede <code>if (n &lt; 0) throw new KucukDegerHatasi(n);</code>",
+      "<code>main</code>'de try–catch ile yakala, <code>getMessage()</code> yazdır"
+     ]
+    },
+    {
+     "id": "ebf8aa6a",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "ATM ödevi: \"başarısız işlemde bakiye değişmesin\" kuralını nasıl sağlarsın?",
+     "a": "Metotta <strong>önce bütün kontroller</strong> (tutar ≤ 0, günlük limit, bakiye), hepsi geçerse <strong>en sonda</strong> <code>bakiye -= tutar</code>. İstisna atılınca alttaki satır hiç çalışmaz."
+    },
+    {
+     "id": "286aa946",
+     "konu": 3,
+     "t": "h",
+     "hoca": 1,
+     "q": "Günlük limit 10.000 TL, bakiye 12.000 TL. Sırayla 9000, 2000, 900 çekiliyor. Ne olur, kaç kalır?",
+     "a": "9000 <strong>olur</strong>. 2000 <strong>olmaz</strong>, toplam 11.000 limiti aşar (<code>DailyLimitExceededException</code>). 900 <strong>olur</strong> (toplam 9900). Kalan 12.000 − 9900 = <strong>2100</strong>."
+    },
+    {
+     "id": "17fe9ce3",
+     "konu": 3,
+     "t": "s",
+     "hoca": 1,
+     "q": "Ders kaydı ödevinde \"hatalı notta yalnız o not yeniden istensin\" kuralı neden iç içe try gerektirir?",
+     "a": "Dış try <strong>dersi</strong>, içteki döngü + try <strong>yalnız notu</strong> kapsar. Not doğru girilene kadar iç döngü döner, ders bilgisi yeniden sorulmaz."
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "ad": "Soyut sınıf ve arayüz",
+   "okuma": "ch04",
+   "oku": "<div class=\"rd-tree\"><p>ORTAK DAVRANIŞI TARİF ET, AYRINTIYI ALT SINIFA BIRAK</p><ul><li>SOYUT SINIF <span class=\"rd-note\">· \"bu bir ... dır\" (güçlü bağ)</span><ul><li>new ile nesnesi OLUŞMAZ, yapıcısı olur</li><li>soyut metot: gövdesiz, noktalı virgülle biter</li><li>alt sınıf hepsini yazar, yazmazsa o da soyut olur</li></ul></li><li>ARAYÜZ <span class=\"rd-note\">· \"... yapabilir\" (zayıf bağ)</span><ul><li>alanlar <span class=\"rd-note\">· public static final</span></li><li>metotlar <span class=\"rd-note\">· public abstract · Java 8'den beri default ve static</span></li><li>bir sınıf BİRÇOK arayüz uygular</li></ul></li><li>HAZIR ARAYÜZLER<ul><li>Comparable <span class=\"rd-note\">· compareTo: eksi, 0, artı</span></li><li>Cloneable <span class=\"rd-note\">· boş (işaretçi) · clone()</span><ul><li>yüzeysel kopya <span class=\"rd-note\">· iç nesneler ORTAK</span></li><li>derin kopya <span class=\"rd-note\">· iç nesneler de kopyalanır</span></li></ul></li></ul></li><li>HAZIR SOYUT SINIFLAR<ul><li>Number <span class=\"rd-note\">· intValue, doubleValue...</span></li><li>Calendar <span class=\"rd-note\">· get(alan) · ay 0'dan başlar</span></li></ul></li></ul></div><ul><li><strong>Soyut sınıf:</strong> ortak veri + eksik metot. <code>new</code> ile oluşmaz ama yapıcısı vardır. Alt sınıf bütün soyut metotları yazmazsa o da soyuttur.</li><li><strong>Arayüz:</strong> yetenek sözleşmesi. Alanları <code>public static final</code>, metotları <code>public abstract</code>. Bir sınıf birçok arayüz uygular.</li><li><strong>Comparable:</strong> <code>compareTo</code> eksi, 0 ya da artı döner.</li><li><strong>Cloneable:</strong> boş, <strong>işaretçi</strong> arayüz. Yüzeysel kopyada iç nesneler ortak, derin kopyada ayrıdır.</li><li>Takvimde ay <strong>0'dan</strong> başlar.</li></ul>",
+   "kartlar": [
+    {
+     "id": "f1fb62ab",
+     "konu": 4,
+     "t": "s",
+     "hoca": 1,
+     "q": "Hata hangi satırda, düzeltince çıktı ne?<pre><code>1.  interface Count {\n2.    short counter = 0;\n3.    void countUp();\n4.  }\n5.  public class TestCount implements Count {\n6.    public static void main(String[] args) {\n7.      TestCount t = new TestCount();\n8.      t.countUp();\n9.    }\n10.   public void countUp() {\n11.     for (int x = 6; x &gt; counter; x--, ++counter) {\n12.       System.out.println(\" \" + counter);\n13. }}}</code></pre>",
+     "a": "<strong>11. satır.</strong> Arayüz alanı <code>public static final</code>, <code>++counter</code> sabiti değiştirmeye çalışıyor.<p><code>int c = counter;</code> ile yerel kopya kullan. Çıktı alt alta <strong>0, 1, 2</strong>: (6,0) → (5,1) → (4,2) → (3,3) dur.</p>"
+    },
+    {
+     "id": "d99db332",
+     "konu": 4,
+     "t": "t",
+     "q": "Hangisi doğrudur?",
+     "o": [
+      [
+       "Soyut sınıfın yapıcısı olamaz",
+       0
+      ],
+      [
+       "Soyut sınıfta normal metot bulunamaz",
+       0
+      ],
+      [
+       "<code>Sekil[] s = new Sekil[10];</code> soyut <code>Sekil</code> için bile geçerlidir",
+       1
+      ],
+      [
+       "Soyut metodu olmayan sınıf soyut olamaz",
+       0
+      ]
+     ],
+     "n": "Orada nesne değil, 10 boş referans oluşur."
+    },
+    {
+     "id": "40a23ea7",
+     "konu": 4,
+     "t": "s",
+     "q": "Arayüz alanının yazılmasa da sahip olduğu üç belirteç?",
+     "a": "<code>public static final</code>. Yani sabit."
+    },
+    {
+     "id": "896e9e1f",
+     "konu": 4,
+     "t": "t",
+     "q": "Arayüz metodunu uygularken <code>public</code> yazmazsan ne olur?",
+     "o": [
+      [
+       "Kendiliğinden public olur",
+       0
+      ],
+      [
+       "Derlenmez, erişimi daraltmış olursun",
+       1
+      ],
+      [
+       "Çalışırken hata verir",
+       0
+      ],
+      [
+       "Metot gizlenir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "0ed70289",
+     "konu": 4,
+     "t": "s",
+     "hoca": 1,
+     "q": "<code>Sekil u = new EskenarUcgen(\"Mavi\", 5);</code> satırından sonra <code>((Cizilebilir) u).ciz()</code> neden cast ister?",
+     "a": "<code>u</code>'nun <strong>tipi</strong> <code>Sekil</code>, <code>Sekil</code>'de <code>ciz()</code> yok. Derleyici değişkenin tipine bakar."
+    },
+    {
+     "id": "acfc45ff",
+     "konu": 4,
+     "t": "s",
+     "hoca": 1,
+     "q": "Şekiller sorusunda (renk, alan, çevre, çizilebilme) neyi soyut sınıfa, neyi arayüze koyarsın?",
+     "a": "Ortak <strong>veri</strong> (renk) ve her şeklin <strong>olması gereken</strong> hesapları (alan, çevre) → soyut sınıf <code>Sekil</code>. Ek <strong>yetenek</strong> (<code>ciz()</code>) → arayüz <code>Cizilebilir</code>."
+    },
+    {
+     "id": "f895e796",
+     "konu": 4,
+     "t": "s",
+     "hoca": 1,
+     "q": "Çalışanlar ödevi: tam zamanlı 50.000; yarı zamanlı 200 TL × 80 saat; serbest 7.500 × 4 proje. Toplam? <code>Calisan</code> arayüzdeki <code>maasHesapla</code>'yı yazmadığı hâlde neden derlenir?",
+     "a": "50.000 + 16.000 + 30.000 = <strong>96.000 TL</strong>. <code>Calisan</code> <strong>soyut</strong>, görevi alt sınıflara bırakabilir."
+    },
+    {
+     "id": "b8fc282c",
+     "konu": 4,
+     "t": "s",
+     "q": "Yüzeysel ve derin kopyada <code>h1 == h2</code> ve <code>h1.whenBuilt == h2.whenBuilt</code> ne verir?",
+     "a": "<strong>Yüzeysel:</strong> false, <strong>true</strong> (tarih nesnesi ortak). <strong>Derin:</strong> false, <strong>false</strong>."
+    },
+    {
+     "id": "d6155e82",
+     "konu": 4,
+     "t": "t",
+     "q": "<code>Cloneable</code> için hangisi doğru?",
+     "o": [
+      [
+       "<code>clone()</code> metodunu tanımlar",
+       0
+      ],
+      [
+       "İçi boş, işaretçi arayüzdür; <code>clone()</code> <code>Object</code>'ten gelir",
+       1
+      ],
+      [
+       "Soyut sınıftır",
+       0
+      ],
+      [
+       "Derin kopyayı kendiliğinden yapar",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "26b29efb",
+     "konu": 4,
+     "t": "t",
+     "q": "<code>new GregorianCalendar(2001, 8, 11)</code> hangi tarihtir?",
+     "o": [
+      [
+       "11 Ağustos 2001",
+       0
+      ],
+      [
+       "11 Eylül 2001",
+       1
+      ],
+      [
+       "8 Kasım 2001",
+       0
+      ],
+      [
+       "11 Temmuz 2001",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "8771f02b",
+     "konu": 4,
+     "t": "s",
+     "q": "Öğrencileri notuna göre <strong>büyükten küçüğe</strong> sıralayan <code>compareTo</code> satırı?",
+     "a": "<code>return Double.compare(o.not, this.not);</code> Küçükten büyüğe isteseydin yerleri ters olurdu."
+    },
+    {
+     "id": "be1c6a39",
+     "konu": 4,
+     "t": "t",
+     "q": "Bir sınıf iki arayüz uyguluyor; ikisinde aynı imzalı ama farklı dönüş tipli metot var. Sonuç?",
+     "o": [
+      [
+       "İlk yazılan geçerli olur",
+       0
+      ],
+      [
+       "Çalışırken hata",
+       0
+      ],
+      [
+       "Derleme hatası",
+       1
+      ],
+      [
+       "İkisi de ayrı ayrı yazılır",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "97be2b25",
+     "konu": 4,
+     "t": "s",
+     "hoca": 1,
+     "q": "Kütüphane projesinde üç materyal oluşturuldu, sonra <code>kitap1.clone()</code> çağrıldı. <code>getToplamMateryal()</code> kaç? Neden?",
+     "a": "<strong>3.</strong> <code>clone()</code> yapıcıyı <strong>çağırmaz</strong>, sayaç yapıcıda artıyor."
+    },
+    {
+     "id": "ae522f31",
+     "konu": 4,
+     "t": "h",
+     "hoca": 1,
+     "q": "Akıllı ev sorusu (40 puan): <code>Device</code> soyut, <code>Controllable</code> arayüz. <code>Light</code> sınıfını yaz: <code>private int brightness</code>, yapıcıda atansın, yalnız getter, <code>getStatus()</code> ve <code>display()</code>.",
+     "a": "<pre><code>class Light extends Device implements Controllable {\n  private int brightness;\n  public Light(String name, int brightness) {\n    super(name);\n    this.brightness = brightness;\n  }\n  public int getBrightness() { return brightness; }\n  @Override\n  public String getStatus() {\n    return \"Parlaklık: %\" + brightness;\n  }\n  @Override\n  public void display() {\n    System.out.println(getName() + \" -&gt; \" + getStatus());\n  }\n}</code></pre><p>Kontrol et: <code>extends</code> önce, <code>implements</code> sonra · <code>super(name)</code> ilk satır · <code>private</code> · setter yok · iki <code>@Override</code>.</p>"
+    },
+    {
+     "id": "bcd95106",
+     "konu": 4,
+     "t": "s",
+     "hoca": 1,
+     "q": "<code>DeviceManager</code> bir <code>ArrayList&lt;Device&gt;</code> tutuyor. Hepsine <code>display()</code> çağıran döngüyü yaz.",
+     "a": "<pre><code>for (Device d : devices)\n  if (d instanceof Controllable)\n    ((Controllable) d).display();</code></pre><p><code>display()</code> <code>Device</code>'ta değil <code>Controllable</code>'da olduğu için cast gerekir.</p>"
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "ad": "Olaya dayalı programlama",
+   "okuma": "ch05",
+   "oku": "<div class=\"rd-tree\"><p>OLAY: \"bir şey oldu\" sinyali · kod, olay olunca çalışır</p><ul><li>ÜÇ OYUNCU<ul><li>kaynak <span class=\"rd-note\">· olayı çıkaran bileşen (JButton)</span></li><li>olay <span class=\"rd-note\">· ActionEvent nesnesi · getSource()</span></li><li>dinleyici <span class=\"rd-note\">· arayüzü uygulayan nesne (ActionListener)</span></li></ul></li><li>ÜÇ ADIM<ul><li>1 dinleyici sınıfı yaz <span class=\"rd-note\">· implements ActionListener</span></li><li>2 metodunu doldur <span class=\"rd-note\">· actionPerformed(e)</span></li><li>3 kaynağa kaydet <span class=\"rd-note\">· buton.addActionListener(d)</span></li></ul></li><li>DİNLEYİCİYİ NEREYE YAZARIM?<ul><li>iç sınıf · anonim iç sınıf · lambda</li><li>tek dinleyici + getSource()</li><li>pencerenin kendisi <span class=\"rd-note\">· addActionListener(this)</span></li></ul></li><li>ÖTEKİ OLAYLAR<ul><li>pencere · fare · klavye</li><li>Timer <span class=\"rd-note\">· belli aralıkla ActionEvent çıkarır</span></li></ul></li></ul></div><ul><li>Üç oyuncu: <strong>kaynak</strong> (JButton), <strong>olay</strong> (ActionEvent), <strong>dinleyici</strong> (ActionListener).</li><li>Üç adım: dinleyici arayüzünü uygula → metodunu doldur → kaynağa <strong>kaydet</strong> (<code>addActionListener</code>).</li><li>Ad kalıbı: <code>XEvent</code> → <code>XListener</code> → <code>addXListener</code>.</li><li>Dinleyici; iç sınıf, anonim iç sınıf, lambda ya da pencerenin kendisi (<code>this</code>) olabilir.</li><li>Çok butona tek dinleyici: <code>e.getSource()</code> ile kimin bastığını sor.</li><li>Ekran değişsin diye <code>setText</code> ya da <code>repaint()</code>.</li></ul>",
+   "kartlar": [
+    {
+     "id": "0693bc8e",
+     "konu": 5,
+     "t": "s",
+     "q": "Programda butona basınca hiçbir şey olmuyor. İki olası sebep?",
+     "a": "Dinleyici <code>addActionListener</code> ile <strong>kaydedilmemiş</strong>. Ya da değer değişiyor ama <strong>ekran güncellenmiyor</strong> (<code>setText</code> / <code>repaint</code> yok)."
+    },
+    {
+     "id": "88e3cb06",
+     "konu": 5,
+     "t": "d",
+     "q": "Bir Swing düğmesini çalışır hâle getirme sırası?",
+     "d": [
+      "<code>JButton buton = new JButton(\"Tıkla\");</code>",
+      "<code>ActionListener</code> uygulayan nesneyi yaz",
+      "<code>actionPerformed(ActionEvent e)</code> gövdesini doldur",
+      "<code>buton.addActionListener(dinleyici);</code>",
+      "Kullanıcı basınca buton <code>actionPerformed</code>'ı çağırır"
+     ]
+    },
+    {
+     "id": "e32f07a4",
+     "konu": 5,
+     "t": "t",
+     "q": "<code>KeyEvent</code> olayını dinleyen arayüz ve kayıt metodu hangisidir?",
+     "o": [
+      [
+       "KeyAdapter, setKeyListener",
+       0
+      ],
+      [
+       "KeyListener, addKeyListener",
+       1
+      ],
+      [
+       "ActionListener, addActionListener",
+       0
+      ],
+      [
+       "KeyEventListener, addKeyEvent",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "574251a3",
+     "konu": 5,
+     "t": "s",
+     "hoca": 1,
+     "q": "Tek dinleyiciyle Artır / Azalt / Sıfırla butonlarını nasıl ayırırsın (Lab 2 sayaç)?",
+     "a": "<pre><code>if (e.getSource() == artir) sayac++;\nelse if (e.getSource() == azalt) sayac--;\nelse if (e.getSource() == sifirla) sayac = 0;\nsonuc.setText(\"Sayaç: \" + sayac);</code></pre><p>Burada <code>==</code> doğru: \"aynı nesne mi\" diye soruyoruz.</p>"
+    },
+    {
+     "id": "797efca7",
+     "konu": 5,
+     "t": "s",
+     "hoca": 1,
+     "q": "Lab 1'deki \"Tıkla\" butonunun dinleyicisini lambda ile yaz.",
+     "a": "<code>buton.addActionListener(e -&gt; mesaj.setText(\"Butona basıldı!\"));</code>"
+    },
+    {
+     "id": "3bf62444",
+     "konu": 5,
+     "t": "s",
+     "q": "İç sınıfın asıl faydası nedir?",
+     "a": "Dış sınıfın alan ve metotlarına, <strong>private</strong> olsalar bile doğrudan ulaşır; referans geçirmek gerekmez."
+    },
+    {
+     "id": "385294ac",
+     "konu": 5,
+     "t": "t",
+     "q": "<code>Test</code> sınıfındaki ilk anonim iç sınıfın derlenmiş dosya adı?",
+     "o": [
+      [
+       "Test.Anonim.class",
+       0
+      ],
+      [
+       "Test$Inner.class",
+       0
+      ],
+      [
+       "Test$1.class",
+       1
+      ],
+      [
+       "Anonim$Test.class",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "90ff4fdc",
+     "konu": 5,
+     "t": "s",
+     "q": "<code>MouseListener</code> uygulayıp yalnız <code>mouseClicked</code> yazarsan ne olur, çözüm?",
+     "a": "<strong>Derlenmez</strong>, beş metodun hepsi gerekir. Çözüm: <code>MouseAdapter</code>'ı genişlet, yalnız istediğini override et."
+    },
+    {
+     "id": "b82a7ce4",
+     "konu": 5,
+     "t": "t",
+     "q": "Ok tuşlarını yakalamak için doğru ikili?",
+     "o": [
+      [
+       "keyTyped + getKeyChar()",
+       0
+      ],
+      [
+       "keyPressed + getKeyCode()",
+       1
+      ],
+      [
+       "keyTyped + getKeyCode()",
+       0
+      ],
+      [
+       "mousePressed + getButton()",
+       0
+      ]
+     ],
+     "n": "Ok tuşu karakter üretmez, <code>keyTyped</code> çalışmaz. Bileşen odakta olmalı: <code>setFocusable(true)</code>."
+    },
+    {
+     "id": "01a28701",
+     "konu": 5,
+     "t": "s",
+     "q": "Her saniye ilerleyen saat için ne kullanırsın? İki işi ne?",
+     "a": "<code>javax.swing.Timer</code>, 1000 ms. Her olayda <strong>yeni zamanı al</strong> ve <strong><code>repaint()</code></strong> ile yeniden çiz. <code>start()</code> ile başlar."
+    },
+    {
+     "id": "26631053",
+     "konu": 5,
+     "t": "t",
+     "q": "Fareyi basılı tutup hareket ettirmek hangi metodu çalıştırır?",
+     "o": [
+      [
+       "mouseMoved",
+       0
+      ],
+      [
+       "mousePressed",
+       0
+      ],
+      [
+       "mouseDragged",
+       1
+      ],
+      [
+       "mouseEntered",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "fda846f7",
+     "konu": 5,
+     "t": "h",
+     "q": "İki metin kutusundaki sayıları toplayan butonun dinleyicisini yaz; sayı değilse uyarsın.",
+     "a": "<pre><code>topla.addActionListener(e -&gt; {\n  try {\n    double a = Double.parseDouble(tf1.getText());\n    double b = Double.parseDouble(tf2.getText());\n    sonuc.setText(\"Sonuç: \" + (a + b));\n  } catch (NumberFormatException ex) {\n    sonuc.setText(\"Geçerli sayı gir\");\n  }\n});</code></pre>"
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "ad": "JavaFX arayüz kontrolleri",
+   "okuma": "ch06",
+   "oku": "<div class=\"rd-tree\"><p>JAVAFX PROGRAMI</p><ul><li>İSKELET<ul><li>Stage <span class=\"rd-note\">· pencere (sahne binası)</span></li><li>Scene <span class=\"rd-note\">· içerik (perde)</span></li><li>Node <span class=\"rd-note\">· düzenler ve kontroller (oyuncular)</span></li></ul></li><li>KONTROLLER<ul><li>göster <span class=\"rd-note\">· Label</span></li><li>tıkla <span class=\"rd-note\">· Button</span></li><li>seç <span class=\"rd-note\">· CheckBox çok · RadioButton tek (ToggleGroup)</span></li><li>yaz <span class=\"rd-note\">· TextField · PasswordField · TextArea</span></li><li>listeden <span class=\"rd-note\">· ComboBox tek · ListView çok</span></li><li>aralıktan <span class=\"rd-note\">· ScrollBar · Slider</span></li><li>medya <span class=\"rd-note\">· Media → MediaPlayer → MediaView</span></li></ul></li><li>TEPKİ VER<ul><li>setOnAction(e -&gt; ...) <span class=\"rd-note\">· tıklama, Enter, seçim</span></li><li>...Property().addListener(...) <span class=\"rd-note\">· değer değiştikçe</span></li></ul></li><li>FXML İLE<ul><li>.fxml <span class=\"rd-note\">· görünüm (View)</span></li><li>Controller <span class=\"rd-note\">· @FXML alanlar ve metotlar</span></li><li>fx:id ve onAction=\"#metot\" ikisini bağlar</li></ul></li></ul></div><ul><li><code>Application</code>'ı genişlet, <code>start(Stage)</code> yaz. <strong>Stage</strong> pencere, <strong>Scene</strong> içerik.</li><li>Sıra: <code>launch()</code> → <code>init()</code> → <code>start()</code> → kapanınca <code>stop()</code>.</li><li>Çok seçim <strong>CheckBox</strong>, tek seçim <strong>RadioButton + ToggleGroup</strong>, listeden tek <strong>ComboBox</strong>, listeden çok <strong>ListView</strong>.</li><li>Tıklama <code>setOnAction</code>, değer değişimi <code>...Property().addListener</code>, sürekli bağ <code>bind</code>.</li><li><code>Media</code> → <code>MediaPlayer</code> → <code>MediaView</code>.</li><li>FXML: <code>fx:controller</code>, <code>fx:id</code>, <code>onAction=\"#metot\"</code>.</li></ul>",
+   "kartlar": [
+    {
+     "id": "34a1ba26",
+     "konu": 6,
+     "t": "d",
+     "q": "JavaFX uygulamasının çalışma sırası?",
+     "d": [
+      "<code>main</code>",
+      "<code>launch()</code>",
+      "<code>init()</code>",
+      "<code>start(Stage)</code>",
+      "<code>stop()</code>"
+     ]
+    },
+    {
+     "id": "53a227c3",
+     "konu": 6,
+     "t": "s",
+     "q": "Hangi kontrol? a) 81 il b) cinsiyet c) ilgi alanları d) parlaklık e) uzun açıklama f) şifre",
+     "a": "a) <strong>ComboBox</strong> b) <strong>RadioButton + ToggleGroup</strong> c) <strong>CheckBox</strong> ya da çoklu ListView d) <strong>Slider</strong> e) <strong>TextArea</strong> f) <strong>PasswordField</strong>"
+    },
+    {
+     "id": "83c523cc",
+     "konu": 6,
+     "t": "t",
+     "q": "<code>ToggleGroup</code> verilmezse radyo düğmeleri nasıl davranır?",
+     "o": [
+      [
+       "Hiçbiri seçilemez",
+       0
+      ],
+      [
+       "Derlenmez",
+       0
+      ],
+      [
+       "Bağımsız olur, hepsi birden seçilebilir",
+       1
+      ],
+      [
+       "Yalnız ilki seçilir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "24fc9247",
+     "konu": 6,
+     "t": "t",
+     "q": "<strong>Dikey</strong> ScrollBar ile dikey Slider'ın farkı nedir?",
+     "o": [
+      [
+       "İkisinde de değer yukarı artar",
+       0
+      ],
+      [
+       "ScrollBar'da değer aşağı doğru, Slider'da yukarı doğru artar",
+       1
+      ],
+      [
+       "ScrollBar'da yukarı, Slider'da aşağı artar",
+       0
+      ],
+      [
+       "İkisinde de aşağı artar",
+       0
+      ]
+     ],
+     "n": "Hocanın sunumunda \"sınavlarda sık sorulur\" diye yazıyor. Dikey ScrollBar'da en üst <strong>min</strong>, dikey Slider'da en üst <strong>max</strong>."
+    },
+    {
+     "id": "e6775c7f",
+     "konu": 6,
+     "t": "s",
+     "hoca": 1,
+     "q": "Counter ekranı: Count Up, Count Down, Reset. <code>up</code> butonunun işleyicisini yaz. <code>sayi</code> neden yerel değişken olamaz?",
+     "a": "<code>up.setOnAction(e -&gt; tf.setText(\"\" + (++sayi)));</code><p>Lambda içinde <strong>değişen</strong> yerel değişken kullanılamaz (effectively final). <code>sayi</code> sınıfın <strong>alanı</strong> olmalı.</p>"
+    },
+    {
+     "id": "cca3e0fe",
+     "konu": 6,
+     "t": "s",
+     "q": "<code>mp.volumeProperty().bind(sldSes.valueProperty().divide(100));</code> satırında <code>bind</code> ve <code>divide(100)</code> ne yapıyor?",
+     "a": "<code>bind</code> soldakini sağdakine sürekli bağlar: kaydırıcı değişince ses de değişir. Kaydırıcı 0–100, ses 0–1 olduğu için <strong>100'e bölünür</strong>."
+    },
+    {
+     "id": "5e9d73e6",
+     "konu": 6,
+     "t": "s",
+     "q": "FXML'de <code>fx:id=\"adAlani\"</code>, sınıfta <code>@FXML private TextField adAlan;</code> yazıyor. Ne olur?",
+     "a": "Adlar birebir aynı değil, <code>adAlan</code> <strong>null</strong> kalır. İlk <code>getText()</code>'te <code>NullPointerException</code>."
+    },
+    {
+     "id": "e39337c9",
+     "konu": 6,
+     "t": "s",
+     "hoca": 1,
+     "q": "Hesap makinesinde <code>\"5\"</code> ve <code>\"12\"</code> girildi, sonuç <code>512</code> çıktı. Neden, çözüm?",
+     "a": "<code>getText()</code> String verir, <code>+</code> yazıları <strong>birleştirir</strong>. Önce <code>Double.parseDouble(...)</code>."
+    },
+    {
+     "id": "e6a07d87",
+     "konu": 6,
+     "t": "t",
+     "hoca": 1,
+     "q": "Hesap makinesinde <code>double</code> ile 5 / 0 bölünürse ne olur?",
+     "o": [
+      [
+       "ArithmeticException",
+       0
+      ],
+      [
+       "Sonuç Infinity olur, istisna çıkmaz",
+       1
+      ],
+      [
+       "Sonuç 0 olur",
+       0
+      ],
+      [
+       "Program kapanır",
+       0
+      ]
+     ],
+     "n": "Bu yüzden <code>b == 0</code> ayrıca denetlenir. Tam sayıda (int) ise <code>ArithmeticException</code> çıkar."
+    },
+    {
+     "id": "a0566131",
+     "konu": 6,
+     "t": "s",
+     "q": "MVC'de Model, View, Controller bizim projede neler?",
+     "a": "<strong>Model</strong> <code>Ogrenci</code> gibi veri sınıfı. <strong>View</strong> <code>.fxml</code> dosyası. <strong>Controller</strong> olayda ne olacağını bilen sınıf."
+    },
+    {
+     "id": "368efbcb",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "Not takip sistemi: ortalama = vize × 0,40 + final × 0,60, 50 ve üstü geçer. Ayşe 80/90, Mehmet 30/45, Elif 70/60?",
+     "a": "Ayşe 32 + 54 = <strong>86</strong>, geçti. Mehmet 12 + 27 = <strong>39</strong>, kaldı. Elif 28 + 36 = <strong>64</strong>, geçti. Başarı 2/3."
+    },
+    {
+     "id": "334cc861",
+     "konu": 6,
+     "t": "t",
+     "q": "<code>initialize()</code> ne zaman çalışır?",
+     "o": [
+      [
+       "Pencere kapanırken",
+       0
+      ],
+      [
+       "Her tıklamada",
+       0
+      ],
+      [
+       "FXML yüklenince bir kez",
+       1
+      ],
+      [
+       "<code>main</code>'den önce",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "1de3d442",
+     "konu": 6,
+     "t": "t",
+     "q": "Yalnız ses çalacaksan hangisi <strong>gerekmez</strong>?",
+     "o": [
+      [
+       "Media",
+       0
+      ],
+      [
+       "MediaPlayer",
+       0
+      ],
+      [
+       "MediaView",
+       1
+      ],
+      [
+       "<code>play()</code>",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "ad": "Özyineleme",
+   "okuma": "ch07",
+   "oku": "<div class=\"rd-tree\"><p>ÖZYİNELEME: metot KENDİNİ daha küçük problemle çağırır</p><ul><li>İKİ PARÇA<ul><li>temel durum <span class=\"rd-note\">· cevabı belli, durdurur</span></li><li>özyinelemeli adım <span class=\"rd-note\">· her çağrı temel duruma YAKLAŞIR</span></li></ul></li><li>BELLEK<ul><li>çağrı yığını <span class=\"rd-note\">· son giren ilk çıkar</span></li><li>iniş: çağrılar birikir · çıkış: sonuçlar döner</li><li>temel durum yoksa <span class=\"rd-note\">· StackOverflowError</span></li></ul></li><li>ÖRNEKLER<ul><li>tek çağrı <span class=\"rd-note\">· faktöriyel · toplam · palindrom · EBOB</span></li><li>iki çağrı <span class=\"rd-note\">· Fibonacci (ağaç) · Hanoi 2<sup>n</sup> − 1</span></li><li>yarıya bölme <span class=\"rd-note\">· ikili arama</span></li><li>iç içe yapı <span class=\"rd-note\">· klasör boyutu · Sierpinski</span></li></ul></li><li>YARDIMCI METOT <span class=\"rd-note\">· low, high gibi ek parametre taşır</span></li><li>DÖNGÜYLE KIYAS<ul><li>kısa ve anlaşılır, ama yığın ve zaman harcar</li><li>kuyruk özyineleme: dönüşte yapılacak iş kalmaz</li></ul></li></ul></div><ul><li>İki şart: <strong>temel durum</strong> ve her çağrıda <strong>küçülme</strong>. Biri yoksa <code>StackOverflowError</code>.</li><li>Çağrıdan <strong>önceki</strong> satır inişte, <strong>sonraki</strong> satır çıkışta çalışır.</li><li>Tek çağrı zincir (faktöriyel), iki çağrı ağaç (Fibonacci).</li><li>Yardımcı metot <code>low</code>, <code>high</code> gibi ek parametre taşır, kopya üretmez.</li><li>Hanoi 2<sup>n</sup> − 1 hamle. Öklid: <code>gcd(n, m % n)</code>.</li></ul>",
+   "kartlar": [
+    {
+     "id": "f85a0979",
+     "konu": 7,
+     "t": "s",
+     "q": "<code>g(3)</code> ne yazar?<pre><code>static void g(int n) {\n  System.out.print(n + \" \");\n  if (n &gt; 0) {\n    g(n - 1);\n    System.out.print(n + \" \");\n  }\n}</code></pre>",
+     "a": "<code>3 2 1 0 1 2 3</code><p>İnişte 3 2 1 0, çıkışta 1 2 3. 0'da <code>if</code> sağlanmadığı için bir kez yazılır.</p>"
+    },
+    {
+     "id": "fc1aba35",
+     "konu": 7,
+     "t": "s",
+     "q": "<code>x(6)</code> ne döner?<pre><code>static int x(int n) {\n  if (n &lt;= 1) return n;\n  return x(n - 2) + 1;\n}</code></pre>",
+     "a": "<strong>3</strong>. x(6) = x(4)+1 = x(2)+2 = x(0)+3 = 3."
+    },
+    {
+     "id": "2d179748",
+     "konu": 7,
+     "t": "s",
+     "q": "<code>b(13)</code> ne yazar?<pre><code>static void b(int n) {\n  if (n &gt; 0) {\n    b(n / 2);\n    System.out.print(n % 2);\n  }\n}</code></pre>",
+     "a": "<strong>1101</strong>, 13'ün ikilik karşılığı. Yazdırma çağrıdan sonra, demek ki en yüksek basamak önce yazılır."
+    },
+    {
+     "id": "08224b82",
+     "konu": 7,
+     "t": "t",
+     "q": "<code>factorial(4)</code> toplam kaç çağrı yapar (temel durum n = 0)?",
+     "o": [
+      [
+       "4",
+       0
+      ],
+      [
+       "5",
+       1
+      ],
+      [
+       "24",
+       0
+      ],
+      [
+       "3",
+       0
+      ]
+     ],
+     "n": "n + 1 çağrı: 4, 3, 2, 1, 0."
+    },
+    {
+     "id": "db9034ac",
+     "konu": 7,
+     "t": "s",
+     "q": "<code>static int t(int n) { return n + t(n - 1); }</code> hatası ne, çalışınca ne olur?",
+     "a": "<strong>Temel durum yok.</strong> Sonsuza kadar çağırır, <code>StackOverflowError</code>. Başa <code>if (n == 0) return 0;</code> ekle."
+    },
+    {
+     "id": "94915712",
+     "konu": 7,
+     "t": "t",
+     "q": "<code>fib(4)</code> toplam kaç metot çağrısı yapar?",
+     "o": [
+      [
+       "4",
+       0
+      ],
+      [
+       "5",
+       0
+      ],
+      [
+       "9",
+       1
+      ],
+      [
+       "15",
+       0
+      ]
+     ],
+     "n": "Aynı değerler yeniden hesaplanır. fib(5) 15, fib(6) 25 çağrıdır."
+    },
+    {
+     "id": "5d4f6d2f",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "64 34 25 12 22 11 90 dizisi özyinelemeli <strong>seçmeli</strong> sıralamayla sıralanıyor. İlk dört çağrıdan sonraki dizileri yaz.",
+     "a": "<div class=\"rd-table\"><table><thead><tr><th>start</th><th>Dizi</th></tr></thead><tbody><tr><td>0</td><td>11 34 25 12 22 64 90</td></tr><tr><td>1</td><td>11 12 25 34 22 64 90</td></tr><tr><td>2</td><td>11 12 22 34 25 64 90</td></tr><tr><td>3</td><td>11 12 22 25 34 64 90</td></tr></tbody></table></div><p>Sonraki iki çağrı diziyi değiştirmez.</p>"
+    },
+    {
+     "id": "5b3c804a",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "2 4 6 8 10 12 14 16 18 içinde 8'i ikili aramayla bul. Baktığın <code>mid</code>'leri yaz.",
+     "a": "mid <strong>4</strong> (10, sola) → <strong>1</strong> (4, sağa) → <strong>2</strong> (6, sağa) → <strong>3</strong> (8, bulundu). İndis 3."
+    },
+    {
+     "id": "18330477",
+     "konu": 7,
+     "t": "t",
+     "q": "2 4 6 8 10 12 14 16 18 dizisinde ikili aramayla 5 aranıyor. Bulamayınca <code>-low - 1</code> döndüren metot ne verir?",
+     "o": [
+      [
+       "−1",
+       0
+      ],
+      [
+       "−2",
+       0
+      ],
+      [
+       "−3",
+       1
+      ],
+      [
+       "2",
+       0
+      ]
+     ],
+     "n": "Aralık low = 2, high = 1 olunca biter: −2 − 1 = −3. Yani 5, 2. indise eklenmeli."
+    },
+    {
+     "id": "3c59df7f",
+     "konu": 7,
+     "t": "d",
+     "q": "Hanoi'de n diski A'dan B'ye taşımanın sırası (C yardımcı)?",
+     "d": [
+      "Üstteki n−1 diski A'dan C'ye taşı",
+      "En büyük diski A'dan B'ye taşı",
+      "n−1 diski C'den B'ye taşı"
+     ]
+    },
+    {
+     "id": "008fb5d6",
+     "konu": 7,
+     "t": "t",
+     "q": "Hanoi'de 4 disk en az kaç hamle?",
+     "o": [
+      [
+       "8",
+       0
+      ],
+      [
+       "15",
+       1
+      ],
+      [
+       "16",
+       0
+      ],
+      [
+       "31",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "43c58024",
+     "konu": 7,
+     "t": "h",
+     "q": "gcd(25, 35) çağrılarını Öklid ile yaz. (<code>if (m % n == 0) return n; return gcd(n, m % n);</code>)",
+     "a": "gcd(25, 35) → gcd(35, 25) → gcd(25, 10) → gcd(10, 5) → <strong>5</strong>."
+    },
+    {
+     "id": "c22376ab",
+     "konu": 7,
+     "t": "s",
+     "q": "Kuyruk özyineleme nedir? Java'da faydası var mı?",
+     "a": "Çağrıdan dönünce <strong>yapılacak iş kalmayan</strong> özyineleme; sonuç parametrede birikir. Bazı diller bunu döngüye çevirir, <strong>Java çevirmez</strong>."
+    },
+    {
+     "id": "583269b6",
+     "konu": 7,
+     "t": "h",
+     "q": "Bir String'i tersine çeviren özyinelemeli metodu yaz.",
+     "a": "<pre><code>static String ters(String s) {\n  if (s.isEmpty()) return \"\";\n  return ters(s.substring(1)) + s.charAt(0);\n}</code></pre>"
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "ad": "Generic sınıflar",
+   "okuma": "ch08",
+   "oku": "<div class=\"rd-tree\"><p>GENERIC: tipi PARAMETRE yap, sonra doldur</p><ul><li>NEDEN?<ul><li>tip güvenliği <span class=\"rd-note\">· hata çalışırken değil DERLERKEN çıkar</span></li><li>cast yok <span class=\"rd-note\">· (String) yazmazsın</span></li><li>hız ve bellek <span class=\"rd-note\">· kutulama (boxing) yok (C#'ta)</span></li></ul></li><li>NEREDE?<ul><li>sınıf <span class=\"rd-note\">· class Kutu&lt;T&gt;</span></li><li>metot <span class=\"rd-note\">· static &lt;E&gt; void yaz(E[] a)</span></li><li>arayüz <span class=\"rd-note\">· Comparable&lt;E&gt;</span></li></ul></li><li>SINIR KOY<ul><li>&lt;E extends Comparable&lt;E&gt;&gt; <span class=\"rd-note\">· karşılaştırılabilir olsun</span></li><li>joker <span class=\"rd-note\">· &lt;?&gt; · &lt;? extends Number&gt; · &lt;? super T&gt;</span></li></ul></li><li>JAVA'DA DİKKAT<ul><li>tip silinir (erasure): çalışırken T yok</li><li>ilkel tip olmaz: Kutu&lt;int&gt; değil Kutu&lt;Integer&gt;</li><li>ham tip kullanma: ArrayList değil ArrayList&lt;String&gt;</li></ul></li></ul></div><ul><li>Generic, tipi <strong>parametre</strong> yapar: <code>class Kutu&lt;T&gt;</code>. Hata çalışırken değil <strong>derlerken</strong> çıkar, cast gerekmez.</li><li>Generic metotta <code>&lt;E&gt;</code> <strong>dönüş türünden önce</strong> yazılır.</li><li><code>compareTo</code> çağıracaksan sınır koy: <code>&lt;E extends Comparable&lt;E&gt;&gt;</code>.</li><li><code>List&lt;Integer&gt;</code>, <code>List&lt;Number&gt;</code>'ın alt tipi <strong>değildir</strong>; joker kullan: <code>&lt;? extends Number&gt;</code>.</li><li>Java'da tip derlemeden sonra <strong>silinir</strong>. İlkel tip olmaz: <code>Kutu&lt;Integer&gt;</code>.</li></ul>",
+   "kartlar": [
+    {
+     "id": "5de081fc",
+     "konu": 8,
+     "t": "t",
+     "q": "Hangi satır derlenir?",
+     "o": [
+      [
+       "<code>ArrayList&lt;int&gt; a;</code>",
+       0
+      ],
+      [
+       "<code>ArrayList&lt;Number&gt; b = new ArrayList&lt;Integer&gt;();</code>",
+       0
+      ],
+      [
+       "<code>List&lt;? extends Number&gt; c = new ArrayList&lt;Integer&gt;();</code>",
+       1
+      ],
+      [
+       "<code>T[] d = new T[10];</code> (generic sınıfın içinde)",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "8d7abeb6",
+     "konu": 8,
+     "t": "s",
+     "q": "Ham tip (<code>ArrayList records</code>) kullanmanın zararı ne?",
+     "a": "İçine her şey konabilir. Yanlış cast hatası <strong>çalışırken</strong> çıkar (<code>ClassCastException</code>). <code>ArrayList&lt;String&gt;</code> aynı hatayı <strong>derlerken</strong> yakalar."
+    },
+    {
+     "id": "e5e82b19",
+     "konu": 8,
+     "t": "s",
+     "q": "Bu neden derlenmez, nasıl düzelir?<pre><code>static &lt;E&gt; E max(E a, E b) {\n  return a.compareTo(b) &gt; 0 ? a : b;\n}</code></pre>",
+     "a": "Derleyici <code>E</code>'de <code>compareTo</code> olduğunu bilmiyor. <code>static &lt;E extends Comparable&lt;E&gt;&gt; E max(E a, E b)</code> yaz."
+    },
+    {
+     "id": "6187e26d",
+     "konu": 8,
+     "t": "h",
+     "q": "Anahtar ve değer tutan, değişmez <code>Cift&lt;K, V&gt;</code> sınıfını yaz.",
+     "a": "<pre><code>class Cift&lt;K, V&gt; {\n  private final K anahtar;\n  private final V deger;\n  Cift(K k, V v) { anahtar = k; deger = v; }\n  K getAnahtar() { return anahtar; }\n  V getDeger() { return deger; }\n}</code></pre>"
+    },
+    {
+     "id": "3513ca56",
+     "konu": 8,
+     "t": "s",
+     "q": "<code>? extends Number</code> ile <code>? super Integer</code> ne zaman kullanılır?",
+     "a": "<strong>Okuyacaksan</strong> (liste üretiyorsa) <code>extends</code>. <strong>Yazacaksan</strong> (liste tüketiyorsa) <code>super</code>. Kısaltması PECS."
+    },
+    {
+     "id": "c22b410e",
+     "konu": 8,
+     "t": "t",
+     "q": "Java'da <code>new ArrayList&lt;String&gt;().getClass() == new ArrayList&lt;Integer&gt;().getClass()</code> ne verir?",
+     "o": [
+      [
+       "true",
+       1
+      ],
+      [
+       "false",
+       0
+      ],
+      [
+       "Derlenmez",
+       0
+      ],
+      [
+       "ClassCastException",
+       0
+      ]
+     ],
+     "n": "Tip silme (erasure): çalışırken ikisi de düz <code>ArrayList</code>."
+    },
+    {
+     "id": "1c85d72f",
+     "konu": 8,
+     "t": "s",
+     "hoca": 1,
+     "q": "Kargo ödevinde \"hiçbir kaydın value değeri dışarıdan değiştirilememeli\" kuralı <code>Box&lt;T&gt;</code>'de nasıl sağlanır?",
+     "a": "<code>private final T value;</code> + yalnız <code>getValue()</code>, <strong>setter yok</strong>. (Paylaşılan C# cevabındaki <code>get; set;</code> bu kuralı bozuyor, <code>private set</code> olmalıydı.)"
+    },
+    {
+     "id": "c32df206",
+     "konu": 8,
+     "t": "s",
+     "hoca": 1,
+     "q": "Kargo ödevinde 1.000.000 sayının toplamı neden <code>long</code> ve neden <code>int[]</code> ile?",
+     "a": "Toplam 499.999.500.000, <code>int</code> sınırını (≈2,1 milyar) aşar. <code>ArrayList&lt;Integer&gt;</code> her sayıyı <strong>kutular</strong> (boxing); <code>int[]</code> kutusuz olduğu için hızlı ve az bellekli."
+    },
+    {
+     "id": "4c8ee5a0",
+     "konu": 8,
+     "t": "d",
+     "hoca": 1,
+     "q": "Sipariş durumunun izin verilen sırası?",
+     "d": [
+      "DRAFT",
+      "PAID",
+      "SHIPPED"
+     ],
+     "n": "Atlama yok: <code>kargola()</code> önce <code>durum == PAID</code> mi diye bakar, değilse <code>IllegalStateException</code>."
+    },
+    {
+     "id": "ba10ee2e",
+     "konu": 8,
+     "t": "s",
+     "hoca": 1,
+     "q": "<code>Order</code> sınıfında neden <code>setDurum(...)</code> yazılmıyor?",
+     "a": "Olsaydı ödeme atlanıp doğrudan SHIPPED yapılabilirdi. Durum yalnız kuralı bilen metotlarla değişir: <code>ode()</code>, <code>kargola()</code>."
+    },
+    {
+     "id": "6d05af6d",
+     "konu": 8,
+     "t": "t",
+     "hoca": 1,
+     "q": "<code>Repository&lt;Order&gt; repo</code> için <code>repo.add(\"bozuk-kayit\")</code> ne olur?",
+     "o": [
+      [
+       "Çalışırken ClassCastException",
+       0
+      ],
+      [
+       "Derlenmez",
+       1
+      ],
+      [
+       "null eklenir",
+       0
+      ],
+      [
+       "Sorunsuz eklenir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "0d408582",
+     "konu": 8,
+     "t": "s",
+     "q": "Generic'in C#'taki hız kazancı Java'da da var mı?",
+     "a": "Hayır. <code>List&lt;int&gt;</code> C#'ta gerçekten <code>int</code> tutar; Java'da <code>ArrayList&lt;Integer&gt;</code> yine kutulu nesne tutar. Java'da asıl kazanç <strong>tip güvenliğidir</strong>."
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "ad": "Tasarım kalıpları",
+   "okuma": "ch09",
+   "oku": "<div class=\"rd-tree\"><p>TASARIM KALIBI: sık çıkan soruna ADI KONMUŞ, denenmiş çözüm</p><ul><li>TEK PROGRAM İÇİNDE<ul><li>SINGLETON <span class=\"rd-note\">· sorun: tek nesne olsun</span><ul><li>private yapıcı + static getInstance()</li><li>iş parçacığı güvenli: Holder ya da enum</li></ul></li><li>ADAPTER <span class=\"rd-note\">· sorun: arayüzler uyuşmuyor</span><ul><li>bizim arayüzümüz + firma başına bir adapter</li><li>yeni firma = yeni sınıf, eski kod değişmez</li></ul></li></ul></li><li>DAĞITIK SİSTEM (her servisin kendi veritabanı)<ul><li>SAGA <span class=\"rd-note\">· sorun: ortada bir adım patladı</span><ul><li>her adımın telafisi, TERS SIRAYLA</li></ul></li><li>OUTBOX <span class=\"rd-note\">· sorun: kayıt oldu, mesaj gitmedi</span><ul><li>mesajı da aynı işlemde veritabanına yaz</li></ul></li><li>INBOX <span class=\"rd-note\">· sorun: aynı mesaj iki kez geldi</span><ul><li>mesaj kimliğini sakla, ikinciyi atla</li></ul></li></ul></li></ul></div><ul><li><strong>Singleton:</strong> tek nesne. private yapıcı + static örnek + <code>getInstance()</code>. Güvenlisi <strong>Holder</strong>.</li><li><strong>Adapter:</strong> uyuşmayan arayüzü çevirir. Yeni firma = yeni sınıf, eski kod değişmez.</li><li><strong>Saga:</strong> dağıtık işte bir adım patlarsa öncekileri <strong>ters sırayla</strong> telafi et.</li><li><strong>Outbox:</strong> mesajı kayıtla <strong>aynı işlemde</strong> tabloya yaz. <strong>Inbox:</strong> mesaj kimliğini sakla, ikinciyi atla.</li><li>Bir kalıbı anlatırken dört cümle: sorun, çözüm, nerede, ne zaman kullanılmaz.</li></ul>",
+   "kartlar": [
+    {
+     "id": "d2b5fbb6",
+     "konu": 9,
+     "t": "s",
+     "q": "Hangi kalıp? a) Tek ayar nesnesi olsun. b) Servis Fahrenheit veriyor, biz Celsius istiyoruz. c) Kargo ayarlandı, ödeme geri çevrildi. d) Aynı \"puan ekle\" mesajı iki kez geldi. e) Sipariş kaydoldu ama mesaj kuyruğa gitmedi.",
+     "a": "a) <strong>Singleton</strong> b) <strong>Adapter</strong> c) <strong>Saga</strong> d) <strong>Inbox</strong> e) <strong>Outbox</strong>"
+    },
+    {
+     "id": "989fa5e1",
+     "konu": 9,
+     "t": "s",
+     "hoca": 1,
+     "q": "Sinema gişesi kodundaki 4 hata nedir?<pre><code>if (kisiNo == 42) gise = new BiletGisesi();\nelse gise = BiletGisesi.getInstance();\n\nclass BiletGisesi {\n  private static BiletGisesi instance;\n  private int satilanKoltuk = 0;\n  public BiletGisesi() { }\n  public static BiletGisesi getInstance() {\n    if (instance == null) instance = new BiletGisesi();\n    return instance;\n  }\n  public Integer biletAl() {\n    if (satilanKoltuk &lt; 100) {\n      satilanKoltuk++;\n      return satilanKoltuk;\n    }\n    return null;\n  }\n}</code></pre>",
+     "a": "<ol><li><code>new BiletGisesi()</code> ikinci gişeyi açıyor → <code>getInstance()</code>.</li><li>Yapıcı <code>public</code> → <code>private</code>.</li><li><code>getInstance</code> korumasız, aynı anda gelenler ayrı nesne oluşturur → <strong>Holder</strong>.</li><li><code>biletAl</code> korumasız, aynı koltuk iki kişiye gider → <code>synchronized</code>.</li></ol>"
+    },
+    {
+     "id": "56c61135",
+     "konu": 9,
+     "t": "s",
+     "hoca": 1,
+     "q": "Gişe sorusunda Holder yapmak neden tek başına yetmez?",
+     "a": "Holder nesnenin <strong>oluşumunu</strong> korur. Koltuk sayacı nesnenin <strong>içindeki veri</strong>; ona aynı anda iki kişi yazabilir. <code>biletAl</code> ayrıca <code>synchronized</code> olmalı."
+    },
+    {
+     "id": "246489cd",
+     "konu": 9,
+     "t": "h",
+     "q": "<code>Ayarlar</code> sınıfını Holder deseniyle yaz.",
+     "a": "<pre><code>class Ayarlar {\n  private Ayarlar() { }\n  private static class Holder {\n    static final Ayarlar INSTANCE = new Ayarlar();\n  }\n  public static Ayarlar getInstance() {\n    return Holder.INSTANCE;\n  }\n}</code></pre>"
+    },
+    {
+     "id": "372aa2c0",
+     "konu": 9,
+     "t": "s",
+     "hoca": 1,
+     "q": "Kargo takip ödevinde <code>TakipEkrani</code> firma adına göre <code>if</code>/<code>switch</code> kullanmadan doğru adapter'ı nasıl bulur?",
+     "a": "<code>Map&lt;String, KargoTakip&gt;</code> ile: firma adı → adapter. Yeni firma, yeni bir sınıf ve Map'e bir satırdır; ekrana dokunulmaz."
+    },
+    {
+     "id": "3682d2e8",
+     "konu": 9,
+     "t": "s",
+     "hoca": 1,
+     "q": "Kargo ödevinde üç kütüphane \"bulunamadı\"yı farklı söylüyor (−1, istisna, <code>&lt;Hata&gt;</code>). Adapter'lar bunu nasıl ortaklaştırır?",
+     "a": "Hepsi <code>Optional.empty()</code> döndürür. Ekran yalnız <code>Optional</code>'a bakar ve \"Gönderi bulunamadı\" yazar."
+    },
+    {
+     "id": "f08e71a8",
+     "konu": 9,
+     "t": "d",
+     "hoca": 1,
+     "q": "Tatil paketi: uçak ✓, otel ✓, araç ✗. Saga ne yapar?",
+     "d": [
+      "Uçak rezerve edilir, telafisi yığına konur",
+      "Otel rezerve edilir, telafisi yığına konur",
+      "Araç hata verir",
+      "Otel iptal edilir",
+      "Uçak iptal edilir",
+      "<code>IPTAL_EDILDI</code> döner"
+     ]
+    },
+    {
+     "id": "81e07f71",
+     "konu": 9,
+     "t": "s",
+     "hoca": 1,
+     "q": "Tatil ödevinde telafi neden <strong>başarılı</strong> rezervasyondan sonra yığına itilir? Bir telafi 3 denemede de olmazsa ne yapılır?",
+     "a": "Başarısız adımın iptal edilecek bir şeyi yoktur. Olmayan telafi bırakılır, <strong>öbür telafilere devam edilir</strong>, sonuç <code>TELAFI_HATASI</code>."
+    },
+    {
+     "id": "c203c656",
+     "konu": 9,
+     "t": "s",
+     "hoca": 1,
+     "q": "<code>mesajIsle</code> metodunda <code>islenenler.add(mesajId)</code> neden <code>biletKes</code>'ten <strong>sonra</strong> gelir?",
+     "a": "Önce olsaydı, bilet kesme hata verince mesaj yine de \"işlendi\" sayılır ve yeniden denenmezdi."
+    },
+    {
+     "id": "6553b378",
+     "konu": 9,
+     "t": "s",
+     "hoca": 1,
+     "q": "Mesaj kimliklerini bellekte <code>Set</code>'te tutmak gerçek sistemde neden yetmez?",
+     "a": "Sunucu yeniden başlayınca silinir, birden çok sunucuda kümeler ayrı olur. Doğrusu: <strong>benzersiz anahtarlı inbox tablosu</strong>, işle aynı transaction'da."
+    },
+    {
+     "id": "88ff75ee",
+     "konu": 9,
+     "t": "t",
+     "q": "Idempotent ne demektir?",
+     "o": [
+      [
+       "Yalnız bir kez çağrılabilen",
+       0
+      ],
+      [
+       "Kaç kez yapılırsa yapılsın sonucu aynı kalan",
+       1
+      ],
+      [
+       "Sırası önemli olan",
+       0
+      ],
+      [
+       "Geri alınabilen",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "a86a32f4",
+     "konu": 9,
+     "t": "s",
+     "q": "Orkestrasyon ile koreografi farkı ne, hangisi ne zaman?",
+     "a": "<strong>Orkestrasyon:</strong> bir şef sırayı söyler; çok adım, çok kural varsa. <strong>Koreografi:</strong> şef yok, herkes olayı dinler; 2–3 basit adımda."
+    },
+    {
+     "id": "376f91f0",
+     "konu": 9,
+     "t": "s",
+     "q": "Açık/Kapalı ilkesi ne der, Adapter bunu nasıl sağlar?",
+     "a": "Eklemeye <strong>açık</strong>, değişikliğe <strong>kapalı</strong>. Yeni firma için yeni bir adapter eklenir, çalışan kod değişmez."
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "ad": "Çıkmış sorular ve deneme",
+   "okuma": "ch10",
+   "oku": "Final, notun %50'si. Soruya bakış sırası:<ul><li>Çıktı sorusunda önce <strong>\"derlenir mi?\"</strong>: final, erişim, catch sırası, eksik yapıcı.</li><li>Yapıcı varsa zinciri en üste kadar yaz. Metot varsa nesnenin <strong>gerçek tipi</strong>.</li><li>Tasarımda: ortak veri → soyut sınıf, yetenek → arayüz, her tip → generic, kural ihlali → istisna.</li><li>Kod tamamlamada önce sınıf başlıkları, alanlar ve yapıcılar; puan getirir.</li></ul>",
+   "kartlar": [
+    {
+     "id": "00eff09b",
+     "konu": 10,
+     "t": "s",
+     "hoca": 1,
+     "q": "Boşlukları doldur: a) <code>final</code> metot alt sınıfta … edilemez. b) <code>instanceof</code> … zamanında test eder, … döndürür. c) Kalıtım …, arayüz … ile yapılır. d) <code>Cloneable</code> … arayüzüdür.",
+     "a": "a) <strong>override</strong> b) <strong>çalışma</strong>, <strong>boolean</strong> c) <strong>extends</strong>, <strong>implements</strong> d) <strong>işaretçi (marker)</strong>"
+    },
+    {
+     "id": "d77f73cd",
+     "konu": 10,
+     "t": "s",
+     "hoca": 1,
+     "q": "Boşlukları doldur: a) Soyut metotlar yazılmazsa alt sınıf da … olmalı. b) <code>Comparable</code> uygulayan … metodunu yazar. c) Kopyalama için … override edilir. d) Hatayı … bloğu yakalar. e) … istisna fırlatır.",
+     "a": "a) <strong>soyut</strong> b) <strong>compareTo</strong> c) <strong>clone</strong> d) <strong>catch</strong> e) <strong>throw</strong>"
+    },
+    {
+     "id": "f6684b96",
+     "konu": 10,
+     "t": "s",
+     "q": "Çıktı nedir?<pre><code>abstract class X {\n  X() { System.out.print(\"X \"); goster(); }\n  abstract void goster();\n}\nclass Y extends X {\n  int k = 5;\n  Y() { System.out.print(\"Y \"); goster(); }\n  void goster() { System.out.print(k + \" \"); }\n}\n// new Y();</code></pre>",
+     "a": "<code>X 0 Y 5</code><p>Önce <code>X()</code> çalışır; <code>goster()</code> dinamik bağlamayla <code>Y</code>'ninkidir ama <code>k</code> henüz atanmadı, <strong>0</strong>. Sonra k = 5.</p>"
+    },
+    {
+     "id": "1efa2dcf",
+     "konu": 10,
+     "t": "h",
+     "q": "Çıktı nedir?<pre><code>static int s(int n) {\n  if (n &lt; 2) return n;\n  System.out.print(n + \" \");\n  int t = s(n / 2) + s(n - 2);\n  System.out.print(\"[\" + t + \"] \");\n  return t;\n}\n// System.out.println(s(5));</code></pre>",
+     "a": "<code>5 2 [1] 3 [2] [3] 3</code><p>s(5): 5 yaz → s(2): 2, s(1) + s(0) = 1, [1] → s(3): 3, s(1) + s(1) = 2, [2] → 1 + 2 = 3, [3] → dönen 3.</p>"
+    },
+    {
+     "id": "082a381e",
+     "konu": 10,
+     "t": "h",
+     "q": "<code>SiraliListe&lt;E&gt;</code> sınıfının <code>ekle(E e)</code> metodunu yaz: eleman doğru yerine girsin. Sınıf başlığı ne olmalı?",
+     "a": "<pre><code>class SiraliListe&lt;E extends Comparable&lt;E&gt;&gt; {\n  private final ArrayList&lt;E&gt; l = new ArrayList&lt;&gt;();\n  void ekle(E e) {\n    int i = 0;\n    while (i &lt; l.size() &amp;&amp; l.get(i).compareTo(e) &lt; 0) i++;\n    l.add(i, e);\n  }\n}</code></pre>"
+    },
+    {
+     "id": "65f1d57c",
+     "konu": 10,
+     "t": "h",
+     "q": "<code>SmsClient.gonder(String metin, long numara)</code> başarılıysa 1 dönüyor. Arayüzün: <code>boolean gonder(String alici, String mesaj)</code>. Adapter'ı yaz.",
+     "a": "<pre><code>class SmsAdapter implements Bildirim {\n  private final SmsClient c;\n  SmsAdapter(SmsClient c) { this.c = c; }\n  @Override\n  public boolean gonder(String alici, String mesaj) {\n    return c.gonder(mesaj, Long.parseLong(alici)) == 1;\n  }\n}</code></pre><p>Üç çeviri: parametre sırası, numara türü, başarı bilgisi.</p>"
+    },
+    {
+     "id": "3354833f",
+     "konu": 10,
+     "t": "d",
+     "q": "<code>equals</code> metodunu yazma sırası?",
+     "d": [
+      "<code>@Override public boolean equals(Object o)</code>",
+      "<code>if (!(o instanceof Circle)) return false;</code>",
+      "<code>Circle c = (Circle) o;</code>",
+      "<code>return radius == c.radius;</code>"
+     ]
+    },
+    {
+     "id": "d1db55e2",
+     "konu": 10,
+     "t": "t",
+     "q": "<code>try { Integer.parseInt(\"x\"); } catch (IllegalArgumentException e) { … }</code> hatayı yakalar mı?",
+     "o": [
+      [
+       "Evet, NumberFormatException onun alt sınıfıdır",
+       1
+      ],
+      [
+       "Hayır, ayrı ailelerdir",
+       0
+      ],
+      [
+       "Derlenmez",
+       0
+      ],
+      [
+       "Yalnız throws yazılırsa",
+       0
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

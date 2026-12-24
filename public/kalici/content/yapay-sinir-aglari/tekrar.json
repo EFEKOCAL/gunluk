@@ -1,0 +1,2596 @@
+{
+ "ad": "Neden? diye sor, elle hesapla",
+ "yontem": "Hocan işin <strong>mantığını</strong> sorgulatmayı seviyor. Bu yüzden kartların yarısı \"neden?\" sorusu: cevabı bir arkadaşına anlatır gibi <strong>bir cümle + bir örnekle</strong> söyle, sonra aç. Kendine açıklamak, okuyup geçmekten çok daha kalıcıdır.<p>Öbür yarısı <strong>elle hesap</strong>: algılayıcı, ADALINE, geri yayılım. Bunlarda her ara adımı kâğıda yaz; yalnız sonucu bilmek sınavda puan getirmez.</p><p>\"Hocanın sorusu\" yazanlar slaytlardaki örneklerden, derste sorulanlardan ve XOR sunumunun tartışma sorularından.</p>",
+ "konular": [
+  {
+   "no": 1,
+   "ad": "Yapay zekaya bakış",
+   "okuma": "ch01",
+   "oku": "<ul><li>Makine öğrenmesi: veri + çıktı verilir, <strong>program</strong> (kural) çıkar.</li><li><strong>Zayıf YZ</strong> düşünüyormuş gibi davranır (bugünkülerin hepsi). <strong>Kuvvetli YZ</strong> gerçekten düşünür, henüz yok.</li><li><strong>Turing testi</strong> davranışa bakar. <strong>Çin odası</strong>: simgeyi doğru işlemek anlamak değildir.</li><li>İnsana kolay (yüz tanıma), makineye zor; çünkü kuralını söyleyemeyiz.</li></ul>",
+   "kartlar": [
+    {
+     "id": "0a81b5e0",
+     "konu": 1,
+     "t": "s",
+     "q": "Neden kural yazmak yerine öğrenme? Hangi işlerde şart olur?",
+     "a": "Kuralını söyleyemediğimiz işlerde: yüz tanıma, el yazısı, konuşma. Yaparız ama nasıl yaptığımızı anlatamayız; anlatamadığımızı programlayamayız."
+    },
+    {
+     "id": "07fe2011",
+     "konu": 1,
+     "t": "s",
+     "q": "Çin odası Turing testine nasıl itiraz eder?",
+     "a": "Turing yalnız davranışa bakar. Çin odası, doğru davranışın anlamadan da üretilebileceğini gösterir."
+    },
+    {
+     "id": "fb6c601f",
+     "konu": 1,
+     "t": "s",
+     "q": "Siri neden kuvvetli YZ değil?",
+     "a": "Davranışı önceden kurgulanmıştır; kendi düşünme yapısını geliştirmez, bilinçli değildir."
+    },
+    {
+     "id": "b789843c",
+     "konu": 1,
+     "t": "s",
+     "q": "Makine öğrenmesinde bilgisayara ne verilir, ne alınır?",
+     "a": "Veri ve doğru çıktılar verilir; aradaki kural (program, model) alınır."
+    },
+    {
+     "id": "0b65fb63",
+     "konu": 1,
+     "t": "s",
+     "q": "Turing testini geçmek için robot kolu gerekir mi?",
+     "a": "Hayır. Test yazışmayla yapılır; dil, bilgi, öğrenme ve muhakeme yeter."
+    },
+    {
+     "id": "c5d48edd",
+     "konu": 1,
+     "t": "t",
+     "q": "Hangisi kuvvetli yapay zekaya örnektir?",
+     "o": [
+      [
+       "Siri",
+       0
+      ],
+      [
+       "Satranç programı",
+       0
+      ],
+      [
+       "AlphaGo",
+       0
+      ],
+      [
+       "Henüz yok",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "2f423012",
+     "konu": 1,
+     "t": "t",
+     "q": "Çin odası düşünce deneyi neyi savunur?",
+     "o": [
+      [
+       "Makineler düşünebilir",
+       0
+      ],
+      [
+       "Simgeleri doğru işlemek anlamak değildir",
+       1
+      ],
+      [
+       "Çince makineye öğretilemez",
+       0
+      ],
+      [
+       "Turing testi geçilemez",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "0f1fa986",
+     "konu": 1,
+     "t": "s",
+     "q": "Sürücüsüz araba kaza yaparsa sorumlu kim? Nasıl cevap yazarsın?",
+     "a": "Tek doğru yok, <strong>gerekçe</strong> aranır. Araba hukuken kişi değil; tasarlayan <strong>şirket</strong>, denetim yükümlülüğü varsa <strong>sürücü</strong> tartışılır."
+    },
+    {
+     "id": "4bf7d619",
+     "konu": 1,
+     "t": "s",
+     "q": "İnsana kolay ama makineye zor iki iş söyle. Neden zor?",
+     "a": "Yüz tanımak, yürümek. Farkında olmadan yaparız, <strong>kuralını söyleyemeyiz</strong>; söyleyemediğimizi programlayamayız."
+    },
+    {
+     "id": "03e75ad3",
+     "konu": 1,
+     "t": "t",
+     "q": "ELIZA ne yapıyordu?",
+     "o": [
+      [
+       "Hastalık teşhisi",
+       0
+      ],
+      [
+       "Cümleyi soruya çeviriyordu, anlamadan",
+       1
+      ],
+      [
+       "Çince çeviri",
+       0
+      ],
+      [
+       "Turing testini resmen geçti",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "ad": "Makine öğrenmesi",
+   "okuma": "ch02",
+   "oku": "<div class=\"rd-tree\"><p>YAPAY ZEKA</p><ul><li>MAKİNE ÖĞRENMESİ <span class=\"rd-note\">· veriden kural çıkar</span><ul><li>ÖĞRENME TÜRLERİ<ul><li>DENETİMLİ <span class=\"rd-note\">· girdi + doğru cevap · sınıflandırma, regresyon</span></li><li>DENETİMSİZ <span class=\"rd-note\">· yalnız girdi · kümeleme</span></li><li>TAKVİYELİ <span class=\"rd-note\">· ödül ve ceza · oyun, robot</span></li></ul></li><li>BAŞARI<ul><li>underfit ← fit → overfit <span class=\"rd-note\">· genelleme</span></li></ul></li><li>YAPAY SİNİR AĞLARI<ul><li>DERİN ÖĞRENME <span class=\"rd-note\">· çok katman</span></li></ul></li></ul></li></ul></div><ul><li><strong>Denetimli:</strong> girdi + cevap. <strong>Denetimsiz:</strong> yalnız girdi, kümeleme. <strong>Takviyeli:</strong> ödül–ceza.</li><li>Sınıflandırmada çıktı <strong>etiket</strong>, regresyonda <strong>sayı</strong>.</li><li><strong>Underfit:</strong> iki hata da yüksek. <strong>Overfit:</strong> eğitim çok düşük, test yüksek = ezber.</li><li>Parametre öğrenilir (ağırlık), hiperparametre önceden seçilir (öğrenme hızı).</li><li>Doğrulama ayar seçer, test en sonda bir kez ölçer.</li></ul>",
+   "kartlar": [
+    {
+     "id": "b1d47a22",
+     "konu": 2,
+     "t": "s",
+     "q": "Eğitim hatası sıfırsa neden sevinmeyiz?",
+     "a": "Model gürültüyü bile ezberlemiş olabilir. Sınavda çıkmış soruları ezberleyen ama yeni soruda takılan öğrenci gibidir."
+    },
+    {
+     "id": "022ba055",
+     "konu": 2,
+     "t": "s",
+     "q": "Eğitim hatası %2, test hatası %30. Teşhis ve iki çözüm?",
+     "a": "<strong>Overfit.</strong> Daha çok veri, daha küçük ağ, eğitimi erken durdurma, düzenlileştirme."
+    },
+    {
+     "id": "54183a8e",
+     "konu": 2,
+     "t": "s",
+     "q": "Öğrenme hızı parametre mi hiperparametre mi?",
+     "a": "Hiperparametre: eğitimden önce sen seçersin."
+    },
+    {
+     "id": "c5d66cdf",
+     "konu": 2,
+     "t": "s",
+     "q": "Üç karelik süpürge dünyasında kaç durum var?",
+     "a": "3 × 2<sup>3</sup> = <strong>24</strong>."
+    },
+    {
+     "id": "5b101a77",
+     "konu": 2,
+     "t": "h",
+     "q": "Hedefler 1, 0; çıktılar 0,8 ve 0,3. SSE ve MSE?",
+     "a": "(0,2)² + (−0,3)² = 0,04 + 0,09 = <strong>0,13</strong>; MSE = <strong>0,065</strong>."
+    },
+    {
+     "id": "4df6cf63",
+     "konu": 2,
+     "t": "t",
+     "q": "\"Yarın kaç mm yağmur yağacak?\" hangi tür problem?",
+     "o": [
+      [
+       "Sınıflandırma",
+       0
+      ],
+      [
+       "Regresyon",
+       1
+      ],
+      [
+       "Kümeleme",
+       0
+      ],
+      [
+       "Takviyeli öğrenme",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "47f932cd",
+     "konu": 2,
+     "t": "t",
+     "q": "Müşterileri etiketsiz veriden gruplara ayırmak?",
+     "o": [
+      [
+       "Denetimli",
+       0
+      ],
+      [
+       "Denetimsiz",
+       1
+      ],
+      [
+       "Takviyeli",
+       0
+      ],
+      [
+       "Regresyon",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "757df0ca",
+     "konu": 2,
+     "t": "t",
+     "q": "Hangisi öğrenilen <strong>parametredir</strong>?",
+     "o": [
+      [
+       "Öğrenme hızı",
+       0
+      ],
+      [
+       "Gizli katman sayısı",
+       0
+      ],
+      [
+       "Bias",
+       1
+      ],
+      [
+       "Epoch sayısı",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "51c31b2d",
+     "konu": 2,
+     "t": "s",
+     "q": "YZ, makine öğrenmesi, derin öğrenme ve YSA'yı içten dışa sırala.",
+     "a": "Derin öğrenme ⊂ YSA ⊂ makine öğrenmesi ⊂ yapay zeka."
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "ad": "Yapay sinir ağı nedir?",
+   "okuma": "ch03",
+   "oku": "<div class=\"rd-tree\"><p>YAPAY SİNİR AĞI</p><ul><li>ESİN <span class=\"rd-note\">· biyolojik sinir hücresi</span></li><li>TARİH <span class=\"rd-note\">· 1943 ilk model → 1958 perceptron → 1969 XOR krizi</span> <span class=\"rd-note\">· → 1986 geri yayılım</span></li><li>ARTILAR <span class=\"rd-note\">· öğrenir, geneller, hataya dayanır</span></li><li>EKSİLER <span class=\"rd-note\">· kara kutu, kuralı yok, donanım ister</span></li><li>BİLGİ <span class=\"rd-note\">· ağırlıklarda, dağıtık</span></li></ul></div><ul><li>Sinaps ↔ <strong>ağırlık</strong>, soma ↔ toplama, akson tepeciği ↔ aktivasyon.</li><li>1943 McCulloch–Pitts, 1949 Hebb, 1958 Rosenblatt, 1960 Widrow–Hoff, <strong>1969 Minsky–Papert (XOR)</strong>, 1986 geri yayılım.</li><li>Bilgi <strong>ağırlıklarda, dağıtık</strong> saklanır; hataya dayanıklıdır.</li><li>En büyük eksisi <strong>kara kutu</strong> olması: neden o cevabı verdiğini söyleyemez.</li></ul>",
+   "kartlar": [
+    {
+     "id": "ec84b572",
+     "konu": 3,
+     "t": "s",
+     "q": "1969'dan sonra YSA'da neden \"karanlık yıllar\" yaşandı?",
+     "a": "Gerçek problemlerin çoğu doğrusal değildir. XOR gibi basit birini bile çözemeyen ağa güven sarsıldı. Çok katmanın çözeceği biliniyordu ama <strong>nasıl eğitileceği</strong> bilinmiyordu."
+    },
+    {
+     "id": "7125acfe",
+     "konu": 3,
+     "t": "s",
+     "q": "Açıklanabilir yapay zeka neden önemli? Bir örnek ver.",
+     "a": "Hastaya \"kanser riski yüksek\" ya da müşteriye \"kredi yok\" denince gerekçe gerekir. Gerekçesiz karar denetlenemez, hatası ve ayrımcılığı görülemez."
+    },
+    {
+     "id": "ec7e8563",
+     "konu": 3,
+     "t": "s",
+     "q": "Bir ağırlığın 0 olması \"önemsiz\" demek mi?",
+     "a": "O girdinin <strong>etkisinin olmadığını</strong> gösterir. Bu da bilgidir: ağ o girdiyi yok saymayı öğrenmiştir. Eksi değer de önemsiz değil, <strong>ters yönde</strong> etkidir."
+    },
+    {
+     "id": "d1ff733f",
+     "konu": 3,
+     "t": "s",
+     "q": "Hebb kuralını bir cümleyle söyle.",
+     "a": "İki nöron birlikte etkinse aralarındaki bağlantı güçlenir."
+    },
+    {
+     "id": "4e5415d2",
+     "konu": 3,
+     "t": "s",
+     "q": "Dereceli bozulma klasik programdan neden farklı?",
+     "a": "Klasik programda tek satır bozulursa çöker. Ağda bilgi dağıtık olduğu için birkaç ağırlık kaybı başarımı biraz düşürür."
+    },
+    {
+     "id": "66f32fa4",
+     "konu": 3,
+     "t": "s",
+     "q": "McCulloch–Pitts ile perceptron farkı?",
+     "a": "Birincinin ağırlıkları sabittir. Perceptron ağırlığını örneklerden <strong>öğrenir</strong>."
+    },
+    {
+     "id": "a0da3df9",
+     "konu": 3,
+     "t": "d",
+     "q": "Tarih sırası?",
+     "d": [
+      "McCulloch–Pitts: ilk yapay nöron",
+      "Hebb: ilk öğrenme kuralı",
+      "Rosenblatt: perceptron",
+      "Minsky–Papert: XOR eleştirisi",
+      "Rumelhart: geri yayılım yaygınlaşır"
+     ]
+    },
+    {
+     "id": "5212d4a6",
+     "konu": 3,
+     "t": "t",
+     "q": "Sinapsın yapay hücredeki karşılığı?",
+     "o": [
+      [
+       "Çıktı",
+       0
+      ],
+      [
+       "Ağırlık",
+       1
+      ],
+      [
+       "Toplama fonksiyonu",
+       0
+      ],
+      [
+       "Eşik",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "afea26a8",
+     "konu": 3,
+     "t": "s",
+     "q": "Ağın \"zekası\" nerede saklıdır? Buna neden kara kutu denir?",
+     "a": "<strong>Bağlantı ağırlıklarında</strong>, dağıtık. Tek bir ağırlığın anlamı olmadığı için kararın <strong>nedeni</strong> okunamaz."
+    },
+    {
+     "id": "67374dde",
+     "konu": 3,
+     "t": "s",
+     "q": "Bir YSA modelini tanımlayan beş şey?",
+     "a": "Topoloji, toplama fonksiyonu, aktivasyon fonksiyonu, öğrenme stratejisi, öğrenme kuralı."
+    },
+    {
+     "id": "186e92c0",
+     "konu": 3,
+     "t": "s",
+     "q": "YSA'nın üç eksisini söyle. En önemlisi hangisi?",
+     "a": "Uygun yapıyı ve parametreyi bulmanın <strong>kuralı yok</strong>; donanım ister; ne zaman biteceği belli değil. En önemlisi: <strong>davranışı açıklanamaz</strong>."
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "ad": "Tek hücre",
+   "okuma": "ch04",
+   "oku": "<div class=\"rd-tree\"><p>TEK HÜCRE <span class=\"rd-note\">· beş parça</span></p><ul><li>1 GİRDİLER <span class=\"rd-note\">· x1, x2, ...</span></li><li>2 AĞIRLIKLAR <span class=\"rd-note\">· w1, w2, ... · önem ve yön</span></li><li>3 TOPLAMA <span class=\"rd-note\">· NET = Σ w·x + b</span></li><li>4 AKTİVASYON <span class=\"rd-note\">· Ç = f(NET)</span></li><li>5 ÇIKTI <span class=\"rd-note\">· tek değer, çok yere gidebilir</span></li></ul></div><ul><li>NET = Σ w·x + b, sonra Ç = f(NET).</li><li><strong>w eğimi</strong>, <strong>b kaydırmayı</strong> değiştirir.</li><li>Aktivasyon <strong>doğrusal olmamalı</strong>, yoksa çok katman tek katmana eşit olur.</li><li>Sigmoid 0…1, türevi <strong>y(1 − y)</strong>. Tanh −1…1. Adım fonksiyonunun türevi işe yaramaz.</li><li>NET çok büyürse sigmoid <strong>doyar</strong>, öğrenme durur.</li></ul>",
+   "kartlar": [
+    {
+     "id": "e50ee203",
+     "konu": 4,
+     "t": "s",
+     "q": "Bias neden gerekir? Olmasa ne kaybederiz?",
+     "a": "Bias yoksa doğru hep <strong>başlangıç noktasından</strong> geçer; yalnız döndürebilirsin, kaydıramazsın. Ayrıca bütün girdiler 0 ise NET de 0 olur, hücre bir şey söyleyemez. Bias, girdisi hep 1 olan bir ağırlık gibi <strong>öğrenilir</strong>."
+    },
+    {
+     "id": "07864229",
+     "konu": 4,
+     "t": "s",
+     "q": "Bütün hücreler doğrusal olsaydı 10 katman ne kazandırırdı?",
+     "a": "<strong>Hiçbir şey.</strong> Doğrusalın doğrusalı yine doğrusaldır: w₂(w₁x) = (w₂w₁)x. On katman tek katmana eşit olur, XOR çözülemez. Gücü veren, katmanlar arasındaki <strong>doğrusal olmayan</strong> fonksiyondur."
+    },
+    {
+     "id": "d3c151a8",
+     "konu": 4,
+     "t": "s",
+     "q": "x = (1, 2), w = (0,5; −0,3), b = 0,1. Adım ve sigmoid çıktısı?",
+     "a": "NET = 0,5 − 0,6 + 0,1 = <strong>0</strong>. Adım (≥ 0): <strong>1</strong>. Sigmoid: <strong>0,5</strong>."
+    },
+    {
+     "id": "21d64f23",
+     "konu": 4,
+     "t": "s",
+     "q": "σ(x) = 0,8 ise bu noktada türev?",
+     "a": "0,8 × 0,2 = <strong>0,16</strong>."
+    },
+    {
+     "id": "051dccf7",
+     "konu": 4,
+     "t": "s",
+     "q": "10–16–16–16–2 ağında kaç parametre var? (P2 s.80)",
+     "a": "Ağırlık: 10·16 + 16·16 + 16·16 + 16·2 = <strong>704</strong>. Bias: 16 + 16 + 16 + 2 = <strong>50</strong>. Toplam <strong>754</strong>."
+    },
+    {
+     "id": "f566f994",
+     "konu": 4,
+     "t": "s",
+     "q": "Sigmoid yerine tanh ne kazandırabilir?",
+     "a": "Çıktı −1…1, ortalaması 0'a yakın olur; sonraki katmana dengeli girdi gider, öğrenme çoğu zaman hızlanır."
+    },
+    {
+     "id": "e9ed67f5",
+     "konu": 4,
+     "t": "h",
+     "hoca": 1,
+     "q": "Girdiler 0,5 · 0,6 · 0,2 · 0,7; ağırlıklar −0,2 · 0,6 · 0,2 · −0,1. NET ve sigmoid çıktı?",
+     "a": "−0,1 + 0,36 + 0,04 − 0,07 = <strong>0,23</strong>. Ç = 1/(1 + e<sup>−0,23</sup>) ≈ <strong>0,56</strong>."
+    },
+    {
+     "id": "d3ca5705",
+     "konu": 4,
+     "t": "t",
+     "hoca": 1,
+     "q": "output = weight · input + bias. Weight 1'den 2'ye çıkarsa grafik nasıl değişir?",
+     "o": [
+      [
+       "Yukarı kayar",
+       0
+      ],
+      [
+       "Dikleşir",
+       1
+      ],
+      [
+       "Yataylaşır",
+       0
+      ],
+      [
+       "Aşağı kayar",
+       0
+      ]
+     ],
+     "n": "Bias artsaydı yukarı kayardı. Eksi ağırlıkta doğru aşağı iner."
+    },
+    {
+     "id": "83a5f0ef",
+     "konu": 4,
+     "t": "t",
+     "q": "Sigmoid çıktısı 0,8 iken türevi?",
+     "o": [
+      [
+       "0,8",
+       0
+      ],
+      [
+       "0,2",
+       0
+      ],
+      [
+       "0,16",
+       1
+      ],
+      [
+       "0,25",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "8dbe2ef5",
+     "konu": 4,
+     "t": "t",
+     "q": "Çok sınıflı çıktıda, toplamı 1 olan çıktılar veren fonksiyon?",
+     "o": [
+      [
+       "Tanh",
+       0
+      ],
+      [
+       "Adım",
+       0
+      ],
+      [
+       "Softmax",
+       1
+      ],
+      [
+       "Rampa",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "4dcc4d61",
+     "konu": 4,
+     "t": "s",
+     "q": "Sigmoid, tanh ve adım fonksiyonlarının aralıkları? Hangisi geri yayılımda kullanılamaz?",
+     "a": "0…1 · −1…1 · iki değer. <strong>Adım</strong> kullanılamaz: eğimi her yerde 0, sıçrama noktasında tanımsız."
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "ad": "Perceptron",
+   "okuma": "ch05",
+   "oku": "<div class=\"rd-tree\"><p>PERCEPTRON <span class=\"rd-note\">· tek hücre, tek doğru</span></p><ul><li>HESAP <span class=\"rd-note\">· NET = w1·x1 + w2·x2 · Ç = 1 eğer NET &gt; φ, yoksa 0</span></li><li>ÖĞRENME <span class=\"rd-note\">· yalnız HATA varsa</span><ul><li>1 olmalıydı 0 dedi → W = W + λX</li><li>0 olmalıydı 1 dedi → W = W − λX</li></ul></li><li>BİTİŞ <span class=\"rd-note\">· bütün örnekler doğru</span></li><li>SINIR <span class=\"rd-note\">· doğrusal ayrılabilir olmalı → XOR'u çözemez</span></li></ul></div><ul><li>Uzayı <strong>bir doğruyla</strong> ikiye böler.</li><li>NET &gt; φ → 1, değilse 0. Yalnız hata varsa düzelt: <strong>W = W + λ(B − Ç)X</strong>.</li><li>Girdisi 0 olan ağırlık değişmez.</li><li>Yalnız <strong>doğrusal ayrılabilir</strong> problemi çözer: AND, OR evet; XOR hayır.</li></ul>",
+   "kartlar": [
+    {
+     "id": "6570e335",
+     "konu": 5,
+     "t": "s",
+     "q": "Girdisi 0 olan ağırlık neden değişmez?",
+     "a": "Değişim λ·X kadardır. Girdi 0 ise o ağırlık çıktıya katkı yapmamıştır; hatadan <strong>sorumlu değildir</strong>."
+    },
+    {
+     "id": "d5f27605",
+     "konu": 5,
+     "t": "s",
+     "q": "Neden AND ve OR öğrenilir de XOR öğrenilmez?",
+     "a": "AND ve OR'da 1'ler ile 0'lar bir doğruyla ayrılır (<strong>doğrusal ayrılabilir</strong>). XOR'da ayrılmaz."
+    },
+    {
+     "id": "5ae66547",
+     "konu": 5,
+     "t": "h",
+     "q": "W = (0,4; 0,2), X = (1; 1), φ = 0,5, B = 0, λ = 0,1. Yeni W?",
+     "a": "NET = 0,6 &gt; 0,5 → Ç = 1, hata. W = W − 0,1·X = <strong>(0,3; 0,1)</strong>."
+    },
+    {
+     "id": "5eb18376",
+     "konu": 5,
+     "t": "s",
+     "q": "AND için uygun bir W ve φ yaz.",
+     "a": "W = (1, 1), φ = 1,5. Yalnız (1,1)'de NET = 2 &gt; 1,5."
+    },
+    {
+     "id": "cb93ff0f",
+     "konu": 5,
+     "t": "s",
+     "q": "λ çok büyük seçilirse ne olur?",
+     "a": "Doğru her hatada fazla sıçrar, bir örneği düzeltirken öbürünü bozar; salınır."
+    },
+    {
+     "id": "6896dd3c",
+     "konu": 5,
+     "t": "s",
+     "q": "Veri doğrusal ayrılabilirse perceptron garanti mi öğrenir?",
+     "a": "Evet, sonlu adımda bir çözüm bulur (yakınsama teoremi). Ayrılamıyorsa sonsuza kadar döner."
+    },
+    {
+     "id": "809f420e",
+     "konu": 5,
+     "t": "h",
+     "hoca": 1,
+     "q": "X₁ = (1,0), B = 1; X₂ = (0,1), B = 0. W = (1, 2), φ = −1, λ = 0,5, kural NET &gt; φ → 1. Son ağırlıklar ne olur, neden w₁ hiç değişmez?",
+     "a": "X₂ her turda yanlış 1 verir, w₂ 0,5 azalır: 2 → 1,5 → 1 → 0,5 → 0 → −0,5 → <strong>−1</strong>. Sonuç <strong>(1, −1)</strong>. X₂'de x₁ = 0 olduğu için w₁ değişmez; X₁ zaten hep doğru."
+    },
+    {
+     "id": "2c21dfab",
+     "konu": 5,
+     "t": "h",
+     "q": "OR: W = (0, 0), φ = 0,4 (sabit), λ = 0,5, kural NET &gt; φ. Sıra (0,0), (0,1), (1,0), (1,1). Sonuç W?",
+     "a": "(0,1)'de w₂ = 0,5; (1,0)'da w₁ = 0,5. İkinci tur hatasız: <strong>(0,5; 0,5)</strong>."
+    },
+    {
+     "id": "39f2b527",
+     "konu": 5,
+     "t": "s",
+     "hoca": 1,
+     "q": "Tek perceptronun XOR'u çözemeyeceğini eşitsizliklerle göster.",
+     "a": "(0,0): 0 &lt; θ. (0,1): w₂ &gt; θ. (1,0): w₁ &gt; θ. Topla: w₁ + w₂ &gt; 2θ &gt; θ (θ artı). Ama (1,1): w₁ + w₂ &lt; θ. <strong>Çelişki.</strong>"
+    },
+    {
+     "id": "8775ed00",
+     "konu": 5,
+     "t": "t",
+     "q": "Beklenen 1, ağ 0 dedi. Ne yaparsın?",
+     "o": [
+      [
+       "W = W + λX",
+       1
+      ],
+      [
+       "W = W − λX",
+       0
+      ],
+      [
+       "φ'yi büyüt",
+       0
+      ],
+      [
+       "Hiçbir şey",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "c842a417",
+     "konu": 5,
+     "t": "t",
+     "q": "Ağırlıklar ve eşik ayırma doğrusuna ne yapar?",
+     "o": [
+      [
+       "İkisi de kaydırır",
+       0
+      ],
+      [
+       "Ağırlıklar döndürür, eşik kaydırır",
+       1
+      ],
+      [
+       "Ağırlıklar kaydırır, eşik döndürür",
+       0
+      ],
+      [
+       "Hiçbiri",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "ad": "ADALINE ve MADALINE",
+   "okuma": "ch06",
+   "oku": "<div class=\"rd-tree\"><p>ADALINE <span class=\"rd-note\">· Adaptive Linear Element, Widrow–Hoff</span></p><ul><li>HESAP <span class=\"rd-note\">· NET = Σ w·x + φ · Ç = 1 (NET ≥ 0) ya da −1</span></li><li>HATA <span class=\"rd-note\">· E = B − Ç</span></li><li>KURAL <span class=\"rd-note\">· delta kuralı, en küçük kareler</span><ul><li>W = W + α·E·X</li><li>φ = φ + α·E</li></ul></li><li>MADALINE <span class=\"rd-note\">· birden çok ADALINE + AND ya da OR</span></li></ul></div><ul><li>Çıktı <strong>1 / −1</strong>. Eşik NET'e <strong>eklenir</strong> ve öğrenilir: NET + φ ≥ 0 → 1.</li><li>E = B − Ç (0, 2 ya da −2). <strong>W = W + α·E·X</strong>, <strong>φ = φ + α·E</strong>.</li><li>Bir tam tur hatasız geçince biter.</li><li>MADALINE: birkaç ADALINE + sonda AND ya da OR.</li></ul>",
+   "kartlar": [
+    {
+     "id": "46c17200",
+     "konu": 6,
+     "t": "s",
+     "q": "MADALINE XOR'u çözebilir mi, nasıl?",
+     "a": "Evet. İki ADALINE iki <strong>doğru</strong> çizer, sondaki AND iki doğrunun arasındaki şeridi seçer. XOR'un 1 olduğu bölge bu şerittir. Çok katmanlı ağ fikrinin habercisidir; farkı, sondaki birimin <strong>öğrenmemesi</strong>, sabit olmasıdır."
+    },
+    {
+     "id": "8313f17a",
+     "konu": 6,
+     "t": "s",
+     "q": "α = 0,1, E = 2, X = (3; −1), W = (0; 0,5), φ = 0. Yenileri?",
+     "a": "W = (0,6; 0,3), φ = 0,2."
+    },
+    {
+     "id": "32525e27",
+     "konu": 6,
+     "t": "s",
+     "q": "\"En küçük kareler\" neyi küçültür?",
+     "a": "Beklenen ile gerçek çıktı farkının <strong>karelerinin</strong> toplamını (ortalamasını)."
+    },
+    {
+     "id": "04523eeb",
+     "konu": 6,
+     "t": "s",
+     "q": "Hatanın karesi neden alınır?",
+     "a": "Artı ve eksi hatalar birbirini götürmesin, büyük hata daha çok cezalandırılsın, türevi kolay olsun."
+    },
+    {
+     "id": "6ca56d8c",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "Portakal (1, 0) → −1, elma (0, 1) → 1. W = (0,3; 0,2), φ = 0,1, α = 0,5. İlk iki iterasyon ve sonuç?",
+     "a": "Portakal: NET 0,4 → 1, E = −2 → W = (−0,7; 0,2), φ = −0,9.<p>Elma: NET = 0,2 − 0,9 = −0,7 → −1, E = 2 → <strong>W = (−0,7; 1,2), φ = 0,1</strong>. Sonraki tur ikisi de doğru.</p>"
+    },
+    {
+     "id": "31bec4cd",
+     "konu": 6,
+     "t": "h",
+     "q": "X₁ = (1, 1), B = 1; X₂ = (−1, 1), B = −1. W = (0,2; 0,4), φ = −0,1, α = 0,25. Son W ve φ?",
+     "a": "1. doğru. 2.: NET 0,1 → 1, E = −2 → W = <strong>(0,7; −0,1)</strong>, φ = <strong>−0,6</strong>. Sonraki tur: 0 → 1 ✓, −1,4 → −1 ✓."
+    },
+    {
+     "id": "497fa451",
+     "konu": 6,
+     "t": "t",
+     "q": "ADALINE'da en çok unutulan adım?",
+     "o": [
+      [
+       "NET'i hesaplamak",
+       0
+      ],
+      [
+       "Eşiği de güncellemek",
+       1
+      ],
+      [
+       "Girdiyi ölçeklemek",
+       0
+      ],
+      [
+       "Karekök almak",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "523b74bd",
+     "konu": 6,
+     "t": "t",
+     "q": "Perceptron ile ADALINE farkı için hangisi doğru?",
+     "o": [
+      [
+       "İkisinin çıktısı 1/0",
+       0
+      ],
+      [
+       "ADALINE'da eşik NET'e eklenir ve öğrenilir",
+       1
+      ],
+      [
+       "Perceptronda çıktı ±1",
+       0
+      ],
+      [
+       "ADALINE çok katmanlıdır",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "ad": "Çok katmanlı ağ",
+   "okuma": "ch07",
+   "oku": "<div class=\"rd-tree\"><p>ÇKA (MLP)</p><ul><li>YAPI <span class=\"rd-note\">· girdi → ara (gizli) → çıktı, her biri sonrakine tam bağlı</span></li><li>BİLGİ <span class=\"rd-note\">· ağırlıklarda, dağıtık</span></li><li>KAVRAMLAR<ul><li>EPOCH <span class=\"rd-note\">· bütün örneklerin bir turu</span></li><li>ÖĞRENME ORANI <span class=\"rd-note\">· adım boyu (η, λ)</span></li><li>MOMENTUM <span class=\"rd-note\">· önceki yönü koru (α)</span></li><li>DURDURMA <span class=\"rd-note\">· süre, epoch, hata, değişim</span></li></ul></li><li>SINIF <span class=\"rd-note\">· ileri beslemeli / geri beslemeli</span></li></ul></div><ul><li>Girdi katmanı yalnız iletir; ara katman işler; çıktı sonucu verir.</li><li><strong>Epoch</strong> bütün setin bir turu, <strong>iterasyon</strong> bir güncelleme.</li><li><strong>η</strong> adım boyu: küçük yavaş, büyük salınır. <strong>Momentum</strong> önceki adımın payı (0,6–0,8).</li><li>Az hücre → underfit, çok hücre → overfit.</li><li>Durdurma: süre, epoch, hata, hata değişimi.</li></ul>",
+   "kartlar": [
+    {
+     "id": "da4c85df",
+     "konu": 7,
+     "t": "s",
+     "q": "Hücre ya da katman artırmak öğrenmeyi nasıl etkiler?",
+     "a": "<ul><li><strong>Az gelirse:</strong> ağ ilişkiyi kuramaz → <strong>underfit</strong>, iki hata da yüksek.</li><li><strong>Çok gelirse:</strong> örnekleri ezberler → <strong>overfit</strong>; eğitim uzar, daha çok veri ister.</li><li><strong>Hücre</strong> eklemek aynı düzeyde daha çok doğru çizer. <strong>Katman</strong> eklemek öncekilerin bulduğunu birleştirip daha soyut özellik kurar; ama gradyan geriye giderken küçülebilir.</li></ul><p>Doğrusu denemeyle bulunur: doğrulama hatası düşüyorsa artır, yükselmeye başladıysa dur.</p>"
+    },
+    {
+     "id": "59aa980b",
+     "konu": 7,
+     "t": "s",
+     "q": "1000 örnek, 50'lik gruplar, 20 epoch. Kaç güncelleme?",
+     "a": "1000 / 50 = 20 grup; 20 × 20 = <strong>400</strong>."
+    },
+    {
+     "id": "74eaf151",
+     "konu": 7,
+     "t": "s",
+     "q": "Hata grafiği testere gibi inip çıkıyor. İlk neyi değiştirirsin?",
+     "a": "Öğrenme oranını <strong>küçültürüm</strong>."
+    },
+    {
+     "id": "8394c414",
+     "konu": 7,
+     "t": "s",
+     "q": "Bütün başlangıç ağırlıkları 0 (ya da eşit) olursa ne olur?",
+     "a": "Aynı katmandaki hücreler aynı değeri ve aynı gradyanı alır, hep <strong>birbirinin kopyası</strong> kalırlar. Simetriyi kırmak için rastgele başlanır."
+    },
+    {
+     "id": "68c4b33c",
+     "konu": 7,
+     "t": "s",
+     "q": "Girdi katmanında neden aktivasyon yok?",
+     "a": "Görevi yalnız iletmektir; işleme ara katmanda başlar."
+    },
+    {
+     "id": "af69144f",
+     "konu": 7,
+     "t": "d",
+     "q": "ÇKA'yı çalıştırma adımları?",
+     "d": [
+      "Örnekleri topla, eğitim ve test olarak ayır",
+      "Topolojiyi ve parametreleri seç",
+      "Ağırlıklara küçük rastgele değer ver",
+      "Örneği göster, ileri hesapla",
+      "Çıktıyı beklenenle karşılaştır",
+      "Geriye hesaplayıp ağırlıkları değiştir"
+     ]
+    },
+    {
+     "id": "6e93e7e4",
+     "konu": 7,
+     "t": "t",
+     "q": "4 örnek, her örnekte güncelleme. 1 epoch kaç iterasyondur?",
+     "o": [
+      [
+       "1",
+       0
+      ],
+      [
+       "2",
+       0
+      ],
+      [
+       "4",
+       1
+      ],
+      [
+       "16",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "8d01d14b",
+     "konu": 7,
+     "t": "t",
+     "q": "Hata sürekli salınıyor, bazen artıyor. En olası neden?",
+     "o": [
+      [
+       "Öğrenme oranı çok küçük",
+       0
+      ],
+      [
+       "Öğrenme oranı çok büyük",
+       1
+      ],
+      [
+       "Epoch az",
+       0
+      ],
+      [
+       "Momentum sıfır",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "e076db23",
+     "konu": 7,
+     "t": "s",
+     "q": "Momentumu bir benzetmeyle anlat, formülünü yaz.",
+     "a": "Yokuş aşağı yuvarlanan top: hızını korur, küçük çukurları atlar. <strong>Δw(t) = −η·∂E/∂w + α·Δw(t−1)</strong>."
+    },
+    {
+     "id": "8a4ab85a",
+     "konu": 7,
+     "t": "s",
+     "q": "MAE, MSE ve SSE formülleri?",
+     "a": "MAE = (1/n)Σ|d − y| · MSE = (1/n)Σ(d − y)² · SSE = Σ(d − y)²."
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "ad": "Gradyan azalması",
+   "okuma": "ch08",
+   "oku": "<div class=\"rd-tree\"><p>GRADYAN AZALMASI <span class=\"rd-note\">· hatayı küçülten ağırlığı bul</span></p><ul><li>FİKİR <span class=\"rd-note\">· eğime bak, ters yöne küçük adım at</span><ul><li>w = w − η · ∂E/∂w</li></ul></li><li>TÜRLER<ul><li>BATCH <span class=\"rd-note\">· bütün veri · düzgün, pahalı</span></li><li>STOKASTİK <span class=\"rd-note\">· 1 örnek · hızlı, zikzak</span></li><li>MİNİ-BATCH <span class=\"rd-note\">· küçük grup · ikisinin ortası</span></li></ul></li><li>SORUNLAR<ul><li>yerel minimum <span class=\"rd-note\">→ momentum, Adam</span></li><li>eyer noktası <span class=\"rd-note\">→ RMSProp</span></li><li>yavaş yakınsama <span class=\"rd-note\">→ mini-batch, oranı zamanla değiştir</span></li></ul></li></ul></div><ul><li><strong>w = w − η · ∂E/∂w</strong>: eğimin tersine küçük adım.</li><li><strong>Batch</strong> bütün veri, <strong>SGD</strong> tek örnek (zikzak), <strong>mini-batch</strong> ikisinin ortası.</li><li>Gradyan 0 olması minimum demek değildir: eyer noktası, yerel minimum olabilir.</li></ul>",
+   "kartlar": [
+    {
+     "id": "39fef05b",
+     "konu": 8,
+     "t": "s",
+     "q": "Neden türevin işareti yönü kendiliğinden veriyor?",
+     "a": "Türev eksiyse (minimumun solundayız) −η·(eksi) = artı, sağa gideriz. Türev artıysa sola gideriz. İşaret bizi hep aşağı götürür."
+    },
+    {
+     "id": "b40a930f",
+     "konu": 8,
+     "t": "s",
+     "q": "Neden SGD'nin zikzağı bazen iyidir?",
+     "a": "Rastgele oynama, sığ yerel minimumdan ve eyer noktasından <strong>çıkmaya</strong> yardım eder."
+    },
+    {
+     "id": "83e08b50",
+     "konu": 8,
+     "t": "s",
+     "q": "E(w) = w², w = 4, η = 0,25. İki adım sonra w?",
+     "a": "Türev 2w. 4 − 0,25·8 = 2 → 2 − 0,25·4 = <strong>1</strong>."
+    },
+    {
+     "id": "61b9668c",
+     "konu": 8,
+     "t": "s",
+     "q": "Gradyan 0 oldu. Kesin minimumda mıyız?",
+     "a": "Hayır. Yerel minimum, maksimum ya da eyer noktası olabilir."
+    },
+    {
+     "id": "4271bd76",
+     "konu": 8,
+     "t": "h",
+     "q": "10.000 örnek, mini-batch 100. Bir epoch'ta kaç güncelleme? Batch ve SGD'de?",
+     "a": "Mini-batch <strong>100</strong>, batch <strong>1</strong>, SGD <strong>10.000</strong>."
+    },
+    {
+     "id": "f2ed621a",
+     "konu": 8,
+     "t": "s",
+     "q": "Adım (step) fonksiyonuyla gradyan azalması neden çalışmaz?",
+     "a": "Türevi her yerde 0, atladığı noktada tanımsız. Eğim bilgisi yoksa yön de yok."
+    },
+    {
+     "id": "90b33f2b",
+     "konu": 8,
+     "t": "h",
+     "q": "E(w) = (w − 3)², w = 0, η = 0,1. İlk iki adım?",
+     "a": "Türev 2(w − 3). −6 → w = <strong>0,6</strong>. −4,8 → w = <strong>1,08</strong>."
+    },
+    {
+     "id": "6b118e0f",
+     "konu": 8,
+     "t": "t",
+     "q": "E(w) = (w − 3)², w = 0'dan başlıyor. η = 1 olursa?",
+     "o": [
+      [
+       "Tek adımda bulur",
+       0
+      ],
+      [
+       "0 → 6 → 0 → 6 salınır",
+       1
+      ],
+      [
+       "Yavaşça iner",
+       0
+      ],
+      [
+       "Hiç oynamaz",
+       0
+      ]
+     ],
+     "n": "η = 0,5 tek adımda bulur; 1,1 uzaklaşır."
+    },
+    {
+     "id": "dbe91b57",
+     "konu": 8,
+     "t": "s",
+     "q": "Batch, SGD ve mini-batch: hangisi epoch'ta kaç güncelleme yapar, yolu nasıl?",
+     "a": "<strong>Batch</strong> 1, düzgün. <strong>SGD</strong> örnek sayısı kadar, zikzak. <strong>Mini-batch</strong> grup sayısı kadar, az zikzak; en yaygını."
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "ad": "Geri yayılım",
+   "okuma": "ch09",
+   "oku": "<div class=\"rd-tree\"><p>BİR ÖRNEK İÇİN İKİ GEÇİŞ</p><ul><li>İLERİ <span class=\"rd-note\">· girdi → ara → çıktı</span><ul><li>NET = Σ ağırlık · girdi + eşik</li><li>Ç = 1 / (1 + e<sup>−NET</sup>)</li></ul></li><li>HATA <span class=\"rd-note\">· E = B − Ç · TH = ½ Σ E²</span></li><li>GERİ <span class=\"rd-note\">· çıktı → ara → girdi</span><ul><li>ÇIKTI δ <span class=\"rd-note\">· = Ç(1−Ç) · E</span></li><li>ARA δ <span class=\"rd-note\">· = Ç(1−Ç) · Σ (sonraki δ · bağ)</span></li><li>DEĞİŞİM <span class=\"rd-note\">· Δw = λ · δ · girdi + α · Δw(önceki)</span></li></ul></li></ul></div><ul><li>İleri: NET → Ç. Hata: E = B − Ç.</li><li>Çıktı δ = <strong>Ç(1 − Ç)·E</strong>. Ara δ = <strong>Ç(1 − Ç)·Σ(δ·eski bağ)</strong>.</li><li><strong>Δw = λ · δ (ucundaki hücre) · çıktı (başındaki hücre) + α·Δw(önceki)</strong>. Eşiğin girdisi 1.</li><li>Ara δ'da <strong>eski</strong> çıktı ağırlığını kullan.</li></ul>",
+   "kartlar": [
+    {
+     "id": "cd99d208",
+     "konu": 9,
+     "t": "s",
+     "q": "Sigmoidin türevi neden y(1 − y)?",
+     "a": "y = (1 + e<sup>−x</sup>)<sup>−1</sup>. Türev = e<sup>−x</sup>/(1 + e<sup>−x</sup>)² = [1/(1 + e<sup>−x</sup>)] · [e<sup>−x</sup>/(1 + e<sup>−x</sup>)] = y · (1 − y)."
+    },
+    {
+     "id": "b5d4e171",
+     "konu": 9,
+     "t": "s",
+     "q": "Ç = 0,8, B = 1. δ?",
+     "a": "E = 0,2. δ = 0,8·0,2·0,2 = <strong>0,032</strong>."
+    },
+    {
+     "id": "7f78833b",
+     "konu": 9,
+     "t": "s",
+     "q": "δ = 0,032, λ = 0,5, gelen girdi 0,6, önceki değişim 0,01, α = 0,8. Δw?",
+     "a": "0,5·0,032·0,6 + 0,8·0,01 = 0,0096 + 0,008 = <strong>0,0176</strong>."
+    },
+    {
+     "id": "fdaa5240",
+     "konu": 9,
+     "t": "s",
+     "q": "Ara hücre Ç = 0,5, çıktıya bağı 2, çıktı δ = 0,032. Ara δ?",
+     "a": "0,5·0,5·2·0,032 = <strong>0,016</strong>."
+    },
+    {
+     "id": "6e809b1b",
+     "konu": 9,
+     "t": "s",
+     "q": "Katman çok olunca ilk katmanlar neden yavaş öğrenir?",
+     "a": "Her katmanda δ, en çok 0,25 olan Ç(1 − Ç) ile çarpılır. Çarpıldıkça küçülür: <strong>gradyan kaybolması</strong>."
+    },
+    {
+     "id": "0be9f35d",
+     "konu": 9,
+     "t": "d",
+     "q": "Bir örnek için geri yayılımın sırası?",
+     "d": [
+      "Ara katmanın NET ve çıktılarını hesapla",
+      "Çıktı katmanının NET ve çıktısını hesapla",
+      "E = B − Ç",
+      "Çıktı δ'sı",
+      "Ara δ'ları (eski ağırlıklarla)",
+      "Bütün ağırlık ve eşikleri güncelle"
+     ]
+    },
+    {
+     "id": "f9f6f4f8",
+     "konu": 9,
+     "t": "h",
+     "q": "2–2–1 ağı: G = (1, 0), B = 1, λ = 0,5. G₁→ara (0,5; −0,5), G₂→ara (0,3; 0,8), ara eşik (0,1; −0,2), ara→çıktı (0,4; −0,6), çıktı eşik 0,2. Ç, E ve çıktı δ'sı?",
+     "a": "Ç₁ = σ(0,6) = 0,6457, Ç₂ = σ(−0,7) = 0,3318. NET = 0,2592 → <strong>Ç = 0,5644</strong>, <strong>E = 0,4356</strong>, <strong>δ = 0,1071</strong>."
+    },
+    {
+     "id": "64f53306",
+     "konu": 9,
+     "t": "h",
+     "q": "2–2–1 ağında (çıktı δ = 0,1071; Ç₁ = 0,6457; Ç₂ = 0,3318; ara→çıktı 0,4 ve −0,6) ara δ'lar ve yeni ara₁→çıktı ağırlığı (λ = 0,5)?",
+     "a": "δ₁ = 0,6457·0,3543·0,4·0,1071 = <strong>0,0098</strong>. δ₂ = 0,3318·0,6682·(−0,6)·0,1071 = <strong>−0,0142</strong>. Yeni ağırlık 0,4 + 0,5·0,1071·0,6457 = <strong>0,4346</strong>."
+    },
+    {
+     "id": "12f69632",
+     "konu": 9,
+     "t": "h",
+     "q": "1–1–1 ağı: girdi 1, B = 0; girdi→ara 0,5; ara→çıktı 1; eşikler 0; λ = 1. Ç, δ, yeni ara→çıktı?",
+     "a": "Ça = 0,6225, Ç = <strong>0,6508</strong>, E = −0,6508, δ = <strong>−0,1479</strong>. Yeni 1 − 0,1479·0,6225 = <strong>0,9079</strong>."
+    },
+    {
+     "id": "3c2be7ba",
+     "konu": 9,
+     "t": "t",
+     "q": "Ara δ'da hangi çıktı ağırlığı kullanılır?",
+     "o": [
+      [
+       "Yeni güncellenmiş",
+       0
+      ],
+      [
+       "Eski",
+       1
+      ],
+      [
+       "İkisinin ortalaması",
+       0
+      ],
+      [
+       "Fark etmez",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "a6b31d57",
+     "konu": 9,
+     "t": "s",
+     "q": "Ara hücrenin beklenen çıktısını kimse söylemiyor. Hatası nasıl bulunur?",
+     "a": "Çıktının hatası bağlardan <strong>geriye taşınır</strong>: ara hücre, bağının gücü kadar sorumludur, Σ(δ·bağ)."
+    },
+    {
+     "id": "5e628db9",
+     "konu": 9,
+     "t": "s",
+     "q": "Toplam hatada neden kare ve neden ½ var?",
+     "a": "<strong>Kare:</strong> artı ve eksi hatalar götürmesin. <strong>½:</strong> türev alınca 2 ile sadeleşsin."
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "ad": "XOR baştan sona",
+   "okuma": "ch10",
+   "oku": "<div class=\"rd-tree\"><p>XOR <span class=\"rd-note\">· 2–2–1 ağı, 9 ağırlık</span></p><ul><li>KUR <span class=\"rd-note\">· λ = 0,5 · α = 0,8 · sigmoid</span></li><li>1. ÖRNEK <span class=\"rd-note\">· (0,0) → 0 · çıktı 0,3676, hata −0,3676</span><ul><li>girdi 0 → yalnız eşikler ve çıktı bağları değişir</li></ul></li><li>2. ÖRNEK <span class=\"rd-note\">· (0,1) → 1 · momentum devreye girer</span></li><li>EĞİTİM <span class=\"rd-note\">· plato → hızlı düşüş → yavaş yakınsama</span></li><li>SONUÇ <span class=\"rd-note\">· ara 1 = NAND, ara 2 = OR, çıktı = VE</span></li></ul></div><ul><li>2–2–1 ağı, <strong>9 ağırlık</strong> (6 bağ + 3 eşik). λ = 0,5, α = 0,8.</li><li>Ara 1 ≈ NAND, ara 2 ≈ OR, çıktı ≈ AND: iki doğrunun arasındaki <strong>şerit</strong> = XOR.</li><li>Eğitim: plato → hızlı düşüş → yavaş yakınsama.</li><li>En az <strong>iki</strong> ara hücre gerekir.</li></ul>",
+   "kartlar": [
+    {
+     "id": "b0201cb7",
+     "konu": 10,
+     "t": "s",
+     "hoca": 1,
+     "q": "XOR eğitiminde hata neden önce uzun süre düz gider (plato)? 100. epochta kessek ne olur?",
+     "a": "Başta ağırlıklar küçük, ara çıktılar 0,5 civarı. Ağ önce ortalama cevabı (0,5) öğrenir. Ara katmana giden hata sinyali çok zayıftır, hücrelerin farklılaşması zaman alır. 100. epochta (1,1) için 0,63 çıkar: yanlış tarafta, XOR çözülmemiş olur."
+    },
+    {
+     "id": "6495b3a9",
+     "konu": 10,
+     "t": "s",
+     "hoca": 1,
+     "q": "XOR ağının ara katmanında tek hücre olsaydı öğrenir miydi?",
+     "a": "Öğrenilmez. Tek hücre tek doğru çizer; çıktı onun monoton fonksiyonudur, sınır yine tek doğru kalır. XOR için <strong>en az iki</strong> ara hücre gerekir (girdiden çıktıya doğrudan bağ yoksa)."
+    },
+    {
+     "id": "efaeb6dd",
+     "konu": 10,
+     "t": "s",
+     "hoca": 1,
+     "q": "λ çok büyükse ağ neden takılır?",
+     "a": "Ağırlıklar hızla büyür, NET'ler büyür, sigmoid <strong>doyar</strong>, Ç(1 − Ç) ≈ 0 olur. δ de sıfıra iner, öğrenme durur."
+    },
+    {
+     "id": "3ce3146f",
+     "konu": 10,
+     "t": "s",
+     "hoca": 1,
+     "q": "Başlangıç ağırlıkları değişirse hep aynı çözüm mü çıkar?",
+     "a": "Hayır. Birden çok eşdeğer çözüm var: ara hücreler yer değiştirebilir, NAND/OR yerine NOR/NAND çifti çıkabilir. Eğitim süresi de değişir (bir ağırlığın işareti dönünce 3137 yerine 1971 epoch)."
+    },
+    {
+     "id": "e685e2b3",
+     "konu": 10,
+     "t": "s",
+     "q": "XOR eğitiminin ilk örneği (0,0). Girdi ağırlıkları neden hiç değişmedi, eşikler neden değişti?",
+     "a": "Δw = λ·δ·girdi; girdiler 0. Eşiğin girdisi ise hep <strong>1</strong>."
+    },
+    {
+     "id": "2b9af70e",
+     "konu": 10,
+     "t": "s",
+     "q": "(1, 0) örneğinde hangi girdi ağırlıkları değişir?",
+     "a": "Yalnız G₁'den çıkanlar (momentum yoksa)."
+    },
+    {
+     "id": "23adccc0",
+     "konu": 10,
+     "t": "s",
+     "q": "Elle XOR çözen ağırlık yaz (adım fonksiyonu, NET ≥ 0).",
+     "a": "OR: x₁ + x₂ − 0,5. NAND: −x₁ − x₂ + 1,5. Çıktı: OR + NAND − 1,5. Dört satırı dene: 0, 1, 1, 0 ✓"
+    },
+    {
+     "id": "f370d19d",
+     "konu": 10,
+     "t": "h",
+     "hoca": 1,
+     "q": "XOR, birinci örnek (0,0), B = 0. Ara eşikler 0,341232 ve −0,115223; ara→çıktı 0,164732 ve 0,752621; çıktı eşik −0,993423. Ç ve δ?",
+     "a": "Ç₁ = σ(0,3412) = 0,5845, Ç₂ = σ(−0,1152) = 0,4712. NET = −0,5425 → <strong>Ç = 0,3676</strong>, E = −0,3676, <strong>δ = −0,0855</strong>."
+    },
+    {
+     "id": "a9d2cd53",
+     "konu": 10,
+     "t": "t",
+     "q": "2–2–1 XOR ağında eşikler dahil kaç ağırlık vardır?",
+     "o": [
+      [
+       "5",
+       0
+      ],
+      [
+       "6",
+       0
+      ],
+      [
+       "9",
+       1
+      ],
+      [
+       "12",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "aa5130ce",
+     "konu": 10,
+     "t": "t",
+     "q": "Eğitilen XOR ağında ara hücreler ve çıktı hangi kapılara benzer?",
+     "o": [
+      [
+       "AND, AND, OR",
+       0
+      ],
+      [
+       "NAND, OR, çıktıda AND",
+       1
+      ],
+      [
+       "XOR, XOR, AND",
+       0
+      ],
+      [
+       "NOT, NOT, OR",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "b49f504d",
+     "konu": 10,
+     "t": "s",
+     "q": "Ara katman XOR'u nasıl çözülebilir hâle getirir?",
+     "a": "Noktaları yeni bir uzaya taşır: (0,1) ile (1,0) <strong>aynı yere</strong> düşer, artık <strong>tek doğru</strong> ayırır."
+    },
+    {
+     "id": "7f60a70c",
+     "konu": 10,
+     "t": "t",
+     "q": "α = 0,8 momentum etkin adımı yaklaşık kaç katına çıkarır?",
+     "o": [
+      [
+       "1,8",
+       0
+      ],
+      [
+       "5",
+       1
+      ],
+      [
+       "8",
+       0
+      ],
+      [
+       "10",
+       0
+      ]
+     ],
+     "n": "1/(1 − α)."
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "ad": "Ağı iyi eğitmek",
+   "okuma": "ch11",
+   "oku": "<div class=\"rd-tree\"><p>BAŞARIYI NE BELİRLER?</p><ul><li>VERİ<ul><li>örnek seçimi <span class=\"rd-note\">· problem uzayını temsil et</span></li><li>sayısal gösterim <span class=\"rd-note\">· ağ yalnız sayı anlar</span></li><li>ölçekleme <span class=\"rd-note\">· 0–1 arası</span></li></ul></li><li>AYAR<ul><li>başlangıç ağırlığı <span class=\"rd-note\">· −0,1 … 0,1</span></li><li>öğrenme katsayısı <span class=\"rd-note\">· 0,2–0,4</span></li><li>momentum <span class=\"rd-note\">· 0,6–0,8</span></li></ul></li><li>YAPI<ul><li>ara katman, hücre sayısı</li><li>büyütme / budama</li></ul></li><li>ÖLÇME<ul><li>P = D / T × 100 <span class=\"rd-note\">· TEST setinde</span></li><li>ezber mi öğrenme mi?</li></ul></li></ul></div><ul><li>Ağ ne gösterilirse onu öğrenir: örnekler uzayın her yerinden olmalı.</li><li>Ölçekle: x' = (x − min)/(max − min). Çıktıyı geri büyüt.</li><li>Öneriler: başlangıç −0,1…0,1, λ 0,2–0,4, α 0,6–0,8.</li><li>P = D/T × 100, <strong>test</strong> setinde.</li><li>Hücre sayısı denemeyle: büyütme ya da budama.</li></ul>",
+   "kartlar": [
+    {
+     "id": "415c9f70",
+     "konu": 11,
+     "t": "s",
+     "q": "Testte 80 örnekten 68'i doğru. P?",
+     "a": "68/80 × 100 = <strong>%85</strong>."
+    },
+    {
+     "id": "2c828a47",
+     "konu": 11,
+     "t": "s",
+     "q": "Sıcaklık 10–50 °C arası. 30 °C'yi ölçekle. Ağ 0,75 verdi, kaç derece?",
+     "a": "(30 − 10)/40 = <strong>0,5</strong>. 0,75 × 40 + 10 = <strong>40 °C</strong>."
+    },
+    {
+     "id": "6d5cc5c1",
+     "konu": 11,
+     "t": "s",
+     "q": "Eğitim %99, test %55. Ne yaparsın?",
+     "a": "Ezber var: ara hücreleri azalt, daha çok ve dengeli örnek ekle, erken durdur."
+    },
+    {
+     "id": "62dbe627",
+     "konu": 11,
+     "t": "s",
+     "q": "20 günlük kur verisi, 5 günlük pencere, ertesi günü tahmin. Kaç örnek?",
+     "a": "20 − 5 = <strong>15</strong>."
+    },
+    {
+     "id": "73419d67",
+     "konu": 11,
+     "t": "s",
+     "q": "Ölçekleme değerlerini (min, max) test verisinden mi eğitim verisinden mi alırsın?",
+     "a": "<strong>Eğitim</strong> verisinden. Testten alırsan ona dair bilgi sızdırmış olursun."
+    },
+    {
+     "id": "cde3c4c6",
+     "konu": 11,
+     "t": "h",
+     "hoca": 1,
+     "q": "2 ile çarpma ağı: eğitim için 2×1…2×5, test için 2×6…2×10 seçildi. Neden kötü, iyisi?",
+     "a": "Uzayın <strong>yarısını hiç görmedi</strong>. İyisi: eğitim 2×2, 2×4, 2×6, 2×8, 2×10; test aradakiler. Her bölgeden örnek olmalı."
+    },
+    {
+     "id": "1af19ba1",
+     "konu": 11,
+     "t": "t",
+     "q": "Çıktısı 8 olması gereken sigmoid ağ neden ölçekleme ister?",
+     "o": [
+      [
+       "Hızlansın diye",
+       0
+      ],
+      [
+       "Sigmoid 0–1 dışına çıkamaz",
+       1
+      ],
+      [
+       "Ağırlıklar negatif olmasın diye",
+       0
+      ],
+      [
+       "Epoch azalsın diye",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "24e5bec0",
+     "konu": 11,
+     "t": "h",
+     "q": "2×3 için girdiler /10 ile ölçeklendi, çıktı ×100 ile büyütülüyor. Ağ 0,0598 verdi. Sonuç?",
+     "a": "<strong>5,98</strong>: gerçek 6'ya çok yakın, genelleme yapmış."
+    },
+    {
+     "id": "a2887e5c",
+     "konu": 11,
+     "t": "s",
+     "q": "Ağ kabul edilebilir hataya inmiyor. Dört şey söyle.",
+     "a": "<strong>Başlangıç</strong> ağırlıklarını değiştir · <strong>topolojiyi</strong> değiştir · <strong>λ, α, fonksiyonu</strong> değiştir · <strong>örnekleri</strong>, sırasını ya da gösterimini değiştir."
+    },
+    {
+     "id": "c9eea856",
+     "konu": 11,
+     "t": "t",
+     "q": "Eğitimde %100, testte %15. Teşhis?",
+     "o": [
+      [
+       "Underfit",
+       0
+      ],
+      [
+       "Ezberleme (overfit)",
+       1
+      ],
+      [
+       "Doygunluk",
+       0
+      ],
+      [
+       "Yerel minimum",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 12,
+   "ad": "Uygulama ve derin öğrenme",
+   "okuma": "ch12",
+   "oku": "<div class=\"rd-tree\"><p>UYGULAMA</p><ul><li>ÇKA NEREDE? <span class=\"rd-note\">· sınıflandırma, tahmin, tanıma, yorumlama, teşhis</span></li><li>PİSTON <span class=\"rd-note\">· baştan sona bir proje</span><ul><li>7 faktör → 8 deney → ölçekle → 7–15–1 ağ → en iyi ayar</li></ul></li><li>DERİN ÖĞRENME<ul><li>sığ: 1–2 katman, özniteliği insan çıkarır</li><li>derin: çok katman, özniteliği ağ bulur<ul><li>CNN, RNN, otokodlayıcı, DBN</li></ul></li></ul></li></ul></div><ul><li>Tasarım şablonu: örnekler → sayıya çevir → ölçekle → topoloji → parametreler.</li><li>Piston: 7 faktör, 128 bileşim yerine 8 deney, <strong>7–15–1</strong> ağ.</li><li><strong>Sığ</strong> öğrenmede özniteliği insan, <strong>derinde</strong> ağ bulur.</li><li>CNN görüntü, RNN dizi, otokodlayıcı sıkıştırma.</li></ul>",
+   "kartlar": [
+    {
+     "id": "4d7167fd",
+     "konu": 12,
+     "t": "s",
+     "q": "Piston projesinde ÇKA (1,173) neden Taguchi'den (1,228) daha yakın tahmin etti? Gerçek 1,17.",
+     "a": "Taguchi faktörler arasındaki ilişkiyi <strong>doğrusal</strong> ve bilinen kabul eder. ÇKA'nın böyle bir varsayımı yok; etkileşim örneklerin içindeyse onu öğrenir (A–B ve A–G etkileşimi). Ayrıca faktör ikiden çok değer alabilir."
+    },
+    {
+     "id": "2774b516",
+     "konu": 12,
+     "t": "s",
+     "q": "Neden \"derin\" tek başına daha iyi demek değil?",
+     "a": "Az veride derin ağ ezberler. Eğitimi pahalı, kararı zor açıklanır. Basit problemde sığ yöntem yeter."
+    },
+    {
+     "id": "73a69d74",
+     "konu": 12,
+     "t": "s",
+     "q": "7–15–1 piston ağında kaç ağırlık ve eşik var?",
+     "a": "7·15 + 15·1 = <strong>120</strong> ağırlık, 15 + 1 = <strong>16</strong> eşik. Toplam 136."
+    },
+    {
+     "id": "4d6d492b",
+     "konu": 12,
+     "t": "s",
+     "q": "8 örnekle 136 parametre: hangi tehlike var, nasıl denetlenir?",
+     "a": "<strong>Ezberleme.</strong> Görmediği bir bileşim gerçekten denenip karşılaştırılmalı. Projede en iyi bileşim üretilip 1,17 ölçüldü."
+    },
+    {
+     "id": "51f461d1",
+     "konu": 12,
+     "t": "s",
+     "q": "Öğrenci notlarını tahmin eden bir ağ tasarla (beş adım).",
+     "a": "Girdi: çalışma saati, devamsızlık, vize, ödev (4). Çıktı: final (1). Sayıya çevir → min–max ölçekle → 4–6–1 → λ 0,3, α 0,7, küçük rastgele başlangıç → %80 eğitim (bir kısmı doğrulama), %20 test; doğrulama hatası yükselince dur. Çıktıyı geri ölçekle."
+    },
+    {
+     "id": "586f7212",
+     "konu": 12,
+     "t": "s",
+     "q": "Görüntüde neden ÇKA yerine CNN?",
+     "a": "ÇKA her pikseli ayrı bağlar, parametre patlar ve konum ilişkisi kaybolur. CNN aynı süzgeci her yerde kullanır: az parametre, komşuluğu görür."
+    },
+    {
+     "id": "ddaeff79",
+     "konu": 12,
+     "t": "d",
+     "q": "\"Bir problem için YSA tasarla\" sorusunun şablonu?",
+     "d": [
+      "Örnekleri topla (girdiler ve çıktı)",
+      "Sayıya çevir",
+      "Ölçekle",
+      "Topolojiyi seç",
+      "Parametreleri seç, eğit",
+      "Test et, çıktıyı geri ölçekle"
+     ]
+    },
+    {
+     "id": "6056dcbb",
+     "konu": 12,
+     "t": "t",
+     "q": "Metin ve ses gibi dizilerde hangi model?",
+     "o": [
+      [
+       "CNN",
+       0
+      ],
+      [
+       "RNN",
+       1
+      ],
+      [
+       "Otokodlayıcı",
+       0
+      ],
+      [
+       "Perceptron",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "13261025",
+     "konu": 12,
+     "t": "s",
+     "q": "Sığ ve derin öğrenmenin en temel farkı?",
+     "a": "<strong>Özniteliği kim bulur?</strong> Sığda insan çıkarır (tekerlek var mı?), derinde ağ kendisi öğrenir (kenar → parça → araba)."
+    },
+    {
+     "id": "eb1c7102",
+     "konu": 12,
+     "t": "t",
+     "hoca": 1,
+     "q": "Pistonda 7 faktörün 2'şer değeri var. Hepsini denemek kaç deney, kaçı yapıldı?",
+     "o": [
+      [
+       "14 ve 7",
+       0
+      ],
+      [
+       "128 ve 8",
+       1
+      ],
+      [
+       "49 ve 8",
+       0
+      ],
+      [
+       "128 ve 16",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 13,
+   "ad": "Derin öğrenmenin dili",
+   "okuma": "ch13",
+   "oku": "<div class=\"rd-tree\"><p>YENİ SUNUM, ESKİ KONU <span class=\"rd-note\">· aynı hücre, yeni adlar</span></p><ul><li>HÜCRE <span class=\"rd-note\">· topla → aktive et → ilet</span></li><li>FONKSİYON<ul><li>ReLU <span class=\"rd-note\">· ara katman · max(x, 0)</span></li><li>sigmoid <span class=\"rd-note\">· çıkış · olasılık</span></li></ul></li><li>MALİYET <span class=\"rd-note\">· C = ½(ŷ − y)²</span></li><li>ARAMA<ul><li>hepsini dene <span class=\"rd-note\">· 10<sup>75</sup> birleşim, olmaz</span></li><li>gradyan <span class=\"rd-note\">· eğime bak, in</span></li></ul></li><li>EĞİTİM <span class=\"rd-note\">· 7 adım</span></li></ul></div><ul><li>Yeni adlar: <strong>ŷ</strong> tahmin, <strong>y</strong> gerçek, <strong>C</strong> maliyet, <strong>gözlem</strong> = bir satır.</li><li>Ara katmanda <strong>ReLU</strong> = max(x, 0), çıkışta <strong>sigmoid</strong> = olasılık.</li><li>Bütün ağırlıkları denemek imkânsız (<strong>boyutun laneti</strong>); eğime bakılır.</li><li>Stokastik: her satırda güncelle. Batch: hepsinden sonra bir kez.</li></ul>",
+   "kartlar": [
+    {
+     "id": "9f50216f",
+     "konu": 13,
+     "t": "h",
+     "q": "NET = −2,4 ve NET = 1,7 için ReLU çıktısı?",
+     "a": "max(−2,4; 0) = <strong>0</strong> · max(1,7; 0) = <strong>1,7</strong>"
+    },
+    {
+     "id": "6c5291ad",
+     "konu": 13,
+     "t": "s",
+     "q": "Ara katmanda neden sigmoid yerine ReLU?",
+     "a": "Sigmoidin türevi en çok 0,25; katman katman çarpılınca <strong>sıfıra</strong> iner. ReLU'nun türevi artı tarafta <strong>1</strong>, küçülmez. Hesabı da ucuz."
+    },
+    {
+     "id": "22d71f47",
+     "konu": 13,
+     "t": "s",
+     "q": "Çıkışta sigmoid, eşik fonksiyonundan ne fazla söyler?",
+     "a": "Eşik yalnız 0/1 der. Sigmoid <strong>olasılık</strong> verir: 0,83 ile \"ne kadar emin\" olduğunu da öğrenirsin."
+    },
+    {
+     "id": "c817ee36",
+     "konu": 13,
+     "t": "t",
+     "q": "Ara katman için en yaygın aktivasyon?",
+     "o": [
+      [
+       "Eşik",
+       0
+      ],
+      [
+       "Softmax",
+       0
+      ],
+      [
+       "ReLU",
+       1
+      ],
+      [
+       "Birim (lineer)",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "51f1a8d7",
+     "konu": 13,
+     "t": "s",
+     "q": "Ev fiyatı ağında ara katman ne kazandırır?",
+     "a": "Her hücre bir <strong>birleşime</strong> uzmanlaşır (alan + uzaklık gibi). Ara katman yoksa her özellik yalnız tek başına etki eder."
+    },
+    {
+     "id": "05a5f4ce",
+     "konu": 13,
+     "t": "h",
+     "hoca": 1,
+     "q": "4 girdi, 5 ara hücre, 1 çıkış; bias yok. Her ağırlığa 1000 değer denense kaç birleşim?",
+     "a": "4·5 + 5·1 = <strong>25</strong> ağırlık → 1000²⁵ = <strong>10⁷⁵</strong>. En hızlı bilgisayarla bile yaklaşık 3,4·10⁵⁰ yıl."
+    },
+    {
+     "id": "71b97bc4",
+     "konu": 13,
+     "t": "s",
+     "q": "\"Boyutun laneti\" ne demek?",
+     "a": "Ağırlık (boyut) sayısı arttıkça denenecek birleşimlerin <strong>patlaması</strong>. Bu yüzden kaba kuvvet yerine gradyan azalması kullanılır."
+    },
+    {
+     "id": "724447c0",
+     "konu": 13,
+     "t": "h",
+     "q": "ŷ = 0,4, y = 1. C = ½(ŷ − y)² kaç?",
+     "a": "½·0,36 = <strong>0,18</strong>"
+    },
+    {
+     "id": "572ff63f",
+     "konu": 13,
+     "t": "s",
+     "q": "Sekiz öğrencilik tabloda sekiz ayrı ağ mı var?",
+     "a": "Hayır, <strong>tek ağ</strong>, ağırlıklar ortak. Sekiz satır sırayla geçer; C = Σ ½(ŷ − y)². Amaç hepsine uyan tek kural."
+    },
+    {
+     "id": "3c881f78",
+     "konu": 13,
+     "t": "t",
+     "q": "8 satırlık tabloda stokastik yöntem bir epoch'ta kaç kez günceller?",
+     "o": [
+      [
+       "1",
+       0
+      ],
+      [
+       "4",
+       0
+      ],
+      [
+       "8",
+       1
+      ],
+      [
+       "64",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "8a675d6e",
+     "konu": 13,
+     "t": "s",
+     "q": "Batch gradyan yerel minimuma takılırken stokastik neden kurtulabilir?",
+     "a": "Tek satıra bakınca yön <strong>oynar</strong> (zikzak); bu oynama sığ çukurdan dışarı atabilir."
+    },
+    {
+     "id": "62cb3d52",
+     "konu": 13,
+     "t": "d",
+     "q": "Bir ağı eğitmenin adımlarını sırala.",
+     "d": [
+      "Ağırlıkları 0'a yakın rastgele başlat",
+      "Gözlemi girdi katmanına ver",
+      "İleri yayılımla ŷ'yi bul",
+      "ŷ ile y'yi karşılaştır",
+      "Hatayı geri yay, ağırlıkları güncelle",
+      "Bütün set geçince epoch biter, yenisine başla"
+     ]
+    },
+    {
+     "id": "acdebed6",
+     "konu": 13,
+     "t": "t",
+     "q": "Bir slaytta \"her gözlemden sonra güncelleme = reinforcement learning\" yazıyor. Doğrusu?",
+     "o": [
+      [
+       "Denetimsiz öğrenme",
+       0
+      ],
+      [
+       "Stokastik (çevrim içi) öğrenme",
+       1
+      ],
+      [
+       "Batch öğrenme",
+       0
+      ],
+      [
+       "Takviyeli öğrenme",
+       0
+      ]
+     ],
+     "n": "Takviyeli öğrenme ödül–ceza yöntemidir, güncelleme sıklığıyla ilgisi yok."
+    }
+   ]
+  },
+  {
+   "no": 14,
+   "ad": "Keras ile ilk ağ",
+   "okuma": "ch14",
+   "oku": "<div class=\"rd-tree\"><p>MÜŞTERİ BANKADAN AYRILIR MI? <span class=\"rd-note\">· 10.000 müşteri</span></p><ul><li>1 VERİYİ HAZIRLA<ul><li>X ve y'yi ayır</li><li>yazıyı sayıya çevir <span class=\"rd-note\">· etiket → one-hot</span></li><li>eğitim %80, test %20</li><li>standartlaştır <span class=\"rd-note\">· fit yalnız eğitimde</span></li></ul></li><li>2 AĞI KUR <span class=\"rd-note\">· 11 → 6 → 6 → 1</span><ul><li>ara ReLU, çıkış sigmoid</li><li>compile <span class=\"rd-note\">· adam, binary_crossentropy</span></li><li>fit <span class=\"rd-note\">· batch 10, epoch 100</span></li></ul></li><li>3 TAHMİN ET<ul><li>olasılık &gt; 0,5</li><li>karışıklık matrisi → %86</li></ul></li></ul></div><ul><li>Sıra: veriyi hazırla → kur → derle → eğit → tahmin et.</li><li>Yazı → etiket → <strong>one-hot</strong> → bir sütunu at.</li><li>Ölçekleyici: eğitimde <strong>fit_transform</strong>, testte yalnız <strong>transform</strong>.</li><li>11–6–6–1 ağı: ara ReLU, çıkış sigmoid, kayıp binary_crossentropy.</li></ul>",
+   "kartlar": [
+    {
+     "id": "02608bca",
+     "konu": 14,
+     "t": "s",
+     "q": "Keras nedir, TensorFlow'dan farkı ne?",
+     "a": "Kolay kullanılan bir <strong>arayüz</strong>. Ağır hesabı alttaki kütüphane (TensorFlow, Theano) yapar. Yazarı François Chollet."
+    },
+    {
+     "id": "461a813d",
+     "konu": 14,
+     "t": "s",
+     "q": "Ülkeleri 0, 1, 2 diye kodlamak neden yetmez?",
+     "a": "Ağ 0 &lt; 1 &lt; 2 <strong>sırasını gerçek sanır</strong>. One-hot her ülkeye ayrı sütun verir, sıra kalmaz."
+    },
+    {
+     "id": "078c72fd",
+     "konu": 14,
+     "t": "s",
+     "q": "One-hot'tan sonra neden bir sütun atılır?",
+     "a": "Sütunların toplamı hep 1; sonuncusu ötekilerden <strong>hesaplanır</strong>, yeni bilgi taşımaz (kukla değişken tuzağı)."
+    },
+    {
+     "id": "8028af17",
+     "konu": 14,
+     "t": "t",
+     "q": "Hangisi doğru?",
+     "o": [
+      [
+       "Eğitimde transform, testte fit_transform",
+       0
+      ],
+      [
+       "Eğitimde fit_transform, testte transform",
+       1
+      ],
+      [
+       "İkisinde de fit_transform",
+       0
+      ],
+      [
+       "Testi ölçeklemeye gerek yok",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "9d78c20d",
+     "konu": 14,
+     "t": "s",
+     "q": "Test verisine neden yeniden fit yapılmaz?",
+     "a": "Testin ortalamasını kullanmak ondan <strong>bilgi sızdırmaktır</strong>; ayrıca iki set farklı ölçekte olur."
+    },
+    {
+     "id": "ae6dc795",
+     "konu": 14,
+     "t": "h",
+     "hoca": 1,
+     "q": "11–6–6–1 ağında (bias dahil) kaç parametre var?",
+     "a": "11·6 + 6 = 72 · 6·6 + 6 = 42 · 6 + 1 = 7 → <strong>121</strong>"
+    },
+    {
+     "id": "02ddc540",
+     "konu": 14,
+     "t": "s",
+     "hoca": 1,
+     "q": "Ara katmandaki 6 hücre nereden geldi?",
+     "a": "Pratik kural: (girdi + çıktı)/2 = (11 + 1)/2 = <strong>6</strong>. Kanun değil, başlangıç noktası."
+    },
+    {
+     "id": "f41d532c",
+     "konu": 14,
+     "t": "h",
+     "q": "8000 örnek, batch_size 10, 100 epoch. Toplam güncelleme?",
+     "a": "8000/10 = 800; 800·100 = <strong>80.000</strong>"
+    },
+    {
+     "id": "3a2c55b1",
+     "konu": 14,
+     "t": "t",
+     "q": "Çıkışta 5 sınıf var. Doğru ikili?",
+     "o": [
+      [
+       "sigmoid + binary_crossentropy",
+       0
+      ],
+      [
+       "softmax + categorical_crossentropy",
+       1
+      ],
+      [
+       "ReLU + mean_squared_error",
+       0
+      ],
+      [
+       "sigmoid + accuracy",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "e678da60",
+     "konu": 14,
+     "t": "h",
+     "hoca": 1,
+     "q": "Karışıklık matrisi [[1550, 45], [230, 175]]. Doğruluk?",
+     "a": "(1550 + 175)/2000 = <strong>%86,25</strong>. Köşegen = doğru bilinenler."
+    },
+    {
+     "id": "be94505c",
+     "konu": 14,
+     "t": "s",
+     "q": "Müşterilerin %80'i zaten kalıyor. %86 doğruluk neden göründüğü kadar iyi değil?",
+     "a": "Herkese \"kalır\" demek bile <strong>%80</strong> verir. Az olan sınıfı (ayrılanları) ne kadar bulduğuna da bakmalı."
+    },
+    {
+     "id": "7d2d7a43",
+     "konu": 14,
+     "t": "s",
+     "q": "Tek müşteri tahmininde neden çift köşeli parantez [[ ]] ve sc.transform?",
+     "a": "predict <strong>2 boyutlu</strong> tablo ister. Ağ ölçeklenmiş veriyle eğitildi, yeni müşteri de <strong>aynı ölçeğe</strong> girmeli."
+    },
+    {
+     "id": "1dc7b665",
+     "konu": 14,
+     "t": "t",
+     "q": "<code>iloc[:, 3:13]</code> kaç sütun alır?",
+     "o": [
+      [
+       "9",
+       0
+      ],
+      [
+       "10",
+       1
+      ],
+      [
+       "11",
+       0
+      ],
+      [
+       "13",
+       0
+      ]
+     ],
+     "n": "Üst sınır dahil değil: 3'ten 12'ye."
+    }
+   ]
+  },
+  {
+   "no": 15,
+   "ad": "Değerlendirme ve ayar",
+   "okuma": "ch15",
+   "oku": "<div class=\"rd-tree\"><p>MODEL GERÇEKTEN İYİ Mİ?</p><ul><li>HATANIN İKİ KAYNAĞI<ul><li>YANLILIK (bias) <span class=\"rd-note\">· model çok basit · → underfit</span></li><li>VARYANS <span class=\"rd-note\">· model çok oynak · → overfit</span></li></ul></li><li>ÖLÇ <span class=\"rd-note\">· k-katlı çapraz doğrulama</span><ul><li>ortalama yüksek <span class=\"rd-note\">→ yanlılık düşük</span></li><li>sapma küçük <span class=\"rd-note\">→ varyans düşük</span></li></ul></li><li>İYİLEŞTİR <span class=\"rd-note\">· dropout</span></li><li>AYARLA <span class=\"rd-note\">· grid search · en iyi hiperparametre</span></li></ul></div><ul><li><strong>Yanlılık</strong> yüksek: model basit, underfit. <strong>Varyans</strong> yüksek: model oynak, overfit.</li><li><strong>k-kat:</strong> her parça bir kez ölçer; ortalama ve sapmaya bak.</li><li><strong>Dropout:</strong> eğitimde hücreleri rastgele kapat.</li><li><strong>Grid search:</strong> bütün ayar birleşimlerini k-katla dene.</li></ul>",
+   "kartlar": [
+    {
+     "id": "184cc628",
+     "konu": 15,
+     "t": "s",
+     "q": "Yanlılık (bias) ve varyansı hedef tahtasıyla anlat.",
+     "a": "<strong>Yanlılık:</strong> atışların ortalaması ortadan ne kadar uzak. <strong>Varyans:</strong> atışlar ne kadar dağınık. Hedef ikisi de düşük: ortada toplanmış."
+    },
+    {
+     "id": "8c755b63",
+     "konu": 15,
+     "t": "t",
+     "q": "Eğitim %99, test %72. Hangisi?",
+     "o": [
+      [
+       "Yüksek yanlılık, düşük varyans",
+       0
+      ],
+      [
+       "Düşük yanlılık, yüksek varyans",
+       1
+      ],
+      [
+       "İkisi de yüksek",
+       0
+      ],
+      [
+       "İkisi de düşük",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "05dccb91",
+     "konu": 15,
+     "t": "s",
+     "q": "Yanlılık–varyans ödünleşimi neden var?",
+     "a": "Modeli karmaşıklaştırınca yanlılık düşer, varyans <strong>artar</strong>; basitleştirince tersi. Aynı anda hem basit hem karmaşık olunmaz."
+    },
+    {
+     "id": "f759eb22",
+     "konu": 15,
+     "t": "s",
+     "q": "Tek test sonucuna neden güvenmiyoruz?",
+     "a": "Sonuç <strong>şansa</strong> bağlı oynar. k-kat aynı modeli k kez ölçer, ortalamayı ve oynaklığı gösterir."
+    },
+    {
+     "id": "fbf44cfb",
+     "konu": 15,
+     "t": "d",
+     "q": "k-katlı doğrulamanın adımları?",
+     "d": [
+      "Eğitim setini k parçaya böl",
+      "Bir parçayı ölçmek için ayır",
+      "Kalan k − 1 parçayla eğit",
+      "Ayrılan parçayla ölç, sonra parçayı değiştir",
+      "k sonucun ortalamasını ve sapmasını al"
+     ]
+    },
+    {
+     "id": "0089ebec",
+     "konu": 15,
+     "t": "h",
+     "q": "8000 eğitim örneği, 10 kat. Her turda kaç örnekle eğitilir, kaçıyla ölçülür?",
+     "a": "<strong>7200</strong> eğitim, <strong>800</strong> ölçüm."
+    },
+    {
+     "id": "c20d9b41",
+     "konu": 15,
+     "t": "s",
+     "q": "Bir model ortalama 0,84 (sapma 0,01), öteki 0,85 (sapma 0,09). Hangisini seçersin?",
+     "a": "<strong>Birincisini.</strong> İkincinin varyansı yüksek; yeni veride ne yapacağı belirsiz."
+    },
+    {
+     "id": "e6ff6771",
+     "konu": 15,
+     "t": "s",
+     "q": "Dropout ezberi neden azaltır?",
+     "a": "Hücre, bir sonraki adımda kapalı olabilecek <strong>komşusuna yaslanamaz</strong>; tek başına işe yarayan özellik öğrenir."
+    },
+    {
+     "id": "0d84b733",
+     "konu": 15,
+     "t": "t",
+     "q": "Dropout(0.1) ne yapar?",
+     "o": [
+      [
+       "Hücrelerin %0,1'ini siler",
+       0
+      ],
+      [
+       "Eğitimin her adımında hücrelerin %10'unu rastgele kapatır",
+       1
+      ],
+      [
+       "Ağırlıkları 0,1 ile çarpar",
+       0
+      ],
+      [
+       "Tahminde hücrelerin %10'unu kapatır",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "789c3def",
+     "konu": 15,
+     "t": "h",
+     "hoca": 1,
+     "q": "Grid search: batch [25, 32], epoch [100, 500], optimizer [adam, rmsprop], 10 kat. Kaç eğitim?",
+     "a": "2·2·2 = 8 birleşim × 10 = <strong>80</strong>"
+    },
+    {
+     "id": "4114445d",
+     "konu": 15,
+     "t": "s",
+     "q": "Eğitim %70, test %69. Dropout işe yarar mı?",
+     "a": "Hayır, bu <strong>underfit</strong>. Dropout ağı daha da zayıflatır. Ağı büyüt, daha uzun eğit, girdi ekle."
+    },
+    {
+     "id": "1049e682",
+     "konu": 15,
+     "t": "s",
+     "q": "KerasClassifier ne işe yarar?",
+     "a": "Keras ağını scikit-learn'e uyduran <strong>sarmalayıcı</strong>. k-kat ve grid search scikit-learn'de olduğu için gerekir."
+    }
+   ]
+  },
+  {
+   "no": 16,
+   "ad": "Evrişimli ağ (CNN)",
+   "okuma": "ch16",
+   "oku": "<div class=\"rd-tree\"><p>CNN <span class=\"rd-note\">· resmi sınıflandıran ağ</span></p><ul><li>GİRDİ <span class=\"rd-note\">· piksel tablosu · gri 2B, renkli 3B</span></li><li>1 EVRİŞİM <span class=\"rd-note\">· süzgeci gezdir → özellik haritası</span><ul><li>ReLU <span class=\"rd-note\">· eksileri sil</span></li></ul></li><li>2 HAVUZLAMA <span class=\"rd-note\">· 2×2'nin en büyüğü → küçült</span></li><li>3 DÜZLEŞTİRME <span class=\"rd-note\">· tablo → tek sütun</span></li><li>4 TAM BAĞLANTI <span class=\"rd-note\">· bildiğin ÇKA → köpek 0,95</span></li></ul></div><ul><li>Zincir: <strong>evrişim + ReLU → havuzlama → düzleştirme → tam bağlantı</strong>.</li><li>Evrişim: süzgeci gezdir, çarp-topla. Büyük sayı = özellik burada.</li><li>Harita boyu = (girdi − süzgeç)/adım + 1.</li><li>Havuzlama 2×2'nin en büyüğünü alır, <strong>öğrenilen ağırlığı yok</strong>.</li></ul>",
+   "kartlar": [
+    {
+     "id": "8ea1eeae",
+     "konu": 16,
+     "t": "d",
+     "q": "CNN'in adımlarını sırala.",
+     "d": [
+      "Evrişim",
+      "ReLU",
+      "Havuzlama",
+      "Düzleştirme",
+      "Tam bağlantı"
+     ]
+    },
+    {
+     "id": "177d10aa",
+     "konu": 16,
+     "t": "h",
+     "hoca": 1,
+     "q": "7×7 resim, 3×3 süzgeç, adım 1. Özellik haritası kaça kaç?",
+     "a": "(7 − 3)/1 + 1 = <strong>5×5</strong>"
+    },
+    {
+     "id": "61a4e3e7",
+     "konu": 16,
+     "t": "h",
+     "hoca": 1,
+     "q": "Parça [[0,0,1],[1,0,0],[0,1,1]], süzgeç de aynısı. Sonuç ve anlamı?",
+     "a": "1 + 1 + 1 + 1 = <strong>4</strong>. Süzgeçteki dört 1'in dördü de denk geldi: <strong>tam eşleşme</strong>, özellik burada."
+    },
+    {
+     "id": "2976b972",
+     "konu": 16,
+     "t": "h",
+     "q": "[[1,0,2,3],[4,6,6,8],[3,1,1,0],[1,2,2,4]] için 2×2, adım 2 max pooling?",
+     "a": "<strong>[[6, 8], [3, 4]]</strong>"
+    },
+    {
+     "id": "ac95debb",
+     "konu": 16,
+     "t": "s",
+     "q": "Max pooling neden yapılır? Üç sebep.",
+     "a": "Özellik biraz <strong>kaysa da</strong> yakalanır · <strong>boyut</strong> ve hesap düşer · ayrıntı atıldığı için <strong>ezber</strong> azalır."
+    },
+    {
+     "id": "a0d051c3",
+     "konu": 16,
+     "t": "s",
+     "q": "Neden tek süzgeç değil de çok süzgeç?",
+     "a": "Her süzgeç <strong>bir özellik</strong> arar (dikey kenar, köşe). Çok özellik için çok süzgeç; her biri kendi haritasını üretir."
+    },
+    {
+     "id": "395c25dd",
+     "konu": 16,
+     "t": "s",
+     "q": "Süzgecin içindeki sayıları kim belirler?",
+     "a": "<strong>Ağ.</strong> Rastgele başlar, geri yayılımla öğrenilir. Klasik görüntü işlemede insan yazardı."
+    },
+    {
+     "id": "2c751541",
+     "konu": 16,
+     "t": "s",
+     "hoca": 1,
+     "q": "Evrişimden sonra neden ReLU?",
+     "a": "Resimler <strong>doğrusal değil</strong>, ama çarp-topla doğrusaldır. ReLU eksileri silip doğrusallığı kırar."
+    },
+    {
+     "id": "87ee64b1",
+     "konu": 16,
+     "t": "t",
+     "q": "Renkli resim bilgisayarda nasıl durur?",
+     "o": [
+      [
+       "2 boyutlu dizi",
+       0
+      ],
+      [
+       "3 boyutlu dizi: en, boy, kanal",
+       1
+      ],
+      [
+       "Tek sayı",
+       0
+      ],
+      [
+       "Metin",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "5e34e8f2",
+     "konu": 16,
+     "t": "s",
+     "q": "CNN neden ÇKA'dan az ağırlık ister?",
+     "a": "<strong>Ağırlık paylaşımı:</strong> aynı 3×3 süzgeç resmin her yerinde kullanılır. ÇKA'da her piksel her hücreye ayrı bağlanır."
+    },
+    {
+     "id": "6d272a2b",
+     "konu": 16,
+     "t": "t",
+     "q": "Havuzlama katmanında kaç öğrenilen parametre var?",
+     "o": [
+      [
+       "0",
+       1
+      ],
+      [
+       "4",
+       0
+      ],
+      [
+       "Süzgeç sayısı kadar",
+       0
+      ],
+      [
+       "Piksel sayısı kadar",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "5f844851",
+     "konu": 16,
+     "t": "h",
+     "q": "Havuzlanmış harita [[1,1,0],[4,2,1],[0,2,1]]. Düzleştir.",
+     "a": "<strong>1, 1, 0, 4, 2, 1, 0, 2, 1</strong>: satır satır tek sütuna. Bu, tam bağlı ağın girdisi olur."
+    },
+    {
+     "id": "9692e8b5",
+     "konu": 16,
+     "t": "s",
+     "q": "Tam bağlantıda \"köpek\" çıkışı hangi hücrelere güvenmeyi nasıl öğrenir?",
+     "a": "Köpek resimlerinde yanan hücrelerin (sarkık kulak, büyük burun) ağırlığı geri yayılımla <strong>büyür</strong>, ötekilerinki küçülür."
+    }
+   ]
+  },
+  {
+   "no": 17,
+   "ad": "Softmax, çapraz entropi, Keras CNN",
+   "okuma": "ch17",
+   "oku": "<div class=\"rd-tree\"><p>ÇIKIŞ VE KAYIP</p><ul><li>SOFTMAX <span class=\"rd-note\">· çıktıları toplamı 1 yapar</span></li><li>ÇAPRAZ ENTROPİ <span class=\"rd-note\">· H = −Σ p·ln q</span><ul><li>sınıflandırmada MSE'den iyi</li></ul></li></ul><p>KERAS İLE CNN <span class=\"rd-note\">· kedi mi köpek mi? 8000 + 2000 resim</span></p><ul><li>Conv2D(32, 3×3) → MaxPooling2D → Flatten</li><li>Dense(128) → Dense(1, sigmoid)</li><li>RESİM ÇOĞALTMA <span class=\"rd-note\">· çevir, yakınlaştır, eğ</span></li><li>SONUÇ<ul><li>1 evrişim katmanı <span class=\"rd-note\">· test %75</span></li><li>2 evrişim katmanı <span class=\"rd-note\">· test %82</span></li></ul></li></ul></div><ul><li><strong>Softmax</strong> çıktıları 0–1 yapar, toplamı 1.</li><li><strong>Çapraz entropi</strong> = doğru sınıfın −ln'i. Emin olup yanılan çok cezalanır.</li><li>Conv2D parametresi: (süzgeç alanı · kanal + 1) · süzgeç sayısı.</li><li>Az resim varsa <strong>çoğalt</strong>: çevir, eğ, yakınlaştır.</li></ul>",
+   "kartlar": [
+    {
+     "id": "e162d226",
+     "konu": 17,
+     "t": "s",
+     "q": "Softmax ne yapar, formülü?",
+     "a": "e^zⱼ / Σ e^zₖ. Çıktıları <strong>olasılığa</strong> çevirir: hepsi artı, toplamı 1."
+    },
+    {
+     "id": "27f50dd7",
+     "konu": 17,
+     "t": "h",
+     "q": "z = (1, 1, 1). Softmax?",
+     "a": "Hepsi eşit: <strong>1/3, 1/3, 1/3</strong>"
+    },
+    {
+     "id": "1997c059",
+     "konu": 17,
+     "t": "h",
+     "q": "Doğru sınıf köpek, ağ köpeğe 0,5 verdi. Çapraz entropi? 0,9 verseydi?",
+     "a": "−ln 0,5 = <strong>0,693</strong> · −ln 0,9 = <strong>0,105</strong>"
+    },
+    {
+     "id": "02b4a957",
+     "konu": 17,
+     "t": "t",
+     "hoca": 1,
+     "q": "İki ağ da 3 resmin 1'inde yanılıyor, biri doğrularda daha emin. Hangi ölçü farkı göstermez?",
+     "o": [
+      [
+       "Çapraz entropi",
+       0
+      ],
+      [
+       "Ortalama kare hata",
+       0
+      ],
+      [
+       "Sınıflandırma hatası",
+       1
+      ],
+      [
+       "Hepsi gösterir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "98c75c07",
+     "konu": 17,
+     "t": "s",
+     "hoca": 1,
+     "q": "Sınıflandırmada çapraz entropi, regresyonda MSE. Neden?",
+     "a": "Logaritma çok küçük olasılıklardaki ilerlemeyi de görür, ağ <strong>hızlı öğrenir</strong>. Regresyonda çıktı olasılık değil sayıdır; uzaklığın karesi doğaldır."
+    },
+    {
+     "id": "395ce71d",
+     "konu": 17,
+     "t": "h",
+     "hoca": 1,
+     "q": "Ağ üç resimde doğru sınıfa 0,9 · 0,9 · 0,4 verdi. Ortalama çapraz entropi?",
+     "a": "(0,105 + 0,105 + 0,916)/3 = <strong>0,38</strong>"
+    },
+    {
+     "id": "5bcfad0d",
+     "konu": 17,
+     "t": "h",
+     "q": "64×64×3 resme Conv2D(32, 3×3). Çıktı boyutu ve parametre?",
+     "a": "<strong>62×62×32</strong> · (3·3·3 + 1)·32 = <strong>896</strong>"
+    },
+    {
+     "id": "ea8c5bdd",
+     "konu": 17,
+     "t": "s",
+     "q": "Kedi–köpek için iki sınıf var, neden tek çıkış hücresi?",
+     "a": "Sigmoid P(köpek)'i verir; kedi 1 − P'dir. İkiden çok sınıfta sınıf başına bir hücre ve <strong>softmax</strong>."
+    },
+    {
+     "id": "a9983511",
+     "konu": 17,
+     "t": "s",
+     "q": "Resim çoğaltma (image augmentation) nedir, neden yapılır?",
+     "a": "Eldeki resimleri rastgele aynalamak, eğmek, yakınlaştırmak. Az veride <strong>ezberi</strong> önler; ağ aynı resmi her seferinde farklı görür."
+    },
+    {
+     "id": "f51d3c55",
+     "konu": 17,
+     "t": "s",
+     "q": "Test resimlerine neden yalnız rescale uygulanır?",
+     "a": "Gerçek resmi ölçmek istiyoruz, çoğaltma yok. Ama ağ 0–1 ile eğitildiği için <strong>ölçek aynı</strong> olmalı."
+    },
+    {
+     "id": "1801f3b2",
+     "konu": 17,
+     "t": "t",
+     "q": "8000 resim, batch 32. steps_per_epoch kaç olmalı?",
+     "o": [
+      [
+       "8000",
+       0
+      ],
+      [
+       "32",
+       0
+      ],
+      [
+       "250",
+       1
+      ],
+      [
+       "25",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "3a0ac2c7",
+     "konu": 17,
+     "t": "s",
+     "hoca": 1,
+     "q": "İkinci evrişim katmanı eklenince test %75'ten %82'ye çıktı, eğitim aynı kaldı. Ne oldu?",
+     "a": "Eğitim–test farkı kapandı: <strong>ezber azaldı</strong>. Ağ daha soyut özellik öğrendi, düzleştirmeye daha az sayı gitti."
+    },
+    {
+     "id": "ec5337df",
+     "konu": 17,
+     "t": "s",
+     "q": "Tek resmi tahmin ederken np.expand_dims neden gerekir?",
+     "a": "predict <strong>grup</strong> ister: (64, 64, 3) → (1, 64, 64, 3), tek resimlik grup."
+    }
+   ]
+  },
+  {
+   "no": 18,
+   "ad": "RNN ve LSTM",
+   "okuma": "ch18",
+   "oku": "<div class=\"rd-tree\"><p>RNN <span class=\"rd-note\">· belleği olan ağ</span></p><ul><li>FİKİR <span class=\"rd-note\">· ara katman kendine de bağlı</span></li><li>4 BİÇİM <span class=\"rd-note\">· 1→çok · çok→1 · çok→çok (iki tür)</span></li><li>SORUN <span class=\"rd-note\">· gradyan zamanda geri giderken</span><ul><li>Wrec &lt; 1 <span class=\"rd-note\">· kaybolur · uzak geçmiş öğrenilmez</span></li><li>Wrec &gt; 1 <span class=\"rd-note\">· patlar</span></li></ul></li><li>LSTM <span class=\"rd-note\">· bellek hattı, Wrec = 1</span><ul><li>UNUT <span class=\"rd-note\">· eskisini sil</span></li><li>EKLE <span class=\"rd-note\">· yenisini yaz</span></li><li>ÇIKAR <span class=\"rd-note\">· gerekeni söyle</span></li></ul></li></ul></div><ul><li><strong>RNN:</strong> ara katman kendine de bağlı → kısa süreli bellek. Dizi ve zaman serisi için.</li><li>Geriye giderken hep aynı <strong>Wrec</strong> çarpılır: &lt; 1 <strong>kaybolur</strong>, &gt; 1 <strong>patlar</strong>.</li><li><strong>LSTM:</strong> bellek hattında çarpan 1'e yakın tutulur. Üç vana: <strong>unut, ekle, çıkar</strong>.</li><li>C = f·C_eski + i·C_aday · h = o·tanh(C)</li></ul>",
+   "kartlar": [
+    {
+     "id": "1ae495c1",
+     "konu": 18,
+     "t": "s",
+     "q": "RNN'i ÇKA'dan ayıran nedir?",
+     "a": "Ara katman çıktısını <strong>kendine de</strong> verir; önceki adımı hatırlar. ÇKA her girdiyi tek başına görür."
+    },
+    {
+     "id": "d4860a83",
+     "konu": 18,
+     "t": "s",
+     "q": "\"RNN'i zamanda açmak\" ne demek? Kopyalar ayrı ağ mı?",
+     "a": "Döngü yerine her zaman adımını yan yana çizmek. Kopyalar <strong>aynı ağ, aynı ağırlıklar</strong>, farklı anlar."
+    },
+    {
+     "id": "972a2c8f",
+     "konu": 18,
+     "t": "t",
+     "q": "Film yorumunun olumlu olup olmadığını bulmak hangi biçim?",
+     "o": [
+      [
+       "Bir → çok",
+       0
+      ],
+      [
+       "Çok → bir",
+       1
+      ],
+      [
+       "Çok → çok",
+       0
+      ],
+      [
+       "Bir → bir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "caef2767",
+     "konu": 18,
+     "t": "t",
+     "q": "Tek resimden açıklama cümlesi üretmek hangi biçim?",
+     "o": [
+      [
+       "Bir → çok",
+       1
+      ],
+      [
+       "Çok → bir",
+       0
+      ],
+      [
+       "Çok → çok",
+       0
+      ],
+      [
+       "Bir → bir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "39c0e23c",
+     "konu": 18,
+     "t": "s",
+     "q": "Kaybolan gradyan nedir, RNN'de neden olur?",
+     "a": "Hata zamanda geri giderken her adımda aynı Wrec ile çarpılır. <strong>Wrec &lt; 1</strong> ise sıfıra iner; uzak geçmiş öğrenilmez."
+    },
+    {
+     "id": "8758e7f0",
+     "konu": 18,
+     "t": "h",
+     "q": "Wrec = 0,5. 10 adım geride gradyan yaklaşık kaçta kaça iner?",
+     "a": "0,5¹⁰ ≈ <strong>1/1000</strong>"
+    },
+    {
+     "id": "e35ea1d1",
+     "konu": 18,
+     "t": "t",
+     "q": "Hangisi <strong>patlayan</strong> gradyanı durdurur?",
+     "o": [
+      [
+       "Daha uzun eğitmek",
+       0
+      ],
+      [
+       "Öğrenme oranını büyütmek",
+       0
+      ],
+      [
+       "Gradyan kırpma",
+       1
+      ],
+      [
+       "Zaman adımını artırmak",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "7aedf3cf",
+     "konu": 18,
+     "t": "s",
+     "q": "LSTM kaybolan gradyanı nasıl çözer? Tek cümle.",
+     "a": "Üstteki <strong>bellek hattında</strong> yalnız çarpma ve toplama var, çarpan 1'e yakın tutulabilir; gradyan kaybolmadan akar."
+    },
+    {
+     "id": "238fb668",
+     "konu": 18,
+     "t": "s",
+     "q": "LSTM'in üç vanası ne sorar?",
+     "a": "<strong>1 Unut:</strong> eskinin ne kadarı kalsın? <strong>2 Ekle:</strong> yeninin ne kadarı girsin? <strong>3 Çıkar:</strong> belleğin ne kadarı söylensin?"
+    },
+    {
+     "id": "83f75357",
+     "konu": 18,
+     "t": "t",
+     "q": "Unut kapısı f = 1 ise?",
+     "o": [
+      [
+       "Eski bellek silinir",
+       0
+      ],
+      [
+       "Eski bellek aynen kalır",
+       1
+      ],
+      [
+       "Yeni bilgi eklenmez",
+       0
+      ],
+      [
+       "Çıktı 1 olur",
+       0
+      ]
+     ],
+     "n": "1 = vana açık = geçir. Adı yanıltıcı."
+    },
+    {
+     "id": "4e68dfce",
+     "konu": 18,
+     "t": "h",
+     "q": "C_eski = 4, f = 0,25, i = 0,5, C_aday = 0,6. Yeni C?",
+     "a": "0,25·4 + 0,5·0,6 = 1 + 0,3 = <strong>1,3</strong>"
+    },
+    {
+     "id": "e9a1a8f3",
+     "konu": 18,
+     "t": "s",
+     "hoca": 1,
+     "q": "Çeviride \"boy\" bellekteydi, yeni özne \"girl\" geldi. Vanalar ne yapar?",
+     "a": "1. vana <strong>kapanır</strong> (eskiyi sil), 2. vana <strong>açılır</strong> (yeniyi yaz), 3. vana cinsiyeti sonraki adıma verir."
+    },
+    {
+     "id": "9687aa52",
+     "konu": 18,
+     "t": "s",
+     "q": "LSTM hücresinin girdileri ve çıktıları?",
+     "a": "<strong>Üç girdi:</strong> eski bellek C, eski çıktı h, yeni girdi x. <strong>İki çıktı:</strong> yeni C ve yeni h."
+    },
+    {
+     "id": "71302b2a",
+     "konu": 18,
+     "t": "s",
+     "q": "\"Fransa'da büyüdüm … akıcı ___ konuşurum\" örneği neyi gösterir?",
+     "a": "<strong>Uzun süreli bağımlılığı:</strong> gereken bilgi çok geride. Sıradan RNN unutur, LSTM taşır."
+    }
+   ]
+  },
+  {
+   "no": 19,
+   "ad": "Keras ile LSTM",
+   "okuma": "ch19",
+   "oku": "<div class=\"rd-tree\"><p>GOOGLE HİSSESİ <span class=\"rd-note\">· yönü tahmin et, tam fiyatı değil</span></p><ul><li>1 VERİ<ul><li>yalnız Open (açılış) sütunu, 1258 gün</li><li>0–1 arasına ölçekle</li><li>60 gün → 61. gün</li><li>3 boyut: (1198, 60, 1)</li></ul></li><li>2 AĞ<ul><li>4 × [LSTM 50 + Dropout 0,2]</li><li>Dense(1)</li><li>adam, mean_squared_error</li></ul></li><li>3 TAHMİN<ul><li>son 60 gün + ocak → 20 tahmin</li><li>inverse_transform → dolar</li></ul></li></ul></div><ul><li>Problem <strong>regresyon</strong>: çıkışta aktivasyon yok, kayıp <strong>MSE</strong>.</li><li>60 gün → 61. gün. Girdi 3 boyutlu: (örnek, zaman adımı, gösterge).</li><li>Ardından LSTM geliyorsa <strong>return_sequences = True</strong>; sonuncuda yok.</li><li>Tahminden sonra <strong>inverse_transform</strong> ile dolara dön.</li></ul>",
+   "kartlar": [
+    {
+     "id": "6ce10112",
+     "konu": 19,
+     "t": "t",
+     "q": "RNN'de kullanılan ölçekleme (x − min)/(max − min) hangisidir?",
+     "o": [
+      [
+       "Standartlaştırma",
+       0
+      ],
+      [
+       "Normalleştirme (min–max)",
+       1
+      ],
+      [
+       "Softmax",
+       0
+      ],
+      [
+       "One-hot",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "7cfb39b0",
+     "konu": 19,
+     "t": "h",
+     "hoca": 1,
+     "q": "1258 günlük fiyat, 60 zaman adımı. X_train'in son şekli?",
+     "a": "1258 − 60 = 1198 → <strong>(1198, 60, 1)</strong>"
+    },
+    {
+     "id": "1be6f130",
+     "konu": 19,
+     "t": "s",
+     "q": "LSTM'e verilen dizinin üç boyutu nedir?",
+     "a": "<strong>(örnek sayısı, zaman adımı, gösterge sayısı)</strong>. Yalnız açılış fiyatı varsa sonuncusu 1."
+    },
+    {
+     "id": "d2836395",
+     "konu": 19,
+     "t": "s",
+     "q": "return_sequences = True ne zaman yazılır, neden?",
+     "a": "Ardından <strong>yine LSTM</strong> geliyorsa: o bütün adımların dizisini ister. Son LSTM'de yazılmaz; Dense'e tek özet gider."
+    },
+    {
+     "id": "5b0db40d",
+     "konu": 19,
+     "t": "t",
+     "q": "Hisse fiyatı tahmininde kayıp fonksiyonu?",
+     "o": [
+      [
+       "binary_crossentropy",
+       0
+      ],
+      [
+       "categorical_crossentropy",
+       0
+      ],
+      [
+       "mean_squared_error",
+       1
+      ],
+      [
+       "accuracy",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "e5f49457",
+     "konu": 19,
+     "t": "h",
+     "hoca": 1,
+     "q": "50 hücrelik LSTM katmanından sonra Dropout(0.2). Her adımda ortalama kaç hücre kapanır?",
+     "a": "50·0,2 = <strong>10</strong>"
+    },
+    {
+     "id": "82b26803",
+     "konu": 19,
+     "t": "s",
+     "q": "Ocak 2017'yi tahmin ederken neden eğitim ve test verisi birleştirilir?",
+     "a": "3 Ocak için <strong>önceki 60 gün</strong> gerekir, onlar eğitim dosyasında. Son 60 + 20 = 80 gün alınır."
+    },
+    {
+     "id": "f61ec116",
+     "konu": 19,
+     "t": "h",
+     "q": "min = 200, max = 700. Ağ 0,6 verdi. Kaç dolar?",
+     "a": "0,6·500 + 200 = <strong>500</strong> (inverse_transform bunu yapar)"
+    },
+    {
+     "id": "c5917c52",
+     "konu": 19,
+     "t": "s",
+     "hoca": 1,
+     "q": "Tahmin eğrisi gerçeğin gerisinden geliyor ama yönü tutuyor. Başarılı mı?",
+     "a": "Hedef <strong>eğilimdi</strong>, tam fiyat değil. Ani sıçrama geçmişten bilinemez."
+    },
+    {
+     "id": "93195558",
+     "konu": 19,
+     "t": "s",
+     "q": "RMSE 50. İyi mi kötü mü?",
+     "a": "Fiyat düzeyine bağlı: 100'de çok kötü, 10.000'de çok iyi. RMSE'yi <strong>fiyat düzeyine böl</strong>."
+    },
+    {
+     "id": "44f850ba",
+     "konu": 19,
+     "t": "s",
+     "q": "RNN'i iyileştirmenin beş yolu?",
+     "a": "Daha çok <strong>veri</strong> · daha çok <strong>zaman adımı</strong> · başka <strong>gösterge</strong> · daha çok <strong>katman</strong> · katmanda daha çok <strong>hücre</strong>."
+    },
+    {
+     "id": "3b194307",
+     "konu": 19,
+     "t": "s",
+     "q": "Üç projenin (müşteri, kedi–köpek, hisse) girdi şekli ve kaybı?",
+     "a": "Müşteri: (11), binary_crossentropy · Resim: (64, 64, 3), binary_crossentropy · Hisse: (60, 1), <strong>mean_squared_error</strong>."
+    }
+   ]
+  },
+  {
+   "no": 20,
+   "ad": "Deneme ve karışan kavramlar",
+   "okuma": "ch20",
+   "oku": "<ul><li>\"Neden?\" sorusuna bir cümle + bir örnek yaz.</li><li>Hesapta her adımı göster: NET, Ç, E, δ, yeni ağırlık.</li><li>Önce formül kartını bakmadan yazmayı dene.</li></ul>",
+   "kartlar": [
+    {
+     "id": "78e6380a",
+     "konu": 20,
+     "t": "s",
+     "q": "Çin odası deneyini anlat, Turing testine itirazını yaz (15 puanlık).",
+     "a": "Çince bilmeyen kişi <strong>kural kitabıyla</strong> doğru cevap verir, dışarıdakiler bildiğini sanır. Turing yalnız <strong>davranışa</strong> bakar; deney, doğru davranışın <strong>anlamadan</strong> üretilebileceğini gösterir."
+    },
+    {
+     "id": "82dba367",
+     "konu": 20,
+     "t": "h",
+     "q": "ADALINE: X₁ = (1, 0), B = 1; X₂ = (1, 1), B = −1. W = (0,1; 0,3), φ = 0, α = 0,5. İki tur çöz.",
+     "a": "<strong>Tur 1:</strong> X₁ NET 0,1 ✓. X₂ NET 0,4 → 1, E = −2 → W = (−0,9; −0,7), φ = −1.<p><strong>Tur 2:</strong> X₁ NET −1,9 → −1, E = 2 → W = <strong>(0,1; −0,7)</strong>, φ = <strong>0</strong>. X₂ NET −0,6 → −1 ✓.</p>"
+    },
+    {
+     "id": "ecc19e6b",
+     "konu": 20,
+     "t": "s",
+     "q": "Eğitim hatası düşerken test hatası yükseliyor. Ne oldu, ne yaparsın?",
+     "a": "<strong>Overfit.</strong> Doğrulama hatasının en düşük olduğu yerde dur, ağı küçült, veri ekle."
+    },
+    {
+     "id": "7cc02f77",
+     "konu": 20,
+     "t": "s",
+     "q": "Tek cümle: başlangıç ağırlıkları neden <strong>rastgele</strong>, neden <strong>küçük</strong>?",
+     "a": "<strong>Rastgele:</strong> hücreler birbirinin kopyası olmasın. <strong>Küçük:</strong> sigmoid doymasın."
+    },
+    {
+     "id": "d480a64a",
+     "konu": 20,
+     "t": "s",
+     "q": "Formül kartını söyle: algılayıcı, ADALINE, çıktı δ, ara δ, Δw.",
+     "a": "W + λ(B − Ç)X · W + α(B − Ç)X ve φ + α(B − Ç) · Ç(1 − Ç)E · Ç(1 − Ç)Σδ·A · λ·δ·girdi + α·Δw(önceki)"
+    },
+    {
+     "id": "921c1372",
+     "konu": 20,
+     "t": "t",
+     "q": "Yerel minimum ile eyer noktasının farkı?",
+     "o": [
+      [
+       "Fark yok",
+       0
+      ],
+      [
+       "Eyer noktasında bir yön hâlâ aşağı iner",
+       1
+      ],
+      [
+       "Yerel minimumda eğim sıfır değildir",
+       0
+      ],
+      [
+       "Eyer noktası en derin yerdir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "d0ae89a5",
+     "konu": 20,
+     "t": "t",
+     "q": "Doğrulama seti ne işe yarar?",
+     "o": [
+      [
+       "Ağırlıkları öğretir",
+       0
+      ],
+      [
+       "Hiperparametre seçtirir, ne zaman durulacağını gösterir",
+       1
+      ],
+      [
+       "En son başarıyı ölçer",
+       0
+      ],
+      [
+       "Girdileri ölçekler",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "95340d58",
+     "konu": 20,
+     "t": "t",
+     "q": "Hangi eşleşme yanlış?",
+     "o": [
+      [
+       "CNN: görüntü",
+       0
+      ],
+      [
+       "RNN: dizi",
+       0
+      ],
+      [
+       "LSTM: uzun süreli bellek",
+       0
+      ],
+      [
+       "Max pooling: süzgeç ağırlıklarını öğrenir",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "98990dac",
+     "konu": 20,
+     "t": "s",
+     "q": "Yanlılık anlamındaki \"bias\" ile hücredeki \"bias\" aynı şey mi?",
+     "a": "Hayır. Hücredeki b, doğruyu <strong>kaydıran</strong> öğrenilen sayı. Yanlılık, modelin tahminlerinin doğrudan <strong>ortalama sapması</strong>."
+    },
+    {
+     "id": "8121e534",
+     "konu": 20,
+     "t": "h",
+     "q": "Karışıklık matrisi [[720, 80], [60, 140]]. Doğruluk? Herkese 0 deseydik?",
+     "a": "860/1000 = <strong>%86</strong> · 800/1000 = <strong>%80</strong>. Katkı yalnız 6 puan."
+    },
+    {
+     "id": "456a8b71",
+     "konu": 20,
+     "t": "h",
+     "q": "32×32×3 → Conv2D(16, 3×3) → 2×2 havuz → Flatten. Kaç sayı?",
+     "a": "30×30×16 → 15×15×16 = <strong>3600</strong>"
+    }
+   ]
+  }
+ ]
+}

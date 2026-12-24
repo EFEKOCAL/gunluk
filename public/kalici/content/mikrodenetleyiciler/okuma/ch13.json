@@ -1,0 +1,82 @@
+{
+ "title": "Bölüm 13",
+ "name": "Bölüm 13: Sınava Hazırlık",
+ "pages": [
+  {
+   "toc": [],
+   "html": "<section class=\"rd-u\"><p>Yarı ağırlık projede, yarısı bu sınavda.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Çalışma planı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Çalışma planı</h2><p>Kişisel çalışma planı: yalnızca site sahibi giriş yapınca görünür.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Kaydedici kartı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>2. Kaydedici kartı</h2><p>Deftere boş kutular çiz, ezberden doldur.</p><div class=\"rd-table\"><table><thead><tr><th>Kaydedici</th><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>0</th></tr></thead><tbody><tr><td>STATUS</td><td>IRP</td><td>RP1</td><td>RP0</td><td>TO</td><td>PD</td><td>Z</td><td>DC</td><td>C</td></tr><tr><td>INTCON</td><td>GIE</td><td>PEIE</td><td>TMR0IE</td><td>INTE</td><td>RBIE</td><td>TMR0IF</td><td>INTF</td><td>RBIF</td></tr><tr><td>OPTION_REG</td><td>RBPU</td><td>INTEDG</td><td>T0CS</td><td>T0SE</td><td>PSA</td><td>PS2</td><td>PS1</td><td>PS0</td></tr><tr><td>ADCON0</td><td>ADCS1</td><td>ADCS0</td><td>CHS2</td><td>CHS1</td><td>CHS0</td><td>GO</td><td>–</td><td>ADON</td></tr><tr><td>ADCON1</td><td>ADFM</td><td>ADCS2</td><td>–</td><td>–</td><td>PCFG3</td><td>PCFG2</td><td>PCFG1</td><td>PCFG0</td></tr><tr><td>T1CON</td><td>–</td><td>–</td><td>CKPS1</td><td>CKPS0</td><td>OSCEN</td><td>SYNC</td><td>TMR1CS</td><td>TMR1ON</td></tr><tr><td>T2CON</td><td>–</td><td>OUTPS3</td><td>OUTPS2</td><td>OUTPS1</td><td>OUTPS0</td><td>TMR2ON</td><td>CKPS1</td><td>CKPS0</td></tr><tr><td>CCP1CON</td><td>–</td><td>–</td><td>CCP1X</td><td>CCP1Y</td><td>M3</td><td>M2</td><td>M1</td><td>M0</td></tr></tbody></table></div><p>PIR1 / PIE1: <strong>6</strong> ADC · 5 RC · 4 TX · 2 CCP1 · 1 TMR2 · 0 TMR1.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Hazır değerler ve ne dedikleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>3. Hazır değerler ve ne dedikleri</h2><div class=\"rd-table\"><table><thead><tr><th>Satır</th><th>Anlamı</th></tr></thead><tbody><tr><td><code>ADCON1 = 0x06</code></td><td>bütün analog bacaklar dijital</td></tr><tr><td><code>ADCON1 = 0x4E</code></td><td>sola yaslı, ADCS2 = 1, yalnız AN0 analog</td></tr><tr><td><code>ADCON0 = 0x45</code></td><td>Fosc/16 (ADCS2 = 1 ile), AN0, başlat, aç</td></tr><tr><td><code>INTCON = 0x90</code></td><td>GIE + RB0 kesmesi</td></tr><tr><td><code>INTCON = 0xA0</code></td><td>GIE + Timer0 kesmesi</td></tr><tr><td><code>OPTION_REG = 1</code></td><td>Timer0, iç saat, 1:4</td></tr><tr><td><code>T2CON = 0x04</code></td><td>Timer2 açık, önölçek 1</td></tr><tr><td><code>CCP1CON = 0x0C</code></td><td>PWM kipi</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Formül kartı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>4. Formül kartı</h2><pre><code>komut süresi   = 4 / Fosc\nTMR            = max − süre · Fosc / (4 · önölçek)\nkare dalga f   = 1 / (2 · kesme süresi)\nADC            = Vin · 2^n / Vref\nPWM periyot    = (PR2 + 1) · 4 · Tosc · önölçek\nPWM açık süre  = (10 bit değer) · Tosc · önölçek\nV_ort          = D · V\nkarakter/sn    = baud / (start + veri + eşlik + stop)\nSPBRG          = Fosc / (16 · baud) − 1     (BRGH = 1)\nd              = d1 + (A − A1)(d2 − d1)/(A2 − A1)</code></pre></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Satır silme alıştırması"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Satır silme alıştırması</h2><div class=\"rd-table\"><table><thead><tr><th>Silinen satır</th><th>Sonuç</th></tr></thead><tbody><tr><td><code>TRISB = 0;</code></td><td>bacaklar giriş kalır, LED yanmaz</td></tr><tr><td><code>while(1)</code></td><td>program biter, davranış belirsiz</td></tr><tr><td><code>INTCON.INTF = 0;</code></td><td>kesmeye sürekli yeniden girilir</td></tr><tr><td><code>INTCON.GIE = 1;</code></td><td>hiç kesme gelmez</td></tr><tr><td><code>TMR0 = 6;</code> (kesmede)</td><td>süre uzar, frekans düşer</td></tr><tr><td><code>ADCON0.GO = 1;</code></td><td>çevrim başlamaz, sonuç değişmez</td></tr><tr><td><code>ADCON1 = 0x06;</code></td><td>A ve E portu dijital okunmaz</td></tr><tr><td><code>TRISC.F2 = 0;</code></td><td>PWM bacağa çıkmaz</td></tr><tr><td><code>T2CON.TMR2ON = 1</code></td><td>PWM üretilmez</td></tr><tr><td><code>Delay_ms(5)</code> (taramada)</td><td>haneler çok hızlı geçer, sönük ve gölgeli</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. En sık 10 hata"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. En sık 10 hata</h2><ol><li>TRIS'te 1 ile 0'ı karıştırmak: 1 = <strong>G</strong>iriş, 0 = çıkış.</li><li>Kare dalga frekansında 2'yi unutmak.</li><li>Çevre birimi kesmesinde PEIE'yi unutmak.</li><li>Bayrağı temizlememek.</li><li><code>5000/1024</code> tam sayı bölmesi.</li><li><code>Set_Duty(50)</code>'yi %50 sanmak.</li><li>PWM açık süresine de 4 koymak.</li><li>LCD'ye sayıyı metne çevirmeden yazmak.</li><li>A portunu dijitale çevirmeyi unutmak.</li><li><code>=</code> ile <code>==</code>: <code>if (PORTD.F0 = 1)</code> hep doğrudur ve bacağa yazar.</li></ol></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Deneme: sorular"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Deneme: sorular</h2><p>90 dakika. Fosc verilmediyse 4 MHz.</p><p><strong>S1 (15p).</strong> <code>MOVLW 0x2C</code>, <code>SUBLW 0x2C</code>, <code>ADDLW 0xFF</code>. Her adımda W, Z, C?</p><p><strong>S2 (10p).</strong> D portunda RD0–RD2 buton, RD3–RD7 LED. TRISD? RD5'i öbürlerine dokunmadan yakan ve çeviren satırlar?</p><p><strong>S3 (20p).</strong> Fosc = 8 MHz. Timer0 kesmesiyle RB0'da 250 Hz kare dalga. Hesapla, kodu yaz.</p><p><strong>S4 (20p).</strong> AN1'e bağlı potansiyometre. Gerilim 3 V'u geçince RB0'daki LED yansın, geçmeyince sönsün. ADCON değerlerini bit bit yaz (Fosc/16, 10 bit, sağa yaslı, yalnız AN0, AN1 ve AN3 analog).</p><p><strong>S5 (15p).</strong> Fosc = 4 MHz. RC2'de 2 kHz, %40 PWM. PR2, CCPR1L, CCP1CON, T2CON?</p><p><strong>S6 (10p).</strong> 'M' (4Dh), 8 bit, tek eşlik, 1 stop, 4800 baud. Hattaki bitler ve bir karakterin süresi?</p><p><strong>S7 (10p).</strong> Kesme ile yoklama farkını, birer örnekle yaz.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Deneme: çözümler"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Deneme: çözümler</h2><details><summary>S1</summary><ul><li>W = 2Ch.</li><li>2Ch − 2Ch = <strong>00h</strong>, <strong>Z = 1, C = 1</strong> (ödünç yok).</li><li>00h + FFh = <strong>FFh</strong>, <strong>Z = 0, C = 0</strong>.</li></ul></details><details><summary>S2</summary><p>Giriş 1: 0000 0111 → <code>TRISD = 0x07;</code></p><p>Yak: <code>PORTD.F5 = 1;</code> ya da <code>PORTD = PORTD | 0x20;</code> · Çevir: <code>PORTD = PORTD ^ 0x20;</code></p></details><details><summary>S3</summary><p>T = 4 ms, yarısı 2 ms. Sayım = 2 ms × 2 MHz = 4000. 1:16 → 250 → TMR0 = <strong>6</strong>. PS = 3 → OPTION_REG = <strong>3</strong>.</p><pre><code>void interrupt() {\n  PORTB.F0 = ~PORTB.F0;\n  TMR0 = 6;\n  INTCON.TMR0IF = 0;\n}\nvoid main() {\n  TRISB = 0; PORTB = 0;\n  OPTION_REG = 3;\n  TMR0 = 6;\n  INTCON = 0xA0;\n  while(1);\n}</code></pre></details><details><summary>S4</summary><p>Fosc/16 → ADCS2:1:0 = 101. PCFG = 0100.</p><p>ADCON1 = <strong>1 1</strong> 00 <strong>0100</strong> = <strong>0xC4</strong>. ADCON0 = <strong>01</strong> <strong>001</strong> 0 0 <strong>1</strong> = <strong>0x49</strong>.</p><p>3 V → 3 × 1024 / 5 = 614,4 → eşik <strong>614</strong>.</p><pre><code>unsigned int d;\nvoid main() {\n  TRISA = 0xFF; TRISB = 0; PORTB = 0;\n  ADCON1 = 0xC4; ADCON0 = 0x49;\n  while(1) {\n    Delay_us(20);\n    ADCON0.GO = 1; while (ADCON0.GO);\n    d = ((unsigned int)ADRESH &lt;&lt; 8) + ADRESL;\n    if (d &gt; 614) PORTB.F0 = 1; else PORTB.F0 = 0;\n  }\n}</code></pre></details><details><summary>S5</summary><p>T = 500 µs, Tosc = 0,25 µs. Önölçek 1 → PR2 + 1 = 500 (sığmaz). Önölçek 4 → 125 → <strong>PR2 = 124</strong>.</p><p>Açık = 200 µs → 200/(0,25 × 4) = <strong>200</strong> = 0011001000 → CCPR1L = <strong>0x32</strong>, alt bitler 00 → CCP1CON = <strong>0x0C</strong>. T2CON = <strong>0x05</strong>.</p><p>Sağlama: 0x32 = 50, 50/125 = %40 ✓</p></details><details><summary>S6</summary><p>4Dh = 0100 1101 → dört tane 1. Tek eşlik için eşlik biti <strong>1</strong>.</p><p>Start 0 | 1 0 1 1 0 0 1 0 | 1 | stop 1 → 11 bit. Süre = 11 / 4800 = <strong>2,29 ms</strong>.</p></details><details><summary>S7</summary><p>Yoklamada program döngüde durumu sürekli sorar (<code>while (ADCON0.GO);</code>), beklerken başka iş yapamaz. Kesmede olay olunca donanım programı böler, iş bitince kaldığı yerden sürer (RB0'daki butona bağlı acil durdurma).</p></details></section>"
+  }
+ ]
+}

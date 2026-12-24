@@ -1,0 +1,105 @@
+{
+ "title": "Bölüm 10",
+ "name": "Bölüm 10: Analog Çıkış, PWM ve CCP",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>MİKRODENETLEYİCİDEN ANALOG ÇIKIŞ</p><ul><li>DAC entegresi <span class=\"rd-note\">· gerçek analog gerilim · MCP4725 (I2C)</span></li><li>PWM <span class=\"rd-note\">· hızlı aç-kapa, ortalaması analog</span><ul><li>PERİYOT <span class=\"rd-note\">· PR2 belirler</span></li><li>DOLULUK <span class=\"rd-note\">· CCPR1L + CCP1CON&lt;5:4&gt;</span></li><li>SAAT <span class=\"rd-note\">· Timer2</span></li></ul></li></ul><p>CCP MODÜLÜ <span class=\"rd-note\">· 2 tane: CCP1 = RC2, CCP2 = RC1</span></p><ul><li>CAPTURE <span class=\"rd-note\">· olayın ZAMANINI kaydet · Timer1</span></li><li>COMPARE <span class=\"rd-note\">· zaman gelince çıkışı değiştir · Timer1</span></li><li>PWM <span class=\"rd-note\">· darbe genişliği · Timer2</span></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. DAC"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 11 · slayt 2–7</div><h2>2. DAC</h2><p>Sayıyı gerilime çevirir. Temel devre: ağırlıklı dirençli <strong>toplayıcı</strong> (op-amp). PIC16F877A'da hazır DAC yoktur, <strong>MCP4725</strong> (12 bit, I2C) gibi bir entegre eklenir.</p><p>V<sub>çıkış</sub> = (sayı / 2<sup>n</sup>) × Vref. Örnek: 12 bit, 5 V, 2048 → 2,5 V.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. PWM"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 11 · slayt 8–12</div><h2>3. PWM</h2><p>Darbenin <strong>genişliğini</strong> değiştirerek yüke giden ortalama gücü ayarlamak.</p><pre><code>doluluk D = açık süre / periyot\nV_ort     = D · V_yüksek + (1 − D) · V_düşük</code></pre><p>V<sub>düşük</sub> = 0 ise V<sub>ort</sub> = D × V. 5 V'ta %30 → <strong>1,5 V</strong>.</p><p><strong>Kullanım:</strong> LED parlaklığı, DC motor ve fan hızı, ayarlı gerilim, <strong>servo</strong> açısı, RC süzgeçle sinüs üretme.</p><p><strong>Servo (H11 s.13):</strong> periyot 15–25 ms (tipik 20). Açıyı darbe süresi belirler: 0,5 ms bir uç, <strong>1,5 ms orta</strong>, 2,5 ms öbür uç.</p><p><strong>Motor (s.14):</strong> bacak → 1k direnç → NPN transistör → motor. Motora ters bağlı <strong>diyot</strong>, kapanırken oluşan ters gerilimi yutar.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. PWM formülleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 11 · slayt 22–23</div><h2>4. PWM formülleri</h2><pre><code>Periyot = (PR2 + 1) · 4 · Tosc · önölçek\nAçık    = (CCPR1L:CCP1CON&lt;5:4&gt;) · Tosc · önölçek\nÇözünürlük = log(Fosc / Fpwm) / log 2   bit</code></pre><p>(Çözünürlük önölçek 1 içindir, en çok 10 bit.)</p><p><strong>Dikkat:</strong> periyotta <strong>4</strong> var, açık sürede <strong>yok</strong>. Bu yüzden 10 bitlik doluluk değeri, tam dolulukta 4·(PR2 + 1) olur.</p><p><strong>Hocanın örneği:</strong> Fosc 4 MHz, 5 kHz → log<sub>2</sub>(800) = <strong>9,64 bit</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Reçete: 10 kHz, %50, Fosc = 4 MHz"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 11 · slayt 24–26</div><h2>5. Reçete: 10 kHz, %50, Fosc = 4 MHz</h2><ol><li><strong>PR2:</strong> T = 100 µs, Tosc = 0,25 µs. (PR2+1) × 4 × 0,25 = 100 → PR2 = <strong>99</strong>.</li><li><strong>Doluluk:</strong> 50 µs = y × 0,25 → y = <strong>200</strong> = 00110010<strong>00</strong>.</li><li><strong>Böl:</strong> üst 8 bit CCPR1L = 00110010 = <strong>0x32</strong>, alt 2 bit CCP1CON&lt;5:4&gt; = <strong>00</strong>.</li><li><strong>CCP1CON</strong> = 00 <strong>00</strong> <strong>1100</strong> = <strong>0x0C</strong> (PWM kipi 11xx).</li><li>RC2 çıkış: <code>TRISC.F2 = 0</code>.</li><li><strong>T2CON</strong> = 0000 0<strong>1</strong>00 = <strong>0x04</strong>: Timer2 açık, önölçek 1.</li></ol><pre><code>void main() {\n  PR2     = 99;\n  CCPR1L  = 0x32;\n  CCP1CON = 0x0C;\n  TRISC.F2 = 0;\n  T2CON   = 0x04;\n  while(1);\n}</code></pre><p><strong>Kısa yol:</strong> CCPR1L ≈ D × (PR2 + 1). %25 → 25 = 0x19, %75 → 75 = 0x4B, %100 → 100 = 0x64.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. MikroC işlevleriyle"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 11 · slayt 27</div><h2>6. MikroC işlevleriyle</h2><pre><code>PWM1_Init(10000);       // Hz\nPWM1_Set_Duty(127);     // 0 … 255\nPWM1_Start();</code></pre><p><code>Set_Duty</code> değeri = D × 255. %25 → 64, %50 → 127, %75 → 192, %100 → 255.</p><blockquote><p><strong>Tuzak:</strong> <code>PWM1_Set_Duty(50)</code> <strong>%50 değildir</strong>, 50/255 ≈ <strong>%20</strong>'dir.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Örnek: dört butonla motor hızı (H11 s.30–32, U31–U32)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Örnek: dört butonla motor hızı (H11 s.30–32, U31–U32)</h2><pre><code>void main() {\n  TRISD = 0xFF; TRISC.F0 = 1; TRISC.F1 = 1;\n  PWM1_Init(10000); PWM1_Set_Duty(0); PWM1_Start();\n  while(1) {\n    if      (PORTD.F0) PWM1_Set_Duty(64);    // %25\n    else if (PORTD.F1) PWM1_Set_Duty(127);   // %50\n    else if (PORTC.F1) PWM1_Set_Duty(192);   // %75\n    else if (PORTC.F0) PWM1_Set_Duty(255);   // %100\n  }\n}</code></pre><p>(Slaytta 0x64'ün yorumu <code>0b01101000</code> yazılmış; doğrusu <code>0b01100100</code>.)</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Örnek: ADC + LCD + PWM (H11 s.33–34, U33)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Örnek: ADC + LCD + PWM (H11 s.33–34, U33)</h2><p>Potansiyometre motorun hızını belirler, ikisi de LCD'de yazar. Fosc 8 MHz, PWM 10 kHz.</p><pre><code>adc = ADC_Read(0);                    // 0 … 1023\nmv  = adc * (5000.0 / 1023.0);        // LCD'ye mV\nPWM1_Set_Duty(adc &gt;&gt; 2);              // 0 … 255\nyuzde = (adc * 100.0) / 1023.0;       // LCD'ye %</code></pre><p>Slayt doluluğu mV'tan hesaplar (<code>255 * mv/5000</code>); <code>adc &gt;&gt; 2</code> aynı sonucu verir.</p><p><strong>8 MHz'te PR2:</strong> 100 µs = (PR2+1) × 4 × 0,125 → PR2 = <strong>199</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. CCP1CON kipleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 11 · slayt 17–19</div><h2>9. CCP1CON kipleri</h2><div class=\"rd-table\"><table><thead><tr><th>CCP1M3:0</th><th>Kip</th></tr></thead><tbody><tr><td>0000</td><td>kapalı</td></tr><tr><td>0100</td><td>yakala: her <strong>düşen</strong> kenar</td></tr><tr><td>0101</td><td>yakala: her <strong>yükselen</strong> kenar</td></tr><tr><td>0110 / 0111</td><td>yakala: her 4. / 16. yükselen</td></tr><tr><td>1000</td><td>karşılaştır: eşitlikte çıkış <strong>1</strong></td></tr><tr><td>1001</td><td>karşılaştır: eşitlikte çıkış <strong>0</strong></td></tr><tr><td>1010</td><td>karşılaştır: yalnız kesme, bacak değişmez</td></tr><tr><td>1011</td><td>özel olay: Timer1'i sıfırla (CCP2 ayrıca ADC başlatır)</td></tr><tr><td><strong>11xx</strong></td><td><strong>PWM</strong></td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Capture ve Compare"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 11 · slayt 35–38</div><h2>10. Capture ve Compare</h2><p><strong>Capture:</strong> RC2'de olay olunca <strong>TMR1 → CCPR1</strong> kopyalanır, CCP1IF = 1. Art arda iki kenarın farkı → periyot → <strong>frekans ölçümü</strong>.</p><p>Ayar sırası: CCP1CON = 0b00000101 → T1CON (Timer1 aç, önölçek) → GIE, PEIE, CCP1IE.</p><pre><code>// iki yükselen kenar arası, Timer1 1 µs sayıyorsa\nperiyot_us = yeni - eski;       // f = 1000000 / periyot_us</code></pre><p><strong>Compare:</strong> TMR1 sürekli <strong>CCPR1</strong> ile karşılaştırılır. Eşit olunca bacak 1 olur, 0 olur ya da yalnız kesme gelir. Kesin süreli darbe üretmek için.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "11. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>11. Kendini yokla</h2><details><summary>1. Fosc = 8 MHz, 5 kHz, %30, önölçek 4. PR2, CCPR1L, CCP1CON?</summary><p>T = 200 µs, Tosc = 0,125. PR2 + 1 = 200/(4 × 0,125 × 4) = 100 → <strong>PR2 = 99</strong>.</p><p>Açık = 60 µs → y = 60/(0,125 × 4) = <strong>120</strong> = 00011110<strong>00</strong> → CCPR1L = <strong>0x1E</strong>, alt bitler 00 → CCP1CON = <strong>0x0C</strong>. T2CON = <strong>0x05</strong> (önölçek 4).</p></details><details><summary>2. PR2 = 249, 4 MHz, önölçek 4. PWM frekansı?</summary><p>T = 250 × 4 × 0,25 × 4 = 1000 µs → <strong>1 kHz</strong>.</p></details><details><summary>3. 20 kHz, 20 MHz, önölçek 1: çözünürlük?</summary><p>log<sub>2</sub>(1000) = <strong>9,97 bit</strong>. Sonuç 10'dan büyük çıksaydı donanım sınırı 10 bit geçerli olurdu.</p></details><details><summary>4. Servo neden donanım PWM'iyle 50 Hz'te zor? (4 MHz)</summary><p>En uzun periyot: 256 × 4 × 0,25 × 16 = 4096 µs (244 Hz). 20 ms çıkmaz. Timer kesmesiyle ya da Compare ile üretilir.</p></details></section>"
+  }
+ ]
+}

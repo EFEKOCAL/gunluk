@@ -1,0 +1,69 @@
+{
+ "title": "Bölüm 12",
+ "name": "Bölüm 12: Sınava Hazırlık (Exam Preparation)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Soruyu tanı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Soruyu tanı</h2><div class=\"rd-tree\"><p>SORUDA NE VAR?</p><ul><li>cos + sin toplamı, \"temel periyot\" <span class=\"rd-note\">→ oran, EKOK · Bölüm 1</span></li><li>\"enerji mi güç mü\" <span class=\"rd-note\">→ söner / tekrarlar Bölüm 2</span></li><li>şekil + x(2t − 6) <span class=\"rd-note\">→ kritik nokta · Bölüm 4</span></li><li>y = ... sistem, \"nedensel mi\" <span class=\"rd-note\">→ dört özellik · Bölüm 5</span></li><li>iki sinyal, \"çıkışı bulun\"<ul><li>şekiller sonlu <span class=\"rd-note\">→ grafik konvolüsyon · Bölüm 6</span></li><li>üsteller <span class=\"rd-note\">→ hazır kalıp / Fourier</span></li><li>kısa diziler <span class=\"rd-note\">→ çarpma tablosu · Bölüm 7</span></li></ul></li><li>yalnız h verilmiş <span class=\"rd-note\">→ bellek, nedensel, kararlı</span></li><li>y[n] − a·y[n−1] = ... <span class=\"rd-note\">→ özel + homojen · Bölüm 8</span></li><li>\"Fourier dönüşümünü bulun\"<ul><li>tabloda var <span class=\"rd-note\">→ yaz</span></li><li>düz çizgili şekil <span class=\"rd-note\">→ iki türev · Bölüm 10</span></li><li>çift ya da tek <span class=\"rd-note\">→ yarım aralık</span></li></ul></li><li>y'' + 4y' + 3y = ... <span class=\"rd-note\">→ jω, basit kesir · Bölüm 11</span></li><li>filtre <span class=\"rd-note\">→ geçen kalır · Bölüm 11</span></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Finale kadar plan"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Finale kadar plan</h2><p>Kişisel çalışma planı: yalnızca site sahibi giriş yapınca görünür.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Formül kartı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>2. Formül kartı</h2><p><strong>Periyot:</strong> T = 2π/ω · ayrıkta Ω/2π = k/N</p><p><strong>Güç:</strong> A²/2 (sinüs), A² (sabit ya da karmaşık üstel)</p><p><strong>Sonsuz geometrik toplam</strong> (|oran| &lt; 1): ilk terim/(1 − oran). N terimli: ilk·(1 − oran<sup>N</sup>)/(1 − oran)</p><p><strong>δ:</strong> ∫φ(t)δ(t − a)dt = φ(a) · δ(at) = δ(t)/|a|</p><p><strong>Kritik nokta:</strong> (eski − b)/a</p><p><strong>Konvolüsyon kalıpları:</strong></p><div class=\"rd-table\"><table><thead><tr><th></th><th>Sonuç</th></tr></thead><tbody><tr><td>f * δ(t − a)</td><td>f(t − a)</td></tr><tr><td>e<sup>−at</sup>u * e<sup>−bt</sup>u</td><td>(e<sup>−at</sup> − e<sup>−bt</sup>)/(b − a)·u</td></tr><tr><td>e<sup>−at</sup>u * u</td><td>(1 − e<sup>−at</sup>)/a·u</td></tr><tr><td>a<sup>n</sup>u * b<sup>n</sup>u</td><td>(a<sup>n+1</sup> − b<sup>n+1</sup>)/(a − b)·u[n]</td></tr><tr><td>u[n] * u[n]</td><td>(n + 1)u[n]</td></tr></tbody></table></div><p><strong>h'den:</strong> belleksiz h = Kδ · nedensel: solda yok · kararlı: ∫|h| &lt; ∞</p><p><strong>Fourier:</strong> e<sup>−at</sup>u ↔ 1/(a + jω) · e<sup>at</sup>u(−t) ↔ 1/(a − jω) · e<sup>−a|t|</sup> ↔ 2a/(a² + ω²) · p<sub>a</sub> ↔ 2sin(aω)/ω · sin(at)/πt ↔ p<sub>a</sub>(ω) · 1 ↔ 2πδ(ω)</p><p><strong>Özellik:</strong> kayma e<sup>−jωt₀</sup> · türev jω · x(at) → X(ω/a)/|a| · x * h → XH</p><p><strong>Euler:</strong> cos = (e<sup>jθ</sup> + e<sup>−jθ</sup>)/2 · sin = (e<sup>jθ</sup> − e<sup>−jθ</sup>)/2j</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Deneme sınavı (90 dakika)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>3. Deneme sınavı (90 dakika)</h2><p>Hocanın vizesi birkaç ana soru ve alt sorulardan oluşuyordu. Bu deneme aynı biçimde; içerik ağırlığı benim tahminim.</p><p><strong>1. (25 p)</strong> x(t) = 2cos(6t) + sin(9t + 1) sinyali y(t) = t·x(t − 1) sistemine giriyor. 1.1 x'in temel periyodu? 1.2 x enerji mi güç mü, değeri? 1.3 Sistemin lineerlik, zamanla değişmezlik, nedensellik, kararlılık analizi.</p><p><strong>2. (25 p)</strong> 2.1 x = 1 (0 &lt; t &lt; 2), h = 1 (0 &lt; t &lt; 3). y = x * h'yi grafik yöntemle bul. 2.2 h[n] = (1/2)<sup>n</sup>u[n − 1] için bellek, nedensellik, kararlılık. 2.3 {2, 1, 3} * {1, 2}, ikisi de n = 0'dan.</p><p><strong>3. (15 p)</strong> y[n] − 0,25y[n − 1] = (0,5)<sup>n</sup>u[n], y[−1] = 0. y[n]?</p><p><strong>4. (35 p)</strong> y'' + 7y' + 10y = 3x. 4.1 H(ω) 4.2 h(t) 4.3 x = e<sup>−3t</sup>u(t) için y(t) 4.4 x(t) = Λ(t/2)'nin Fourier dönüşümü</p><details><summary>Cevapları göster</summary><p><strong>1.1</strong> EBOB(6, 9) = 3 → T = <strong>2π/3</strong>.</p><p><strong>1.2</strong> Güç: 4/2 + 1/2 = <strong>2,5</strong>.</p><p><strong>1.3</strong> Lineer (t yalnız katsayı). Değişen: girişi kaydır t·x(t − 1 − t₀), çıkışı kaydır (t − t₀)·x(t − t₀ − 1), farklı. Nedensel (t − 1). Kararsız (x = 1 → y = t).</p><p><strong>2.1</strong> Yamuk: 0 &lt; t &lt; 2: t · 2 &lt; t &lt; 3: 2 · 3 &lt; t &lt; 5: 5 − t · diğer 0.</p><p><strong>2.2</strong> Bellekli (h[1] ≠ 0), nedensel (n ≥ 1'de var), kararlı (Σ = (1/2)/(1 − 1/2) = 1).</p><p><strong>2.3</strong> {2, 5, 5, 6}. Toplam 18 = 6·3 ✓</p><p><strong>3.</strong> a = 0,25, b = 0,5, K = 1: [(0,5)<sup>n+1</sup> − (0,25)<sup>n+1</sup>]/0,25 = <strong>[2(0,5)<sup>n</sup> − (0,25)<sup>n</sup>]u[n]</strong>. y[0] = 1 ✓ y[1] = 0,75 = 0,25 + 0,5 ✓</p><p><strong>4.1</strong> 3/[(jω)² + 7jω + 10] = 3/[(jω + 2)(jω + 5)]</p><p><strong>4.2</strong> 1/(jω + 2) − 1/(jω + 5) → <strong>(e<sup>−2t</sup> − e<sup>−5t</sup>)u(t)</strong></p><p><strong>4.3</strong> Y = 3/[(jω + 2)(jω + 3)(jω + 5)]. jω = −2: 3/(1·3) = 1. jω = −3: 3/(−1·2) = −3/2. jω = −5: 3/((−3)(−2)) = 1/2. <strong>y = [e<sup>−2t</sup> − 1,5e<sup>−3t</sup> + 0,5e<sup>−5t</sup>]u(t)</strong>. y(0) = 0 ✓</p><p><strong>4.4</strong> x'' = ½δ(t + 2) − δ(t) + ½δ(t − 2) → −ω²X = cos2ω − 1 → <strong>X = (1 − cos2ω)/ω² = 2sin²ω/ω²</strong>. X(0) = 2 = üçgenin alanı ✓</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. En çok puan kaybettiren sekiz hata"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>4. En çok puan kaybettiren sekiz hata</h2><ol><li>Ayrıkta N = 2π/Ω yazmak.</li><li>x(2t − 6)'yı 6 kaydırmak.</li><li>−1 + 2x(t)'de sinyal dışını 0 bırakmak.</li><li>δ'nın integral aralığının dışında kaldığını görmemek.</li><li>Zamanı tek değerle deneyip \"nedensel\" demek. x[−n] ve x(t/2) <strong>negatif</strong> zamanda, x(2t) <strong>pozitif</strong> zamanda geleceğe bakar.</li><li>Konvolüsyonda sınır değerlerini tutturmamak.</li><li>Basit kesirden önce derece kontrolü yapmamak.</li><li>1/(jω − a) için sağ taraflı üstel yazmak.</li></ol></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Sınavda"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Sınavda</h2><ol><li>Önce <strong>her alt soruya</strong> bak, bağımsız olanları (periyot, özellik) hemen yap.</li><li>Formülü yaz, sonra sayıyı koy. Yöntem puanı gelir.</li><li>Her sonucu 10 saniyede sağla: sınır değeri, X(0) = alan, y(0), toplamların çarpımı.</li><li>Notta yanlış olduğunu bildiğin yerde (bellek sorusu gibi) kuralı açıkça yaz.</li></ol></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>Dört sağlama yöntemini say.</li><li>Fourier sorusunda üç yol hangi sırayla denenir?</li><li>Üstel konvolüsyon kalıbını yaz.</li><li>Hangi terim δ(t) doğurur?</li></ol></section>"
+  }
+ ]
+}

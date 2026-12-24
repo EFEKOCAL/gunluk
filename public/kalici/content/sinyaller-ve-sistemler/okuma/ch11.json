@@ -1,0 +1,96 @@
+{
+ "title": "Bölüm 11",
+ "name": "Bölüm 11: Frekans Cevabı, Ters Dönüşüm, Filtreler (Frequency Response and Filters)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>SİSTEMİ FREKANSTA ÇÖZ</p><ul><li>H(ω) = Y(ω) / X(ω) <span class=\"rd-note\">· frekans cevabı, h'nin dönüşümü</span></li><li>DİFERANSİYEL DENKLEM<ul><li>1 türev → jω <span class=\"rd-note\">· y'' → (jω)²Y</span></li><li>2 H = x tarafı / y tarafı</li><li>3 basit kesirler</li><li>4 tablo → h(t)</li></ul></li><li>ÇIKIŞ: Y = H·X → basit kesir → y(t)</li><li>TERS DÖNÜŞÜM<ul><li>1/(jω + a) <span class=\"rd-note\">→ e<sup>−at</sup>u(t)</span></li><li>1/(jω + a)² <span class=\"rd-note\">→ t·e<sup>−at</sup>u(t)</span></li><li>1/(jω − a) <span class=\"rd-note\">→ −e<sup>at</sup>u(−t) · SOLA</span></li><li>δ(ω) varsa <span class=\"rd-note\">· integral al, elek</span></li></ul></li><li>İDEAL FİLTRE <span class=\"rd-note\">· geçen 1, durdurulan 0</span><ul><li>alçak · yüksek · band geçiren · band durduran</li></ul></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Frekans cevabı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 138</div><h2>1. Frekans cevabı</h2><p>y = x * h → <strong>Y(ω) = X(ω)·H(ω)</strong>, <strong>H(ω) = Y/X</strong>.</p><p>H(ω), sistemin ω frekansına ne yaptığını söyler: |H| büyütme oranı, fazı kaydırma. Girişe e<sup>jω₀t</sup> verirsen çıkış aynı frekanstır, yalnız <strong>H(ω₀) ile çarpılır</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Diferansiyel denklemden h(t)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 139</div><h2>2. Diferansiyel denklemden h(t)</h2><p><strong>Örnek 1:</strong> y' + 2y = x + x'</p><p>(jω + 2)Y = (1 + jω)X → H = (1 + jω)/(2 + jω)</p><p>Payın derecesi paydayla <strong>aynı</strong>, önce böl: (2 + jω − 1)/(2 + jω) = 1 − 1/(2 + jω)</p><p><strong>h = δ(t) − e<sup>−2t</sup>u(t)</strong></p><blockquote><p><strong>Tuzak:</strong> Pay derecesi ≥ payda derecesi ise basit kesre <strong>doğrudan</strong> geçme. Bölünce çıkan sabit, δ(t) demektir.</p></blockquote><p><strong>Örnek 2:</strong> y'' + 4y' + 3y = x' + 2x</p><p>H = (jω + 2)/[(jω)² + 4jω + 3] = (jω + 2)/[(jω + 1)(jω + 3)]</p><p><strong>Kapatma yöntemi:</strong> jω = −1 koy: (−1 + 2)/(−1 + 3) = 1/2. jω = −3 koy: (−3 + 2)/(−3 + 1) = 1/2.</p><p><strong>h = ½(e<sup>−t</sup> + e<sup>−3t</sup>)u(t)</strong></p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Çıkışı bulma"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 140</div><h2>3. Çıkışı bulma</h2><p>Aynı sisteme x = e<sup>−t</sup>u(t) ver:</p><p>Y = H·X = (jω + 2)/[(jω + 1)²(jω + 3)]</p><p><strong>Çift kök</strong> geldi: Y = A₁/(jω + 1) + A₂/(jω + 1)² + B/(jω + 3)</p><ul><li>B: jω = −3 → (−1)/(−2)² = <strong>−1/4</strong></li><li>A₂: jω = −1 → 1/2 = <strong>1/2</strong></li><li>A₁: jω = 0 koy: 2/3 = A₁ + 1/2 − 1/12 → A₁ = <strong>1/4</strong></li></ul><p><strong>y = [¼e<sup>−t</sup> + ½t·e<sup>−t</sup> − ¼e<sup>−3t</sup>]u(t)</strong></p><p><strong>Sağlama:</strong> y(0) = ¼ − ¼ = 0 ✓ (nedensel sinyalde payda pay'dan en az 2 derece büyükse y(0) = 0).</p><blockquote><p><strong>Püf:</strong> Çift kökte A₁'i türevle bulmak yerine jω = 0 gibi kolay bir değer koy.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Ters Fourier"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 143–144</div><h2>4. Ters Fourier</h2><p><strong>Örnek (a):</strong> G(ω) = 10jω/[(2 − jω)(3 + jω)]</p><p>s = jω yaz: G = −10s/[(s − 2)(s + 3)] = A/(s − 2) + B/(s + 3).</p><p>A = −10·2/5 = <strong>−4</strong>, B = −10·(−3)/(−5) = <strong>−6</strong>.</p><p>G = −4/(jω − 2) − 6/(jω + 3)</p><p>İkinci terim: −6e<sup>−3t</sup>u(t). Birinci terimde payda <strong>jω − 2</strong>: sağ taraflı üstel büyüyüp gider, Fourier'i olmaz. Demek ki <strong>sol taraflı</strong>:</p><p>e<sup>2t</sup>u(−t) ↔ 1/(2 − jω) = −1/(jω − 2). O hâlde −4/(jω − 2) ↔ <strong>+4e<sup>2t</sup>u(−t)</strong>.</p><p><strong>g(t) = 4e<sup>2t</sup>u(−t) − 6e<sup>−3t</sup>u(t)</strong></p><blockquote><p><strong>Slayta dikkat:</strong> 144. sayfada ilk terim <strong>−4</strong>e<sup>2t</sup>u(−t) yazılmış, işaret yanlış. Sayısal integralle denedim: +4 olunca G(ω) tutuyor, −4 olunca tutmuyor. Kendin de görebilirsin: 1/(jω − a) ↔ <strong>−</strong>e<sup>at</sup>u(−t).</p></blockquote><p><strong>Örnek (b):</strong> Y = δ(ω)/[(1 + jω)(2 + jω)]. δ varsa tabloya bakma, elek: y = (1/2π)·1/(1·2) = <strong>1/(4π)</strong>. Bir sabit.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hocanın ödevi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 144</div><h3>Hocanın ödevi</h3><p>(a) e<sup>−j2ω</sup>/(1 + jω) (b) πδ(ω)/[(5 + jω)(2 + jω)]</p><details><summary>Çözüm</summary><p><strong>(a)</strong> 1/(1 + jω) ↔ e<sup>−t</sup>u(t), e<sup>−j2ω</sup> onu 2 sağa kaydırır: <strong>e<sup>−(t−2)</sup>u(t − 2)</strong></p><p><strong>(b)</strong> (1/2π)·π/(5·2) = <strong>1/20</strong></p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. İdeal filtreler"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 145–146</div><h2>5. İdeal filtreler</h2><div class=\"rd-table\"><table><thead><tr><th>Filtre</th><th>|H| = 1</th><th>Günlük örnek</th></tr></thead><tbody><tr><td>Alçak geçiren</td><td>|ω| &lt; ω<sub>c</sub></td><td>Bas hoparlörü, gürültü temizleme</td></tr><tr><td>Yüksek geçiren</td><td>|ω| &gt; ω<sub>c</sub></td><td>Tiz hoparlörü</td></tr><tr><td>Band geçiren</td><td>ω₁ &lt; |ω| &lt; ω₂</td><td>Radyoda istasyon seçme</td></tr><tr><td>Band durduran</td><td>bu aralık <strong>dışında</strong></td><td>50 Hz uğultusunu kesme</td></tr></tbody></table></div><p>ω<sub>c</sub> <strong>kesim frekansı</strong>. Çizerken iki taraflı çiz, negatif ω'yı unutma.</p><p>İdeal alçak geçirenin impuls cevabı h = sin(ω<sub>c</sub>t)/(πt). t &lt; 0'da da var: <strong>nedensel değil</strong>, gerçekte tam olarak yapılamaz (ek bilgi).</p><p><strong>Örnek (N s.146–147):</strong> İdeal alçak geçirene x = sin(at)/(πt) giriyor. X = p<sub>a</sub>(ω): |ω| &lt; a'da 1.</p><p>İki dikdörtgenin çarpımı = <strong>dar olan</strong>.</p><ul><li>a &lt; ω<sub>c</sub>: Y = X → <strong>y = sin(at)/(πt)</strong>, sinyal aynen geçer.</li><li>a &gt; ω<sub>c</sub>: Y = H → <strong>y = sin(ω<sub>c</sub>t)/(πt)</strong>, taşan kısım kesilir.</li></ul><p><strong>Kosinüslerde daha kolay:</strong> her frekansa bak, geçiyorsa bırak, geçmiyorsa sil.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Pratik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Pratik</h2><p><strong>1.</strong> y' + 5y = 2x: H ve h? <strong>2.</strong> x = e<sup>−2t</sup>u, h = e<sup>−5t</sup>u: Y ve y? <strong>3.</strong> H = jω/(jω + 4): h? Hangi tür filtreye benzer? <strong>4.</strong> x = 3 + 2cos(10t) + 5cos(50t), ideal alçak geçiren ω<sub>c</sub> = 20: y? Band geçiren 5–30 olsa? <strong>5.</strong> 6/[(jω + 1)(jω + 4)] <strong>6.</strong> 3/(jω − 5)</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> H = 2/(jω + 5), h = <strong>2e<sup>−5t</sup>u(t)</strong>.</p><p><strong>2.</strong> 1/[(jω + 2)(jω + 5)] → <strong>⅓(e<sup>−2t</sup> − e<sup>−5t</sup>)u(t)</strong>.</p><p><strong>3.</strong> 1 − 4/(jω + 4) → <strong>δ(t) − 4e<sup>−4t</sup>u(t)</strong>. |H(0)| = 0, |H(∞)| = 1: yüksek geçiren.</p><p><strong>4.</strong> Alçak geçiren: <strong>3 + 2cos(10t)</strong>. Band geçiren: <strong>2cos(10t)</strong> (3, ω = 0'dadır, kesilir).</p><p><strong>5.</strong> 2/(jω + 1) − 2/(jω + 4) → <strong>2(e<sup>−t</sup> − e<sup>−4t</sup>)u(t)</strong>.</p><p><strong>6.</strong> <strong>−3e<sup>5t</sup>u(−t)</strong>.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Özet</h2><ul><li>Türev yerine jω, H = x tarafı / y tarafı.</li><li>Pay derecesi büyük ya da eşitse önce böl, δ çıkar.</li><li>Paydada jω − a → sol taraflı ve <strong>eksi</strong> işaretli.</li><li>Dikdörtgen çarpı dikdörtgen = dar olan.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>H(ω) ile h(t) ilişkisi?</li><li>y'' neye dönüşür?</li><li>Çift kökte kaç terim yazarsın?</li><li>1/(jω − 3)'ün tersi?</li><li>δ(ω) içeren ters dönüşüm nasıl alınır?</li><li>Sabit (DC) hangi frekanstadır?</li><li>İdeal filtre neden yapılamaz?</li><li>e<sup>−j3ω</sup> çarpanı zamanda ne yapar?</li></ol></section>"
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "title": "Bölüm 11",
+ "name": "Bölüm 11: Seri Haberleşme",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>SERİ HABERLEŞME <span class=\"rd-note\">· bitler tek hattan sırayla</span></p><ul><li>ASENKRON <span class=\"rd-note\">· saat hattı yok, hız önceden anlaşılır</span><ul><li>UART / RS-232, RS-485 <span class=\"rd-note\">· TX RC6, RX RC7</span></li></ul></li><li>SENKRON <span class=\"rd-note\">· saat hattı var</span><ul><li>I2C <span class=\"rd-note\">· 2 tel: SCL, SDA · adresle seçer</span></li><li>SPI <span class=\"rd-note\">· 4 tel: SCLK, MOSI, MISO, SS · bacakla seçer</span></li><li>(1-Wire: tek tel, saat yok, Dallas)</li></ul></li></ul></div><p><strong>Seri mi paralel mi?</strong> Paralel aynı anda çok bit taşır, çok tel ister, kısa mesafe. Seri az tel, uzun mesafe.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. RS-232 gerilimleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 12 · slayt 3–6</div><h2>2. RS-232 gerilimleri</h2><div class=\"rd-table\"><table><thead><tr><th>Lojik</th><th>Gerilim</th><th>Tipik</th></tr></thead><tbody><tr><td><strong>1</strong></td><td>−3 … −25 V</td><td>−12 V</td></tr><tr><td><strong>0</strong></td><td><strong>+3 … +25 V</strong></td><td>+12 V</td></tr><tr><td>belirsiz</td><td>−3 … +3 V</td><td>0 V = hat kopuk</td></tr></tbody></table></div><p><strong>Ters</strong> olduğuna dikkat: 1 eksi, 0 artı. PIC 0–5 V çalışır, araya <strong>MAX232</strong> gibi çevirici girer. Konnektörler: DB9, DB25. DTE: bilgisayar tarafı; DCE: modem tarafı.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Çerçeve"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 12 · slayt 7–8</div><h2>3. Çerçeve</h2><pre><code>START(0) | veri: 5–8 bit, önce LSB | eşlik (isteğe bağlı) | STOP(1), 1 ya da 2</code></pre><p><strong>'A' = 41h = 0100 0001</strong> gönderilirken hatta sırayla:</p><pre><code>0   1 0 0 0 0 0 1 0   1\nstart   D0 → D7       stop</code></pre><p><strong>Eşlik (parity):</strong> çift eşlikte 1'lerin toplam sayısı çift olur. 'A'da iki tane 1 var → çift eşlik biti <strong>0</strong>, tek eşlik biti <strong>1</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Baud hızı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 12 · slayt 9</div><h2>4. Baud hızı</h2><p>Saniyedeki <strong>bit</strong> sayısı (bps). (Slayt \"karakter sayısı\" der; örnekteki hesap bit üzerindendir.)</p><p>8N1 = 1 start + 8 veri + 1 stop = karakter başına <strong>10 bit</strong>.</p><ul><li>300 bps → 30 karakter/sn</li><li>9600 bps → <strong>960</strong> karakter/sn, bir bit 104 µs</li></ul><p>Eşlikli çerçevede 11 bit: 9600 / 11 ≈ 872 karakter.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. İletişim biçimleri ve el sıkışma"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 12 · slayt 10–15</div><h2>5. İletişim biçimleri ve el sıkışma</h2><div class=\"rd-table\"><table><thead><tr><th>Biçim</th><th>Anlamı</th><th>Örnek</th></tr></thead><tbody><tr><td><strong>Simplex</strong></td><td>tek yön</td><td>radyo</td></tr><tr><td><strong>Half duplex</strong></td><td>iki yön, sırayla</td><td>telsiz, I2C</td></tr><tr><td><strong>Full duplex</strong></td><td>aynı anda iki yön</td><td>telefon, UART, SPI</td></tr></tbody></table></div><p><strong>El sıkışma:</strong> veri kaybını önlemek için hazır mısın sorusu. RTS (göndermek istiyorum) – CTS (gönder); DTR – DSR (cihazlar hazır).</p><div class=\"rd-table\"><table><thead><tr><th>RS-232</th><th>RS-485</th></tr></thead><tbody><tr><td>kısa mesafe, <strong>2</strong> cihaz</td><td>uzun mesafe, <strong>çok</strong> cihaz, daha hızlı</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. PIC'in USART'ı"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 12 · slayt 16–22</div><h2>6. PIC'in USART'ı</h2><div class=\"rd-tree\"><p>GÖNDERME <span class=\"rd-note\">· ALMA</span></p><p>TXREG'e yaz <span class=\"rd-note\">· RC7'den bitler gelir</span></p><ul><li>TSR kaydırır → RC6 <span class=\"rd-note\">· └─ RSR toplar → RCREG'den oku</span> <span class=\"rd-note\">· TXIF: TXREG boş <span class=\"rd-note\">· RCIF: veri geldi</span></span></li></ul></div><div class=\"rd-table\"><table><thead><tr><th>Kaydedici</th><th>Önemli bitler</th></tr></thead><tbody><tr><td><strong>TXSTA</strong></td><td>TXEN (göndermeyi aç), SYNC = 0 (asenkron), BRGH, TRMT</td></tr><tr><td><strong>RCSTA</strong></td><td><strong>SPEN</strong> (portu aç), <strong>CREN</strong> (almayı aç), FERR, OERR</td></tr><tr><td><strong>SPBRG</strong></td><td>baud ayarı</td></tr></tbody></table></div><p><strong>Baud hesabı</strong> (veri sayfası, BRGH = 1): <code>SPBRG = Fosc / (16 × baud) − 1</code></p><p>4 MHz, 9600 → 25,04 → <strong>25</strong> (gerçek 9615, hata %0,16).</p><p><strong>Gönderme sırası:</strong> SPBRG → SYNC = 0, SPEN = 1 → (kesme: TXIE) → (9 bit: TX9) → TXEN = 1 → TXREG'e yaz.</p><p><strong>Alma sırası:</strong> SPBRG → SYNC = 0, SPEN = 1 → (RCIE) → CREN = 1 → RCIF = 1 olunca hatalara bak, RCREG'i oku. OERR varsa CREN'i kapat aç.</p><p>Kesme kullanılıyorsa <strong>GIE ve PEIE</strong> unutulmaz.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. MikroC UART (H12 s.23–26, U34)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. MikroC UART (H12 s.23–26, U34)</h2><pre><code>char k;\nvoid main() {\n  UART1_Init(9600);\n  Delay_ms(100);\n  UART1_Write_Text(\"Basla\");\n  UART1_Write(10); UART1_Write(13);   // yeni satır\n  while(1) {\n    if (UART1_Data_Ready()) {\n      k = UART1_Read();\n      UART1_Write(k + 1);             // 'A' gelirse 'B' gönder\n    }\n  }\n}</code></pre><p>Kütüphanenin varsayılanı: 8 bit, eşliksiz, 1 stop, asenkron.</p><p><strong>Bağlantı çapraz:</strong> TX → RX, RX → TX, GND ortak.</p><blockquote><p><strong>Satır silme:</strong> <code>if (UART1_Data_Ready())</code> silinirse veri gelmeden <code>Read</code> çalışır, eski ya da anlamsız değer sürekli gönderilir.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. I2C"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 12 · slayt 27–33</div><h2>8. I2C</h2><p>İki hat: <strong>SCL</strong> (saat, RC3), <strong>SDA</strong> (veri, RC4). İkisine de <strong>pull-up direnci</strong> şart (açık drenaj).</p><ul><li><strong>Master</strong> saati, başlatma ve bitirmeyi üretir. <strong>Slave</strong> adresini duyunca cevap verir. Slave'ler kendi aralarında konuşamaz. Birden çok master olabilir.</li></ul><p><strong>Sıra:</strong></p><ol><li><strong>START</strong></li><li>7 bit <strong>adres</strong></li><li><strong>R/W</strong> biti: 1 oku, 0 yaz</li><li><strong>ACK</strong> (onay)</li><li>8 bit <strong>veri</strong></li><li>ACK</li><li><strong>STOP</strong></li></ol><p>START: SCL 1 iken SDA <strong>düşer</strong>. STOP: SCL 1 iken SDA <strong>yükselir</strong>.</p><pre><code>I2C1_Init(100000);\nI2C1_Start();\nI2C1_Wr(0x90);        // adres 0x48 + yaz → (0x48 &lt;&lt; 1) + 0\nI2C1_Wr(veri);\nI2C1_Stop();</code></pre></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. SPI ve 1-Wire"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 12 · slayt 34–38</div><h2>9. SPI ve 1-Wire</h2><p><strong>SPI:</strong> SCLK (RC3), <strong>MOSI</strong> (master çıkar, RC5/SDO), <strong>MISO</strong> (master okur, RC4/SDI), <strong>SS</strong> (slave seçimi, 0'da etkin). Her slave için ayrı SS. Tam çift yönlü ve en hızlısı. MikroC: <code>SPI1_Init</code>, <code>SPI1_Read</code>, <code>SPI1_Write</code>.</p><p><strong>1-Wire:</strong> tek veri hattı (Dallas; DS18B20 sıcaklık algılayıcı).</p><pre><code>Ow_Reset(&amp;PORTE, 2);         // RE2'deki entegreyi sıfırla\nOw_Write(&amp;PORTE, 2, 0xCC);   // adresi atla (tek cihaz)\nOw_Write(&amp;PORTE, 2, 0xBE);   // DS18B20: belleği oku komutu\ntmp = Ow_Read(&amp;PORTE, 2);</code></pre></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Karşılaştırma"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 12 · slayt 39–40</div><h2>10. Karşılaştırma</h2><div class=\"rd-table\"><table><thead><tr><th></th><th>UART</th><th>I2C</th><th>SPI</th></tr></thead><tbody><tr><td>Tel</td><td>2 (TX, RX)</td><td>2 (SCL, SDA)</td><td>4</td></tr><tr><td>Saat hattı</td><td>yok</td><td>var</td><td>var</td></tr><tr><td>Yön</td><td>tam çift</td><td><strong>yarı</strong> çift</td><td>tam çift</td></tr><tr><td>Hız</td><td>düşük–orta</td><td>orta</td><td><strong>yüksek</strong></td></tr><tr><td>Cihaz sayısı</td><td>2</td><td>çok (adres)</td><td>çok (her birine SS)</td></tr><tr><td>Mesafe</td><td><strong>uzun</strong></td><td>kısa</td><td>kısa</td></tr></tbody></table></div><p><strong>Seçim:</strong> hız → SPI. Az telle çok cihaz → I2C. Uzun mesafe, basitlik → UART.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "11. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>11. Kendini yokla</h2><details><summary>1. 19200 bps, 8 bit, çift eşlik, 1 stop. 1 KB kaç saniyede gider?</summary><p>Karakter 11 bit. 1024 × 11 / 19200 = <strong>0,587 sn</strong>.</p></details><details><summary>2. 'C' (43h) 8N1 çerçevesini yaz.</summary><p>43h = 0100 0011 → LSB'den: 0 | 1 1 0 0 0 0 1 0 | 1.</p></details><details><summary>3. Üç algılayıcı, iki boş bacak. Hangi protokol?</summary><p>I2C. SPI en az 3 + 3 = 6 bacak isterdi.</p></details><details><summary>4. 8 MHz, 9600, BRGH = 1: SPBRG?</summary><p>8000000 / 153600 − 1 = 51,08 → <strong>51</strong>.</p></details></section>"
+  }
+ ]
+}

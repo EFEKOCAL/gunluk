@@ -1,0 +1,96 @@
+{
+ "title": "Bölüm 6",
+ "name": "Bölüm 6: Zamanlayıcı ve Sayaç (Timer)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>TIMER</p><ul><li>NE YAPAR? <span class=\"rd-note\">· saat darbesini sayar, taşınca kesme üretir</span></li><li>ÜÇ TANE<ul><li>Timer0 <span class=\"rd-note\">· 8 bit · önölçek 2 … 256</span></li><li>Timer1 <span class=\"rd-note\">· 16 bit · önölçek 1, 2, 4, 8</span></li><li>Timer2 <span class=\"rd-note\">· 8 bit · önölçek 1, 4, 16 · PR2'ye kadar sayar</span></li></ul></li><li>HESAP <span class=\"rd-note\">· TMR = max − süre × Fosc / (4 × önölçek)</span></li><li>KALIP <span class=\"rd-note\">· ayarla → başlangıç yükle → taşmada yeniden yükle</span></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Zamanlayıcı mı sayaç mı?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 6 · slayt 1–7</div><h2>2. Zamanlayıcı mı sayaç mı?</h2><p>Aynı donanım, saat kaynağı farklı:</p><ul><li><strong>Zamanlayıcı:</strong> iç saati (Fosc/4) sayar → süre ölçer.</li><li><strong>Sayaç:</strong> dış bacaktaki darbeleri sayar → olay sayar.</li></ul><p>Kullanım: frekans üreteci, frekansmetre, sayaç.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Timer0</th><th>Timer1</th><th>Timer2</th></tr></thead><tbody><tr><td>Bit</td><td>8</td><td><strong>16</strong> (TMR1H:TMR1L)</td><td>8</td></tr><tr><td>Dış saat</td><td>RA4/T0CKI</td><td>RC0/T1CKI</td><td><strong>yok</strong></td></tr><tr><td>Taşma</td><td>FFh → 00h</td><td>FFFFh → 0000h</td><td>TMR2 = <strong>PR2</strong> olunca 0'a döner</td></tr><tr><td>Kesme bayrağı</td><td>TMR0IF (INTCON)</td><td>TMR1IF (PIR1)</td><td>TMR2IF (PIR1)</td></tr><tr><td>PEIE gerekir mi?</td><td>hayır</td><td>evet</td><td>evet</td></tr><tr><td>Özel işi</td><td>genel</td><td>yakalama, karşılaştırma</td><td><strong>PWM</strong></td></tr></tbody></table></div><blockquote><p><strong>Slaytta düzeltme:</strong> H6 s.6 Timer2 için \"harici saat seçimi\" der. Timer2'nin dış saat girişi <strong>yoktur</strong>, yalnız Fosc/4 ile çalışır.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Önölçekleme (prescaler)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 6 · slayt 11–13</div><h2>3. Önölçekleme (prescaler)</h2><p>Hızlı saati bölen asenkron sayaç: <strong>frekans bölücü</strong>. 1:8 ise Timer her <strong>8 darbede</strong> 1 artar. Amaç: 8 bitle daha <strong>uzun süre</strong> sayabilmek.</p><blockquote><p><strong>Föy sorusu:</strong> 1:16 iken TMR0'ın 1 artması için kaç darbe? → <strong>16</strong>. 1:64 iken → <strong>64</strong>.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. OPTION_REG"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 6 · slayt 9–10; Deney 5 föyü · slayt 3</div><h2>4. OPTION_REG</h2><div class=\"rd-table\"><table><thead><tr><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2 1 0</th></tr></thead><tbody><tr><td>RBPU</td><td>INTEDG</td><td><strong>T0CS</strong></td><td>T0SE</td><td><strong>PSA</strong></td><td><strong>PS2:PS0</strong></td></tr></tbody></table></div><ul><li><strong>T0CS:</strong> 0 = iç saat (zamanlayıcı), 1 = RA4 bacağı (sayaç).</li><li><strong>T0SE:</strong> 0 = yükselen, 1 = düşen kenar.</li><li><strong>PSA:</strong> 0 = önölçek <strong>Timer0'a</strong>, 1 = Watchdog'a.</li><li><strong>PS:</strong> 000 → 1:2, 001 → 1:4, 010 → 1:8 … 111 → 1:256. Kural: <strong>2<sup>PS+1</sup></strong>.</li></ul><p>T0CS = 0 ve PSA = 0 iken <code>OPTION_REG</code> değeri doğrudan PS'dir: 0 → 1:2, 1 → 1:4, 2 → 1:8.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Formül"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 6 · slayt 14–17</div><h2>5. Formül</h2><pre><code>TMR = 256 − (süre × Fosc) / (4 × önölçek)        8 bit\nTMR = 65536 − (süre × Fosc) / (4 × önölçek)      16 bit</code></pre><p><strong>Neden 4?</strong> Bir komut döngüsü 4 saat darbesidir, Timer Fosc/4 ile sayar.</p><p><strong>Reçete:</strong> en küçük önölçekle dene → sonuç <strong>negatifse</strong> önölçeği büyüt → 0–255 arası <strong>tam sayı</strong> çıkana kadar.</p><p><strong>Örnek 1:</strong> Fosc = 4 MHz, 1 ms.</p><ul><li>1:2 → 256 − 500 = −244 ✗</li><li>1:4 → 256 − 250 = <strong>6</strong> ✓</li><li>1:8 → 256 − 125 = <strong>131</strong> ✓</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Kod: 1 ms'de bir RB0'ı çevir (H6 s.16, U15)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Kod: 1 ms'de bir RB0'ı çevir (H6 s.16, U15)</h2><pre><code>void interrupt() {\n  PORTB.F0 = ~PORTB.F0;     // kare dalga\n  TMR0 = 6;                 // YENİDEN yükle\n  INTCON.TMR0IF = 0;        // bayrağı temizle\n}\nvoid init() {\n  TRISB = 0;  PORTB = 0;\n  OPTION_REG = 1;           // iç saat, 1:4\n  TMR0 = 6;\n  INTCON = 0xA0;            // GIE + TMR0IE\n}\nvoid main() { init(); while(1); }</code></pre><p>Kesme 1 ms'de bir gelir. Bacak 1 ms'de bir döner → tam periyot <strong>2 ms</strong> → <strong>500 Hz</strong>.</p><blockquote><p><strong>En sık hata:</strong> f = 1 / (<strong>2</strong> × kesme süresi). İkiyi unutma.</p></blockquote><p><strong>Satır silme:</strong> <code>TMR0 = 6</code> kesmeden silinirse sayım 0'dan başlar, süre 256 × 4 µs = 1,024 ms olur; frekans kayar.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Hocanın sorusu 2 ve 3 (H6 s.19–20, U17–U18)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Hocanın sorusu 2 ve 3 (H6 s.19–20, U17–U18)</h2><details><summary>Fosc = 8 MHz, 100 µs gecikme</summary><p>(100 µs × 8 MHz) / 4 = 200.</p><ul><li>1:2 → 256 − 100 = <strong>156</strong></li><li>1:4 → 256 − 50 = <strong>206</strong></li><li>1:8 → 256 − 25 = <strong>231</strong> (U17: <code>OPTION_REG = 2; TMR0 = 231;</code>)</li></ul></details><details><summary>Fosc = 16 MHz, 20 µs gecikme</summary><p>(20 µs × 16 MHz) / 4 = 80.</p><ul><li>1:2 → 256 − 40 = <strong>216</strong> (U18: <code>OPTION_REG = 0; TMR0 = 216;</code>)</li><li>1:4 → <strong>236</strong>, 1:8 → <strong>246</strong></li></ul></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Deney 5: kare dalga"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 5 föyü · slayt 4–6</div><h2>8. Deney 5: kare dalga</h2><p><strong>İstenen (A):</strong> Fosc 8 MHz, <strong>500 Hz</strong>. <strong>(B):</strong> <strong>1 kHz</strong>, çıkış RB0.</p><p><strong>Reçete:</strong> f → T = 1/f → yarım periyot T/2 → formül.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>A: 500 Hz</th><th>B: 1 kHz</th></tr></thead><tbody><tr><td>T/2</td><td>1 ms</td><td>500 µs</td></tr><tr><td>Sayım (Fosc/4 = 2 MHz)</td><td>2000</td><td>1000</td></tr><tr><td>Önölçek, TMR0</td><td>1:8 → 256 − 250 = <strong>6</strong></td><td>1:4 → 256 − 250 = <strong>6</strong></td></tr><tr><td>OPTION_REG</td><td><strong>2</strong></td><td><strong>1</strong></td></tr></tbody></table></div><details><summary>Föydeki hazır kod (A): OPTION_REG = 0, TMR0 = 6, 8 MHz. Frekans kaç?</summary><p>Önölçek 1:2. Süre = 250 × 2 × 0,5 µs = <strong>250 µs</strong>. Frekans = 1 / 500 µs = <strong>2 kHz</strong>.</p></details><details><summary>Föydeki hazır kod (B): OPTION_REG = 1, TMR0 = 6, 8 MHz. Frekans kaç?</summary><p>Önölçek 1:4. Süre 500 µs → <strong>1 kHz</strong>.</p></details><details><summary>Timer0 ne zaman kesme üretir? TMR0IF neden temizlenir?</summary><p>FFh'den 00h'a <strong>taşarken</strong>. O anda TMR0IF = 1 olur. Temizlenmezse kesmeden çıkınca hemen yeniden girilir.</p></details><details><summary>Saat girişi seçimi ve kenar seçimi nereden yapılır?</summary><p>Saat kaynağı: OPTION_REG, <strong>T0CS</strong>. Kenar: OPTION_REG, <strong>T0SE</strong>.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Timer1"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 6 · slayt 21–23</div><h2>9. Timer1</h2><p>16 bit: tek seferde çok daha uzun sayar. Ayarı <strong>T1CON</strong>:</p><div class=\"rd-table\"><table><thead><tr><th>5 4</th><th>3</th><th>2</th><th>1</th><th>0</th></tr></thead><tbody><tr><td>T1CKPS1:0 (1, 2, 4, 8)</td><td>T1OSCEN</td><td>T1SYNC</td><td><strong>TMR1CS</strong> (0 iç)</td><td><strong>TMR1ON</strong></td></tr></tbody></table></div><p><strong>Örnek:</strong> Fosc = 4 MHz, 100 ms, önölçek 1:2.</p><p>65536 − (0,1 × 4·10<sup>6</sup>)/(4 × 2) = 65536 − 50000 = <strong>15536</strong> = 3CB0h</p><pre><code>void interrupt() {\n  if (PIR1.TMR1IF) {\n    TMR1H = 0x3C; TMR1L = 0xB0;\n    if (++n == 10) { PORTB.F0 = ~PORTB.F0; n = 0; }  // 1 sn\n    PIR1.TMR1IF = 0;\n  }\n}\n// init: T1CON = 0b00010001; TMR1H = 0x3C; TMR1L = 0xB0;\n//       PIE1.TMR1IE = 1; INTCON.PEIE = 1; INTCON.GIE = 1;</code></pre><p><strong>Uzun süre hilesi:</strong> kesmeyi bir değişkenle say. 100 ms × 10 = 1 sn.</p><p>En uzun süre (4 MHz): Timer0 → 256 × 256 µs = <strong>65,5 ms</strong>. Timer1 → 65536 × 8 µs = <strong>524 ms</strong>.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "10. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>10. Kendini yokla</h2><details><summary>1. Fosc = 20 MHz, 5 ms, Timer0. Önölçek ve TMR0?</summary><p>Sayım = 5 ms × 5 MHz = 25000. 1:128 → 195,3 (tam değil). 1:256 → 97,66. Tam değer yok; 1:128, TMR0 = 256 − 195 = <strong>61</strong> (yaklaşık 4,99 ms).</p></details><details><summary>2. OPTION_REG = 0b00000011. Önölçek?</summary><p>PS = 3 → 2<sup>4</sup> = <strong>1:16</strong>, Timer0'a bağlı, iç saat.</p></details><details><summary>3. TMR0 = 131, 1:8, 4 MHz kesmesinde bacak çevriliyor. Çıkış frekansı?</summary><p>Süre = 125 × 8 µs = 1 ms. Frekans = <strong>500 Hz</strong> (U16).</p></details><details><summary>4. RA4'e gelen darbeleri saymak için hangi bit?</summary><p>T0CS = 1. Önölçek istenmiyorsa PSA = 1.</p></details></section>"
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "title": "Bölüm 1",
+ "name": "Bölüm 1: Mikrodenetleyiciye Giriş",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Bu dersi nasıl çalışacaksın?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Bu dersi nasıl çalışacaksın?</h2><p>Bu ders <strong>kaydedici + kod kalıbı</strong> dersi. Ezberlenecek şey az: her modülün aynı dört sorusu var.</p><div class=\"rd-tree\"><p>HER MODÜL İÇİN DÖRT SORU</p><ul><li>1 hangi pin? <span class=\"rd-note\">· TRIS ile yönü</span></li><li>2 hangi kaydedici? <span class=\"rd-note\">· hangi bit ne yapar</span></li><li>3 hangi hesap? <span class=\"rd-note\">· TMR0, PR2, ADC değeri</span></li><li>4 hangi kod kalıbı? <span class=\"rd-note\">· init + döngü ya da kesme</span></li></ul></div><ol><li>Bölümün haritasını deftere çiz.</li><li>Kaydedici bitlerini <strong>boş kutu</strong> olarak çiz, ezberden doldur.</li><li>Koddaki bir satırı kapat: \"Bu satır silinirse ne olur?\" Sınavda en çok bu sorulur.</li><li>Föy sorularını kendin yaz, sonra cevapla karşılaştır. Hepsinin cevabı burada var.</li></ol><p>Not dağılımı (H1 s.4): dönem sonu = yarı proje, yarı <strong>final sınavı</strong>.</p><p>Kaynaklar: hoca slaytları (hafta 1–13), Deney 1–8 föyleri (B grubu dahil), hocanın GitHub uygulamaları (U1–U40).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Dersin büyük haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Dersin büyük haritası</h2><div class=\"rd-tree\"><p>PIC16F877A</p><ul><li>ÇEKİRDEK<ul><li>CPU, bellek, veri yolu <span class=\"rd-note\">→ Bölüm 1</span></li><li>kaydediciler, Assembly <span class=\"rd-note\">→ Bölüm 2</span></li><li>MikroC dili <span class=\"rd-note\">→ Bölüm 3</span></li></ul></li><li>GİRİŞ / ÇIKIŞ<ul><li>port, LED, buton <span class=\"rd-note\">→ Bölüm 4</span></li><li>7 parçalı gösterge <span class=\"rd-note\">→ Bölüm 8</span></li><li>LCD <span class=\"rd-note\">→ Bölüm 9</span></li><li>tuş takımı, algılayıcı <span class=\"rd-note\">→ Bölüm 12</span></li></ul></li><li>OLAY VE ZAMAN<ul><li>kesme <span class=\"rd-note\">→ Bölüm 5</span></li><li>zamanlayıcı <span class=\"rd-note\">→ Bölüm 6</span></li></ul></li><li>ANALOG DÜNYA<ul><li>okuma: ADC <span class=\"rd-note\">→ Bölüm 7</span></li><li>üretme: PWM, DAC, CCP <span class=\"rd-note\">→ Bölüm 10</span></li></ul></li><li>HABERLEŞME<ul><li>UART, I2C, SPI, 1-Wire <span class=\"rd-note\">→ Bölüm 11</span></li></ul></li></ul><p>Deneme, kaydedici kartı <span class=\"rd-note\">→ Bölüm 13</span></p></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Mikrodenetleyici nedir?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 6–11</div><h2>2. Mikrodenetleyici nedir?</h2><p>Düşük kapasiteli bir bilgisayarın <strong>tek entegreye</strong> sığmış hali. Üç temel parça: <strong>CPU</strong>, <strong>bellek</strong> (RAM, ROM), <strong>giriş/çıkış</strong> birimi.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Mikroişlemci</th><th>Mikrodenetleyici</th></tr></thead><tbody><tr><td>İçinde</td><td>yalnız CPU</td><td>CPU + RAM + ROM + G/Ç</td></tr><tr><td>Çalışmak için</td><td>dışarıdan bellek ve çevre birimi ister</td><td>tek başına yeter</td></tr><tr><td>Kullanım</td><td>genel amaçlı bilgisayar</td><td>belirli tek iş: çamaşır makinesi, kumanda</td></tr></tbody></table></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. CPU ve makine döngüsü"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 12–14</div><h2>3. CPU ve makine döngüsü</h2><p>CPU sürekli iki iş yapar: komutu <strong>getir</strong> (fetch), <strong>işle</strong>. Bir komutun tamamı dört adımdır:</p><ol><li>Komutu bellekten <strong>getir</strong>.</li><li>Komutu <strong>çöz</strong>.</li><li>İşlemi <strong>yap</strong>.</li><li>Sonucu <strong>yaz</strong>.</li></ol><p><strong>PIC16'da 1 komut = 4 saat darbesi.</strong> Bu 4 sayısı zamanlayıcı ve PWM formüllerinde hep karşına çıkacak.</p><pre><code>komut süresi = 4 / Fosc\n4 MHz → 1 µs      8 MHz → 0,5 µs      20 MHz → 0,2 µs</code></pre><p>(Program akışını değiştiren GOTO, CALL gibi komutlar 2 döngü sürer.)</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Üç yol: adres, veri, kontrol"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 15–16</div><h2>4. Üç yol: adres, veri, kontrol</h2><div class=\"rd-table\"><table><thead><tr><th>Yol</th><th>Ne taşır?</th></tr></thead><tbody><tr><td><strong>Adres</strong></td><td>nereye gidileceğini. n hat → 2<sup>n</sup> adres. 16 hat → 65536 = 64K</td></tr><tr><td><strong>Veri</strong></td><td>gidip gelen bilgiyi (çift yönlü)</td></tr><tr><td><strong>Kontrol</strong></td><td>oku mu, yaz mı; zamanlamayı</td></tr></tbody></table></div><p><strong>Bir komut nasıl getirilir?</strong></p><ol><li><strong>Program sayacı (PC)</strong> içindeki adres, adres yoluna konur.</li><li><strong>OKU</strong> sinyali verilir.</li><li>Komut kodu (opcode) veri yoluna gelir.</li><li>CPU'daki <strong>komut kaydedicisine</strong> yüklenir.</li><li>PC bir artar.</li></ol></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Türler"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 17–23</div><h2>5. Türler</h2><div class=\"rd-tree\"><p>MİKRODENETLEYİCİ TÜRLERİ</p><ul><li>VERİ YOLU GENİŞLİĞİ <span class=\"rd-note\">· 4, 8, 16, 32, 64 bit</span></li><li>MİMARİ<ul><li>VON NEUMANN <span class=\"rd-note\">· program ve veri aynı bellekte, tek yol</span></li><li>HARVARD <span class=\"rd-note\">· ayrı bellek, ayrı yol</span></li></ul></li><li>KOMUT SETİ<ul><li>CISC <span class=\"rd-note\">· çok ve karmaşık komut</span></li><li>RISC <span class=\"rd-note\">· az ve basit komut</span></li><li>SISC <span class=\"rd-note\">· işe özel</span></li></ul></li><li>BELLEK <span class=\"rd-note\">· gömülü / harici</span></li></ul></div><div class=\"rd-table\"><table><thead><tr><th></th><th>Von Neumann</th><th>Harvard</th></tr></thead><tbody><tr><td>Hız</td><td>komut ile veri sırayla gelir, yavaş</td><td>aynı anda gelir, <strong>hızlı</strong></td></tr><tr><td>Yapı</td><td>basit, ucuz, esnek</td><td>daha güvenli, kaynak verimli</td></tr></tbody></table></div><blockquote><p><strong>PIC16F877A = 8 bit + Harvard + RISC (35 komut) + gömülü bellek.</strong> (H1 s.24)</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Programlama adımları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 26–28</div><h2>6. Programlama adımları</h2><div class=\"rd-tree\"><p>KOD YAZ</p><ul><li>Assembly → ASSEMBLER ─┐</li><li>C, Basic → DERLEYİCİ <span class=\"rd-note\">· ┴→ .hex dosyası</span><ul><li>PROGRAMLAYICI donanım → program belleği (Flash)</li></ul></li></ul></div><ul><li><strong>Assembler:</strong> Assembly kodunu makine koduna <strong>bire bir</strong> çevirir.</li><li><strong>Derleyici:</strong> yüksek seviyeli dili önce Assembly'ye, sonra makine koduna çevirir; kodu iyileştirir, yazım hatasını bildirir.</li></ul><p><strong>Seçerken neye bakılır?</strong> Uygulama alanı, fiyat–performans, kaynak bolluğu, tanıdık mimari.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Hocanın soruları: hafta 1–2 sonu"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 1–2 · slayt 37</div><h2>7. Hocanın soruları: hafta 1–2 sonu</h2><details><summary>1. Mikrodenetleyici nedir, genel yapısı nelerden oluşur?</summary><p>CPU, bellek ve giriş/çıkış birimini tek entegrede toplayan küçük bilgisayar. Parçaları: CPU, RAM ve ROM, G/Ç birimi, aralarında yollar.</p></details><details><summary>2. İşlemci ne iş yapar?</summary><p>Komutu bellekten getirir, çözer, işler, sonucu yazar. Sistemdeki bütün işleri denetler.</p></details><details><summary>3. Makine döngüsünü açıkla.</summary><p>Getir → çöz → işle → yaz. PIC16'da 4 saat darbesi sürer.</p></details><details><summary>4. Genel olarak kaç anayol vardır?</summary><p>Üç: adres, veri, kontrol.</p></details><details><summary>5. Programlama adımları neler?</summary><p>Kodu yaz → derle, .hex üret → programlayıcı ile program belleğine yaz.</p></details><details><summary>6. Bellek organizasyonunu açıkla.</summary><p>Üç bölüm: program belleği (Flash, 8K), veri belleği (RAM, 368 bayt + özel kaydediciler), EEPROM (256 bayt). Ayrıntısı Bölüm 2'de.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Kendini yokla</h2><details><summary>1. 8 MHz osilatörle 1000 komut ne kadar sürer?</summary><p>Bir komut 4 / 8 MHz = 0,5 µs. 1000 komut <strong>500 µs</strong>.</p></details><details><summary>2. 13 adres hattıyla kaç adres tanımlanır?</summary><p>2<sup>13</sup> = 8192 = <strong>8K</strong>. PIC16F877A'nın program sayacı bu yüzden 13 bittir.</p></details><details><summary>3. Harvard neden daha hızlı?</summary><p>Komut ve veri ayrı yollardan aynı anda taşınır. Bir komut işlenirken sonraki getirilebilir.</p></details></section>"
+  }
+ ]
+}

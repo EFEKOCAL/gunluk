@@ -1,0 +1,1924 @@
+{
+ "ad": "Önce tipi tanı, sonra çöz",
+ "yontem": "Bu derste zor olan hesap değil, <strong>hangi yolu seçeceğini bilmek</strong>. Kartlar iki türlü: \"bu sorunun ilk adımı ne?\" diye soran hızlı kartlar ve kâğıtta çözdüğün kısa hesaplar.<p>Kâğıt kartında önce <strong>bir dakika kendin çöz</strong>, sonra aç. Takılırsan cevaba bakıp aynı soruyu kapatıp baştan yaz. <strong>Karışık prova</strong> burada en değerli mod: konular karışınca yöntemi seçmeyi öğrenirsin; matematikte yapılan geniş bir denemede karışık çalışanlar sınavda belirgin biçimde daha iyi yaptı.</p><p>Hocanın notundaki ödev soruları \"hocanın sorusu\" diye işaretli, hepsi var.</p>",
+ "konular": [
+  {
+   "no": 1,
+   "ad": "Sinyal ve periyot",
+   "okuma": "ch01",
+   "oku": "<div class=\"rd-tree\"><p>PERİYODİK Mİ?</p><ul><li>TEK TERİM<ul><li>sürekli <span class=\"rd-note\">· T = 2π / ω · her zaman periyodik</span></li><li>ayrık <span class=\"rd-note\">· Ω / 2π = k / N · RASYONEL olmalı, N payda</span></li></ul></li><li>TOPLAM<ul><li>1 her terimin periyodunu bul</li><li>2 oranlar rasyonel mi? <span class=\"rd-note\">· değilse periyodik DEĞİL</span></li><li>3 temel periyot = EKOK</li></ul></li><li>KISA YOL<ul><li>ω0 = EBOB(ω1, ω2, ...) · T = 2π / ω0</li></ul></li></ul></div><ul><li><strong>Sürekli:</strong> T = 2π/ω. Genlik ve faz periyodu etkilemez.</li><li><strong>Ayrık:</strong> Ω/2π = k/N olacak biçimde sadeleştir, <strong>payda</strong> temel periyottur. Kesir çıkmıyorsa (irrasyonel) periyodik değil.</li><li><strong>Toplam:</strong> periyotların oranı rasyonelse periyodik, temel periyot EKOK. Kısa yol: ω'ların EBOB'u ω₀, T = 2π/ω₀.</li><li>cos² ya da sin² görürsen önce kareden kurtul: cos²θ = (1 + cos2θ)/2.</li></ul>",
+   "kartlar": [
+    {
+     "id": "13a3259d",
+     "konu": 1,
+     "t": "h",
+     "hoca": 1,
+     "q": "x[n] = cos(πn/8) periyodik mi, N kaç?",
+     "a": "Ω/2π = (π/8)/2π = 1/16, rasyonel. <strong>N = 16</strong>."
+    },
+    {
+     "id": "8e04f706",
+     "konu": 1,
+     "t": "h",
+     "hoca": 1,
+     "q": "cos(πt/3) + sin(πt/4) toplamının temel periyodu?",
+     "a": "T₁ = 6, T₂ = 8, oran 3/4 rasyonel. EKOK = <strong>24</strong>."
+    },
+    {
+     "id": "a881140f",
+     "konu": 1,
+     "t": "h",
+     "hoca": 1,
+     "q": "e<sup>j(2π/3)n</sup> + e<sup>j(3π/4)n</sup> dizisinin temel periyodu?",
+     "a": "N₁ = 3 (1/3), N₂ = 8 (3/8). EKOK = <strong>24</strong>."
+    },
+    {
+     "id": "e4e42905",
+     "konu": 1,
+     "t": "s",
+     "hoca": 1,
+     "q": "e<sup>jω₀t</sup> sinyalinin periyodik olduğunu nasıl ispatlarsın?",
+     "a": "x(t + T) = e<sup>jω₀t</sup>·e<sup>jω₀T</sup>. <strong>T = 2π/ω₀</strong> koyunca e<sup>j2π</sup> = 1, geriye x(t) kalır."
+    },
+    {
+     "id": "283f43d0",
+     "konu": 1,
+     "t": "t",
+     "q": "cos(3πn/4) dizisinin temel periyodu kaçtır?",
+     "o": [
+      [
+       "8/3",
+       0
+      ],
+      [
+       "4",
+       0
+      ],
+      [
+       "8",
+       1
+      ],
+      [
+       "3",
+       0
+      ]
+     ],
+     "n": "Ω/2π = 3/8, payda 8. Tuzak 2π/Ω = 8/3 yazmak: ayrıkta N tam sayı olmalı."
+    },
+    {
+     "id": "31295b3b",
+     "konu": 1,
+     "t": "t",
+     "q": "cos(2n) dizisi için hangisi doğru?",
+     "o": [
+      [
+       "Periyodu π",
+       0
+      ],
+      [
+       "Periyodu 1",
+       0
+      ],
+      [
+       "Periyodik değil",
+       1
+      ],
+      [
+       "Periyodu 2",
+       0
+      ]
+     ],
+     "n": "Ω/2π = 1/π irrasyonel. Aynı ifade sürekli olsaydı T = π olurdu."
+    },
+    {
+     "id": "00292cc4",
+     "konu": 1,
+     "t": "h",
+     "q": "2cos(10t + 1) − 2sin(4t − 1) için T?",
+     "a": "EBOB(10, 4) = 2 → T = 2π/2 = <strong>π</strong>."
+    },
+    {
+     "id": "a74e21fb",
+     "konu": 1,
+     "t": "h",
+     "q": "cos²(πn/8) dizisinin temel periyodu?",
+     "a": "= 1/2 + (1/2)cos(πn/4). (π/4)/2π = 1/8 → <strong>N = 8</strong>."
+    },
+    {
+     "id": "5701b535",
+     "konu": 1,
+     "t": "t",
+     "q": "Hangisi periyodik <strong>değildir</strong>?",
+     "o": [
+      [
+       "e<sup>sin t</sup>",
+       0
+      ],
+      [
+       "t·cos(t)",
+       1
+      ],
+      [
+       "sin²(3t)",
+       0
+      ],
+      [
+       "5",
+       0
+      ]
+     ],
+     "n": "Öndeki t büyür, sinyal kendini tekrar etmez."
+    },
+    {
+     "id": "2747c71e",
+     "konu": 1,
+     "t": "t",
+     "q": "sin(2t) + sin(5πt) toplamı için hangisi doğru?",
+     "o": [
+      [
+       "T = 2π",
+       0
+      ],
+      [
+       "T = 10π",
+       0
+      ],
+      [
+       "Periyodik değil",
+       1
+      ],
+      [
+       "T = 2/5",
+       0
+      ]
+     ],
+     "n": "Oran 5π/2 irrasyonel. Frekansın birinde π var, ötekinde yoksa hemen şüphelen."
+    },
+    {
+     "id": "56b6c374",
+     "konu": 1,
+     "t": "s",
+     "q": "Ayrık sinyal ile sayısal sinyalin farkı nedir?",
+     "a": "<strong>Ayrıkta</strong> yalnız zaman kesiklidir, genlik sürekli. <strong>Sayısalda</strong> zaman da genlik de kesiklidir."
+    },
+    {
+     "id": "b297725e",
+     "konu": 1,
+     "t": "s",
+     "q": "cosθ ve sinθ'nın Euler yazılışları?",
+     "a": "cosθ = (e<sup>jθ</sup> + e<sup>−jθ</sup>)/2 · sinθ = (e<sup>jθ</sup> − e<sup>−jθ</sup>)/(2j)"
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "ad": "Enerji, güç, çift, tek",
+   "okuma": "ch02",
+   "oku": "<div class=\"rd-tree\"><p>SİNYALİ SINIFLA</p><ul><li>ENERJİ Mİ, GÜÇ MÜ?<ul><li>hızla sönüyor (üstel) ya da süresi sonlu <span class=\"rd-note\">→ enerji (E sonlu, P = 0)</span></li><li>periyodik ya da sabit <span class=\"rd-note\">→ güç (P sonlu, E = ∞)</span></li><li>sınırsız büyüyor <span class=\"rd-note\">→ hiçbiri</span></li></ul></li><li>FORMÜL<ul><li>E = ∫ |x|² dt · Σ |x[n]|²</li><li>P = (1/T) · bir periyottaki enerji</li><li>sinüs: P = A² / 2</li></ul></li><li>ÇİFT Mİ, TEK Mİ?<ul><li>çift <span class=\"rd-note\">· x(−t) = x(t) · dikey eksene ayna</span></li><li>tek <span class=\"rd-note\">· x(−t) = −x(t) · orijine göre dönme</span></li><li>her sinyal = çift parça + tek parça</li></ul></li></ul></div><ul><li>Sönüyor ya da süresi sonlu → <strong>enerji</strong> (P = 0). Tekrar ediyor → <strong>güç</strong> (E = ∞). Sınırsız büyüyor → <strong>hiçbiri</strong>.</li><li>Sinüsün gücü <strong>A²/2</strong>, sabitin ve karmaşık üstelin gücü <strong>A²</strong>.</li><li>Periyodikte P = bir periyodun enerjisi / T.</li><li>Çift parça [x(t) + x(−t)]/2, tek parça [x(t) − x(−t)]/2.</li><li>Geometrik toplam: <strong>ilk terim / (1 − oran)</strong>.</li></ul>",
+   "kartlar": [
+    {
+     "id": "070348cb",
+     "konu": 2,
+     "t": "h",
+     "hoca": 1,
+     "q": "−2 &lt; t &lt; 2 arasında 5 yüksekliğinde tek darbe. Enerji mi güç mü, değeri?",
+     "a": "E = 5²·4 = <strong>100</strong>. Enerji sinyali."
+    },
+    {
+     "id": "c408322d",
+     "konu": 2,
+     "t": "h",
+     "hoca": 1,
+     "q": "Yüksekliği 5, genişliği 4 olan darbe her 8 saniyede tekrarlanıyor. Güç?",
+     "a": "P = 100/8 = <strong>12,5</strong>. Güç sinyali."
+    },
+    {
+     "id": "0b2313f1",
+     "konu": 2,
+     "t": "h",
+     "hoca": 1,
+     "q": "f[k] = e<sup>−0,5k</sup>, k ≥ 0. Enerjisi?",
+     "a": "Kare: e<sup>−k</sup>. E = 1/(1 − e<sup>−1</sup>) ≈ <strong>1,582</strong>. Enerji sinyali."
+    },
+    {
+     "id": "bd07856f",
+     "konu": 2,
+     "t": "h",
+     "hoca": 1,
+     "q": "z(t) = t² + 4t − 10 sinyalinin çift ve tek parçası?",
+     "a": "Çift: <strong>t² − 10</strong>. Tek: <strong>4t</strong>. Çift kuvvetler ve sabit çifttir."
+    },
+    {
+     "id": "05911306",
+     "konu": 2,
+     "t": "h",
+     "hoca": 1,
+     "q": "0 &lt; t &lt; 1 arasında 1 olan darbenin çift ve tek parçası?",
+     "a": "Çift: −1 &lt; t &lt; 1 arasında <strong>1/2</strong>. Tek: 0 &lt; t &lt; 1'de <strong>1/2</strong>, −1 &lt; t &lt; 0'da <strong>−1/2</strong>."
+    },
+    {
+     "id": "55272249",
+     "konu": 2,
+     "t": "t",
+     "hoca": 1,
+     "q": "x[n] = 4, n = 0, 1, …, 5. Çift parça x<sub>e</sub>[0] kaçtır?",
+     "o": [
+      [
+       "2",
+       0
+      ],
+      [
+       "4",
+       1
+      ],
+      [
+       "0",
+       0
+      ],
+      [
+       "8",
+       0
+      ]
+     ],
+     "n": "n = 0 tuzağı: (4 + 4)/2 = 4. Öbür noktalarda (1 ≤ |n| ≤ 5) 2."
+    },
+    {
+     "id": "5647de7e",
+     "konu": 2,
+     "t": "t",
+     "q": "t·u(t) hangi sınıftadır?",
+     "o": [
+      [
+       "Enerji",
+       0
+      ],
+      [
+       "Güç",
+       0
+      ],
+      [
+       "Hiçbiri",
+       1
+      ],
+      [
+       "İkisi birden",
+       0
+      ]
+     ],
+     "n": "Sınırsız büyüyor, E de P de sonsuz."
+    },
+    {
+     "id": "f38f9865",
+     "konu": 2,
+     "t": "t",
+     "q": "10e<sup>j2n</sup> sinyalinin gücü?",
+     "o": [
+      [
+       "50",
+       0
+      ],
+      [
+       "100",
+       1
+      ],
+      [
+       "10",
+       0
+      ],
+      [
+       "0",
+       0
+      ]
+     ],
+     "n": "|e<sup>jθ</sup>| = 1, karesi hep 100. A²/2 yalnız gerçel sinüste."
+    },
+    {
+     "id": "593298b1",
+     "konu": 2,
+     "t": "h",
+     "q": "2sin(3t) + cos(5t) sinyalinin gücü?",
+     "a": "Frekanslar farklı, güçler toplanır: 4/2 + 1/2 = <strong>2,5</strong>."
+    },
+    {
+     "id": "944daa28",
+     "konu": 2,
+     "t": "h",
+     "q": "x(t) = 3e<sup>−t</sup>, t ≥ 0. Enerjisi?",
+     "a": "∫ 9e<sup>−2t</sup> dt (0 → ∞) = <strong>9/2</strong>."
+    },
+    {
+     "id": "2a053f2b",
+     "konu": 2,
+     "t": "t",
+     "q": "Tek bir sinyalin tek bir sinyalle çarpımı nedir?",
+     "o": [
+      [
+       "Çift",
+       1
+      ],
+      [
+       "Tek",
+       0
+      ],
+      [
+       "Ne çift ne tek",
+       0
+      ],
+      [
+       "Sıfır",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "74a8bdf2",
+     "konu": 2,
+     "t": "s",
+     "q": "u(t)'nin çift ve tek parçası nedir?",
+     "a": "Çift: <strong>her yerde 1/2</strong>. Tek: t &gt; 0'da +1/2, t &lt; 0'da −1/2, yani <strong>(1/2)sgn(t)</strong>."
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "ad": "Temel sinyaller",
+   "okuma": "ch03",
+   "oku": "<div class=\"rd-tree\"><p>TEMEL TAŞLAR</p><ul><li>SÜREKLİ<ul><li>r(t) rampa ──türev──&gt; u(t) basamak ──türev──&gt; δ(t) impuls</li><li>Π(t/τ) <span class=\"rd-note\">· dikdörtgen · genişlik τ, yükseklik 1</span></li><li>Λ(t/τ) <span class=\"rd-note\">· üçgen · genişlik 2τ, tepe 1</span></li><li>üstel Ae<sup>at</sup> · sinüs</li></ul></li><li>δ'NIN ÜÇ KURALI<ul><li>alanı 1</li><li>∫ φ(t)·δ(t−a) dt = φ(a) <span class=\"rd-note\">· elek</span></li><li>δ(at) = δ(t) / |a|</li></ul></li><li>AYRIK<ul><li>u[n], δ[n], r[n]</li><li>δ[n] = u[n] − u[n−1]</li><li>x[n] = Σ x[k]·δ[n−k] <span class=\"rd-note\">· her dizi impulslardan</span></li></ul></li></ul></div><ul><li>r(t) → türev → u(t) → türev → δ(t).</li><li><strong>Elek:</strong> ∫ φ(t)·δ(t − a) dt = φ(a). Önce \"a aralığın içinde mi?\" diye bak.</li><li>δ(at) = δ(t)/|a|.</li><li>Π(t/τ): genişlik <strong>τ</strong>. Λ(t/τ): toplam genişlik <strong>2τ</strong>.</li><li>Yukarı sıçrama +A·u(t − t₀), aşağı sıçrama −A·u(t − t₀).</li><li>Her dizi: x[n] = Σ x[k]·δ[n − k].</li></ul>",
+   "kartlar": [
+    {
+     "id": "4b1d170f",
+     "konu": 3,
+     "t": "h",
+     "hoca": 1,
+     "q": "∫ sin(t³ + π/2)·δ(t) dt, −∞ → ∞?",
+     "a": "t = 0 koy: sin(π/2) = <strong>1</strong>."
+    },
+    {
+     "id": "fa401c27",
+     "konu": 3,
+     "t": "h",
+     "hoca": 1,
+     "q": "∫ (t² + 4t − 2)·δ(t − 1) dt, 0 → 10?",
+     "a": "t = 1 aralığın içinde: 1 + 4 − 2 = <strong>3</strong>. Aralık 2 → 10 olsaydı 0."
+    },
+    {
+     "id": "03e0a041",
+     "konu": 3,
+     "t": "h",
+     "hoca": 1,
+     "q": "5Π((t − 2)/4) hangi aralıkta sıfırdan farklı, değeri?",
+     "a": "−2 &lt; t − 2 &lt; 2 → <strong>0 &lt; t &lt; 4</strong> arasında <strong>5</strong>."
+    },
+    {
+     "id": "27eda0a8",
+     "konu": 3,
+     "t": "h",
+     "hoca": 1,
+     "q": "3Λ((t − 2)/3) sinyalini parça parça yaz.",
+     "a": "Merkez 2, yarı genişlik 3, tepe 3. −1 &lt; t &lt; 2: <strong>t + 1</strong>. 2 &lt; t &lt; 5: <strong>5 − t</strong>."
+    },
+    {
+     "id": "8214cfc3",
+     "konu": 3,
+     "t": "h",
+     "hoca": 1,
+     "q": "i(t): 0–2 arası 10, 2–4 arası −10. u ile yaz, integralini r ile yaz.",
+     "a": "i(t) = 10u(t) <strong>− 20u(t − 2)</strong> + 10u(t − 4). İntegral: q(t) = 10r(t) − 20r(t − 2) + 10r(t − 4): 2'de tepesi 20 olan üçgen."
+    },
+    {
+     "id": "0741cefa",
+     "konu": 3,
+     "t": "h",
+     "hoca": 1,
+     "q": "z[n] = r[n + 2] dizisini n ile yaz.",
+     "a": "n ≥ −2 için <strong>n + 2</strong>, yoksa 0."
+    },
+    {
+     "id": "d9eab7a7",
+     "konu": 3,
+     "t": "h",
+     "hoca": 1,
+     "q": "n = −2, −1, 0, 1, 2'de yükseklikler 2, 1, 0, 1, 2. δ ile yaz.",
+     "a": "2δ[n + 2] + δ[n + 1] + δ[n − 1] + 2δ[n − 2]"
+    },
+    {
+     "id": "f312ca9e",
+     "konu": 3,
+     "t": "h",
+     "q": "∫ cos(πt)·δ(2t − 2) dt?",
+     "a": "δ(2(t − 1)) = δ(t − 1)/2 → cos(π)/2 = <strong>−1/2</strong>."
+    },
+    {
+     "id": "18b29c92",
+     "konu": 3,
+     "t": "t",
+     "q": "∫ (t² + 1)·δ(t − 5) dt, −3 → 3?",
+     "o": [
+      [
+       "26",
+       0
+      ],
+      [
+       "0",
+       1
+      ],
+      [
+       "10",
+       0
+      ],
+      [
+       "1",
+       0
+      ]
+     ],
+     "n": "İmpuls 5'te, aralığın dışında."
+    },
+    {
+     "id": "d2b8e28d",
+     "konu": 3,
+     "t": "t",
+     "q": "Λ(t/4) hangi aralıkta sıfırdan farklıdır?",
+     "o": [
+      [
+       "−2 &lt; t &lt; 2",
+       0
+      ],
+      [
+       "−4 &lt; t &lt; 4",
+       1
+      ],
+      [
+       "0 &lt; t &lt; 4",
+       0
+      ],
+      [
+       "−8 &lt; t &lt; 8",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "48baf4a3",
+     "konu": 3,
+     "t": "t",
+     "q": "δ[0] kaçtır?",
+     "o": [
+      [
+       "Sonsuz",
+       0
+      ],
+      [
+       "1",
+       1
+      ],
+      [
+       "0",
+       0
+      ],
+      [
+       "Tanımsız",
+       0
+      ]
+     ],
+     "n": "Ayrık impuls düpedüz 1'dir. Sonsuz yükseklik yalnız sürekli δ(t)'de."
+    },
+    {
+     "id": "e4d20961",
+     "konu": 3,
+     "t": "h",
+     "q": "0–1 arası 2, 1–3 arası 5 olan sinyali u ile yaz, türevini al.",
+     "a": "2u(t) + 3u(t − 1) − 5u(t − 3). Türev: <strong>2δ(t) + 3δ(t − 1) − 5δ(t − 3)</strong>."
+    },
+    {
+     "id": "bc44bfcb",
+     "konu": 3,
+     "t": "t",
+     "q": "t²·δ(t − 3) neye eşittir?",
+     "o": [
+      [
+       "δ(t − 3)",
+       0
+      ],
+      [
+       "3δ(t − 3)",
+       0
+      ],
+      [
+       "9δ(t − 3)",
+       1
+      ],
+      [
+       "9",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "ad": "Sinyal işlemleri",
+   "okuma": "ch04",
+   "oku": "<div class=\"rd-tree\"><p>x(at + b) NASIL ÇİZİLİR?</p><ul><li>TEK TEK<ul><li>x(−t) <span class=\"rd-note\">· dikey eksene ayna</span></li><li>x(2t) <span class=\"rd-note\">· sıkışır · x(t/2) genişler</span></li><li>x(t − 3) <span class=\"rd-note\">· SAĞA kayar · x(t + 3) sola</span></li><li>A·x + B <span class=\"rd-note\">· genlik: önce çarp, sonra kaydır</span></li></ul></li><li>YOL 1: parantez<ul><li>x(at + b) = x( a·(t + b/a) )</li><li>önce a ile ölçekle, sonra b/a kaydır</li></ul></li><li>YOL 2: kritik nokta (en güvenlisi)<ul><li>yeni nokta = (eski nokta − b) / a</li></ul></li><li>AYRIK<ul><li>x[2n] <span class=\"rd-note\">· seyreltir, örnek ATAR</span></li><li>x[n/2] <span class=\"rd-note\">· araya 0 koyar</span></li></ul></li></ul></div><ul><li>x(−t) ayna · x(2t) <strong>sıkışır</strong> · x(t − 3) <strong>sağa</strong> kayar.</li><li>En güvenlisi <strong>kritik nokta</strong>: x(at + b) için yeni nokta = (eski − b)/a.</li><li>A·x(t) + B: B her yere eklenir, sinyalin 0 olduğu yerlere de.</li><li>Ayrıkta tablo yap. x[2n] örnek <strong>atar</strong>, x[n/2] araya <strong>0</strong> koyar.</li></ul><p>Kartlarda hep aynı sinyal var: <strong>x(t) = 3t (0 &lt; t &lt; 1), 3 (1 &lt; t &lt; 2)</strong>. Kritik noktaları 0, 1, 2.</p>",
+   "kartlar": [
+    {
+     "id": "caa77519",
+     "konu": 4,
+     "t": "h",
+     "hoca": 1,
+     "q": "x(t) = 3t (0 &lt; t &lt; 1), 3 (1 &lt; t &lt; 2). x(2t + 4)'ün kritik noktaları ve şekli?",
+     "a": "yeni = (eski − 4)/2 → <strong>−2, −1,5, −1</strong>. −2'den −1,5'e 0'dan 3'e çıkar, −1'e kadar 3."
+    },
+    {
+     "id": "c8afff5b",
+     "konu": 4,
+     "t": "h",
+     "hoca": 1,
+     "q": "x(t) = 3t (0 &lt; t &lt; 1), 3 (1 &lt; t &lt; 2). −2x(t − 1) nasıl görünür?",
+     "a": "Noktalar <strong>1, 2, 3</strong>. 1'den 2'ye 0'dan −6'ya iner, 3'e kadar −6, dışarıda 0."
+    },
+    {
+     "id": "79d20ae7",
+     "konu": 4,
+     "t": "h",
+     "hoca": 1,
+     "q": "x(t) = 3t (0 &lt; t &lt; 1), 3 (1 &lt; t &lt; 2). 2 + x(−t) nasıl görünür?",
+     "a": "−2 &lt; t &lt; −1'de <strong>5</strong>, −1 &lt; t &lt; 0'da <strong>2 − 3t</strong> (5'ten 2'ye), dışarıda <strong>2</strong>."
+    },
+    {
+     "id": "b54336cb",
+     "konu": 4,
+     "t": "t",
+     "q": "x(2t − 6) hangi işlemdir (önce sıkıştırıp sonra kaydırınca)?",
+     "o": [
+      [
+       "6 sağa",
+       0
+      ],
+      [
+       "6 sola",
+       0
+      ],
+      [
+       "3 sağa",
+       1
+      ],
+      [
+       "12 sağa",
+       0
+      ]
+     ],
+     "n": "x(2(t − 3))."
+    },
+    {
+     "id": "6185bd51",
+     "konu": 4,
+     "t": "t",
+     "q": "y(t) = −1 + 2x(t), x'in 0 olduğu yerde kaçtır?",
+     "o": [
+      [
+       "0",
+       0
+      ],
+      [
+       "−1",
+       1
+      ],
+      [
+       "1",
+       0
+      ],
+      [
+       "−2",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "38ca45c5",
+     "konu": 4,
+     "t": "h",
+     "hoca": 1,
+     "q": "x[n] = 3, 3, 2, 1, 1 (n = 0…4). x[−n] dizisi?",
+     "a": "n = 0, −1, −2, −3, −4'te <strong>3, 3, 2, 1, 1</strong>. Yani soldan sağa 1, 1, 2, 3, 3."
+    },
+    {
+     "id": "925bcf60",
+     "konu": 4,
+     "t": "h",
+     "hoca": 1,
+     "q": "x[n] = 3, 3, 2, 1, 1 (n = 0…4). x[n + 2] ve x[n/2]?",
+     "a": "x[n + 2]: n = −2…2'de 3, 3, 2, 1, 1. x[n/2]: n = 0, 2, 4, 6, 8'de 3, 3, 2, 1, 1; <strong>tek n'lerde 0</strong>."
+    },
+    {
+     "id": "54471d1d",
+     "konu": 4,
+     "t": "h",
+     "q": "x[n] = 3, 3, 2, 1, 1 (n = 0…4). x[2n] ve x[−n + 3]?",
+     "a": "x[2n]: n = 0, 1, 2'de <strong>3, 2, 1</strong>. x[−n + 3]: n = −1…3'te <strong>1, 1, 2, 3, 3</strong>."
+    },
+    {
+     "id": "807d42e3",
+     "konu": 4,
+     "t": "t",
+     "q": "x(t)'nin enerjisi 12. x(3t)'nin enerjisi?",
+     "o": [
+      [
+       "36",
+       0
+      ],
+      [
+       "12",
+       0
+      ],
+      [
+       "4",
+       1
+      ],
+      [
+       "4/3",
+       0
+      ]
+     ],
+     "n": "Genlik aynı, süre üçte bire iner."
+    },
+    {
+     "id": "2dfedec9",
+     "konu": 4,
+     "t": "t",
+     "q": "x(−t + 4) için eski 0 noktası nereye gider?",
+     "o": [
+      [
+       "−4",
+       0
+      ],
+      [
+       "4",
+       1
+      ],
+      [
+       "0",
+       0
+      ],
+      [
+       "1/4",
+       0
+      ]
+     ],
+     "n": "(0 − 4)/(−1) = 4."
+    },
+    {
+     "id": "05acc31f",
+     "konu": 4,
+     "t": "s",
+     "q": "x(t − 3) neden <strong>sağa</strong> kayar?",
+     "a": "Eskiden 0'da olan olay, t − 3 = 0 yani <strong>t = 3</strong>'te olur. Gecikir."
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "ad": "Sistem özellikleri",
+   "okuma": "ch05",
+   "oku": "<div class=\"rd-tree\"><p>SİSTEME DÖRT SORU</p><ul><li>LİNEER Mİ? <span class=\"rd-note\">· T{a·x1 + b·x2} = a·y1 + b·y2</span><ul><li>hızlı test <span class=\"rd-note\">· giriş 0 iken çıkış 0 mı?</span></li><li>bozar <span class=\"rd-note\">· x², |x|, sin x, e<sup>x</sup>, +3</span></li></ul></li><li>ZAMANLA DEĞİŞMEZ Mİ? <span class=\"rd-note\">· girişi kaydırmak = çıkışı kaydırmak</span><ul><li>bozar <span class=\"rd-note\">· dışarıda açık t · içeride 2t ya da −t</span></li></ul></li><li>NEDENSEL Mİ? <span class=\"rd-note\">· yalnız ŞİMDİ ve GEÇMİŞ</span><ul><li>bozar <span class=\"rd-note\">· x(t+1), x(2t), x(−t)</span></li></ul></li><li>KARARLI MI? <span class=\"rd-note\">· sınırlı giriş → sınırlı çıkış</span><ul><li>bozar <span class=\"rd-note\">· t·x, ∫ −∞→t, x'e bölme</span></li></ul></li></ul><p>LİNEER + ZAMANLA DEĞİŞMEZ = LTI <span class=\"rd-note\">→ Bölüm 6</span></p></div><ul><li><strong>Lineer:</strong> T{a·x₁ + b·x₂} = a·y₁ + b·y₂. x², |x|, sin x, +3 bozar. t·x lineerdir.</li><li><strong>Zamanla değişmez:</strong> girişi kaydırmak = çıkışı kaydırmak. Dışarıda açık t ya da içeride 2t, −t bozar.</li><li><strong>Nedensel:</strong> yalnız şimdi ve geçmiş. <strong>Negatif t'yi de dene.</strong></li><li><strong>Kararlı:</strong> sınırlı giriş → sınırlı çıkış. Kararsız demek için bir karşı örnek yeter.</li></ul>",
+   "kartlar": [
+    {
+     "id": "1d767bf5",
+     "konu": 5,
+     "t": "h",
+     "hoca": 1,
+     "q": "y(t) = x(t) / (1 + x(t − 1)) için dört özellik?",
+     "a": "<strong>Lineer değil</strong> (x = 1 → 1/2, x = 2 → 2/3 ≠ 1). <strong>Zamanla değişmez</strong> (açık t yok). <strong>Nedensel</strong> (t ve t − 1). <strong>Kararsız</strong> (x = −1'de payda 0)."
+    },
+    {
+     "id": "ba14bf11",
+     "konu": 5,
+     "t": "t",
+     "hoca": 1,
+     "q": "y(t) = t·x(t) için hangisi doğru?",
+     "o": [
+      [
+       "Lineer değil, zamanla değişmez",
+       0
+      ],
+      [
+       "Lineer, zamanla değişen",
+       1
+      ],
+      [
+       "Lineer, zamanla değişmez",
+       0
+      ],
+      [
+       "Lineer değil, zamanla değişen",
+       0
+      ]
+     ],
+     "n": "Lineerlik x'e göre bakılır; t yalnız katsayı. x = 1 için y = t, yani kararsız da."
+    },
+    {
+     "id": "ee130484",
+     "konu": 5,
+     "t": "t",
+     "hoca": 1,
+     "q": "y[n] = x[n]·u[n − 1] lineer mi?",
+     "o": [
+      [
+       "Evet, sabit bir pencereyle çarpmadır",
+       1
+      ],
+      [
+       "Hayır, u[n] sabit terimdir",
+       0
+      ],
+      [
+       "Yalnız n &gt; 1 için",
+       0
+      ],
+      [
+       "Hayır, çünkü nedensel değildir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "aee4742b",
+     "konu": 5,
+     "t": "t",
+     "hoca": 1,
+     "q": "y[n] = 2x²[n + 1] nedensel mi?",
+     "o": [
+      [
+       "Evet",
+       0
+      ],
+      [
+       "Hayır, n + 1 gelecektir",
+       1
+      ],
+      [
+       "Yalnız x &gt; 0 iken",
+       0
+      ],
+      [
+       "Yalnız n &lt; 0 iken",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "21ba6950",
+     "konu": 5,
+     "t": "t",
+     "hoca": 1,
+     "q": "y(t) = 2x(t) − x(t − 1) + 3x(t − 2) nedensel mi?",
+     "o": [
+      [
+       "Evet, yalnız şimdi ve geçmiş var",
+       1
+      ],
+      [
+       "Hayır, geçmişe bakıyor",
+       0
+      ],
+      [
+       "Hayır, bellekli",
+       0
+      ],
+      [
+       "Katsayılara bağlı",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "b87568e1",
+     "konu": 5,
+     "t": "s",
+     "hoca": 1,
+     "q": "y(t) = ∫ x(τ)dτ (−∞ → t) sistemi zamanla değişmez mi, kararlı mı?",
+     "a": "<strong>Değişmez</strong> (üst sınırdaki t sayılmaz). <strong>Kararsız:</strong> x = u(t) verince çıkış r(t), sınırsız büyür."
+    },
+    {
+     "id": "d7cd5d8e",
+     "konu": 5,
+     "t": "s",
+     "hoca": 1,
+     "q": "y[n] = 2n·x[n] zamanla değişmez mi, kararlı mı?",
+     "a": "<strong>Değişen</strong> (dışarıda açık n). <strong>Kararsız:</strong> x = 1 → y = 2n."
+    },
+    {
+     "id": "5aa45b51",
+     "konu": 5,
+     "t": "t",
+     "hoca": 1,
+     "q": "y(t) = x(t − 3) için hangisi doğru?",
+     "o": [
+      [
+       "Nedensel ve zamanla değişmez",
+       1
+      ],
+      [
+       "Nedensel değil, değişmez",
+       0
+      ],
+      [
+       "Nedensel, değişen",
+       0
+      ],
+      [
+       "Nedensel değil, değişen",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "a1c476ff",
+     "konu": 5,
+     "t": "t",
+     "q": "y[n] = 2x[n] + 3 neden lineer değildir?",
+     "o": [
+      [
+       "Katsayısı 2 olduğu için",
+       0
+      ],
+      [
+       "Giriş 0 iken çıkış 3 olduğu için",
+       1
+      ],
+      [
+       "n'ye bağlı olduğu için",
+       0
+      ],
+      [
+       "Nedensel olmadığı için",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "974d89af",
+     "konu": 5,
+     "t": "t",
+     "q": "y(t) = x(t)·cos(t + 1) nedensel mi?",
+     "o": [
+      [
+       "Evet, x'in içi t; cos yalnız bilinen bir çarpan",
+       1
+      ],
+      [
+       "Hayır, t + 1 gelecektir",
+       0
+      ],
+      [
+       "Yalnız t &lt; 0 için",
+       0
+      ],
+      [
+       "Hayır, çünkü zamanla değişir",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "d9d4a203",
+     "konu": 5,
+     "t": "t",
+     "q": "y(t) = x(t/2) nedensel mi?",
+     "o": [
+      [
+       "Evet, t/2 hep geçmiştir",
+       0
+      ],
+      [
+       "Hayır, t = −2'de x(−1)'e bakar",
+       1
+      ],
+      [
+       "Yalnız t &lt; 0'da nedensel",
+       0
+      ],
+      [
+       "Belleksiz olduğu için evet",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "203f1b63",
+     "konu": 5,
+     "t": "h",
+     "q": "y[n] = x[1 − n] için dört özellik?",
+     "a": "<strong>Lineer. Zamanla değişen</strong> (x[1 − n − N] ≠ x[1 − n + N]). <strong>Nedensel değil</strong> (y[0] = x[1]). <strong>Kararlı</strong> (|y| ≤ B)."
+    },
+    {
+     "id": "a089ae98",
+     "konu": 5,
+     "t": "h",
+     "q": "y(t) = x(2t) zamanla değişmez mi? İki yazıyı göster.",
+     "a": "Girişi kaydır: x(2t − t₀). Çıkışı kaydır: x(2(t − t₀)) = x(2t − 2t₀). Farklı, <strong>değişen</strong>."
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "ad": "Konvolüsyon",
+   "okuma": "ch06",
+   "oku": "<div class=\"rd-tree\"><p>LTI SİSTEM: h(t)'yi bilirsen HER ŞEYİ bilirsin</p><ul><li>h(t) = impulsa verilen cevap</li><li>y(t) = x(t) * h(t) = ∫ x(τ)·h(t−τ) dτ</li><li>HESAPLA<ul><li>analitik <span class=\"rd-note\">· u'lar sınırı belirler, sonra integral</span></li><li>grafik <span class=\"rd-note\">· katla → kaydır → çarp → topla</span></li><li>kısa yol <span class=\"rd-note\">· δ ile, u ile, tablo ile</span></li></ul></li><li>KISA YOLLAR<ul><li>f * δ(t−a) = f(t−a) <span class=\"rd-note\">· kopyala, kaydır</span></li><li>f * u = ∫ f, −∞ → t <span class=\"rd-note\">· integral</span></li><li>f * δ' = f' <span class=\"rd-note\">· türev</span></li></ul></li><li>BLOK DİYAGRAM<ul><li>seri <span class=\"rd-note\">· h1 * h2</span></li><li>paralel <span class=\"rd-note\">· h1 + h2</span></li></ul></li></ul></div><ul><li>LTI sistemde y = x * h. h, impulsa verilen cevap.</li><li>f * δ(t − a) = f(t − a) · f * u = ∫ f.</li><li><strong>e<sup>−at</sup>u * e<sup>−bt</sup>u = (e<sup>−at</sup> − e<sup>−bt</sup>)/(b − a)·u(t)</strong>, a = b ise t·e<sup>−at</sup>u(t).</li><li>Grafik: katla → kaydır → çarp → topla. Kritik t'ler, <strong>kenarların toplamı</strong>.</li><li>Sağlama: aralık sınırlarında iki ifade aynı değeri vermeli.</li><li>Seri: h₁ * h₂. Paralel: h₁ + h₂.</li></ul>",
+   "kartlar": [
+    {
+     "id": "bb5e1a82",
+     "konu": 6,
+     "t": "d",
+     "q": "Grafik konvolüsyonun adımları?",
+     "d": [
+      "Basit olanı katla: h(−τ)",
+      "t kadar kaydır: h(t − τ)",
+      "Örtüşen yerde çarp",
+      "Alanı topla (integral)",
+      "Aralık sınırlarında değerleri karşılaştır"
+     ]
+    },
+    {
+     "id": "75a9a2ff",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "e<sup>−2t²</sup> * t = ? (∫ e<sup>−aτ²</sup>dτ = √(π/a))",
+     "a": "∫ e<sup>−2τ²</sup>(t − τ)dτ. τ'lu kısım tek, 0. Kalan <strong>t·√(π/2) ≈ 1,253t</strong>."
+    },
+    {
+     "id": "db4bb349",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "x = r(t), h = u(t). y(t)?",
+     "a": "Basamakla konvolüsyon integraldir: <strong>(t²/2)·u(t)</strong>."
+    },
+    {
+     "id": "06c6d9c8",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "x = 1 (0 &lt; t &lt; 1), y = t (0 &lt; t &lt; 2). x * y?",
+     "a": "<div class=\"rd-table\"><table><thead><tr><th>Aralık</th><th>Sonuç</th></tr></thead><tbody><tr><td>0 &lt; t &lt; 1</td><td>t²/2</td></tr><tr><td>1 &lt; t &lt; 2</td><td>t − 1/2</td></tr><tr><td>2 &lt; t &lt; 3</td><td>[4 − (t − 1)²]/2</td></tr><tr><td>diğer</td><td>0</td></tr></tbody></table></div><p>Sağlama: t = 1'de 1/2, t = 2'de 3/2, t = 3'te 0 ✓</p>"
+    },
+    {
+     "id": "3113f8ec",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "x = sinπt (0 &lt; t &lt; 1), h = 1 (0 &lt; t &lt; 1). x * h?",
+     "a": "0 &lt; t &lt; 2 aralığının tamamında <strong>(1 − cosπt)/π</strong>, dışarıda 0. En büyük değeri t = 1'de 2/π."
+    },
+    {
+     "id": "b61db1a9",
+     "konu": 6,
+     "t": "h",
+     "hoca": 1,
+     "q": "h₁ = 2e<sup>−t</sup>u, h₂ = 4e<sup>−2t</sup>u <strong>seri</strong> bağlı. h?",
+     "a": "8·(e<sup>−t</sup> − e<sup>−2t</sup>)/(2 − 1) = <strong>8(e<sup>−t</sup> − e<sup>−2t</sup>)u(t)</strong>"
+    },
+    {
+     "id": "c8650d98",
+     "konu": 6,
+     "t": "t",
+     "q": "Genişliği 2 ve 3, yüksekliği 1 olan iki darbenin konvolüsyonu?",
+     "o": [
+      [
+       "Üçgen, tepe 3",
+       0
+      ],
+      [
+       "Yamuk, tepe 2, toplam genişlik 5",
+       1
+      ],
+      [
+       "Dikdörtgen, genişlik 5",
+       0
+      ],
+      [
+       "Yamuk, tepe 6",
+       0
+      ]
+     ],
+     "n": "Tepe = küçüğün alanı. Eş genişlikte olsalardı üçgen çıkardı."
+    },
+    {
+     "id": "eb02f781",
+     "konu": 6,
+     "t": "t",
+     "q": "x 1–3, h 2–6 arasında sıfırdan farklı. y nerede sıfırdan farklı olabilir?",
+     "o": [
+      [
+       "1–6",
+       0
+      ],
+      [
+       "2–3",
+       0
+      ],
+      [
+       "3–9",
+       1
+      ],
+      [
+       "2–18",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "2471c392",
+     "konu": 6,
+     "t": "h",
+     "q": "h = e<sup>−3t</sup>u(t), x = u(t). y(t)?",
+     "a": "<strong>(1/3)(1 − e<sup>−3t</sup>)u(t)</strong>. Yükselip 1/3'e oturur."
+    },
+    {
+     "id": "4b0e6f79",
+     "konu": 6,
+     "t": "t",
+     "q": "t² * δ(t − 3) = ?",
+     "o": [
+      [
+       "9",
+       0
+      ],
+      [
+       "t² − 3",
+       0
+      ],
+      [
+       "(t − 3)²",
+       1
+      ],
+      [
+       "9δ(t − 3)",
+       0
+      ]
+     ],
+     "n": "Çarpımla karıştırma: t²·δ(t − 3) = 9δ(t − 3)."
+    },
+    {
+     "id": "3836e4cd",
+     "konu": 6,
+     "t": "s",
+     "q": "h(t) neden bütün LTI sistemi anlatır?",
+     "a": "Her sinyal kaydırılmış impulsların toplamı. <strong>Lineerlik</strong> sayesinde cevaplar toplanır, <strong>zamanla değişmezlik</strong> sayesinde kaymış impulsun cevabı kaymış h'dir."
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "ad": "Ayrık LTI ve h'den özellik okuma",
+   "okuma": "ch07",
+   "oku": "<div class=\"rd-tree\"><p>AYRIK LTI: y[n] = x[n] * h[n] = Σ x[k]·h[n−k]</p><ul><li>KISA DİZİ <span class=\"rd-note\">· çarpma tablosu: elle çarpma gibi</span><ul><li>uzunluk = L1 + L2 − 1</li><li>başlangıç = başlangıçların toplamı</li></ul></li><li>SONSUZ DİZİ <span class=\"rd-note\">· geometrik toplam</span><ul><li>a<sup>n</sup> u * b<sup>n</sup> u = (a<sup>n+1</sup> − b<sup>n+1</sup>) / (a − b) · u[n]</li></ul></li><li>BASAMAK CEVABI<ul><li>s[n] = h * u = Σ h[k]</li><li>h[n] = s[n] − s[n−1]</li></ul></li><li>h'YE BAK, SÖYLE<ul><li>belleksiz <span class=\"rd-note\">· h = K·δ</span></li><li>nedensel <span class=\"rd-note\">· t &lt; 0 için h = 0</span></li><li>kararlı <span class=\"rd-note\">· ∫|h| ya da Σ|h| sonlu</span></li></ul></li></ul></div><ul><li>Kısa dizi: <strong>çarpma tablosu</strong>, elde yok. Uzunluk L₁ + L₂ − 1, başlangıçlar toplanır. Çıkışın toplamı = toplamların çarpımı.</li><li>a<sup>n</sup>u * b<sup>n</sup>u = (a<sup>n+1</sup> − b<sup>n+1</sup>)/(a − b)·u[n]. u * u = (n + 1)u[n].</li><li>Basamak cevabı: s = Σh, h[n] = s[n] − s[n − 1].</li><li>h'ye bak: yalnız 0'da mı var? → <strong>belleksiz</strong>. Solda var mı? → nedensel değil. Mutlak toplam sonlu mu? → <strong>kararlı</strong>.</li></ul>",
+   "kartlar": [
+    {
+     "id": "f6ec0901",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "x = {1, 1}, h = {3, 2, 1}, ikisi de n = 0'dan. x * h?",
+     "a": "<strong>{3, 5, 3, 1}</strong>, n = 0…3. Toplam 12 = 2·6 ✓"
+    },
+    {
+     "id": "cd812adc",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "u[n] * a<sup>n</sup>u[n], 0 &lt; a &lt; 1?",
+     "a": "<strong>(1 − a<sup>n+1</sup>)/(1 − a)·u[n]</strong>"
+    },
+    {
+     "id": "e2704686",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "4<sup>n</sup>u[n] * u[n]?",
+     "a": "<strong>(4<sup>n+1</sup> − 1)/3·u[n]</strong>. Kontrol n = 1: 1 + 4 = 5 = 15/3 ✓"
+    },
+    {
+     "id": "a641ce35",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "h = cos(πt)·u(t + 1): bellek, nedensellik, kararlılık?",
+     "a": "<strong>Bellekli. Nedensel değil</strong> (−1 &lt; t &lt; 0'da var). <strong>Kararsız</strong> (|cos| sönmez, alan sonsuz)."
+    },
+    {
+     "id": "2eb97a64",
+     "konu": 7,
+     "t": "h",
+     "hoca": 1,
+     "q": "h = α<sup>n−1</sup>u[n − 2], |α| &lt; 1: üç özellik?",
+     "a": "<strong>Bellekli, nedensel, kararlı</strong>. Σ = |α|/(1 − |α|)."
+    },
+    {
+     "id": "8fdd92a8",
+     "konu": 7,
+     "t": "t",
+     "q": "h = e<sup>−t</sup>u(t) için hangisi doğru?",
+     "o": [
+      [
+       "Belleksiz, kararlı",
+       0
+      ],
+      [
+       "Bellekli, nedensel, kararlı",
+       1
+      ],
+      [
+       "Bellekli, nedensel, kararsız",
+       0
+      ],
+      [
+       "Belleksiz, nedensel değil",
+       0
+      ]
+     ],
+     "n": "Notta \"belleksiz\" yazıyor ama h yalnız 0'da değil. Kural: belleksiz ⇔ h = K·δ(t). Sınavda kuralı yazıp gerekçeni göster."
+    },
+    {
+     "id": "5a3f072e",
+     "konu": 7,
+     "t": "t",
+     "q": "h[n] = (−1)<sup>n</sup>u[n] kararlı mı?",
+     "o": [
+      [
+       "Evet, |h| ≤ 1",
+       0
+      ],
+      [
+       "Hayır, Σ|h| sonsuz",
+       1
+      ],
+      [
+       "Evet, toplam 0 veya 1",
+       0
+      ],
+      [
+       "Belleksiz olduğu için evet",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "aa7e83f5",
+     "konu": 7,
+     "t": "h",
+     "q": "{1, 2, 3} * {1, −1}, ikisi de 0'dan. Sonuç?",
+     "a": "<strong>{1, 1, 1, −3}</strong>. Toplam 0 = 6·0 ✓"
+    },
+    {
+     "id": "84fc7877",
+     "konu": 7,
+     "t": "t",
+     "q": "u[n] * u[n] = ?",
+     "o": [
+      [
+       "u[n]",
+       0
+      ],
+      [
+       "n·u[n]",
+       0
+      ],
+      [
+       "(n + 1)·u[n]",
+       1
+      ],
+      [
+       "2u[n]",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "96e1a719",
+     "konu": 7,
+     "t": "h",
+     "q": "h = 3δ[n] + δ[n − 1]. Basamak cevabı s[n]?",
+     "a": "3u[n] + u[n − 1] → <strong>3, 4, 4, 4, …</strong>"
+    },
+    {
+     "id": "2904542b",
+     "konu": 7,
+     "t": "t",
+     "q": "h = e<sup>2t</sup>u(−t) için hangisi doğru?",
+     "o": [
+      [
+       "Nedensel, kararsız",
+       0
+      ],
+      [
+       "Nedensel değil, kararlı",
+       1
+      ],
+      [
+       "Nedensel değil, kararsız",
+       0
+      ],
+      [
+       "Belleksiz",
+       0
+      ]
+     ],
+     "n": "Solda var → nedensel değil. ∫ e<sup>2t</sup>, −∞ → 0 = 1/2, sonlu."
+    },
+    {
+     "id": "4cd1f8c9",
+     "konu": 7,
+     "t": "h",
+     "q": "h[n] = (1/2)<sup>n</sup>u[n − 1]. Kararlı mı? Toplamı kaç?",
+     "a": "Σ (1/2)<sup>n</sup>, n = 1 → ∞ = (1/2)/(1 − 1/2) = <strong>1</strong>, sonlu: <strong>kararlı</strong>."
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "ad": "Fark denklemleri",
+   "okuma": "ch08",
+   "oku": "<div class=\"rd-tree\"><p>FARK DENKLEMİ: çıkış, eski çıkışlar ve girişlerle yazılır</p><ul><li>TÜR<ul><li>yinelemeli (recursive) <span class=\"rd-note\">· eski y'leri kullanır</span></li><li>yinelemesiz <span class=\"rd-note\">· yalnız x'ler</span></li></ul></li><li>DİYAGRAMDAN YAZ<ul><li>toplayıcının çıkışı = girenlerin toplamı</li><li>birim gecikme: y[n] → y[n−1]</li></ul></li><li>TAM ÇÖZÜM = özel + homojen<ul><li>özel <span class=\"rd-note\">· girişin biçimi: x = b<sup>n</sup> ise A·b<sup>n</sup></span></li><li>homojen <span class=\"rd-note\">· B·a<sup>n</sup> · (y[n] − a·y[n−1] = 0)</span></li><li>B'yi başlangıç koşulundan bul</li></ul></li><li>İMPULS CEVABI<ul><li>yol 1 <span class=\"rd-note\">· x = δ, başlangıç 0, sırayla hesapla</span></li><li>yol 2 <span class=\"rd-note\">· h[n] = s[n] − s[n−1]</span></li></ul></li></ul></div><ul><li><strong>Yinelemeli:</strong> eski çıkışlar var, h genelde sonsuz. <strong>Yinelemesiz:</strong> yalnız girişler, h sonlu.</li><li>Tam çözüm = <strong>özel</strong> (girişin biçimi) + <strong>homojen</strong> (B·a<sup>n</sup>). B'yi y[0]'dan bul, y[0]'ı denklemden.</li><li>y[n] − a·y[n − 1] = K·b<sup>n</sup>u[n] → <strong>y[n] = y[−1]a<sup>n+1</sup> + K(b<sup>n+1</sup> − a<sup>n+1</sup>)/(b − a)</strong>.</li><li>h için başlangıç 0, giriş δ. İkinci derecede karakteristik denklem.</li></ul>",
+   "kartlar": [
+    {
+     "id": "a828acef",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "Diyagram: y'den iki gecikme; y[n − 1] a₂ ile, y[n − 2] a₁ ile çarpılıp x'e ekleniyor. Denklem?",
+     "a": "<strong>y[n] = x[n] + a₂·y[n − 1] + a₁·y[n − 2]</strong>"
+    },
+    {
+     "id": "affc6aeb",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "q[n] = x[n] + 2q[n − 1], y[n] = q[n] + 3q[n − 1]. x ile y arasındaki denklem?",
+     "a": "<strong>y[n] − 2y[n − 1] = x[n] + 3x[n − 1]</strong>. Geri besleme y tarafına eksi, ileri besleme x tarafına artı gider."
+    },
+    {
+     "id": "01cd8aab",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "y[n] + 0,5y[n − 1] = (−0,8)<sup>n</sup>u[n], y[−1] = 0. a, b? y[0], y[1]?",
+     "a": "a = <strong>−0,5</strong> (işarete dikkat), b = −0,8.<p>y[n] = −(10/3)[(−0,8)<sup>n+1</sup> − (−0,5)<sup>n+1</sup>]. y[0] = <strong>1</strong>, y[1] = −0,8 − 0,5 = <strong>−1,3</strong> ✓</p>"
+    },
+    {
+     "id": "bd2be528",
+     "konu": 8,
+     "t": "h",
+     "hoca": 1,
+     "q": "y[n] − 0,5y[n − 1] + 0,06y[n − 2] = x[n − 1]. h[n]?",
+     "a": "z² − 0,5z + 0,06 = 0 → z = 0,3 ve 0,2. h[0] = 0, h[1] = 1 → A = 10, B = −10.<p><strong>h[n] = 10[(0,3)<sup>n</sup> − (0,2)<sup>n</sup>]u[n]</strong>. Sağlama h[2] = 0,5 ✓</p>"
+    },
+    {
+     "id": "b8f7ce40",
+     "konu": 8,
+     "t": "d",
+     "q": "y[n] − a·y[n − 1] = K·b<sup>n</sup>u[n] denklemini çözme sırası?",
+     "d": [
+      "Özel çözümü dene: A·b<sup>n</sup>, A'yı bul",
+      "Homojen çözümü yaz: B·a<sup>n</sup>",
+      "Denklemden y[0] = a·y[−1] + K hesapla",
+      "B'yi y[0] ile bul",
+      "y[1] ile sağla"
+     ]
+    },
+    {
+     "id": "bbd9323f",
+     "konu": 8,
+     "t": "h",
+     "q": "y[n] − 0,5y[n − 1] = u[n], y[−1] = 0. y[n]?",
+     "a": "<strong>2 − (0,5)<sup>n</sup></strong>, n ≥ 0. y[0] = 1 ✓ y[1] = 1,5 ✓"
+    },
+    {
+     "id": "e6b38dc8",
+     "konu": 8,
+     "t": "h",
+     "q": "y[n] − 0,5y[n − 1] = δ[n], y[−1] = 4. y[n]?",
+     "a": "y[0] = 0,5·4 + 1 = 3, sonra hep yarıya iner: <strong>3·(0,5)<sup>n</sup></strong>, n ≥ 0."
+    },
+    {
+     "id": "819a9c07",
+     "konu": 8,
+     "t": "t",
+     "q": "y[n] = x[n] + 2x[n − 1] − x[n − 2] için hangisi doğru?",
+     "o": [
+      [
+       "Yinelemeli, h sonsuz",
+       0
+      ],
+      [
+       "Yinelemesiz, h = {1, 2, −1}",
+       1
+      ],
+      [
+       "Yinelemeli, h = {1, 2, −1}",
+       0
+      ],
+      [
+       "Yinelemesiz, h = {1, −2, 1}",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "bf7c6b92",
+     "konu": 8,
+     "t": "s",
+     "q": "B sabitini bulurken neden y[−1] değil y[0] kullanılır?",
+     "a": "Giriş u[n] yüzünden n &lt; 0'da yok; özel çözüm orada geçerli değil. Önce denklemden <strong>y[0]</strong>'ı hesapla."
+    },
+    {
+     "id": "ea78d970",
+     "konu": 8,
+     "t": "t",
+     "q": "Kökleri 2 ve 3 olan nedensel sistem kararlı mı?",
+     "o": [
+      [
+       "Evet",
+       0
+      ],
+      [
+       "Hayır, |z| &lt; 1 olmalı",
+       1
+      ],
+      [
+       "Köklerin toplamına bağlı",
+       0
+      ],
+      [
+       "Yalnız girişe bağlı",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "ad": "Fourier dönüşümü",
+   "okuma": "ch09",
+   "oku": "<div class=\"rd-tree\"><p>FOURIER: sinyali FREKANSLARINA ayır</p><ul><li>TANIM<ul><li>X(ω) = ∫ x(t)·e<sup>−jωt</sup> dt <span class=\"rd-note\">· zaman → frekans</span></li><li>x(t) = (1/2π) ∫ X(ω)·e<sup>jωt</sup> dω <span class=\"rd-note\">· frekans → zaman</span></li></ul></li><li>NASIL BULURUM?<ul><li>1 tabloda var mı?</li><li>2 özellikle tabloya benzer mi? <span class=\"rd-note\">→ Bölüm 10</span></li><li>3 yoksa integral al</li></ul></li><li>EN ÇOK KULLANILAN ÇİFTLER<ul><li>δ(t) ↔ 1 <span class=\"rd-note\">· · 1 ↔ 2πδ(ω)</span></li><li>e<sup>−at</sup>u(t) <span class=\"rd-note\">· ↔ · 1/(a+jω)</span></li><li>e<sup>−a|t|</sup> <span class=\"rd-note\">· ↔ · 2a/(a²+ω²)</span></li><li>darbe <span class=\"rd-note\">· ↔ · sinc</span></li><li>cos, sin <span class=\"rd-note\">· ↔ · iki impuls, ±ω0'da</span></li></ul></li><li>SPEKTRUM<ul><li>genlik |X| = √(gerçel² + sanal²)</li><li>faz φ = arctan(sanal / gerçel) <span class=\"rd-note\">· gerçel &lt; 0 ise ±π ekle</span></li></ul></li></ul></div><ul><li>X(ω) = ∫ x(t)e<sup>−jωt</sup>dt. Ters dönüşümde işaret + ve başta 1/2π.</li><li>En çok kullanılan: <strong>e<sup>−at</sup>u(t) ↔ 1/(a + jω)</strong>.</li><li>δ ↔ 1 · 1 ↔ 2πδ(ω) · e<sup>−a|t|</sup> ↔ 2a/(a² + ω²) · darbe (yarı genişlik a) ↔ 2sin(ωa)/ω.</li><li>X(0) = sinyalin <strong>alanı</strong>. Çift sinyal → gerçel, tek sinyal → sanal.</li><li>Zamanda dar = frekansta geniş.</li></ul>",
+   "kartlar": [
+    {
+     "id": "05df48e1",
+     "konu": 9,
+     "t": "h",
+     "hoca": 1,
+     "q": "Π(t/τ)'nun dönüşümü?",
+     "a": "<strong>2sin(ωτ/2)/ω</strong>. ω → 0 iken τ, yani darbenin alanı ✓"
+    },
+    {
+     "id": "e811fe84",
+     "konu": 9,
+     "t": "h",
+     "hoca": 1,
+     "q": "δ(t + 3)'ün dönüşümü?",
+     "a": "Elek, t = −3: <strong>e<sup>j3ω</sup></strong>"
+    },
+    {
+     "id": "77cf1a00",
+     "konu": 9,
+     "t": "h",
+     "hoca": 1,
+     "q": "2cosω₀t'nin dönüşümü?",
+     "a": "<strong>2π[δ(ω − ω₀) + δ(ω + ω₀)]</strong>"
+    },
+    {
+     "id": "ab6d453d",
+     "konu": 9,
+     "t": "h",
+     "hoca": 1,
+     "q": "Λ(t/τ)'nun dönüşümü? (İpucu: iki eş darbenin konvolüsyonu)",
+     "a": "Λ = (1/τ)·Π * Π → X = (1/τ)·[2sin(ωτ/2)/ω]² = <strong>τ·[sin(ωτ/2)/(ωτ/2)]²</strong>"
+    },
+    {
+     "id": "66aa9637",
+     "konu": 9,
+     "t": "s",
+     "hoca": 1,
+     "q": "sgn(t)'nin dönüşümü nedir, neden doğrudan integral alınmaz?",
+     "a": "<strong>2/(jω)</strong>. Doğrudan integral yakınsamaz; e<sup>−at</sup>u(t) − e<sup>at</sup>u(−t) alınıp a → 0 yapılır."
+    },
+    {
+     "id": "1fdb63b0",
+     "konu": 9,
+     "t": "s",
+     "hoca": 1,
+     "q": "rect(t/τ)'nun genlik ve faz spektrumu nasıldır?",
+     "a": "X(f) = τ·sinc(fτ). Genlik: tepe τ, sıfırlar f = ±1/τ, ±2/τ… Faz: sinc pozitifken <strong>0</strong>, negatifken <strong>±180°</strong>."
+    },
+    {
+     "id": "33af3074",
+     "konu": 9,
+     "t": "h",
+     "q": "4e<sup>−3|t|</sup>'nin dönüşümü?",
+     "a": "4·6/(9 + ω²) = <strong>24/(9 + ω²)</strong>"
+    },
+    {
+     "id": "895c29d2",
+     "konu": 9,
+     "t": "h",
+     "q": "−3 &lt; t &lt; 3 arası 2 olan darbe: X(ω), X(0), ilk sıfır?",
+     "a": "X = <strong>4sin(3ω)/ω</strong>. X(0) = alan = <strong>12</strong>. İlk sıfır ω = <strong>π/3</strong>."
+    },
+    {
+     "id": "089cfbd2",
+     "konu": 9,
+     "t": "h",
+     "q": "X(ω) = 10/(3 + j4). Genlik ve faz?",
+     "a": "10/5 = <strong>2</strong>, faz −arctan(4/3) = <strong>−53,1°</strong>. Bölümde genlikler bölünür, fazlar çıkarılır."
+    },
+    {
+     "id": "f2701afe",
+     "konu": 9,
+     "t": "t",
+     "q": "Darbe iki kat genişlerse sinc'in ilk sıfırı ne olur?",
+     "o": [
+      [
+       "İki katına çıkar",
+       0
+      ],
+      [
+       "Yarıya iner",
+       1
+      ],
+      [
+       "Değişmez",
+       0
+      ],
+      [
+       "Dört katına çıkar",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "a6ebf0ef",
+     "konu": 9,
+     "t": "t",
+     "q": "e<sup>2t</sup>u(−t)'nin dönüşümü?",
+     "o": [
+      [
+       "1/(2 + jω)",
+       0
+      ],
+      [
+       "1/(2 − jω)",
+       1
+      ],
+      [
+       "−1/(2 − jω)",
+       0
+      ],
+      [
+       "Yoktur",
+       0
+      ]
+     ],
+     "n": "Sol taraflı üstel: paydada eksi jω."
+    },
+    {
+     "id": "c2ec9b1e",
+     "konu": 9,
+     "t": "t",
+     "q": "Gerçel ve <strong>tek</strong> bir sinyalin Fourier dönüşümü nasıldır?",
+     "o": [
+      [
+       "Gerçel ve çift",
+       0
+      ],
+      [
+       "Saf sanal ve tek",
+       1
+      ],
+      [
+       "Gerçel ve tek",
+       0
+      ],
+      [
+       "Sıfır",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "6d151908",
+     "konu": 9,
+     "t": "t",
+     "q": "cos(ω₀t)'nin spektrumunda kaç çizgi vardır?",
+     "o": [
+      [
+       "1",
+       0
+      ],
+      [
+       "2",
+       1
+      ],
+      [
+       "Sonsuz",
+       0
+      ],
+      [
+       "0",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "ad": "Fourier özellikleri",
+   "okuma": "ch10",
+   "oku": "<div class=\"rd-tree\"><p>İNTEGRAL ALMADAN DÖNÜŞÜM</p><ul><li>KAYDIR<ul><li>x(t − t0) <span class=\"rd-note\">→ e<sup>−jωt0</sup>·X(ω) · yalnız faz değişir</span></li><li>x(t)·e<sup>jω0t</sup> <span class=\"rd-note\">→ X(ω − ω0) · modülasyon</span></li></ul></li><li>ÖLÇEKLE<ul><li>x(at) <span class=\"rd-note\">→ (1/|a|)·X(ω/a)</span></li></ul></li><li>TÜREV · İNTEGRAL<ul><li>x'(t) <span class=\"rd-note\">→ jω·X(ω)</span></li><li>t·x(t) <span class=\"rd-note\">→ j·dX/dω</span></li><li>∫ x <span class=\"rd-note\">→ X/(jω) + π·X(0)·δ(ω)</span></li></ul></li><li>ÇARP<ul><li>x * h <span class=\"rd-note\">→ X·H · EN ÖNEMLİSİ</span></li></ul></li><li>TAKAS<ul><li>X(t) <span class=\"rd-note\">→ 2π·x(−ω) · dualite</span></li></ul></li><li>ENERJİ<ul><li>∫|x|² dt = (1/2π) ∫|X|² dω <span class=\"rd-note\">· Parseval</span></li></ul></li></ul></div><ul><li>Kayma: x(t − t₀) ↔ e<sup>−jωt₀</sup>X. Ölçek: x(at) ↔ X(ω/a)/|a|. Türev: jωX.</li><li>Konvolüsyon → <strong>çarpma</strong>. e<sup>jω₀t</sup> ile çarpma → X(ω − ω₀).</li><li>İntegral: X/(jω) + πX(0)δ(ω).</li><li>Düz çizgili şekil: <strong>iki kez türev al</strong>, impulslar kalır, −ω²X = …</li><li>Parseval: ∫|x|²dt = (1/2π)∫|X|²dω.</li></ul>",
+   "kartlar": [
+    {
+     "id": "ffb8d881",
+     "konu": 10,
+     "t": "h",
+     "hoca": 1,
+     "q": "X(ω) = 9/(9 + ω²). x(2t − 1)'in dönüşümü?",
+     "a": "x(2t) ↔ 18/(36 + ω²). x(2(t − <strong>1/2</strong>)) → <strong>18e<sup>−jω/2</sup>/(36 + ω²)</strong>. Kayma 1 değil 1/2."
+    },
+    {
+     "id": "56a73c4a",
+     "konu": 10,
+     "t": "h",
+     "hoca": 1,
+     "q": "X(ω) = 9/(9 + ω²). d/dt x(2t)'nin dönüşümü?",
+     "a": "<strong>18jω/(36 + ω²)</strong>"
+    },
+    {
+     "id": "98322b62",
+     "konu": 10,
+     "t": "h",
+     "hoca": 1,
+     "q": "X(ω) = 9/(9 + ω²). ∫ x(λ)dλ (−∞ → t) dönüşümü?",
+     "a": "X(0) = 1: <strong>9/[jω(9 + ω²)] + πδ(ω)</strong>. İkinci terimi unutma."
+    },
+    {
+     "id": "7506dd9a",
+     "konu": 10,
+     "t": "h",
+     "hoca": 1,
+     "q": "Düz çizgili şekil: −2'de 0, −1'de −4, 1'de 4, 2'de 0. Y(ω)?",
+     "a": "Eğimler −4, 4, −4. y'' = −4δ(t + 2) + 8δ(t + 1) − 8δ(t − 1) + 4δ(t − 2).<p><strong>Y = (j/ω²)(8sin2ω − 16sinω)</strong></p>"
+    },
+    {
+     "id": "1e22bbbd",
+     "konu": 10,
+     "t": "h",
+     "hoca": 1,
+     "q": "x₂ = 2t (|t| &lt; 1), 2 (1 &lt; t &lt; 2), −2 (−2 &lt; t &lt; −1). Hangi formül, sonuç?",
+     "a": "Tek sinyal: X = −j2∫x·sinωt dt (0 → ∞).<p><strong>X₂ = (j4/ω²)[ω·cos2ω − sinω]</strong></p>"
+    },
+    {
+     "id": "6a4e38aa",
+     "konu": 10,
+     "t": "d",
+     "q": "Düz çizgili bir şeklin dönüşümünü iki türevle bulma sırası?",
+     "d": [
+      "Her parçanın eğimini yaz",
+      "Eğim değişimlerini impuls olarak yaz (x'')",
+      "Her δ(t − t₀) yerine e<sup>−jωt₀</sup> koy",
+      "−ω²X'e eşitle, X'i çek",
+      "Üstelleri sin ve cos'a topla"
+     ]
+    },
+    {
+     "id": "ab782f91",
+     "konu": 10,
+     "t": "t",
+     "q": "x(t − t₀) alınca spektrumda ne değişir?",
+     "o": [
+      [
+       "Yalnız genlik",
+       0
+      ],
+      [
+       "Yalnız faz",
+       1
+      ],
+      [
+       "İkisi de",
+       0
+      ],
+      [
+       "Hiçbiri",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "cb676449",
+     "konu": 10,
+     "t": "h",
+     "q": "Λ(t)'nin dönüşümünü iki türevle bul.",
+     "a": "x'' = δ(t + 1) − 2δ(t) + δ(t − 1) → −ω²X = 2cosω − 2 → <strong>X = 2(1 − cosω)/ω²</strong>"
+    },
+    {
+     "id": "0c6a0c11",
+     "konu": 10,
+     "t": "h",
+     "q": "e<sup>−2t</sup>u(t − 1)'in dönüşümü? (Tuzak var)",
+     "a": "Üs kaymamış: e<sup>−2t</sup> = e<sup>−2</sup>·e<sup>−2(t−1)</sup> → <strong>e<sup>−2</sup>e<sup>−jω</sup>/(2 + jω)</strong>"
+    },
+    {
+     "id": "2686f65a",
+     "konu": 10,
+     "t": "t",
+     "q": "10cos(200πt)·cos(1000πt) hangi frekansları içerir?",
+     "o": [
+      [
+       "200π ve 1000π",
+       0
+      ],
+      [
+       "800π ve 1200π",
+       1
+      ],
+      [
+       "1200π",
+       0
+      ],
+      [
+       "200000π²",
+       0
+      ]
+     ],
+     "n": "cosA·cosB = [cos(A+B) + cos(A−B)]/2 → 5cos(1200πt) + 5cos(800πt)."
+    },
+    {
+     "id": "b1b41692",
+     "konu": 10,
+     "t": "h",
+     "q": "∫ [sin(at)/(πt)]² dt? (Parseval)",
+     "a": "Frekansta darbe: (1/2π)·2a = <strong>a/π</strong>"
+    },
+    {
+     "id": "39184f41",
+     "konu": 10,
+     "t": "t",
+     "q": "1/(a + jω)² neyin dönüşümüdür?",
+     "o": [
+      [
+       "e<sup>−2at</sup>u(t)",
+       0
+      ],
+      [
+       "t·e<sup>−at</sup>u(t)",
+       1
+      ],
+      [
+       "e<sup>−a²t</sup>u(t)",
+       0
+      ],
+      [
+       "t²·u(t)",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "ad": "Frekans cevabı, ters dönüşüm, filtreler",
+   "okuma": "ch11",
+   "oku": "<div class=\"rd-tree\"><p>SİSTEMİ FREKANSTA ÇÖZ</p><ul><li>H(ω) = Y(ω) / X(ω) <span class=\"rd-note\">· frekans cevabı, h'nin dönüşümü</span></li><li>DİFERANSİYEL DENKLEM<ul><li>1 türev → jω <span class=\"rd-note\">· y'' → (jω)²Y</span></li><li>2 H = x tarafı / y tarafı</li><li>3 basit kesirler</li><li>4 tablo → h(t)</li></ul></li><li>ÇIKIŞ: Y = H·X → basit kesir → y(t)</li><li>TERS DÖNÜŞÜM<ul><li>1/(jω + a) <span class=\"rd-note\">→ e<sup>−at</sup>u(t)</span></li><li>1/(jω + a)² <span class=\"rd-note\">→ t·e<sup>−at</sup>u(t)</span></li><li>1/(jω − a) <span class=\"rd-note\">→ −e<sup>at</sup>u(−t) · SOLA</span></li><li>δ(ω) varsa <span class=\"rd-note\">· integral al, elek</span></li></ul></li><li>İDEAL FİLTRE <span class=\"rd-note\">· geçen 1, durdurulan 0</span><ul><li>alçak · yüksek · band geçiren · band durduran</li></ul></li></ul></div><ul><li>H(ω) = Y/X. Denklemde her türev <strong>jω</strong> olur: H = x tarafı / y tarafı.</li><li>Pay derecesi ≥ payda ise <strong>önce böl</strong>, çıkan sabit δ(t)'dir.</li><li>Basit kesirde <strong>kapatma yöntemi</strong>. Çift kökte iki terim.</li><li>1/(jω + a) ↔ e<sup>−at</sup>u(t) · <strong>1/(jω − a) ↔ −e<sup>at</sup>u(−t)</strong>.</li><li>δ(ω) içeren ters dönüşümde integral al, elek.</li><li>İdeal filtre: geçen frekans kalır, geçmeyen silinir.</li></ul>",
+   "kartlar": [
+    {
+     "id": "5d831783",
+     "konu": 11,
+     "t": "h",
+     "hoca": 1,
+     "q": "e<sup>−j2ω</sup>/(1 + jω)'nın ters dönüşümü?",
+     "a": "e<sup>−t</sup>u(t)'yi 2 sağa kaydır: <strong>e<sup>−(t−2)</sup>u(t − 2)</strong>"
+    },
+    {
+     "id": "935ab9fc",
+     "konu": 11,
+     "t": "h",
+     "hoca": 1,
+     "q": "πδ(ω)/[(5 + jω)(2 + jω)]'nın ters dönüşümü?",
+     "a": "(1/2π)·π/(5·2) = <strong>1/20</strong>, bir sabit."
+    },
+    {
+     "id": "741d2961",
+     "konu": 11,
+     "t": "h",
+     "q": "y' + 5y = 2x. H(ω) ve h(t)?",
+     "a": "H = 2/(jω + 5), <strong>h = 2e<sup>−5t</sup>u(t)</strong>"
+    },
+    {
+     "id": "b8ae4199",
+     "konu": 11,
+     "t": "h",
+     "q": "y' + 2y = x + x'. h(t)?",
+     "a": "H = (1 + jω)/(2 + jω) = 1 − 1/(2 + jω) → <strong>h = δ(t) − e<sup>−2t</sup>u(t)</strong>. Dereceler eşit, önce böl."
+    },
+    {
+     "id": "e79e5af6",
+     "konu": 11,
+     "t": "h",
+     "q": "y'' + 4y' + 3y = x' + 2x. h(t)?",
+     "a": "(jω + 2)/[(jω + 1)(jω + 3)]. jω = −1: 1/2, jω = −3: 1/2 → <strong>½(e<sup>−t</sup> + e<sup>−3t</sup>)u(t)</strong>"
+    },
+    {
+     "id": "e5cc8626",
+     "konu": 11,
+     "t": "h",
+     "q": "x = e<sup>−2t</sup>u, h = e<sup>−5t</sup>u. y(t)?",
+     "a": "1/[(jω + 2)(jω + 5)] → <strong>⅓(e<sup>−2t</sup> − e<sup>−5t</sup>)u(t)</strong>"
+    },
+    {
+     "id": "d5eab678",
+     "konu": 11,
+     "t": "t",
+     "q": "3/(jω − 5)'in ters dönüşümü?",
+     "o": [
+      [
+       "3e<sup>5t</sup>u(t)",
+       0
+      ],
+      [
+       "3e<sup>5t</sup>u(−t)",
+       0
+      ],
+      [
+       "−3e<sup>5t</sup>u(−t)",
+       1
+      ],
+      [
+       "−3e<sup>−5t</sup>u(t)",
+       0
+      ]
+     ],
+     "n": "Notun 144. sayfasındaki örnekte bu işaret unutulmuş."
+    },
+    {
+     "id": "8ecdeef3",
+     "konu": 11,
+     "t": "h",
+     "q": "x = 3 + 2cos(10t) + 5cos(50t). İdeal alçak geçiren ω<sub>c</sub> = 20 ve band geçiren 5–30 çıkışları?",
+     "a": "Alçak geçiren: <strong>3 + 2cos(10t)</strong>. Band geçiren: <strong>2cos(10t)</strong> (3, ω = 0'dadır, kesilir)."
+    },
+    {
+     "id": "81ddca92",
+     "konu": 11,
+     "t": "h",
+     "q": "İdeal alçak geçirene x = sin(at)/(πt) giriyor. a &gt; ω<sub>c</sub> ise y?",
+     "a": "İki dikdörtgenin çarpımı dar olandır: <strong>sin(ω<sub>c</sub>t)/(πt)</strong>. a &lt; ω<sub>c</sub> olsaydı sinyal aynen geçerdi."
+    },
+    {
+     "id": "f9f4c996",
+     "konu": 11,
+     "t": "t",
+     "q": "(jω + 2)/[(jω + 1)²(jω + 3)] kaç basit kesir terimi ister?",
+     "o": [
+      [
+       "2",
+       0
+      ],
+      [
+       "3",
+       1
+      ],
+      [
+       "4",
+       0
+      ],
+      [
+       "1",
+       0
+      ]
+     ],
+     "n": "Çift kök için iki, tek kök için bir terim."
+    },
+    {
+     "id": "c93b66df",
+     "konu": 11,
+     "t": "t",
+     "q": "H = jω/(jω + 4) hangi filtreye benzer?",
+     "o": [
+      [
+       "Alçak geçiren",
+       0
+      ],
+      [
+       "Yüksek geçiren",
+       1
+      ],
+      [
+       "Band geçiren",
+       0
+      ],
+      [
+       "Band durduran",
+       0
+      ]
+     ],
+     "n": "|H(0)| = 0, |H(∞)| = 1."
+    },
+    {
+     "id": "9a4212f7",
+     "konu": 11,
+     "t": "s",
+     "q": "İdeal alçak geçiren filtre neden tam olarak yapılamaz?",
+     "a": "h = sin(ω<sub>c</sub>t)/(πt), <strong>t &lt; 0'da da var</strong>: nedensel değil."
+    }
+   ]
+  },
+  {
+   "no": 12,
+   "ad": "Karışık prova: tipi tanı",
+   "okuma": "ch12",
+   "oku": "<p>Soru gelince sor: <strong>toplam sinüs mü</strong> (periyot), <strong>şekil + x(at + b)</strong> mi (kritik nokta), <strong>iki sinyal</strong> mi (konvolüsyon), <strong>yalnız h</strong> mi (özellik), <strong>y'li denklem</strong> mi (fark ya da frekans), <strong>\"dönüşümünü bulun\"</strong> mu (tablo → özellik → integral)?</p>",
+   "kartlar": [
+    {
+     "id": "e3ab0a53",
+     "konu": 12,
+     "t": "s",
+     "q": "\"Şekildeki x(t) için x(2t − 6)'yı çizin.\" İlk adımın ne?",
+     "a": "Kritik noktaları yaz, her birine <strong>(eski + 6)/2</strong> uygula."
+    },
+    {
+     "id": "03a558c5",
+     "konu": 12,
+     "t": "s",
+     "q": "\"İki sonlu darbe verilmiş, çıkışı bulun.\" İlk adımın ne?",
+     "a": "Basit olanı katlamaya karar ver, kenarları toplayıp <strong>kritik t'leri</strong> yaz."
+    },
+    {
+     "id": "ed41173c",
+     "konu": 12,
+     "t": "s",
+     "q": "\"h(t) = e<sup>−2t</sup>u(t − 1); bellek, nedensellik, kararlılık?\" Çöz.",
+     "a": "Bellekli (0 dışında var), nedensel (t &lt; 0'da 0), kararlı (∫ = e<sup>−2</sup>/2)."
+    },
+    {
+     "id": "ba357ddb",
+     "konu": 12,
+     "t": "s",
+     "q": "\"Üçgen biçimli sinyalin Fourier dönüşümü.\" Hangi yol?",
+     "a": "Düz çizgili şekil: <strong>iki kez türev al</strong>, impulslardan X'i çek. Ya da iki eş darbenin konvolüsyonu."
+    },
+    {
+     "id": "a51bdf7d",
+     "konu": 12,
+     "t": "h",
+     "q": "x(t) = 2cos(6t) + sin(9t + 1). Temel periyot ve güç?",
+     "a": "EBOB(6, 9) = 3 → <strong>T = 2π/3</strong>. P = 4/2 + 1/2 = <strong>2,5</strong>."
+    },
+    {
+     "id": "f15bb5d2",
+     "konu": 12,
+     "t": "h",
+     "q": "y(t) = t·x(t − 1) için dört özellik?",
+     "a": "<strong>Lineer, zamanla değişen, nedensel, kararsız</strong> (x = 1 → y = t)."
+    },
+    {
+     "id": "a0d2a0e7",
+     "konu": 12,
+     "t": "h",
+     "q": "{2, 1, 3} * {1, 2}, ikisi de n = 0'dan?",
+     "a": "<strong>{2, 5, 5, 6}</strong>. Toplam 18 = 6·3 ✓"
+    },
+    {
+     "id": "7e9136fc",
+     "konu": 12,
+     "t": "h",
+     "q": "y[n] − 0,25y[n − 1] = (0,5)<sup>n</sup>u[n], y[−1] = 0?",
+     "a": "[(0,5)<sup>n+1</sup> − (0,25)<sup>n+1</sup>]/0,25 = <strong>[2(0,5)<sup>n</sup> − (0,25)<sup>n</sup>]u[n]</strong>. y[0] = 1 ✓"
+    },
+    {
+     "id": "e2d78c83",
+     "konu": 12,
+     "t": "h",
+     "q": "y'' + 7y' + 10y = 3x. h(t)?",
+     "a": "3/[(jω + 2)(jω + 5)] = 1/(jω + 2) − 1/(jω + 5) → <strong>(e<sup>−2t</sup> − e<sup>−5t</sup>)u(t)</strong>"
+    },
+    {
+     "id": "9658fadc",
+     "konu": 12,
+     "t": "h",
+     "q": "y'' + 7y' + 10y = 3x sistemine x = e<sup>−3t</sup>u(t) girerse y(t)?",
+     "a": "Katsayılar 1, −3/2, 1/2: <strong>[e<sup>−2t</sup> − 1,5e<sup>−3t</sup> + 0,5e<sup>−5t</sup>]u(t)</strong>. y(0) = 0 ✓"
+    },
+    {
+     "id": "d6848706",
+     "konu": 12,
+     "t": "s",
+     "q": "Dört sağlama yöntemi nedir?",
+     "a": "Konvolüsyonda <strong>aralık sınırlarında</strong> değerler tutsun. Fourier'de <strong>X(0) = alan</strong>. Fark denkleminde <strong>y[0], y[1]</strong>. Ayrık konvolüsyonda <strong>çıkış toplamı = toplamların çarpımı</strong>."
+    }
+   ]
+  }
+ ]
+}

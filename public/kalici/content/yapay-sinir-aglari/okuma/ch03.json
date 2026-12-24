@@ -1,0 +1,87 @@
+{
+ "title": "Bölüm 3",
+ "name": "Bölüm 3: Yapay Sinir Ağı Nedir?",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "1. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>YAPAY SİNİR AĞI</p><ul><li>ESİN <span class=\"rd-note\">· biyolojik sinir hücresi</span></li><li>TARİH <span class=\"rd-note\">· 1943 ilk model → 1958 perceptron → 1969 XOR krizi</span> <span class=\"rd-note\">· → 1986 geri yayılım</span></li><li>ARTILAR <span class=\"rd-note\">· öğrenir, geneller, hataya dayanır</span></li><li>EKSİLER <span class=\"rd-note\">· kara kutu, kuralı yok, donanım ister</span></li><li>BİLGİ <span class=\"rd-note\">· ağırlıklarda, dağıtık</span></li></ul></div></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Tanım"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 47–48, 53</div><h2>2. Tanım</h2><p>Çok sayıda basit <strong>işlem biriminden</strong> (nöron) oluşan, paralel ve dağıtık çalışan yapı. Beyni <strong>iki</strong> yönden andırır:</p><ol><li>Bilgiyi çevreden <strong>öğrenerek</strong> edinir.</li><li>Bilgiyi nöronlar arası <strong>bağlantı ağırlıklarında</strong> saklar.</li></ol><p>Uygulama: el yazısı, tahmin, adaptif kontrol, gürültülü veya eksik bilgiyi tanıma.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Biyolojik ve yapay hücre"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 49–52, 75–79</div><h2>3. Biyolojik ve yapay hücre</h2><div class=\"rd-table\"><table><thead><tr><th>Biyolojik</th><th>Görevi</th><th>Yapay karşılığı</th></tr></thead><tbody><tr><td><strong>Dendrit</strong></td><td>sinyali alır</td><td>girdiler</td></tr><tr><td><strong>Sinaps</strong></td><td>iletimin gücü</td><td><strong>ağırlık</strong></td></tr><tr><td><strong>Soma</strong> (gövde)</td><td>birleştirir</td><td>toplama fonksiyonu</td></tr><tr><td><strong>Akson tepeciği</strong></td><td>ateşlesin mi?</td><td>aktivasyon fonksiyonu</td></tr><tr><td><strong>Akson</strong></td><td>sonucu iletir</td><td>çıktı</td></tr></tbody></table></div><p>İki hücre doğrudan değmez; aradaki boşluğu (sinaps) <strong>nörotransmiter</strong> geçer.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Tarihçe"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 54–65</div><h2>4. Tarihçe</h2><div class=\"rd-table\"><table><thead><tr><th>Yıl</th><th>Kim</th><th>Ne yaptı</th></tr></thead><tbody><tr><td>1673</td><td>Leibniz</td><td>hesap çarkı</td></tr><tr><td>1833</td><td><strong>Babbage</strong></td><td>analitik makine: bellek, işlem, kontrol</td></tr><tr><td>1843</td><td><strong>Ada Lovelace</strong></td><td>\"Yalnız ona yapmasını söylediğimizi yapar\"</td></tr><tr><td><strong>1943</strong></td><td><strong>McCulloch–Pitts</strong></td><td><strong>ilk yapay nöron</strong>, sabit ağırlık</td></tr><tr><td><strong>1949</strong></td><td><strong>Hebb</strong></td><td>ilk öğrenme kuralı: birlikte ateşlenen hücrelerin bağı <strong>güçlenir</strong></td></tr><tr><td><strong>1958</strong></td><td><strong>Rosenblatt</strong></td><td><strong>perceptron</strong>, kendi öğrenen ilk ağ</td></tr><tr><td><strong>1960</strong></td><td><strong>Widrow–Hoff</strong></td><td>ADALINE, gradyan temelli öğrenme</td></tr><tr><td><strong>1969</strong></td><td><strong>Minsky–Papert</strong></td><td>perceptron <strong>XOR</strong>'u çözemez → <strong>karanlık yıllar</strong></td></tr><tr><td>1982</td><td>Hopfield</td><td>geri dönüş</td></tr><tr><td><strong>1986</strong></td><td><strong>Rumelhart</strong></td><td><strong>geri yayılım</strong> yaygınlaştı (öncüleri Werbos 1974, Parker ve LeCun 1985)</td></tr></tbody></table></div><details><summary>Neden? 1969'dan sonra neden \"karanlık yıllar\" oldu?</summary><p>Gerçek problemlerin çoğu doğrusal değildir. XOR gibi basit birini bile çözemeyen ağa güven sarsıldı. Çok katmanın çözeceği biliniyordu ama <strong>nasıl eğitileceği</strong> bilinmiyordu.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Özellikler, artılar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 66–69</div><h2>5. Özellikler, artılar</h2><ul><li><strong>Doğrusal olmayan</strong> ilişkileri öğrenir.</li><li><strong>Girdi–çıktı eşlemesini</strong> örneklerden çıkarır, kural istemez.</li><li><strong>Adaptif:</strong> koşul değişince yeniden eğitilir.</li><li><strong>Genelleme:</strong> görmediği örneğe makul cevap verir.</li><li><strong>Örüntü tamamlama:</strong> yırtık resimden tamamını bulur.</li><li><strong>Eksik ve belirsiz bilgiyle</strong> çalışır.</li><li><strong>Hata toleransı:</strong> bazı hücreler bozulsa da sürer.</li><li><strong>Dereceli bozulma</strong> (graceful degradation): birden çökmez, yavaş yavaş kötüleşir.</li><li><strong>Dağıtık bellek:</strong> bilgi tek yerde değil, bütün ağırlıklarda.</li><li><strong>Kanıtlı cevap:</strong> kararının güvenini de verebilir, belirsizi reddeder.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Dezavantajlar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 70–72</div><h2>6. Dezavantajlar</h2><ol><li><strong>Donanıma bağlı:</strong> gücü paralel işlemciden gelir.</li><li><strong>Uygun yapıyı bulma kuralı yok:</strong> deneme yanılma. Bulunan çözüm <strong>en iyi</strong> olmayabilir.</li><li><strong>Parametre seçme kuralı yok:</strong> öğrenme katsayısı, katman ve hücre sayısı.</li><li><strong>Yalnız sayı</strong> ile çalışır: problemi sayıya çevirmek beceri ister.</li><li><strong>Eğitimin ne zaman biteceği</strong> belli değil.</li><li><strong>Davranışı açıklanamaz</strong> → güveni azaltır. En önemlisi budur.</li></ol></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Kara kutu ve açıklanabilirlik"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 97, 112</div><h2>7. Kara kutu ve açıklanabilirlik</h2><div class=\"rd-tree\"><p>GİRDİ X <span class=\"rd-note\">→ · [ YSA: içi görünmüyor ] · → · ÇIKTI Y</span></p></div><p>Ağ cevabı verir, <strong>neden</strong> o cevabı verdiğini söyleyemez. Bilgi binlerce ağırlığa yayılmıştır; tek bir ağırlığın anlamı yoktur.</p><p><strong>Açıklanabilir yapay zeka</strong> (ders notun): kararın gerekçesini göstermeye çalışan yöntemler. Örneğin röntgende kararı etkileyen bölgeyi boyamak.</p><details><summary>Neden önemli? Bir örnek ver.</summary><p>Hastaya \"kanser riski yüksek\" ya da müşteriye \"kredi yok\" denince gerekçe gerekir. Gerekçesiz karar denetlenemez, hatası ve ayrımcılığı görülemez.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Eğitme, öğrenme, test"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 97, 113–114</div><h2>8. Eğitme, öğrenme, test</h2><div class=\"rd-table\"><table><thead><tr><th>Terim</th><th>Anlamı</th></tr></thead><tbody><tr><td><strong>Ağın eğitilmesi</strong></td><td>ağırlıkların belirlenmesi süreci</td></tr><tr><td><strong>Ağın öğrenmesi</strong></td><td>doğru ağırlıklara ulaşıp genelleme kazanması</td></tr><tr><td><strong>Öğrenme kuralı</strong></td><td>ağırlığın nasıl değişeceği</td></tr><tr><td><strong>Test</strong></td><td>görmediği örnekle ölçmek; bu sırada ağırlık <strong>değişmez</strong></td></tr><tr><td><strong>Adaptif öğrenme</strong></td><td>bilinen örneklerden bilinmeyeni yorumlama</td></tr></tbody></table></div><p><strong>Ağın zekası nerede?</strong> Bağlantı <strong>ağırlıklarında</strong>. Ağırlıklar ne kadar doğruysa başarı o kadar yüksek.</p><p><strong>Bir modeli tanımlayan beş şey (P2 s.113):</strong> topoloji, toplama fonksiyonu, aktivasyon fonksiyonu, öğrenme stratejisi, öğrenme kuralı.</p><p><strong>Yaygın modeller:</strong> algılayıcılar, ÇKA, LVQ, SOM, ART, Hopfield, Boltzmann makinesi, PNN, Elman, RBN.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "9. Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>9. Kendini yokla</h2><details><summary>1. Bir ağırlığın 0 olması \"önemsiz\" demek mi?</summary><p>O girdinin <strong>etkisinin olmadığını</strong> gösterir. Bu da bilgidir: ağ o girdiyi yok saymayı öğrenmiştir. Eksi değer de önemsiz değil, <strong>ters yönde</strong> etkidir.</p></details><details><summary>2. Hebb kuralını bir cümleyle söyle.</summary><p>İki nöron birlikte etkinse aralarındaki bağlantı güçlenir.</p></details><details><summary>3. Dereceli bozulma klasik programdan neden farklı?</summary><p>Klasik programda tek satır bozulursa çöker. Ağda bilgi dağıtık olduğu için birkaç ağırlık kaybı başarımı biraz düşürür.</p></details><details><summary>4. McCulloch–Pitts ile perceptron farkı?</summary><p>Birincinin ağırlıkları sabittir. Perceptron ağırlığını örneklerden <strong>öğrenir</strong>.</p></details></section>"
+  }
+ ]
+}
