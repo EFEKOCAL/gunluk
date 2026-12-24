@@ -206,6 +206,20 @@ function init() {
     if (pendingSync) { pendingSync = false; sync(false); }
   }
 
+  /* --- kişisel içerik (ozel.js uygular) --- */
+  async function ozelCek() {
+    if (!sb || !user) return;
+    const uid = user.id;
+    try {
+      const { data, error } = await sb.from('private_content').select('data').eq('user_id', uid).maybeSingle();
+      if (error || !data || user?.id !== uid) return;
+      const yeni = JSON.stringify(data.data);
+      if (localStorage.getItem('ozel.v1') === yeni) return;
+      localStorage.setItem('ozel.v1', yeni);
+      window.dispatchEvent(new Event('ozel-icerik'));
+    } catch (e) { /* bağlantı yok: cihazdaki kopya geçerli */ }
+  }
+
   /* --- başlat --- */
   import('https://esm.sh/@supabase/supabase-js@2').then(async ({ createClient }) => {
     sb = createClient(SB_URL, SB_KEY);
@@ -216,10 +230,12 @@ function init() {
       const was = user;
       user = session?.user || null;
       if (user?.id !== was?.id) status = '';
-      if (user && user.id !== was?.id) setTimeout(() => sync(false), 0);
+      if (user && user.id !== was?.id) setTimeout(() => { sync(false); ozelCek(); }, 0);
+      if (!user && was) { localStorage.removeItem('ozel.v1'); window.dispatchEvent(new Event('ozel-icerik')); }
       render();
     });
     sync(false);
+    ozelCek();
     setInterval(() => sync(false), 5 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(false); });
   }).catch(() => { status = 'Günlük bağlantısı yüklenemedi.'; render(); });

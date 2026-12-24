@@ -8,6 +8,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import GuestTransfer from './components/GuestTransfer'
 import { setGuest, useGuest } from './data/local'
 import { clearMirror, setOfflineUser, storedSession } from './data/offline'
+import { kimligeGec } from './data/cihazKaydi'
 import OfflineBar from './components/OfflineBar'
 import KaynakFrame from './pages/study/KaynakFrame'
 
@@ -35,7 +36,11 @@ function sonCalisma() {
 
 export default function App() {
   // Saklı oturum varsa beklemeden açılır (çevrimdışıyken auth kütüphanesi yenilemeyi ~20 sn dener).
-  const [session, setSession] = useState<Session | null | undefined>(() => storedSession() ?? undefined)
+  const [session, setSession] = useState<Session | null | undefined>(() => {
+    const s = storedSession()
+    kimligeGec(s?.user.id ?? null) // iframe'ler açılmadan önce: misafir, çıkış yapan hesabın kayıtlarını görmesin
+    return s ?? undefined
+  })
   const navigate = useNavigate()
   const loggedIn = Boolean(session)
   const guest = useGuest()
@@ -64,6 +69,7 @@ export default function App() {
       const eff = s ?? (e === 'SIGNED_OUT' ? null : storedSession())
       if (e === 'SIGNED_OUT' && last) clearMirror(last) // çıkışta cihazdaki kopya silinir (gönderilmemiş kayıtlar kalır)
       last = eff?.user.id ?? null
+      kimligeGec(last)
       setGuest(!eff) // oturum yoksa misafir modu; mod değişince önbellek temizlenir (veri cihazda kalır, giriş sonrası aktarma sorulur)
       setOfflineUser(last)
       setSession(eff)

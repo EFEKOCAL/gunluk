@@ -729,7 +729,7 @@
     if (!MAPS[k]) {
       const r = await fetch('content/' + k + '.json');
       if (!r.ok) throw new Error(r.status);
-      MAPS[k] = await r.json();
+      MAPS[k] = L.ozel(k, await r.json());
     }
     return MAPS[k];
   }
@@ -757,7 +757,7 @@
       if (!COURSES) {
         const r = await fetch(INDEX);
         if (!r.ok) throw new Error(r.status);
-        COURSES = await r.json();
+        COURSES = L.ozel('courses', await r.json());
       }
       COURSE = COURSES.courses.find((c) => c.id === parts[0]) || null;
       document.title = COURSE ? 'Ders kaynakları · ' + COURSE.title : 'Ders kaynakları';
@@ -790,6 +790,12 @@
   });
 
   window.addEventListener('hashchange', route);
+  // Kişisel kısımlar (planlar, sınav tarihleri) geldi ya da değişti: içerik yeniden yüklenir. Soru oturumu bölünmez.
+  window.addEventListener('ozel-icerik', () => {
+    Object.keys(MAPS).forEach((k) => delete MAPS[k]);
+    COURSES = null;
+    if (!sess && !app.querySelector('.tk .card')) { GORUNUM.birak(); route(); }
+  });
   GORUNUM.donus();   // adressiz açılışta kaldığı yere
   route();
 })(window.L = window.L || {});

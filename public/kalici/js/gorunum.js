@@ -384,7 +384,6 @@
     const boyut = () => { if (aktif()) yenile(); };
     window.addEventListener('resize', boyut);
     document.addEventListener('fullscreenchange', boyut);
-    window.addEventListener('pagehide', yaz);
     // İçindekiler dışarı tıklayınca ya da Esc ile kapanır.
     const tocKapat = () => { d.bar.querySelector('.rd-toc').open = false; };
     document.addEventListener('pointerdown', (e) => { if (aktif() && !e.target.closest('.rd-toc')) tocKapat(); });
