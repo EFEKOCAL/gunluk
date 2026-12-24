@@ -1,0 +1,299 @@
+{
+ "title": "Bölüm 11 (ch11.pdf)",
+ "name": "Bölüm 11: Yığın Depolama ve RAID (Mass-Storage Systems)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "Defter haritası"
+    ],
+    [
+     2,
+     "0. Önce büyük resim"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Defter haritası</h2><p>İki küçük harita. İlkini \"disk nasıl çalışır ve sıralanır\", ikincisini \"disk bozulursa ne olur\" diye oku.</p><div class=\"rd-tree\"><p>DİSK = dönen plaka + hareketli kol</p><ul><li>bir okuma ne kadar sürer?<ul><li>kol gitsin <span class=\"rd-note\">· arama (seek) 3–12 ms</span></li><li>plaka dönsün <span class=\"rd-note\">· ortalama yarım tur = 30000 / RPM ms</span></li><li>veri aksın <span class=\"rd-note\">· aktarım, çok kısa</span></li></ul></li><li>kuyruk varsa sırala (amaç: kolu az oynat)<ul><li>FCFS <span class=\"rd-note\">· geliş sırası, adil, çok gezer</span></li><li>SSTF <span class=\"rd-note\">· en yakını al, açlık olabilir</span></li><li>SCAN <span class=\"rd-note\">· asansör, uca kadar git, dön</span></li><li>C-SCAN <span class=\"rd-note\">· uca git, başa dön, tek yönde hizmet</span></li><li>LOOK / C-LOOK <span class=\"rd-note\">· uca değil, son isteğe kadar</span></li></ul></li><li>SSD / NVMe <span class=\"rd-note\">· kol yok → sıralama gereksiz, FCFS yeter</span></li><li>diski hazırla<ul><li>düşük düzey biçimlendirme <span class=\"rd-note\">· sektörler</span></li><li>bölümleme (partition)</li><li>mantıksal biçimlendirme <span class=\"rd-note\">· dosya sistemi</span></li><li>önyükleme bloğu, takas alanı</li></ul></li></ul></div><div class=\"rd-tree\"><p>RAID = birden çok disk, tek disk gibi</p><ul><li>şeritleme (striping) <span class=\"rd-note\">→ HIZ</span></li><li>yedek bilgi <span class=\"rd-note\">→ GÜVENİLİRLİK</span><ul><li>ayna (mirroring) <span class=\"rd-note\">· kopya, %50 alan</span></li><li>parite <span class=\"rd-note\">· XOR, az alan</span></li></ul></li><li>seviyeler<ul><li>0 <span class=\"rd-note\">· şerit, yedek yok · 0 arıza</span></li><li>1 <span class=\"rd-note\">· ayna · çiftte 1</span></li><li>2 <span class=\"rd-note\">· bit + Hamming · kullanılmaz</span></li><li>3 <span class=\"rd-note\">· bit + parite diski · 1 arıza</span></li><li>4 <span class=\"rd-note\">· blok + parite diski · 1 arıza, darboğaz</span></li><li>5 <span class=\"rd-note\">· blok + dağıtık parite · 1 arıza</span></li><li>6 <span class=\"rd-note\">· blok + P ve Q · 2 arıza</span></li></ul></li><li>0+1 <span class=\"rd-note\">· önce şerit, sonra ayna · zayıf</span></li><li>1+0 <span class=\"rd-note\">· önce ayna, sonra şerit · tercih edilen</span></li><li>RAID yedekleme DEĞİLDİR</li></ul></div></section><section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.2–11.3</div><h2>0. Önce büyük resim</h2><p>Bölüm 10'da bellek yetmeyince sayfaları <strong>diske</strong> yazdık. Bölüm boyunca \"disk yavaştır\" dedik ama nedenini açmadık. Bu bölüm onu açıyor ve üç soruya cevap veriyor:</p><ol><li>Disk neden yavaş ve bir okumanın süresi nasıl hesaplanır?</li><li>Diske aynı anda çok istek gelirse hangi sırayla yapalım?</li><li>Disk bozulursa veriyi nasıl kurtarırız? (RAID)</li></ol><p>Bölümün sonunda şunları yapabilmelisin:</p><ul><li>Ortalama erişim süresini ve toplam G/Ç süresini hesaplamak</li><li>FCFS, SSTF, SCAN, C-SCAN, LOOK ve C-LOOK için kafa hareketini çizip toplamını bulmak</li><li>RAID seviyelerini karşılaştırmak, pariteyle kayıp diski geri hesaplamak</li><li>RAID 0+1 ile 1+0'ın neden aynı şey olmadığını sayıyla göstermek</li></ul><blockquote><p><strong>Slayta dikkat:</strong> <code>ch11.pdf</code> kitabın 9. baskısından, orada bu konu 10. bölümdü. Bu yüzden slaytların altında 11.5 değil <strong>10.5</strong> yazar. Buradaki numaralarda noktadan sonrası PDF sayfasıdır. RAID başlıklarındaki <strong>R.5</strong> ise ikinci dosyanın (<code>RAID_Ch11_TR.pdf</code>) 5. sayfası demek.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Diskin yapısı ve hızı"
+    ],
+    [
+     3,
+     "Diskin içi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.4–11.11</div><h2>1. Diskin yapısı ve hızı</h2><div class=\"rd-src\">ch11.pdf · slayt 11.4–11.5</div><h3>Diskin içi</h3><p><strong>Manyetik disk (hard disk)</strong>, dönen plakalar üzerinde veri saklayan aygıttır. Modern bilgisayarda ikincil depolamanın büyük kısmını taşır. Şu parçaları tanı:</p><div class=\"rd-table\"><table><thead><tr><th>Parça</th><th>Ne olduğu</th></tr></thead><tbody><tr><td>Plaka (platter)</td><td>Üzeri manyetik kaplı, dönen yuvarlak levha</td></tr><tr><td>Mil (spindle)</td><td>Plakaları döndüren eksen</td></tr><tr><td>İz (track)</td><td>Plaka yüzeyindeki tek bir halka</td></tr><tr><td>Sektör (sector)</td><td>İzin küçük bir dilimi, okunup yazılan en küçük parça</td></tr><tr><td>Silindir (cylinder)</td><td>Bütün plakalarda aynı hizadaki izlerin tamamı</td></tr><tr><td>Kol (disk arm)</td><td>Okuma–yazma kafalarını içeri dışarı götüren parça</td></tr><tr><td>Kafa (head)</td><td>Okuyup yazan uç, her yüzey için bir tane</td></tr></tbody></table></div><p>Bütün kafalar aynı kola bağlıdır, yani <strong>hep birlikte</strong> hareket eder. Kol bir silindirde durduğunda, o silindirdeki bütün izler kolu oynatmadan okunabilir. Silindir kavramı bu yüzden önemli.</p><p><strong>Benzetme:</strong> Pikap. Plak döner, iğne istediğin şarkının halkasına gider ve şarkının başının altına gelmesini bekler.</p><ul><li>Plakalar saniyede <strong>60–250 tur</strong> döner.</li><li><strong>Aktarım hızı (transfer rate):</strong> Verinin sürücü ile bilgisayar arasında akma hızı.</li><li><strong>Konumlama süresi (positioning time, random-access time):</strong> Kolun doğru silindire gitmesi (<strong>arama süresi, seek time</strong>) artı doğru sektörün kafanın altına dönmesi (<strong>dönme gecikmesi, rotational latency</strong>).</li><li><strong>Kafa çarpması (head crash):</strong> Kafanın plaka yüzeyine değmesi. Yüzey zarar görür, veri kaybolur.</li></ul><p>Disk bilgisayara bir <strong>G/Ç veri yoluyla (I/O bus)</strong> bağlanır: ATA, SATA, USB, Fibre Channel, SCSI, SAS, FireWire. İki ucunda birer denetleyici vardır: bilgisayardaki <strong>ana denetleyici (host controller)</strong>, diskin içindeki <strong>disk denetleyicisi (disk controller)</strong> ile konuşur. Diskler çıkarılabilir de olabilir.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Bir okuma ne kadar sürer?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.6–11.7</div><h3>Bir okuma ne kadar sürer?</h3><p>Üç sayıyı ayrı ayrı bul, sonra topla.</p><p><strong>1. Arama süresi.</strong> Genelde 3–12 ms. Masaüstü disklerde 9 ms yaygındır. Ortalama değer, kolun izlerin <strong>üçte birini</strong> geçtiği varsayılarak hesaplanır. Soruda verilir.</p><p><strong>2. Ortalama dönme gecikmesi.</strong> Şansın iyiyse sektör tam kafanın altındadır, kötüyse tam tur beklersin. Ortalaması <strong>yarım tur</strong>:</p><pre><code>bir tur  = 60 / RPM  saniye\nortalama = yarım tur\n         = 30000 / RPM  milisaniye</code></pre><div class=\"rd-table\"><table><thead><tr><th>RPM</th><th>Bir tur</th><th>Ortalama gecikme</th></tr></thead><tbody><tr><td>4200</td><td>14,29 ms</td><td>7,14 ms</td></tr><tr><td>5400</td><td>11,11 ms</td><td>5,56 ms</td></tr><tr><td>7200</td><td>8,33 ms</td><td><strong>4,17 ms</strong></td></tr><tr><td>10000</td><td>6 ms</td><td>3 ms</td></tr><tr><td>15000</td><td>4 ms</td><td>2 ms</td></tr></tbody></table></div><p><strong>3. Aktarım süresi.</strong> Veri miktarı / aktarım hızı. Veri genelde bayt, hız ise bit/s ile verilir. Hız bit/s ise <strong>veriyi 8 ile çarp</strong>.</p><pre><code>erişim süresi = arama + ortalama dönme\nG/Ç süresi    = erişim süresi\n              + veri / hız\n              + denetleyici yükü</code></pre><p>Slayttaki iki uç: en hızlı disk 3 + 2 = <strong>5 ms</strong>, yavaş disk 9 + 5,56 = <strong>14,56 ms</strong>.</p><p><strong>Çözümlü örnek (slayt 11.7).</strong> 7200 RPM, arama 5 ms, hız 1 Gb/s, denetleyici yükü 0,1 ms. 4 KB'lık bir blok ne kadar sürede okunur?</p><pre><code>dönme    30000 / 7200    = 4,17 ms\naktarım  4 KB × 8        = 32 Kb\n         32 / 1024²      = 0,0000305 sn\n                         = 0,031 ms\ntoplam   5 + 4,17 + 0,1 + 0,031\n                         = 9,301 ms</code></pre><blockquote><p><strong>Dur ve düşün:</strong> 9,3 ms'nin ne kadarı gerçekten veri okumakla geçti?</p><p><em>Cevap:</em> 0,031 ms, yani binde üçü. Gerisi beklemek. Bu yüzden diski hızlandırmanın yolu <strong>kolu az oynatmak</strong> ve bir kez konumlanınca çok veri okumaktır. Disk zamanlama algoritmaları tam olarak bunun için var.</p></blockquote><blockquote><p><strong>Pratik 1.</strong> 10000 RPM, arama 4 ms, hız 2 Gb/s, denetleyici yükü 0,2 ms. 16 KB'lık blok için ortalama G/Ç süresi? (Cevabı bölümün sonunda.)</p></blockquote><blockquote><p><strong>Slayta dikkat:</strong> Slaytta aktarım süresi \"32 / 1024² = 0,031 ms\" diye yazılmış. Bölümün sonucu aslında <strong>saniyedir</strong> (0,0000305 sn); 0,031 ms ona eşittir.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Eski disk, SSD ve teyp"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.8–11.10</div><h3>Eski disk, SSD ve teyp</h3><p><strong>İlk ticari disk (1956):</strong> IBM RAMAC bilgisayarının Model 350 diski. 24 inçlik 50 plaka, 5 milyon karakter (7 bitlik), erişim süresi 1 saniyenin altında. (Slaytta \"RAMDAC\" yazıyor, doğrusu RAMAC.)</p><p><strong>SSD (solid-state disk):</strong> Sabit disk gibi kullanılan <strong>kalıcı bellek</strong>. Hareketli parçası yoktur, bu yüzden <strong>arama süresi de dönme gecikmesi de yoktur</strong>.</p><p><strong>Manyetik teyp (magnetic tape):</strong> İlk ikincil depolama aygıtlarından. Büyük veriyi kalıcı tutar, ama sıraya bağlıdır: istediğin yere gelmek için bandı sarmak gerekir. Rastgele erişimi diskten yaklaşık <strong>1000 kat</strong> yavaştır. Kafanın altına gelince aktarımı diske yakındır (140 MB/s ve üstü). Bugün yedekleme, seyrek kullanılan veri ve sistemler arası taşıma için kullanılır. Tipik kapasite 200 GB – 1,5 TB, yaygın teknolojiler LTO-3/4/5 ve T10000.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>HDD</th><th>SSD</th><th>Teyp</th></tr></thead><tbody><tr><td>Hareketli parça</td><td>Var</td><td><strong>Yok</strong></td><td>Var</td></tr><tr><td>Rastgele erişim</td><td>Yavaş (ms)</td><td>Çok hızlı</td><td>Çok yavaş</td></tr><tr><td>MB başına fiyat</td><td>Ucuz</td><td>Daha pahalı</td><td>Çok ucuz (ek bilgi)</td></tr><tr><td>Kapasite</td><td>Büyük</td><td>Daha küçük</td><td>Büyük</td></tr><tr><td>Dayanıklılık</td><td>Kol ve kafa bozulabilir</td><td>HDD'den <strong>güvenilir</strong> olabilir, ama ömrü daha kısa olabilir</td><td>Veriyi uzun süre saklar</td></tr><tr><td>Tipik iş</td><td>Genel depolama</td><td>Hız isteyen her şey</td><td>Yedek</td></tr></tbody></table></div><p>SSD o kadar hızlıdır ki SATA gibi veri yolları yavaş kalabilir; bu yüzden doğrudan <strong>PCI(e)</strong> hattına bağlananları vardır (NVMe).</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Mantıksal bloklar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.11</div><h3>Mantıksal bloklar</h3><p>İşletim sistemi diski plaka ve kol olarak görmez. <strong>Mantıksal blokların (logical block) tek boyutlu, uzun bir dizisi</strong> olarak görür: blok 0, blok 1, blok 2… Mantıksal blok, aktarımın en küçük birimidir ve düşük düzey biçimlendirmeyle oluşturulur.</p><p>Bu dizi sektörlere sırayla yerleşir:</p><ol><li>Sektör 0, <strong>en dış silindirin</strong> ilk izinin ilk sektörüdür.</li><li>Önce o iz biter, sonra aynı silindirin diğer izleri.</li><li>Sonra bir içerideki silindire geçilir, <strong>dıştan içe</strong> gidilir.</li></ol><p>Numarası yakın bloklar böylece diskte de yakındır. Zamanlama algoritmalarının blok numarasına bakarak iş yapabilmesi buna dayanır.</p><p>Mantıksal adresi fiziksel yere çevirmek kolay olmalıydı, iki şey bozar:</p><ul><li><strong>Bozuk sektörler (bad sectors):</strong> Yerlerine yedek sektör konur, sıra kayar.</li><li><strong>İz başına sektör sayısı sabit değildir:</strong> Plaka sabit açısal hızla döner. Dış izler daha uzun olduğu için daha çok sektör taşır.</li></ul><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Diski bilgisayara bağlamak"
+    ],
+    [
+     3,
+     "Doğrudan bağlı depolama ve depolama dizisi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.12–11.16</div><h2>2. Diski bilgisayara bağlamak</h2><p>Üç yol var. Aralarındaki asıl soru: diski <strong>kim</strong> görüyor ve <strong>ne olarak</strong> görüyor?</p></section><section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.12–11.13</div><h3>Doğrudan bağlı depolama ve depolama dizisi</h3><p><strong>Doğrudan bağlı depolama (host-attached storage):</strong> Disk, bilgisayarın kendi G/Ç kapılarına takılıdır.</p><ul><li><strong>SCSI</strong> bir veri yoludur, bir kabloda en çok <strong>16 aygıt</strong> olur. İsteği başlatan tarafa <strong>initiator</strong>, işi yapana <strong>target</strong> denir. Her target'ın en çok <strong>8 mantıksal birimi (logical unit)</strong> olabilir.</li><li><strong>Fibre Channel (FC)</strong> yüksek hızlı seri bağlantıdır. 24 bitlik adres uzayıyla çok sayıda bilgisayarı çok sayıda depolama birimine bağlayabilir. SAN'ın temelidir.</li><li>Bir G/Ç isteği şu adrese gider: <strong>veri yolu no, aygıt no, mantıksal birim no (LUN)</strong>.</li></ul><p><strong>Depolama dizisi (storage array):</strong> İçinde denetleyicisi, belleği ve birkaç ile binlerce arası diski olan kutu. Bilgisayara yalnız disk değil özellik de sunar: RAID, yedek disk (hot spare), çalışırken disk değiştirme (hot swap), anlık görüntü (snapshot), kopya (clone), çoğaltma (replication), yinelenen veriyi ayıklama (deduplication). Depolama paylaşıldığı için daha verimli kullanılır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "SAN ve NAS"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.14–11.16</div><h3>SAN ve NAS</h3><div class=\"rd-table\"><table><thead><tr><th></th><th><strong>SAN</strong> (storage area network)</th><th><strong>NAS</strong> (network-attached storage)</th></tr></thead><tbody><tr><td>Ne sunar?</td><td><strong>Blok</strong>: bilgisayar onu kendi diski gibi görür</td><td><strong>Dosya sistemi</strong>: uzaktaki klasörü bağlarsın</td></tr><tr><td>Hangi ağ?</td><td>Ayrı bir depolama ağı, genelde Fibre Channel anahtarları</td><td>Bildiğin IP ağı (TCP ya da UDP)</td></tr><tr><td>Protokol</td><td>FC, SCSI komutları</td><td><strong>NFS</strong> (UNIX), <strong>CIFS</strong> (Windows), altta RPC</td></tr><tr><td>Güçlü yanı</td><td>Hızlı, düşük gecikmeli, esnek</td><td>Kurması ve paylaşması kolay</td></tr></tbody></table></div><ul><li>SAN'da çok sayıda sunucu çok sayıda depolama dizisine bağlanır. Hangi sunucunun hangi birimi göreceği <strong>LUN maskeleme (LUN masking)</strong> ile belirlenir. Yeni disk ya da sunucu eklemek kolaydır.</li><li><strong>iSCSI</strong> ikisinin arasındadır: SCSI komutlarını <strong>IP ağı üzerinden</strong> taşır. Yani ağ NAS'ın ağı, sunulan şey SAN gibi blok.</li></ul><blockquote><p><strong>Sınav notu:</strong> Tek cümlede ayır: <strong>NAS dosya verir, SAN blok verir.</strong> iSCSI = IP üstünden blok.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Disk zamanlama (Disk Scheduling)"
+    ],
+    [
+     3,
+     "Neden sıralıyoruz?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.17–11.30</div><h2>3. Disk zamanlama (Disk Scheduling)</h2><div class=\"rd-src\">ch11.pdf · slayt 11.17–11.19</div><h3>Neden sıralıyoruz?</h3><p>İşletim sistemi donanımı verimli kullanmakla sorumludur. Diskte bu iki şey demek:</p><ul><li><strong>Kısa erişim süresi.</strong> Arama süresi, kolun gittiği mesafeyle yaklaşık orantılıdır. O hâlde <strong>kafa hareketini azalt</strong>.</li><li><strong>Yüksek bant genişliği (disk bandwidth):</strong> Aktarılan toplam bayt / (ilk isteğin gelişinden son aktarımın bitişine kadar geçen süre).</li></ul><p>İstekler işletim sisteminden, sistem süreçlerinden ve kullanıcı süreçlerinden gelir. Her istekte şunlar yazar: okuma mı yazma mı, disk adresi, bellek adresi, kaç sektör.</p><p>İşletim sistemi her disk için bir <strong>istek kuyruğu</strong> tutar. Disk boşsa istek hemen yapılır. Meşgulse kuyruğa girer. <strong>Kuyruk yoksa sıralamanın da anlamı yoktur.</strong> Disk denetleyicisinin de küçük bir tamponu ve kendi kuyruğu vardır.</p><p>Bütün algoritmaları slayttaki aynı örnekle göreceğiz:</p><pre><code>silindirler 0–199\nkuyruk: 98 183 37 122 14 124 65 67\nkafa şu an: 53</code></pre><p><strong>Nasıl çözülür?</strong> Her soruda aynı üç adım:</p><ol><li>İstekleri sıraya diz: 14 37 <strong>[53]</strong> 65 67 98 122 124 183.</li><li>Algoritmaya göre ziyaret sırasını yaz.</li><li>Yan yana farkları topla. Yön değişmiyorsa ara durakları tek tek toplamana gerek yok, uçtan uca farkı al.</li></ol></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "FCFS: geliş sırası"
+    ],
+    [
+     3,
+     "SSTF: en yakını önce"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.20</div><h3>FCFS: geliş sırası</h3><p><strong>İlk gelen ilk hizmet alır (first-come, first-served).</strong> Adildir, kimse aç kalmaz. Ama kol bir uçtan öbürüne savrulur.</p><pre><code>53→98→183→37→122→14→124→65→67\n\n45 + 85 + 146 + 85\n + 108 + 110 + 59 + 2 = 640</code></pre></section><section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.21</div><h3>SSTF: en yakını önce</h3><p><strong>En kısa arama süresi önce (shortest seek time first).</strong> Kafanın <strong>o anki</strong> yerine en yakın isteği seç.</p><pre><code>53→65→67→37→14→98→122→124→183\n\n12 + 2 + 30 + 23\n + 84 + 24 + 2 + 59 = 236</code></pre><p>67'den sonra neden 98 değil 37? Uzaklıklar 31 ve 30. Her adımda <strong>yeniden</strong> ölçmek gerekir, sık yapılan hata budur.</p><p>SSTF, Bölüm 5'teki <strong>SJF'nin</strong> disk hâlidir ve aynı derdi taşır: yakınlara istek gelmeye devam ederse uzaktaki <strong>aç kalabilir (starvation)</strong>. Ayrıca en iyi çözüm değildir: önce 37 ve 14'e gidip sonra yukarı çıkmak 208 tutar.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "SCAN: asansör"
+    ],
+    [
+     3,
+     "C-SCAN: tek yönde hizmet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.22–11.23</div><h3>SCAN: asansör</h3><p>Kol bir yöne doğru yolundaki herkese hizmet vererek <strong>diskin ucuna kadar</strong> gider, sonra döner. Asansör gibi çalıştığı için <strong>asansör algoritması (elevator algorithm)</strong> da denir. Slaytta kafa 0'a doğru gidiyor:</p><pre><code>53→37→14→0→65→67→98→122→124→183\n\naşağı   53 − 0  =  53\nyukarı 183 − 0  = 183\ntoplam          = 236</code></pre><p><strong>Zayıf yanı:</strong> Kafa dönünce az önce geçtiği yerden geçer, orada yeni istek azdır. En kalabalık istekler <strong>öbür uçta</strong> birikmiştir ve en çok onlar beklemiştir.</p><blockquote><p><strong>Sınav notu:</strong> SCAN sorusunda <strong>kafanın yönü</strong> verilmelidir. Verilmemişse varsayımını yaz. Aynı örnekte yukarı doğru başlasaydı 53 → 199 → 14: 146 + 185 = <strong>331</strong> olurdu.</p></blockquote></section><section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.24–11.25</div><h3>C-SCAN: tek yönde hizmet</h3><p><strong>Dairesel SCAN (circular SCAN).</strong> Kol bir uçtan öbürüne hizmet vererek gider, uca varınca <strong>hizmet vermeden</strong> başa döner ve yeniden aynı yönde başlar. Silindirleri, son ile ilk birleşmiş bir halka gibi düşünür.</p><pre><code>53→65→67→98→122→124→183→199\n⇒ 0→14→37\n\nyukarı 199 − 53 = 146\ndönüş  199 − 0  = 199\nyukarı  37 − 0  =  37\ntoplam          = 382</code></pre><p>Toplam SCAN'den büyük, o zaman neden var? Çünkü <strong>bekleme süresi daha düzgün dağılır</strong>: her silindir yaklaşık bir turda bir kez hizmet görür, uçtakiler cezalanmaz.</p><p>Slayt \"toplam kaç silindir?\" diye soruyor. Dönüşü sayarsan <strong>382</strong>, saymazsan <strong>183</strong> (146 + 37). Hangisini yaptığını kâğıda yaz.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "LOOK ve C-LOOK: boş yere uca gitme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.26–11.27</div><h3>LOOK ve C-LOOK: boş yere uca gitme</h3><p>SCAN ve C-SCAN, orada istek olmasa bile diskin ucuna gider. <strong>LOOK</strong> ve <strong>C-LOOK</strong> yalnızca o yöndeki <strong>son isteğe kadar</strong> gider, sonra hemen döner.</p><pre><code>LOOK, önce aşağı\n53→37→14→65→67→98→122→124→183\n39 + 169 = 208\n\nC-LOOK, yukarı\n53→65→67→98→122→124→183\n⇒ 14→37\n130 + 169 + 23 = 322</code></pre><p>Slayttaki soruya cevap: C-LOOK dönüşle birlikte <strong>322</strong>, dönüş sayılmazsa 153.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hangisini seçelim?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.28</div><h3>Hangisini seçelim?</h3><div class=\"rd-table\"><table><thead><tr><th>Algoritma</th><th>Bu örnekte</th><th>Açlık?</th><th>Ne zaman?</th></tr></thead><tbody><tr><td>FCFS</td><td>640</td><td>Yok</td><td>Yük çok azsa, SSD'de</td></tr><tr><td>SSTF</td><td>236</td><td><strong>Var</strong></td><td>Yaygın, doğal seçim</td></tr><tr><td>SCAN (aşağı)</td><td>236</td><td>Daha az</td><td>Yük ağırsa</td></tr><tr><td>C-SCAN (yukarı)</td><td>382</td><td>Daha az</td><td>Yük ağırsa ve bekleme düzgün olsun isteniyorsa</td></tr><tr><td>LOOK (aşağı)</td><td>208</td><td>Daha az</td><td>SCAN'in pratik hâli</td></tr><tr><td>C-LOOK (yukarı)</td><td>322</td><td>Daha az</td><td>C-SCAN'in pratik hâli</td></tr></tbody></table></div><ul><li>Yük ağırsa <strong>SCAN ve C-SCAN</strong> daha iyidir, açlık daha azdır.</li><li>Varsayılan olarak <strong>SSTF ya da LOOK</strong> makul bir seçimdir.</li><li>Başarım, isteklerin sayısına ve türüne bağlıdır. Dosyaların diske nasıl yerleştirildiği ve üst verinin (metadata) yeri de istekleri etkiler.</li><li>Algoritma işletim sisteminde <strong>ayrı bir modül</strong> olarak yazılmalı ki gerekince değiştirilebilsin.</li><li>Dönme gecikmesini işletim sistemi hesaplayamaz, çünkü sektörlerin gerçek yerini bilmez. Bunu diskin kendisi yapabilir. Disk kendi kuyruğunu yeniden sıraladığında işletim sisteminin verdiği sıra da değişebilir.</li></ul><blockquote><p><strong>Pratik 2.</strong> Kafa 50'de, disk 0–199, kuyruk: 82, 170, 43, 140, 24, 16, 190. FCFS, SSTF, SCAN (yukarı), C-SCAN (yukarı), LOOK (yukarı) ve C-LOOK (yukarı) toplamlarını bul. Her biri için önce çizgiyi çiz, sonra topla. (Cevaplar sonda.)</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "SSD ve NVMe'de sıralama"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.29–11.30</div><h3>SSD ve NVMe'de sıralama</h3><p>Yukarıdaki bütün algoritmalar <strong>kolu</strong> az oynatmak içindi. SSD'de kol yok. O zaman hedef de değişir:</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Eski HDD</th><th>Güncel HDD</th><th>SATA SSD</th><th>M.2 NVMe SSD</th></tr></thead><tbody><tr><td>Hedef</td><td>Arama süresini azaltmak</td><td>Arama + dönme gecikmesi</td><td>Gecikme, okuma/yazma dengesi</td><td>Paralellik, düşük gecikme</td></tr><tr><td>Sıralayan</td><td>İşletim sistemi (SSTF, SCAN, LOOK)</td><td>Diskin kendisi (<strong>NCQ</strong>), çünkü dönme açısını bilir</td><td>İşletim sistemi + <strong>FTL</strong></td><td>Çok kuyruklu yapı, Linux'ta genelde <code>none</code></td></tr></tbody></table></div><p>SSD'de bilmen gereken dört fikir:</p><ul><li><strong>Konuma göre sıralamaya gerek yok.</strong> FCFS yeter, yalnızca komşu istekler birleştirilir (merge).</li><li><strong>FTL (flash translation layer):</strong> SSD, mantıksal blokları fiziksel flash sayfalarına kendisi eşler. İşletim sisteminin gördüğü adres gerçek yeri göstermez.</li><li><strong>Yazma okumadan çok yavaştır.</strong> Okumalar yazmaların arkasında bekletilmemelidir.</li><li><strong>Yazma çoğalması (write amplification):</strong> Çöp toplama (garbage collection) yüzünden senin tek yazman, flash'ta birden çok yazmaya dönüşebilir.</li></ul><p>Klasik diskte bütün çekirdekler <strong>tek kuyruğa</strong> kilitle girer. NVMe'de <strong>her çekirdeğin kendi kuyruğu</strong> vardır, kilit beklenmez ve flash çipleri paralel çalışır. Linux'un çok kuyruklu yapısındaki (blk-mq) zamanlayıcılar: <code>none</code>, <code>mq-deadline</code>, <code>BFQ</code>, <code>Kyber</code>.</p><blockquote><p><strong>Sınav notu:</strong> \"SSD'de neden SCAN kullanmıyoruz?\" → Arama süresi ve dönme gecikmesi yok, blok numarası fiziksel yeri de göstermiyor. Asıl mesele sıralama değil <strong>paralellik ve gecikme</strong>. SSTF/SCAN hesapları HDD için geçerli olmaya devam eder.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Diski yönetmek ve takas alanı"
+    ],
+    [
+     3,
+     "Biçimlendirme, bölüm ve küme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.31–11.35</div><h2>4. Diski yönetmek ve takas alanı</h2><div class=\"rd-src\">ch11.pdf · slayt 11.31</div><h3>Biçimlendirme, bölüm ve küme</h3><p>Yeni bir diskin dosya tutabilmesi için sırayla:</p><ol><li><strong>Düşük düzey (fiziksel) biçimlendirme (low-level formatting):</strong> Diski, denetleyicinin okuyup yazabileceği <strong>sektörlere</strong> böler. Her sektörde başlık bilgisi, veri (genelde <strong>512 bayt</strong>) ve <strong>hata düzeltme kodu (ECC)</strong> bulunur.</li><li><strong>Bölümleme (partitioning):</strong> Diski, her biri ayrı disk gibi davranan silindir gruplarına ayırır.</li><li><strong>Mantıksal biçimlendirme (logical formatting):</strong> Bölüme <strong>dosya sistemi kurar</strong>.</li></ol><p>Dosya sistemleri verim için blokları <strong>kümeler (clusters)</strong> hâlinde gruplar. Disk G/Ç'si <strong>bloklarla</strong>, dosya G/Ç'si <strong>kümelerle</strong> yapılır.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Ham disk, önyükleme ve bozuk bloklar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.32–11.33</div><h3>Ham disk, önyükleme ve bozuk bloklar</h3><ul><li><strong>Ham disk (raw disk):</strong> Dosya sistemi kurulmamış bölüm. Bazı programlar, örneğin veri tabanları, bloklarını kendileri yönetmek ister ve işletim sistemini aradan çıkarır.</li><li><strong>Önyükleme bloğu (boot block):</strong> ROM'da küçük bir başlangıç kodu durur. Asıl önyükleyici, önyükleme bölümünün önyükleme bloklarındadır (Bölüm 2'de görmüştün).</li><li><strong>Bozuk bloklar (bad blocks):</strong> <strong>Sektör yedekleme (sector sparing)</strong> ile çözülür. Denetleyici bozuk sektörün yerine kenarda tuttuğu yedek sektörü koyar.</li></ul><p><strong>Windows'ta açılış (slayttaki şekil):</strong></p><div class=\"rd-tree\"><p>ROM'daki kod</p><ul><li>MBR (diskin ilk sektörü)<ul><li>önyükleme kodu (boot code)</li><li>bölüm tablosu (partition table)<ul><li>önyükleme bölümünü gösterir <span class=\"rd-note\">→ işletim sistemi oradan yüklenir</span></li></ul></li></ul></li></ul></div><p><strong>MBR (master boot record)</strong> iki şey taşır: önyükleme kodu ve bölüm tablosu. Kod tabloya bakar, <strong>önyükleme bölümünü (boot partition)</strong> bulur ve oradan devam eder.</p><h4>Hocanın sorusu (test listesi, 16. soru)</h4><p>Hangisi <strong>yanlış</strong>?<br> A) Disk ham ya da biçimlendirilmiş kullanılabilir.<br> B) Dosya sistemi içeren her birim, bilgisini aygıt dizininde ya da birim içindekiler tablosunda tutar.<br> C) Dağıtık sistemlerde dosyalar ağdan paylaşılabilir.<br> D) Disk alt bölümlere ayrılabilir.<br> E) Çok kullanıcılı sistemlerde dosya paylaşımı <strong>yapılamaz</strong>.</p><details><summary>Cevabı göster</summary><p><strong>E.</strong> Dosya paylaşımı çok kullanıcılı sistemlerin temel özelliğidir; erişim izinlerle düzenlenir. (Dosya sistemi bölümü bu yıl işlenmedi, A ve D Bölüm 11'de var.)</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Takas alanı (swap space)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.34–11.35</div><h3>Takas alanı (swap space)</h3><p><strong>Takas alanı</strong>, sanal belleğin ana belleğin uzantısı olarak kullandığı disk alanıdır (Bölüm 10). Bellekler büyüdüğü için eskisi kadar kullanılmıyor.</p><p><strong>Nerede durur?</strong> Normal dosya sisteminin içinde bir dosya olabilir. Daha yaygını <strong>ayrı ve ham bir bölüm</strong> olmasıdır. Dosya sistemi katmanından geçilmediği için daha hızlıdır (ek bilgi).</p><p><strong>Ne zaman ayrılır?</strong></p><ul><li><strong>4.3BSD:</strong> Süreç <strong>başlarken</strong> ayırır. Kod (text) ve veri bölümünü tutar.</li><li><strong>Solaris 2:</strong> Yalnızca kirli bir sayfa <strong>bellekten atılınca</strong> ayırır, sayfa ilk oluşturulurken değil. Kuralları:<ul><li>Kod sayfaları takasa <strong>yazılmaz</strong>. Atılır, gerekince dosyadan yeniden okunur, çünkü aynısı zaten diskte vardır.</li><li>Dosyaya ait veri, dosya sistemine yazılması istenene kadar takasta durabilir.</li><li>Dosyada karşılığı olmayan kirli sayfaların gidecek başka yeri yoktur, takasa gider.</li></ul></li></ul><p>Çekirdek kullanımı <strong>takas haritalarıyla (swap map)</strong> izler. Bazı sistemler birden çok takas alanına izin verir.</p><p><strong>Linux'taki takas haritası (slayttaki şekil):</strong> Takas alanı sayfa büyüklüğünde yuvalara (page slot) bölünür. Her yuva için bir sayaç vardır:</p><div class=\"rd-table\"><table><thead><tr><th>Sayaç</th><th>Anlamı</th></tr></thead><tbody><tr><td>0</td><td>Yuva boş</td></tr><tr><td>1</td><td>Bir süreç kullanıyor</td></tr><tr><td>3</td><td>Sayfayı <strong>3 süreç</strong> paylaşıyor</td></tr></tbody></table></div><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. RAID: birden çok diski tek disk gibi kullanmak"
+    ],
+    [
+     3,
+     "Neden RAID?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.36–11.43</div><h2>5. RAID: birden çok diski tek disk gibi kullanmak</h2><div class=\"rd-src\">RAID_Ch11_TR.pdf · slayt 2–4</div><h3>Neden RAID?</h3><p><strong>RAID (redundant array of independent disks)</strong>, bir grup diski tek disk gibi çalıştırıp güvenilirlik ve hız kazanma yöntemidir. (<code>ch11.pdf</code>'te I harfi eski adıyla \"inexpensive\", yani ucuz diye açılıyor. İkisi de doğru.)</p><p><strong>Sorun:</strong> Disk sayısı arttıkça <strong>birinin</strong> bozulma olasılığı artar. Bir disk ortalama 100.000 saatte bozuluyorsa, 100 diskin olduğu odada ortalama 100.000 / 100 = 1000 saatte, yani yaklaşık <strong>42 günde bir</strong> disk bozulur (ek bilgi).</p><p><strong>Fırsat:</strong> Hepsinin <strong>aynı anda</strong> bozulma olasılığı ise çok düşüktür. Fazladan bilgi tutarsan bozulanı geri getirebilirsin.</p><p>RAID iki fikri birleştirir:</p><div class=\"rd-table\"><table><thead><tr><th>Fikir</th><th>Nasıl?</th><th>Ne kazandırır?</th></tr></thead><tbody><tr><td><strong>Yedek bilgi (redundancy)</strong></td><td>Kopya ya da parite tut</td><td><strong>Güvenilirlik</strong>. Kopyalar paralel okunabildiği için okumaya da yarar</td></tr><tr><td><strong>Şeritleme (striping)</strong></td><td>Ardışık blokları disklere dağıt</td><td><strong>Performans</strong>. Büyük aktarımda bütün diskler birlikte çalışır</td></tr></tbody></table></div><p><strong>Şeritleme örneği:</strong> Dört disk var. İşletim sistemi n … n+3 bloklarını istiyor. RAID denetleyicisi her birini ayrı diskten <strong>aynı anda</strong> okur, büyük aktarımda yaklaşık 4 kat hız gelir. İşletim sistemi bunu bilmez, tek disk görür.</p><p><strong>Yedeklemenin iki yolu:</strong></p><ul><li><strong>Ayna (mirroring, shadowing):</strong> Her diskin birebir kopyası. Basit ama pahalı: yedek / veri = 1/1, kapasitenin <strong>%50'si</strong> gider.</li><li><strong>Parite / ECC:</strong> Kopya yerine veriden hesaplanan küçük bilgi. 4 veri diskine 1 parite diski: yedek / veri = <strong>1/4</strong>.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Veri kaybına kadar geçen süre"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.36–11.37</div><h3>Veri kaybına kadar geçen süre</h3><p>Üç kısaltma:</p><ul><li><strong>Ortalama arıza süresi (mean time to failure, MTTF):</strong> Bir diskin bozulmasına kadar geçen ortalama süre.</li><li><strong>Ortalama onarım süresi (mean time to repair, MTTR):</strong> Bozulan diski değiştirip veriyi yeniden yazma süresi. Bu süre boyunca <strong>korumasızsın</strong>.</li><li><strong>Ortalama veri kaybı süresi (mean time to data loss):</strong> İkisine bağlıdır.</li></ul><p>Aynalı iki diskte veri ancak <strong>ikinci disk de onarım bitmeden bozulursa</strong> kaybolur. Diskler bağımsız bozuluyorsa:</p><pre><code>veri kaybı süresi = MTTF² / (2 × MTTR)</code></pre><p><strong>Slayttaki örnek:</strong> MTTF 100.000 saat, MTTR 10 saat.</p><pre><code>100000² / (2 × 10)\n  = 500 × 10⁶ saat ≈ 57.000 yıl</code></pre><blockquote><p><strong>Slayta dikkat:</strong> Slaytın cümlesinde \"1300,000\" yazıyor, hesapta ise 100.000 kullanılıyor. Doğru sonuç hesaptakidir. Ayrıca bu sayı \"diskler bağımsız bozulur\" varsayımına dayanır. Aynı seriden alınmış diskler ya da elektrik dalgalanması bu varsayımı bozar (ek bilgi).</p></blockquote><p>Slaytlarda geçen diğer noktalar:</p><ul><li>RAID, yazmayı hızlandırmak için sıklıkla <strong>NVRAM</strong> (elektrik kesilince silinmeyen bellek) ile birlikte kullanılır.</li><li>Bütün <strong>depolama dizisi</strong> de bozulabilir. Bu yüzden diziler arasında otomatik kopyalama yapılır.</li><li>Boşta bekleyen <strong>yedek disk (hot spare)</strong> bozulanın yerine kendiliğinden geçer. Onarım süresini kısaltır, yani veri kaybı riskini azaltır.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "RAID 0 ve RAID 1"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">RAID_Ch11_TR.pdf · slayt 6–7</div><h3>RAID 0 ve RAID 1</h3><p><strong>RAID 0: blok düzeyinde şeritleme, yedek yok.</strong></p><pre><code>Disk 1   Disk 2   Disk 3   Disk 4\n  0        1        2        3\n  4        5        6        7\n  8        9       10       11</code></pre><p>Blok b hangi diskte? Diskleri 0'dan sayarsan <strong>b mod 4</strong>, satırı <strong>b / 4</strong> (tam bölüm). Tam kapasite, paralel G/Ç. Ama <strong>tek disk bozulursa her şey gider</strong>: her büyük dosyanın bir parçası o disktedir.</p><p><strong>RAID 1: ayna, şerit yok.</strong> Her diskin bir kopyası vardır.</p><ul><li><strong>Okuma</strong> iki kopyadan yapılabilir, hızı 2 katına kadar çıkar.</li><li><strong>Yazma hızlanmaz</strong>, iki kopyaya da yazılır.</li><li>N veri diski için N ek disk gerekir.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Parite nasıl çalışır? RAID 2 ve RAID 3"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">RAID_Ch11_TR.pdf · slayt 8–10</div><h3>Parite nasıl çalışır? RAID 2 ve RAID 3</h3><p><strong>RAID 2: bit düzeyinde şerit + Hamming kodu.</strong> Bir baytın her biti ayrı diske gider. Her 4 veri biti 3 kod bitiyle korunur (7 disk), hatalı bit bulunup düzeltilir. Yedek / veri = 3/4. Pahalı olduğu için <strong>pratikte kullanılmaz</strong>.</p><p><strong>RAID 3: bit düzeyinde şerit + tek parite diski.</strong> Soru şu: hangi diskin bozulduğunu zaten biliyorsak (denetleyici bilir) üç bite gerek var mı? Hayır, <strong>bir</strong> bit yeter.</p><p><strong>Çift parite (even parity):</strong> Parite biti, satırdaki 1'lerin sayısını <strong>çift</strong> yapacak şekilde seçilir. Bu, bitlerin <strong>XOR</strong>'udur (⊕): farklıysa 1, aynıysa 0.</p><pre><code>         D1 D2 D3 D4  P\nsatır 1   1  0  1  1  1\nsatır 2   0  1  0  1  0\n\nsatır 1: üç tane 1, tek  → P = 1\nsatır 2: iki tane 1, çift → P = 0</code></pre><p><strong>Disk 3 bozuldu. Geri getir:</strong> Kalan her şeyi XOR'la, parite dahil.</p><pre><code>satır 1: 1 ⊕ 0 ⊕ 1 ⊕ 1 = 1  D3 = 1 ✓\nsatır 2: 0 ⊕ 1 ⊕ 1 ⊕ 0 = 0  D3 = 0 ✓</code></pre><p>Kısa yolu: kalanlardaki 1'leri say. <strong>Tekse kayıp bit 1, çiftse 0.</strong> Parite diski dahil herhangi <strong>tek</strong> bir disk için çalışır.</p><blockquote><p><strong>Pratik 3.</strong> D1 = 1 0 1 1, D2 = 0 0 1 0, D3 = ?, D4 = 1 1 0 1, P = 0 0 1 1 (sütun sütun dört satır). D3'ü bul.</p></blockquote><blockquote><p><strong>Dur ve düşün:</strong> İki disk birden bozulursa parite neden yetmez?</p><p><em>Cevap:</em> Her satırda tek denklem var (hepsinin XOR'u 0), ama iki bilinmeyen. Örneğin sonuç 1 çıktıysa kayıplar \"0 ve 1\" de olabilir \"1 ve 0\" da. İkinci bir denklem gerekir, RAID 6'nın Q bloğu odur.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "RAID 4, 5 ve 6"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">RAID_Ch11_TR.pdf · slayt 11–13</div><h3>RAID 4, 5 ve 6</h3><p>Üçü de <strong>blok</strong> düzeyinde şeritler. Fark paritenin yerinde ve sayısında.</p><pre><code>RAID 4: parite tek diskte\nD1   D2   D3   D4   D5\nB0   B1   B2   B3   P\nB4   B5   B6   B7   P\nB8   B9   B10  B11  P\n\nRAID 5: parite dağıtık\nD1   D2   D3   D4   D5\nB0   B1   B2   B3   P\nB4   B5   B6   P    B7\nB8   B9   P    B10  B11</code></pre><p><strong>RAID 4'ün derdi:</strong> Hangi veri bloğunu yazarsan yaz, <strong>aynı</strong> parite diski de güncellenir. Küçük yazmalarda bütün yük ona biner: <strong>darboğaz (bottleneck)</strong>.</p><p><strong>RAID 5</strong> pariteyi diskler arasında dolaştırır. Yazma yükü eşit dağılır. Yine 1 arızaya dayanır, yine aynı kapasite. En yaygın seviyelerden biridir.</p><p><strong>Küçük bir yazma ne yapar? (ek bilgi)</strong> Bütün şeridi okumaya gerek yok:</p><pre><code>yeni P = eski P ⊕ eski veri ⊕ yeni veri\n\noku: eski veri, eski P\nyaz: yeni veri, yeni P    → 4 işlem</code></pre><p><strong>RAID 6</strong> her şeritte <strong>iki</strong> bağımsız yedek blok tutar: <strong>P</strong> (parite) ve <strong>Q</strong> (Reed–Solomon koduyla hesaplanır). <strong>İki</strong> disk aynı anda bozulsa da veri kurtulur.</p><pre><code>D1   D2   D3   D4\nB0   B1   P    Q\nB2   P    Q    B3\nP    Q    B4   B5</code></pre><p>Neden gerekli? Büyük diskte yeniden oluşturma <strong>saatler</strong> sürer. O saatlerde ikinci bir disk bozulursa RAID 5 veriyi kaybeder.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Bütün seviyeler tek tabloda"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">RAID_Ch11_TR.pdf · slayt 5, 14</div><h3>Bütün seviyeler tek tabloda</h3><p>N toplam disk sayısı.</p><div class=\"rd-table\"><table><thead><tr><th>Seviye</th><th>Teknik</th><th>En az disk</th><th>Yedek / veri</th><th>Kaç arızaya dayanır?</th></tr></thead><tbody><tr><td>0</td><td>Blok şerit</td><td>2</td><td>Yok</td><td><strong>0</strong></td></tr><tr><td>1</td><td>Ayna</td><td>2</td><td>1/1</td><td>Her çiftte 1</td></tr><tr><td>2</td><td>Bit şerit + Hamming</td><td>7 (4+3)</td><td>3/4</td><td>1</td></tr><tr><td>3</td><td>Bit şerit + parite diski</td><td>3</td><td>1/(N−1)</td><td>1</td></tr><tr><td>4</td><td>Blok şerit + parite diski</td><td>3</td><td>1/(N−1)</td><td>1</td></tr><tr><td>5</td><td>Blok şerit + dağıtık parite</td><td>3</td><td>1/(N−1)</td><td>1</td></tr><tr><td>6</td><td>Blok şerit + P ve Q</td><td>4</td><td>2/(N−2)</td><td><strong>2</strong></td></tr><tr><td>1+0</td><td>Aynaların şeridi</td><td>4</td><td>1/1</td><td>Her çiftte 1</td></tr></tbody></table></div><p><strong>Kullanılabilir kapasite</strong> (her disk C):</p><pre><code>RAID 0          N × C\nRAID 1, 1+0     N × C / 2\nRAID 3, 4, 5    (N − 1) × C\nRAID 6          (N − 2) × C</code></pre><p><strong>Örnek:</strong> 6 tane 2 TB disk. RAID 0: 12 TB. RAID 1+0: 6 TB. RAID 5: 10 TB. RAID 6: 8 TB.</p><blockquote><p><strong>Slayta dikkat:</strong> <code>ch11.pdf</code> \"altı seviye\" diyor ama şekilde 0'dan 6'ya <strong>yedi</strong> tane var. İlk yayında 1–5 vardı, 0 ve 6 sonradan eklendi (ek bilgi). Sınavda 0–6'yı bil.</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "RAID 0+1 ve RAID 1+0"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.39 · RAID_Ch11_TR.pdf · slayt 15–17</div><h3>RAID 0+1 ve RAID 1+0</h3><p>İkisi de aynı sayıda disk kullanır, ikisi de hızlı. Fark <strong>önce</strong> ne yaptığında:</p><ul><li><strong>RAID 0+1:</strong> Önce şerit, sonra bütün şeridin aynası.</li><li><strong>RAID 1+0:</strong> Önce ayna çiftleri, sonra çiftlerin üstüne şerit.</li></ul><p>Dört diskle, D1 bozulunca:</p><pre><code>RAID 0+1\nşerit A        şerit B (kopya)\n[D1✕  D2]      [D3  D4]\n→ A'nın tamamı devre dışı\n→ D3 ya da D4 giderse veri biter\n\nRAID 1+0\nçift 1         çift 2\n[D1✕  D2]      [D3  D4]\n→ yalnız D1 devre dışı\n→ yalnız D2 giderse veri biter</code></pre><p><strong>Slayttaki hesap (8 disk, D1 bozuk, kalan 7'den rastgele biri daha bozuluyor):</strong></p><ul><li><strong>0+1:</strong> A seti zaten kapalı. B'deki <strong>4</strong> diskten herhangi biri giderse veri kaybolur: 4/7 ≈ <strong>%57</strong>.</li><li><strong>1+0:</strong> Yalnızca D1'in <strong>eşi</strong> giderse kaybolur: 1/7 ≈ <strong>%14</strong>.</li></ul><p>Genel hâli: 2n diskte 0+1 için n/(2n−1), 1+0 için 1/(2n−1).</p><blockquote><p><strong>Sınav notu:</strong> \"Neden 1+0 tercih edilir?\" → Aynı disk sayısı ve aynı kapasiteyle ikinci arızada veri kaybı olasılığı çok daha düşük. Bir arıza bütün şeridi değil yalnız bir çifti etkiler.</p></blockquote><blockquote><p><strong>Pratik 4.</strong> 12 diskli dizide D1 bozuk. İkinci rastgele arızanın veri kaybettirme olasılığı 0+1'de ve 1+0'da kaçtır?</p></blockquote></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "RAID'in yapamadığı: anlık görüntü, sağlama ve ZFS"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.40–11.43 · RAID_Ch11_TR.pdf · slayt 18</div><h3>RAID'in yapamadığı: anlık görüntü, sağlama ve ZFS</h3><p><strong>RAID yedekleme değildir.</strong> Yanlışlıkla sildiğin ya da bozulan dosya bütün disklerde birden silinir, bozulur. RAID yalnızca <strong>disk arızasına</strong> karşı korur, verinin sessizce bozulduğunu fark etmez.</p><p>Bunun için eklenen özellikler:</p><ul><li><strong>Anlık görüntü (snapshot):</strong> Dosya sisteminin belli bir andaki hâli. Sonraki değişikliklerden etkilenmez.</li><li><strong>Çoğaltma (replication):</strong> Yazmaların başka bir yere de otomatik yapılması. <strong>Eşzamanlı (synchronous)</strong> olabilir: iki yer de yazınca biter. <strong>Eşzamansız (asynchronous)</strong> olabilir: karşı taraf arkadan gelir. Felaket kurtarma içindir.</li><li><strong>Yedek disk (hot spare):</strong> Bozulanın yerine geçer, RAID kendini yeniden kurar.</li></ul><p><strong>ZFS (Solaris):</strong> Her veri ve üst veri bloğu için <strong>sağlama toplamı (checksum)</strong> tutar. Toplamı bloğun yanına değil, <strong>bloğu gösteren işaretçinin yanına</strong> koyar:</p><div class=\"rd-tree\"><p>üst veri bloğu 1 <span class=\"rd-note\">· 2'nin adresini ve sağlamasını tutar</span></p><ul><li>üst veri bloğu 2 <span class=\"rd-note\">· verilerin adresini ve sağlamasını tutar</span><ul><li>veri 1</li><li>veri 2</li></ul></li></ul></div><p>Böylece yalnızca \"blok bozulmuş mu?\" değil, \"bu doğru blok mu?\" sorusunu da cevaplar. Aynası varsa sağlam kopyadan düzeltir.</p><p>ZFS bölüm ve birim (volume) kavramını da kaldırır. Bütün diskler bir <strong>havuza (pool)</strong> girer, dosya sistemleri havuzdan <code>malloc()</code> ve <code>free()</code> gibi yer alıp bırakır.</p><div class=\"rd-table\"><table><thead><tr><th>Geleneksel</th><th>ZFS</th></tr></thead><tbody><tr><td>Her dosya sisteminin kendi birimi, kendi diskleri</td><td>Bütün dosya sistemleri tek havuzu paylaşır</td></tr><tr><td>Biri dolar, öbürü boş durur</td><td>Boş yer ortaktır</td></tr></tbody></table></div><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Kararlı depolama (Stable Storage)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ch11.pdf · slayt 11.44–11.45</div><h2>6. Kararlı depolama (Stable Storage)</h2><p><strong>Kararlı depolama</strong>, içindeki verinin arızada bile <strong>hiç kaybolmadığı</strong> varsayılan depolamadır. Önceden yazmalı günlük (write-ahead log) gibi yöntemler buna dayanır.</p><p><strong>Diske yazmanın üç sonucu olabilir:</strong></p><ol><li><strong>Başarılı:</strong> Veri doğru yazıldı.</li><li><strong>Kısmi arıza (partial failure):</strong> Yazma ortasında arıza oldu. Bazı sektörler yeni, o an yazılan sektör bozuk olabilir.</li><li><strong>Tam arıza (total failure):</strong> Yazma başlamadan arıza oldu. <strong>Eski veri olduğu gibi durur.</strong></li></ol><p>Tehlikeli olan ikincisi. Çözüm: aynı bilgiyi, <strong>birlikte bozulmayacak</strong> en az iki yerde tut ve düzenli sırayla yaz. Her mantıksal blok için iki fiziksel blok:</p><ol><li>Birinci fiziksel bloğa yaz.</li><li><strong>Başarılı olunca</strong> ikinciye yaz.</li><li>İşlemi ancak ikinci yazma da başarılı bitince <strong>tamamlandı</strong> say.</li></ol><p>Neden sırayla? Arıza hangi anda olursa olsun iki kopyadan <strong>en az biri</strong> sağlamdır. Kurtarmada (ek bilgi): biri bozuksa sağlamı ona kopyala. İkisi sağlam ama farklıysa birinciyi ikinciye kopyala; ikisi de tutarlı bir hâl gösterir.</p><p>Hızlandırmak için kopyalardan biri <strong>NVRAM</strong>'de tutulabilir.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Sık yapılan hatalar"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Sık yapılan hatalar</h2><ul><li><strong>SCAN ile LOOK'u karıştırmak.</strong> SCAN diskin ucuna (0 ya da 199) gider, LOOK son istekte döner.</li><li><strong>C-SCAN'de dönüşte hizmet vermek.</strong> Dönüş boştur.</li><li><strong>SSTF'te uzaklığı baştaki kafaya göre ölçmek.</strong> Her adımda yeni yerden ölç.</li><li><strong>Dönme gecikmesinde tam turu yazmak.</strong> Ortalama yarım turdur.</li><li><strong>Bayt–bit karışıklığı.</strong> Hız Gb/s ise veriyi 8 ile çarp.</li><li><strong>RAID 0'ı güvenilir sanmak.</strong> Adında RAID var ama yedeği yok; disk arttıkça güvenilirlik düşer.</li><li><strong>RAID 4 ile 5'in dayanıklılığını farklı sanmak.</strong> İkisi de 1 arıza. Fark parite diskindeki darboğaz.</li><li><strong>0+1 ile 1+0'ı aynı sanmak.</strong></li></ul><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Kısa özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Kısa özet</h2><ul><li>G/Ç süresi = arama + yarım tur + aktarım + denetleyici yükü. Neredeyse tamamı arama ve dönmedir.</li><li>FCFS adil ama savurgan. SSTF yakını alır, açlık olabilir. SCAN asansör. C-SCAN beklemeyi düzgünleştirir. LOOK/C-LOOK boş yere uca gitmez.</li><li>SSD'de kol yok: FCFS yeter, önemli olan paralellik.</li><li>Disk önce sektörlere, sonra bölümlere, sonra dosya sistemine hazırlanır.</li><li>Şeritleme hız, ayna ve parite güvenilirlik verir. Parite XOR'dur.</li><li>RAID 5 bir, RAID 6 iki arızaya dayanır. 1+0, 0+1'den güvenlidir. RAID yedekleme değildir.</li><li>Kararlı depolama: iki kopya, sırayla yaz.</li></ul><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Kendini yokla</h2><ol><li>5400 RPM'lik diskin ortalama dönme gecikmesi kaç ms? Arama 9 ms ise ortalama erişim süresi?</li><li>SSTF hangi CPU zamanlama algoritmasına benzer, hangi sorunu paylaşır?</li><li>C-SCAN'in toplam hareketi SCAN'den büyük olabilir. Neden yine de tercih edilir?</li><li>SSD'de neden FCFS yeterlidir?</li><li>RAID 3 neden tek parite bitiyle yetinir de RAID 2 üç bit kullanır?</li><li>RAID 4'teki darboğaz nedir, RAID 5 onu nasıl giderir?</li><li>5 tane 4 TB diskle RAID 5 ve RAID 6'da kaç TB kullanılır?</li><li>\"RAID kullanıyorum, yedek almama gerek yok\" cümlesi neden yanlış?</li></ol><details><summary><b>Cevaplar</b></summary><ol><li>30000 / 5400 = <strong>5,56 ms</strong>. Erişim: 9 + 5,56 = <strong>14,56 ms</strong>.</li><li><strong>SJF</strong>'ye. Yakın istekler gelmeye devam ederse uzaktaki aç kalabilir.</li><li>Bekleme süresi daha <strong>düzgün</strong> dağılır. SCAN'de kafa dönünce az önce taradığı yeri tarar, uzak uçtakiler uzun bekler.</li><li>Kol ve dönme yoktur, her bloğa erişim yaklaşık aynı sürer. Konuma göre sıralamanın kazancı olmaz.</li><li>RAID 2 hatalı bitin <strong>yerini</strong> de bulmak zorunda. RAID 3'te denetleyici hangi diskin bozulduğunu zaten bilir, yalnızca <strong>değeri</strong> hesaplamak yeter.</li><li>Her yazmada tek parite diski de güncellenir ve onun önünde sıra oluşur. RAID 5 pariteyi bütün disklere dağıtır.</li><li>RAID 5: 4 × 4 = <strong>16 TB</strong>. RAID 6: 3 × 4 = <strong>12 TB</strong>.</li><li>RAID disk arızasına karşı korur. Silinen, bozulan ya da şifrelenen dosya bütün disklerde aynı anda gider.</li></ol></details><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "Pratik cevapları"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Pratik cevapları</h2><p><strong>Pratik 1.</strong> Dönme 30000 / 10000 = 3 ms. Aktarım 16 × 8 / (2 × 1024²) sn = 0,061 ms. Toplam 4 + 3 + 0,2 + 0,061 = <strong>7,261 ms</strong>.</p><p><strong>Pratik 2.</strong> Sıralı liste: 16 24 43 <strong>[50]</strong> 82 140 170 190.</p><div class=\"rd-table\"><table><thead><tr><th>Algoritma</th><th>Sıra</th><th>Toplam</th></tr></thead><tbody><tr><td>FCFS</td><td>82, 170, 43, 140, 24, 16, 190</td><td>32+88+127+97+116+8+174 = <strong>642</strong></td></tr><tr><td>SSTF</td><td>43, 24, 16, 82, 140, 170, 190</td><td>34 + 174 = <strong>208</strong></td></tr><tr><td>SCAN (yukarı)</td><td>82, 140, 170, 190, 199, 43, 24, 16</td><td>149 + 183 = <strong>332</strong></td></tr><tr><td>C-SCAN (yukarı)</td><td>82, 140, 170, 190, 199, 0, 16, 24, 43</td><td>149 + 199 + 43 = <strong>391</strong></td></tr><tr><td>LOOK (yukarı)</td><td>82, 140, 170, 190, 43, 24, 16</td><td>140 + 174 = <strong>314</strong></td></tr><tr><td>C-LOOK (yukarı)</td><td>82, 140, 170, 190, 16, 24, 43</td><td>140 + 174 + 27 = <strong>341</strong></td></tr></tbody></table></div><p><strong>Pratik 3.</strong> Satır satır XOR: 1⊕0⊕1⊕0 = <strong>0</strong> · 0⊕0⊕1⊕0 = <strong>1</strong> · 1⊕1⊕0⊕1 = <strong>1</strong> · 1⊕0⊕1⊕1 = <strong>1</strong>. D3 = <strong>0 1 1 1</strong>.</p><p><strong>Pratik 4.</strong> 0+1: karşı şeritte 6 disk, 6/11 ≈ <strong>%54,5</strong>. 1+0: yalnız eşi, 1/11 ≈ <strong>%9,1</strong>.</p></section>"
+  }
+ ]
+}
