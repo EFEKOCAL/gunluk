@@ -15,6 +15,7 @@ import KaynakFrame from './pages/study/KaynakFrame'
 // Gün ve Giriş dışındaki sayfalar ilk açılışta yüklenmez (özellikle grafik kütüphanesi).
 const Vucut = lazy(() => import('./pages/Vucut'))
 const Profil = lazy(() => import('./pages/Profil'))
+const NasilCalisir = lazy(() => import('./pages/nasil/NasilCalisir'))
 const FoodPage = lazy(() => import('./pages/food/FoodPage'))
 const MyFoods = lazy(() => import('./pages/food/MyFoods'))
 const Hedefler = lazy(() => import('./pages/Hedefler'))
@@ -108,6 +109,7 @@ export default function App() {
             <Route path="/hafta" element={<Hafta />} />
             <Route path="/hedefler" element={<Hedefler />} />
             <Route path="/profil" element={<Profil />} />
+            <Route path="/profil/nasil-calisiyor" element={<NasilCalisir />} />
             <Route path="/kilo" element={<Navigate to="/vucut" replace />} />
           </Routes>
         </Suspense>

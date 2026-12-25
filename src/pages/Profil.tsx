@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
 import { parseNum, toInput } from '../format'
@@ -183,6 +184,10 @@ export default function Profil() {
           ))}
         </div>
       </section>
+      <Link to="/profil/nasil-calisiyor" className="card nasil-link">
+        <span>Uygulama nasıl çalışıyor<small className="muted">hesaplar, kaynaklar, hata payları, veri akışı</small></span>
+        <span aria-hidden="true" className="muted">→</span>
+      </Link>
       <section className="card">
         <h2>Profil</h2>
         <form className="form" onSubmit={submit}>

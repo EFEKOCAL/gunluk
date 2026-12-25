@@ -246,3 +246,29 @@ button.goal { cursor: pointer; }
 .offline-failed ul { list-style: none; margin: .4rem 0; padding: 0; display: grid; gap: .4rem; }
 .offline-failed li { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; }
 .offline-failed li small { flex: 1 1 100%; color: var(--muted); font-size: .78rem; }
+/* "Uygulama nasıl çalışıyor" (Profil'den açılır) */
+.card.nasil-link { display: flex; justify-content: space-between; align-items: center; gap: .75rem; color: var(--text); text-decoration: none; }
+.nasil-link small { display: block; font-size: .8rem; }
+.nasil-alan { padding: 0 1rem; }
+.nasil summary { position: relative; display: block; padding: .8rem 1.5rem .8rem 0; list-style: none; }
+.nasil summary::-webkit-details-marker { display: none; }
+.nasil summary::after { content: "+"; position: absolute; right: .15rem; top: .7rem; font-family: var(--mono); color: var(--muted); }
+.nasil details[open] > summary::after { content: "−"; }
+.nasil summary small { display: block; font-size: .8rem; }
+.nasil-ad { color: var(--text); font-size: 1rem; }
+.nasil-alan > summary .nasil-ad { font-family: var(--serif); font-size: 1.2rem; }
+.nasil details > :not(summary) { margin-top: 0; }
+.nasil-hesap { margin: 0; border-top: 1px solid var(--border); }
+.nasil dl { margin: 0; padding-bottom: 1rem; }
+.nasil dl > div + div { margin-top: .75rem; }
+.nasil dt { font-size: .8rem; color: var(--muted); }
+.nasil dd { margin: .1rem 0 0; font-size: .92rem; overflow-wrap: anywhere; }
+.nasil dd ul { margin: 0; padding-left: 1.1rem; }
+.nasil dd li + li { margin-top: .3rem; }
+.nasil dt.nasil-durum, .nasil summary .nasil-durum { font-size: .75rem; }
+.nasil .nasil-durum.guncel { color: var(--ok); }
+.nasil .nasil-durum.geride { color: var(--warn); }
+.nasil-akis { margin: 0 0 1rem; padding-left: 1.3rem; font-size: .92rem; }
+.nasil-akis li + li { margin-top: .6rem; }
+.nasil-akis strong { font-weight: 500; }
+.nasil-akis p { margin: .1rem 0 0; color: var(--muted); }
