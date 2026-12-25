@@ -9,29 +9,29 @@
      "0. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><p>İki harita var, iki ayrı sayfaya çiz. İlki teknik, ikincisi graf gezme.</p><div class=\"rd-yaz\" data-ad=\"kaba kuvvet haritası\"><div class=\"rd-tree\"><p>KABA KUVVET = tanımı olduğu gibi uygula, hepsini dene</p><ul><li>SIRALA<ul><li>Seçmeli: en küçüğü bul, başa koy <span class=\"rd-note\">· n(n-1)/2, hep Θ(n²)</span></li><li>Kabarcık: komşuyu karşılaştır, <span class=\"rd-note\">· büyük sona \"yüzer\" <span class=\"rd-note\">· n(n-1)/2, Θ(n²)</span></span></li></ul></li><li>ARA<ul><li>Sıralı arama <span class=\"rd-note\">· O(n)</span></li><li>Metinde desen (m uzunlukta) <span class=\"rd-note\">· O(nm)</span></li></ul></li><li>GEOMETRİ<ul><li>En yakın çift: bütün çiftler <span class=\"rd-note\">· Θ(n²)</span></li><li>Dışbükey gövde <span class=\"rd-note\">· O(n³)</span></li></ul></li><li>ETRAFLI ARAMA (bütün olasılıklar)<ul><li>Gezgin satıcı <span class=\"rd-note\">→ sıralamalar (n-1)!</span></li><li>Sırt çantası <span class=\"rd-note\">→ alt kümeler 2<sup>n</sup></span></li><li>İşe alma <span class=\"rd-note\">→ eşleştirmeler n!</span></li></ul></li></ul></div></div><div class=\"rd-yaz\" data-ad=\"graf gezme haritası\"><div class=\"rd-tree\"><p>GRAF GEZME (ayrıt türleri yönsüz graf için)</p><ul><li>DFS <span class=\"rd-note\">· YIĞIN · derine git, tıkanınca dön</span><ul><li>ağaç ayrıtı + GERİ ayrıt (= çevrim var)</li><li>iki sıra: giriş (push), çıkış (pop)</li><li>pop sırasının tersi → topolojik sıra (Bölüm 4)</li></ul></li><li>BFS <span class=\"rd-note\">· KUYRUK · katman katman yayıl</span><ul><li>ağaç ayrıtı + ÇAPRAZ ayrıt</li><li>en az ayrıtlı yolu bulur</li></ul></li></ul><p>ikisi de: matris Θ(V²) · liste Θ(V+E)</p></div></div><hr></section>"
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><p>İki harita var, iki ayrı sayfaya çiz. İlki teknik, ikincisi graf gezme.</p><div class=\"rd-yaz\" data-ad=\"kaba kuvvet haritası\"><div class=\"rd-tree\"><p>KABA KUVVET (brute force) = tanımı olduğu gibi uygula, hepsini dene</p><ul><li>SIRALA (sorting)<ul><li>Seçmeli (selection sort): en küçüğü bul, başa koy <span class=\"rd-note\">· n(n-1)/2, hep Θ(n²)</span></li><li>Kabarcık (bubble sort): komşuyu karşılaştır, <span class=\"rd-note\">· büyük sona \"yüzer\" <span class=\"rd-note\">· n(n-1)/2, Θ(n²)</span></span></li></ul></li><li>ARA (searching)<ul><li>Sıralı arama (sequential search) <span class=\"rd-note\">· O(n)</span></li><li>Metinde desen (string matching, m uzunlukta) <span class=\"rd-note\">· O(nm)</span></li></ul></li><li>GEOMETRİ<ul><li>En yakın çift (closest pair): bütün çiftler <span class=\"rd-note\">· Θ(n²)</span></li><li>Dışbükey gövde (convex hull) <span class=\"rd-note\">· O(n³)</span></li></ul></li><li>ETRAFLI ARAMA (exhaustive search, bütün olasılıklar)<ul><li>Gezgin satıcı (traveling salesman) <span class=\"rd-note\">→ sıralamalar (n-1)!</span></li><li>Sırt çantası (knapsack) <span class=\"rd-note\">→ alt kümeler 2<sup>n</sup></span></li><li>İşe alma (assignment) <span class=\"rd-note\">→ eşleştirmeler n!</span></li></ul></li></ul></div></div><div class=\"rd-yaz\" data-ad=\"graf gezme haritası\"><div class=\"rd-tree\"><p>GRAF GEZME (graph traversal; ayrıt türleri yönsüz graf için)</p><ul><li>DFS (depth-first search) <span class=\"rd-note\">· YIĞIN (stack) · derine git, tıkanınca dön</span><ul><li>ağaç ayrıtı (tree edge) + GERİ ayrıt (back edge) = çevrim (cycle) var</li><li>iki sıra: giriş (push), çıkış (pop)</li><li>pop sırasının tersi → topolojik sıra (Bölüm 4)</li></ul></li><li>BFS (breadth-first search) <span class=\"rd-note\">· KUYRUK (queue) · katman katman yayıl</span><ul><li>ağaç ayrıtı + ÇAPRAZ ayrıt (cross edge)</li><li>en az ayrıtlı yolu bulur</li></ul></li></ul><p>ikisi de: matris Θ(V²) · liste Θ(V+E)</p></div></div><hr></section>"
   },
   {
    "toc": [
     [
      2,
-     "1. Kaba kuvvet nedir?"
+     "1. Kaba kuvvet nedir? (brute force)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 2</div><h2>1. Kaba kuvvet nedir?</h2><p><strong>Kaba kuvvet</strong>, problemi tanımına bakarak en düz yoldan çözmektir. Akıllı bir kestirme aramaz. aⁿ için a'yı n kez çarpmak, dizide elemanı baştan sona aramak gibi.</p><p>Neden öğreniyoruz? Yazması kolaydır, hemen her problemde çalışır, küçük n için yeterlidir. Ayrıca daha iyi bir algoritmanın <strong>ne kadar</strong> iyi olduğunu ölçmek için kıyas noktasıdır.</p><blockquote><p><strong>Sınav notu:</strong> \"Algoritma tasarla ve analiz et\" sorusunda aklına hiçbir şey gelmiyorsa kaba kuvvet çözümü yaz, analiz et, sonra \"şöyle iyileştirilebilir\" de. Boş kâğıttan çok daha iyidir.</p></blockquote><hr></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 2</div><h2>1. Kaba kuvvet nedir? (brute force)</h2><p><strong>Kaba kuvvet</strong>, problemi tanımına bakarak en düz yoldan çözmektir. Akıllı bir kestirme aramaz. aⁿ için a'yı n kez çarpmak, dizide elemanı baştan sona aramak gibi.</p><p>Neden öğreniyoruz? Yazması kolaydır, hemen her problemde çalışır, küçük n için yeterlidir. Ayrıca daha iyi bir algoritmanın <strong>ne kadar</strong> iyi olduğunu ölçmek için kıyas noktasıdır.</p><blockquote><p><strong>Sınav notu:</strong> \"Algoritma tasarla ve analiz et\" sorusunda aklına hiçbir şey gelmiyorsa kaba kuvvet çözümü yaz, analiz et, sonra \"şöyle iyileştirilebilir\" de. Boş kâğıttan çok daha iyidir.</p></blockquote><hr></section>"
   },
   {
    "toc": [
     [
      2,
-     "2. Sıralama"
+     "2. Sıralama (sorting)"
     ],
     [
      3,
      "Seçmeli sıralama (Selection Sort)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>2. Sıralama</h2><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 3–6</div><h3>Seçmeli sıralama (Selection Sort)</h3><p>Her turda kalan kısmın <strong>en küçüğünü</strong> bul, kalan kısmın başıyla yer değiştir.</p><pre><code>for i = 0 to n-2:\n    min = i\n    for j = i+1 to n-1:\n        if A[j] &lt; A[min]: min = j\n    takas A[i], A[min]</code></pre><p>89 45 68 90 29 34 17 dizisinde iz. Çubuğun solu bitmiş kısım:</p><pre><code>        | 89 45 68 90 29 34 17    en küçük 17\n17      | 45 68 90 29 34 89       en küçük 29\n17 29   | 68 90 45 34 89          en küçük 34\n17 29 34| 90 45 68 89             en küçük 45\n17 29 34 45| 90 68 89             en küçük 68\n17 29 34 45 68| 90 89             en küçük 89\n17 29 34 45 68 89 90              bitti</code></pre><p><strong>Analiz:</strong> Temel işlem karşılaştırma. (n−1) + (n−2) + … + 1 = <strong>n(n−1)/2 ∈ Θ(n²)</strong>. Dizi sıralı bile olsa aynı sayıda karşılaştırma yapar. Takas sayısı ise en fazla n−1. Takas pahalıysa bu bir üstünlüktür.</p></section>"
+   "html": "<section class=\"rd-u\"><h2>2. Sıralama (sorting)</h2><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 3–6</div><h3>Seçmeli sıralama (Selection Sort)</h3><p>Her turda kalan kısmın <strong>en küçüğünü</strong> bul, kalan kısmın başıyla yer değiştir.</p><pre><code>for i = 0 to n-2:\n    min = i\n    for j = i+1 to n-1:\n        if A[j] &lt; A[min]: min = j\n    takas A[i], A[min]</code></pre><p>89 45 68 90 29 34 17 dizisinde iz. Çubuğun solu bitmiş kısım:</p><pre><code>        | 89 45 68 90 29 34 17    en küçük 17\n17      | 45 68 90 29 34 89       en küçük 29\n17 29   | 68 90 45 34 89          en küçük 34\n17 29 34| 90 45 68 89             en küçük 45\n17 29 34 45| 90 68 89             en küçük 68\n17 29 34 45 68| 90 89             en küçük 89\n17 29 34 45 68 89 90              bitti</code></pre><p><strong>Analiz:</strong> Temel işlem karşılaştırma. (n−1) + (n−2) + … + 1 = <strong>n(n−1)/2 ∈ Θ(n²)</strong>. Dizi sıralı bile olsa aynı sayıda karşılaştırma yapar. Takas sayısı ise en fazla n−1. Takas pahalıysa bu bir üstünlüktür.</p></section>"
   },
   {
    "toc": [
@@ -46,36 +46,36 @@
    "toc": [
     [
      2,
-     "3. Arama"
+     "3. Arama (searching)"
     ],
     [
      3,
-     "Sıralı arama"
+     "Sıralı arama (sequential search)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>3. Arama</h2><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 12</div><h3>Sıralı arama</h3><p>Slayttaki sürüm bir numara kullanır: aranan K'yı dizinin sonuna <strong>nöbetçi (sentinel)</strong> olarak koyar. Böylece her turda \"dizi bitti mi?\" diye ayrıca sormaz, K'yı mutlaka bulur. Bulduğu indis n ise aslında yoktur. Sınıf yine O(n), ama tur başına bir kontrol azalır.</p></section>"
+   "html": "<section class=\"rd-u\"><h2>3. Arama (searching)</h2><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 12</div><h3>Sıralı arama (sequential search)</h3><p>Slayttaki sürüm bir numara kullanır: aranan K'yı dizinin sonuna <strong>nöbetçi (sentinel)</strong> olarak koyar. Böylece her turda \"dizi bitti mi?\" diye ayrıca sormaz, K'yı mutlaka bulur. Bulduğu indis n ise aslında yoktur. Sınıf yine O(n), ama tur başına bir kontrol azalır.</p></section>"
   },
   {
    "toc": [
     [
      3,
-     "Metinde desen arama"
+     "Metinde desen arama (string matching)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 13–15</div><h3>Metinde desen arama</h3><p>n uzunluklu metinde (T) m uzunluklu deseni (P) ara. Deseni metnin altına koy, soldan sağa harf harf karşılaştır, uyuşmazsa <strong>bir</strong> sağa kaydır.</p><ul><li>Deneme sayısı en fazla <strong>n − m + 1</strong>.</li><li>En kötü durumda her denemede m harfe bakılır: m(n−m+1), yani <strong>O(nm)</strong>.</li><li>Doğal dilde uyuşmazlık çoğu kez ilk birkaç harfte çıkar, bu yüzden pratikte Θ(n)'e yakındır.</li></ul><div class=\"rd-sonra\" data-ad=\"desen arama örneği\"><p><strong>Örnek (Kaba Kuvvet slaytı 15):</strong> Metin 1000 tane 0, desenler 5 uzunlukta. Deneme sayısı 1000 − 5 + 1 = 996.</p><div class=\"rd-table\"><table><thead><tr><th>Desen</th><th>Uyuşmazlık</th><th>Karşılaştırma</th></tr></thead><tbody><tr><td>00001</td><td>5. harfte</td><td>996 · 5 = <strong>4980</strong></td></tr><tr><td>10000</td><td>1. harfte</td><td>996 · 1 = <strong>996</strong></td></tr><tr><td>01000</td><td>2. harfte</td><td>996 · 2 = <strong>1992</strong></td></tr></tbody></table></div></div><hr></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 13–15</div><h3>Metinde desen arama (string matching)</h3><p>n uzunluklu metinde (T) m uzunluklu deseni (P) ara. Deseni metnin altına koy, soldan sağa harf harf karşılaştır, uyuşmazsa <strong>bir</strong> sağa kaydır.</p><ul><li>Deneme sayısı en fazla <strong>n − m + 1</strong>.</li><li>En kötü durumda her denemede m harfe bakılır: m(n−m+1), yani <strong>O(nm)</strong>.</li><li>Doğal dilde uyuşmazlık çoğu kez ilk birkaç harfte çıkar, bu yüzden pratikte Θ(n)'e yakındır.</li></ul><div class=\"rd-sonra\" data-ad=\"desen arama örneği\"><p><strong>Örnek (Kaba Kuvvet slaytı 15):</strong> Metin 1000 tane 0, desenler 5 uzunlukta. Deneme sayısı 1000 − 5 + 1 = 996.</p><div class=\"rd-table\"><table><thead><tr><th>Desen</th><th>Uyuşmazlık</th><th>Karşılaştırma</th></tr></thead><tbody><tr><td>00001</td><td>5. harfte</td><td>996 · 5 = <strong>4980</strong></td></tr><tr><td>10000</td><td>1. harfte</td><td>996 · 1 = <strong>996</strong></td></tr><tr><td>01000</td><td>2. harfte</td><td>996 · 2 = <strong>1992</strong></td></tr></tbody></table></div></div><hr></section>"
   },
   {
    "toc": [
     [
      2,
-     "4. Geometri"
+     "4. Geometri (geometric problems)"
     ],
     [
      3,
      "En yakın çift (Closest Pair)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>4. Geometri</h2><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 16–17</div><h3>En yakın çift (Closest Pair)</h3><p>n nokta içinde birbirine en yakın ikisini bul. Bütün çiftlerin uzaklığını hesapla, en küçüğünü sakla.</p><p>d = √((x₁−x₂)² + (y₁−y₂)²)</p><p>Karekök almaya gerek yok: karesi küçük olanın kendisi de küçüktür. Bu yüzden <strong>kareleri</strong> karşılaştır, sonda bir kez karekök al. Temel işlem kare alma. Çift başına 2 kare, n(n−1)/2 çift: <strong>n(n−1) ∈ Θ(n²)</strong>.</p><div class=\"rd-sonra\" data-ad=\"altı noktayla örnek\"><p><strong>Örnek (H1-H2 slaytı 32):</strong> A(3,2) B(2,5) C(5,−3) D(−2,0) E(4,6) F(0,−4). En yakın çift B–E: 2² + 1² = 5, uzaklık √5 ≈ 2,24. (İkinci sıradaki A–B'nin karesi 10.)</p></div></section>"
+   "html": "<section class=\"rd-u\"><h2>4. Geometri (geometric problems)</h2><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 16–17</div><h3>En yakın çift (Closest Pair)</h3><p>n nokta içinde birbirine en yakın ikisini bul. Bütün çiftlerin uzaklığını hesapla, en küçüğünü sakla.</p><p>d = √((x₁−x₂)² + (y₁−y₂)²)</p><p>Karekök almaya gerek yok: karesi küçük olanın kendisi de küçüktür. Bu yüzden <strong>kareleri</strong> karşılaştır, sonda bir kez karekök al. Temel işlem kare alma. Çift başına 2 kare, n(n−1)/2 çift: <strong>n(n−1) ∈ Θ(n²)</strong>.</p><div class=\"rd-sonra\" data-ad=\"altı noktayla örnek\"><p><strong>Örnek (H1-H2 slaytı 32):</strong> A(3,2) B(2,5) C(5,−3) D(−2,0) E(4,6) F(0,−4). En yakın çift B–E: 2² + 1² = 5, uzaklık √5 ≈ 2,24. (İkinci sıradaki A–B'nin karesi 10.)</p></div></section>"
   },
   {
    "toc": [
@@ -121,14 +121,14 @@
    "toc": [
     [
      2,
-     "6. Graf gezme: DFS ve BFS"
+     "6. Graf gezme: DFS ve BFS (graph traversal)"
     ],
     [
      3,
      "DFS: önce derinlik (Depth-First Search)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 26–40</div><h2>6. Graf gezme: DFS ve BFS</h2><p>Bir grafın bütün düğümlerini düzenli gezmenin iki yolu. İkisinde de ziyaret edileni işaretlersin, yoksa sonsuza dek dönersin.</p></section><section class=\"rd-u\"><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 27–32</div><h3>DFS: önce derinlik (Depth-First Search)</h3><p>Bir komşuya geç, oradan bir komşuya, hep ileri. Gidecek yer kalmayınca (<strong>çıkmaz</strong>, dead end) bir geri dön, başka komşu dene. Düğüm kaldıysa ondan yeniden başla.</p><p><strong>Yığın (stack)</strong> kullanır: ilk varışta it (push), çıkmazda çek (pop).</p><p>Örnek graf. Alfabetik gidiyoruz:</p><div class=\"rd-yaz\" data-ad=\"örnek graf (DFS ve BFS için)\"><pre><code>a: c d e     f: b c e     g: h j\nb: e f       d: a c       h: g i\nc: a d f     e: a b f     i: h j     j: g i</code></pre></div><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>Olay</th><th>Yığın</th></tr></thead><tbody><tr><td>1</td><td>a'ya gir</td><td>a</td></tr><tr><td>2</td><td>c'ye gir</td><td>a c</td></tr><tr><td>3</td><td>d'ye gir, komşuları (a, c) bitmiş</td><td>a c d</td></tr><tr><td>4</td><td>d'yi çek, c'den f'ye gir</td><td>a c f</td></tr><tr><td>5</td><td>b'ye gir</td><td>a c f b</td></tr><tr><td>6</td><td>e'ye gir, komşuları bitmiş</td><td>a c f b e</td></tr><tr><td>7</td><td>e, b, f, c, a sırayla çekilir</td><td>boş</td></tr><tr><td>8</td><td>ziyaret edilmemiş g'den yeniden: g h i j</td><td>g h i j</td></tr></tbody></table></div><div class=\"rd-yaz\" data-ad=\"örnek grafta DFS (alfabetik, a’dan)\"><ul><li><strong>Giriş (push) sırası:</strong> a c d f b e, g h i j</li><li><strong>Çıkış (pop) sırası:</strong> d e b f c a, j i h g</li></ul></div><p><strong>Ayrıt türleri:</strong> Yeni düğüme götüren ayrıt <strong>ağaç ayrıtı</strong> (tree edge). Zaten gezilmiş bir ataya dönen ayrıt <strong>geri ayrıt</strong> (back edge). Örnekte d–a, e–a, e–f ve j–g geri ayrıt.</p><p>DFS neye yarar?</p><ul><li><strong>Bağlantılılık:</strong> Bir kez başlatınca bütün düğümler gezildiyse graf bağlantılı. Bu örnekte iki kez başladık, demek ki iki parça var.</li><li><strong>Çevrim:</strong> Geri ayrıt varsa çevrim var.</li></ul></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 26–40</div><h2>6. Graf gezme: DFS ve BFS (graph traversal)</h2><p>Bir grafın bütün düğümlerini düzenli gezmenin iki yolu. İkisinde de ziyaret edileni işaretlersin, yoksa sonsuza dek dönersin.</p></section><section class=\"rd-u\"><div class=\"rd-src\">Kaba Kuvvet Algoritmaları.pdf · slayt 27–32</div><h3>DFS: önce derinlik (Depth-First Search)</h3><p>Bir komşuya geç, oradan bir komşuya, hep ileri. Gidecek yer kalmayınca (<strong>çıkmaz</strong>, dead end) bir geri dön, başka komşu dene. Düğüm kaldıysa ondan yeniden başla.</p><p><strong>Yığın (stack)</strong> kullanır: ilk varışta it (push), çıkmazda çek (pop).</p><p>Örnek graf. Alfabetik gidiyoruz:</p><div class=\"rd-yaz\" data-ad=\"örnek graf (DFS ve BFS için)\"><pre><code>a: c d e     f: b c e     g: h j\nb: e f       d: a c       h: g i\nc: a d f     e: a b f     i: h j     j: g i</code></pre></div><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>Olay</th><th>Yığın</th></tr></thead><tbody><tr><td>1</td><td>a'ya gir</td><td>a</td></tr><tr><td>2</td><td>c'ye gir</td><td>a c</td></tr><tr><td>3</td><td>d'ye gir, komşuları (a, c) bitmiş</td><td>a c d</td></tr><tr><td>4</td><td>d'yi çek, c'den f'ye gir</td><td>a c f</td></tr><tr><td>5</td><td>b'ye gir</td><td>a c f b</td></tr><tr><td>6</td><td>e'ye gir, komşuları bitmiş</td><td>a c f b e</td></tr><tr><td>7</td><td>e, b, f, c, a sırayla çekilir</td><td>boş</td></tr><tr><td>8</td><td>ziyaret edilmemiş g'den yeniden: g h i j</td><td>g h i j</td></tr></tbody></table></div><div class=\"rd-yaz\" data-ad=\"örnek grafta DFS (alfabetik, a’dan)\"><ul><li><strong>Giriş (push) sırası:</strong> a c d f b e, g h i j</li><li><strong>Çıkış (pop) sırası:</strong> d e b f c a, j i h g</li></ul></div><p><strong>Ayrıt türleri:</strong> Yeni düğüme götüren ayrıt <strong>ağaç ayrıtı</strong> (tree edge). Zaten gezilmiş bir ataya dönen ayrıt <strong>geri ayrıt</strong> (back edge). Örnekte d–a, e–a, e–f ve j–g geri ayrıt.</p><p>DFS neye yarar?</p><ul><li><strong>Bağlantılılık:</strong> Bir kez başlatınca bütün düğümler gezildiyse graf bağlantılı. Bu örnekte iki kez başladık, demek ki iki parça var.</li><li><strong>Çevrim:</strong> Geri ayrıt varsa çevrim var.</li></ul></section>"
   },
   {
    "toc": [

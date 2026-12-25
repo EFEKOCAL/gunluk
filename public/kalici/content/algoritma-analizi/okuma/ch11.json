@@ -9,7 +9,7 @@
      "0. Bu bölüm ne için?"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>0. Bu bölüm ne için?</h2><blockquote><p>Bu konular <strong>bu yılın</strong> Classroom'unda henüz paylaşılmadı (24 Aralık 2026). Aynı hocanın geçen yılki sınıfında dönemin son haftasında işlenmiş: Doğrusal Programlama slaytları ve kararlı evlilik labı. Hoca bu yıl da paylaşırsa hazır ol, paylaşmazsa <strong>atla</strong>. Önce Bölüm 5–9 bitsin.</p></blockquote><div class=\"rd-tree\"><p>YİNELEMELİ İYİLEŞTİRME: geçerli bir çözümle başla, adım adım düzelt</p><ul><li>DOĞRUSAL PROGRAMLAMA <span class=\"rd-note\">· amaç + kısıtlar hep doğrusal</span><ul><li>2 değişken → çiz, KÖŞELERİ dene</li><li>çok değişken → simpleks (köşeden köşeye)</li></ul></li><li>MAKSİMUM AKIŞ <span class=\"rd-note\">· boru ağında en çok ne geçer?</span><ul><li>Ford-Fulkerson: artıran yol bul, ekle, tekrarla</li></ul></li><li>İKİ KISIMLI EŞLEŞTİRME <span class=\"rd-note\">· en çok çift</span></li><li>KARARLI EVLİLİK <span class=\"rd-note\">· teklif et / geçici kabul et · O(n²)</span></li></ul></div><hr></section>"
+   "html": "<section class=\"rd-u\"><h2>0. Bu bölüm ne için?</h2><blockquote><p>Bu konular <strong>bu yılın</strong> Classroom'unda henüz paylaşılmadı (24 Aralık 2026). Aynı hocanın geçen yılki sınıfında dönemin son haftasında işlenmiş: Doğrusal Programlama slaytları ve kararlı evlilik labı. Hoca bu yıl da paylaşırsa hazır ol, paylaşmazsa <strong>atla</strong>. Önce Bölüm 5–9 bitsin.</p></blockquote><div class=\"rd-tree\"><p>YİNELEMELİ İYİLEŞTİRME (iterative improvement): geçerli bir çözümle başla, adım adım düzelt</p><ul><li>DOĞRUSAL PROGRAMLAMA (linear programming) <span class=\"rd-note\">· amaç + kısıtlar hep doğrusal</span><ul><li>2 değişken → çiz, KÖŞELERİ dene</li><li>çok değişken → simpleks (simplex; köşeden köşeye)</li></ul></li><li>MAKSİMUM AKIŞ (maximum flow) <span class=\"rd-note\">· boru ağında en çok ne geçer?</span><ul><li>Ford-Fulkerson: artıran yol (augmenting path) bul, ekle, tekrarla</li></ul></li><li>İKİ KISIMLI EŞLEŞTİRME (bipartite matching) <span class=\"rd-note\">· en çok çift</span></li><li>KARARLI EVLİLİK (stable marriage) <span class=\"rd-note\">· teklif et / geçici kabul et · O(n²)</span></li></ul></div><hr></section>"
   },
   {
    "toc": [
@@ -51,10 +51,10 @@
    "toc": [
     [
      2,
-     "4. Eşleştirme"
+     "4. Eşleştirme (matching)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">DogrusalProgramlama.pdf (geçen yılın sınıfı) · slayt 14–15</div><h2>4. Eşleştirme</h2><p><strong>Eşleşme (matching):</strong> Hiçbir ikisi ortak düğüm paylaşmayan ayrıtlar. <strong>Maksimum eşleşme:</strong> en çok ayrıtlısı. İşçileri işlere atamak gibi.</p><p><strong>İki kısımlı graf (bipartite):</strong> Düğümler V ve U diye ikiye ayrılır, her ayrıt bir gruptan diğerine gider. Bir graf iki kısımlıdır ancak ve ancak <strong>tek uzunlukta çevrimi yoksa</strong>. Sınaması: BFS ile katman katman iki renge boya. Aynı renkli iki komşu çıkarsa değildir.</p><hr></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">DogrusalProgramlama.pdf (geçen yılın sınıfı) · slayt 14–15</div><h2>4. Eşleştirme (matching)</h2><p><strong>Eşleşme (matching):</strong> Hiçbir ikisi ortak düğüm paylaşmayan ayrıtlar. <strong>Maksimum eşleşme:</strong> en çok ayrıtlısı. İşçileri işlere atamak gibi.</p><p><strong>İki kısımlı graf (bipartite):</strong> Düğümler V ve U diye ikiye ayrılır, her ayrıt bir gruptan diğerine gider. Bir graf iki kısımlıdır ancak ve ancak <strong>tek uzunlukta çevrimi yoksa</strong>. Sınaması: BFS ile katman katman iki renge boya. Aynı renkli iki komşu çıkarsa değildir.</p><hr></section>"
   },
   {
    "toc": [

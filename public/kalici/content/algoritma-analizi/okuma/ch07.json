@@ -9,16 +9,16 @@
      "0. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"Bölüm 7 haritası\"><div class=\"rd-tree\"><p>ALAN-ZAMAN TAKASI: önce bir tablo hazırla, sonra hızlı çöz</p><ul><li>GİRDİ İYİLEŞTİRME (girdiyi önişle, bilgiyi sakla)<ul><li>Sayarak sıralama<ul><li>karşılaştırarak <span class=\"rd-note\">· \"benden küçük kaç var?\" · Θ(n²)</span></li><li>dağılımla <span class=\"rd-note\">· frekans → birikimli · Θ(n+k)</span></li></ul></li><li>Horspool (metinde desen)<ul><li>kaydırma tablosu t(c)</li><li>SAĞDAN SOLA karşılaştır</li><li>metnin son hizalı harfine göre kay <span class=\"rd-note\">· kötü O(nm) · ortalama Θ(n), çoğu harfe hiç bakmaz</span></li></ul></li></ul></li><li>ÖNYAPILANDIRMA (veriyi hızlı erişilecek yere koy)<ul><li>Hash tablosu<ul><li>indis = anahtar mod boyut</li><li>çakışma çözümü<ul><li>zincir <span class=\"rd-note\">· hücrede liste</span></li><li>doğrusal yoklama <span class=\"rd-note\">· sıradaki boş hücre</span></li></ul></li><li>yük faktörü α = n / boyut</li><li>ortalama Θ(1) · kötü Θ(n)</li></ul></li></ul></li></ul></div></div><hr></section>"
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"Bölüm 7 haritası\"><div class=\"rd-tree\"><p>ALAN-ZAMAN TAKASI (space–time tradeoff): önce bir tablo hazırla, sonra hızlı çöz</p><ul><li>GİRDİ İYİLEŞTİRME (input enhancement; girdiyi önişle, bilgiyi sakla)<ul><li>Sayarak sıralama (counting sort)<ul><li>karşılaştırarak <span class=\"rd-note\">· \"benden küçük kaç var?\" · Θ(n²)</span></li><li>dağılımla <span class=\"rd-note\">· frekans → birikimli · Θ(n+k)</span></li></ul></li><li>Horspool (metinde desen)<ul><li>kaydırma tablosu (shift table) t(c)</li><li>SAĞDAN SOLA karşılaştır</li><li>metnin son hizalı harfine göre kay <span class=\"rd-note\">· kötü O(nm) · ortalama Θ(n), çoğu harfe hiç bakmaz</span></li></ul></li></ul></li><li>ÖNYAPILANDIRMA (prestructuring; veriyi hızlı erişilecek yere koy)<ul><li>Hash tablosu<ul><li>indis = anahtar mod boyut</li><li>çakışma (collision) çözümü<ul><li>zincir (separate chaining) <span class=\"rd-note\">· hücrede liste</span></li><li>doğrusal yoklama (linear probing) <span class=\"rd-note\">· sıradaki boş hücre</span></li></ul></li><li>yük faktörü (load factor) α = n / boyut</li><li>ortalama Θ(1) · kötü Θ(n)</li></ul></li></ul></li></ul></div></div><hr></section>"
   },
   {
    "toc": [
     [
      2,
-     "1. Takas ne demek?"
+     "1. Takas ne demek? (space–time tradeoff)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 2</div><h2>1. Takas ne demek?</h2><p>Biraz fazla bellek harcayıp zamandan kazanmak. Sonuçları ya da yardımcı bilgiyi önceden hesapla, tabloda sakla, gerektiğinde bak.</p><p><strong>Benzetme:</strong> Her telefon edişinde rehberi baştan taramak yerine sık aradıklarını ayrı bir kâğıda yazmak. Kâğıt yer kaplar, ama aramak hızlanır.</p><ul><li><strong>Girdi iyileştirme (input enhancement):</strong> Girdiyi önişle, elde ettiğin ek bilgiyi tabloda tut.</li><li><strong>Önyapılandırma (prestructuring):</strong> Veriyi baştan hızlı erişilecek yapıya yerleştir (ek terim). Hash tablosu gibi.</li></ul><hr></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 2</div><h2>1. Takas ne demek? (space–time tradeoff)</h2><p>Biraz fazla bellek harcayıp zamandan kazanmak. Sonuçları ya da yardımcı bilgiyi önceden hesapla, tabloda sakla, gerektiğinde bak.</p><p><strong>Benzetme:</strong> Her telefon edişinde rehberi baştan taramak yerine sık aradıklarını ayrı bir kâğıda yazmak. Kâğıt yer kaplar, ama aramak hızlanır.</p><ul><li><strong>Girdi iyileştirme (input enhancement):</strong> Girdiyi önişle, elde ettiğin ek bilgiyi tabloda tut.</li><li><strong>Önyapılandırma (prestructuring):</strong> Veriyi baştan hızlı erişilecek yapıya yerleştir (ek terim). Hash tablosu gibi.</li></ul><hr></section>"
   },
   {
    "toc": [
@@ -28,10 +28,10 @@
     ],
     [
      3,
-     "Karşılaştırarak sayma"
+     "Karşılaştırarak sayma (comparison counting)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 3–4</div><h2>2. Sayarak sıralama (Counting Sort)</h2><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 3–4</div><h3>Karşılaştırarak sayma</h3><p>Her eleman için \"benden küçük kaç eleman var?\" diye say. Cevap, o elemanın sıralı dizideki <strong>indisidir</strong>.</p><div class=\"rd-sonra\" data-ad=\"karşılaştırarak saymanın izi\"><p>62 31 84 96 19 47. Her çifti bir kez karşılaştır, <strong>büyük olanın</strong> sayacını artır:</p><div class=\"rd-table\"><table><thead><tr><th>Eleman</th><th>62</th><th>31</th><th>84</th><th>96</th><th>19</th><th>47</th></tr></thead><tbody><tr><td>başta</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>i=0 (62) sonrası</td><td><strong>3</strong></td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td>i=1 (31) sonrası</td><td></td><td><strong>1</strong></td><td>2</td><td>2</td><td>0</td><td>1</td></tr><tr><td>i=2 (84) sonrası</td><td></td><td></td><td><strong>4</strong></td><td>3</td><td>0</td><td>1</td></tr><tr><td>i=3 (96) sonrası</td><td></td><td></td><td></td><td><strong>5</strong></td><td>0</td><td>1</td></tr><tr><td>i=4 (19) sonrası</td><td></td><td></td><td></td><td></td><td><strong>0</strong></td><td>2</td></tr><tr><td>son sayaç</td><td>3</td><td>1</td><td>4</td><td>5</td><td>0</td><td>2</td></tr></tbody></table></div><p>Yerleştir: indis 0→19, 1→31, 2→47, 3→62, 4→84, 5→96.</p></div><p><strong>Analiz:</strong> n(n−1)/2 karşılaştırma, <strong>Θ(n²)</strong>. Üstelik n ek bellek ister. Tek artısı: her elemanı yalnız <strong>bir kez</strong> taşır.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 3–4</div><h2>2. Sayarak sıralama (Counting Sort)</h2><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 3–4</div><h3>Karşılaştırarak sayma (comparison counting)</h3><p>Her eleman için \"benden küçük kaç eleman var?\" diye say. Cevap, o elemanın sıralı dizideki <strong>indisidir</strong>.</p><div class=\"rd-sonra\" data-ad=\"karşılaştırarak saymanın izi\"><p>62 31 84 96 19 47. Her çifti bir kez karşılaştır, <strong>büyük olanın</strong> sayacını artır:</p><div class=\"rd-table\"><table><thead><tr><th>Eleman</th><th>62</th><th>31</th><th>84</th><th>96</th><th>19</th><th>47</th></tr></thead><tbody><tr><td>başta</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>i=0 (62) sonrası</td><td><strong>3</strong></td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td>i=1 (31) sonrası</td><td></td><td><strong>1</strong></td><td>2</td><td>2</td><td>0</td><td>1</td></tr><tr><td>i=2 (84) sonrası</td><td></td><td></td><td><strong>4</strong></td><td>3</td><td>0</td><td>1</td></tr><tr><td>i=3 (96) sonrası</td><td></td><td></td><td></td><td><strong>5</strong></td><td>0</td><td>1</td></tr><tr><td>i=4 (19) sonrası</td><td></td><td></td><td></td><td></td><td><strong>0</strong></td><td>2</td></tr><tr><td>son sayaç</td><td>3</td><td>1</td><td>4</td><td>5</td><td>0</td><td>2</td></tr></tbody></table></div><p>Yerleştir: indis 0→19, 1→31, 2→47, 3→62, 4→84, 5→96.</p></div><p><strong>Analiz:</strong> n(n−1)/2 karşılaştırma, <strong>Θ(n²)</strong>. Üstelik n ek bellek ister. Tek artısı: her elemanı yalnız <strong>bir kez</strong> taşır.</p></section>"
   },
   {
    "toc": [
@@ -40,25 +40,25 @@
      "Dağılımla sayma (Distribution Counting)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 15</div><h3>Dağılımla sayma (Distribution Counting)</h3><p>Slayttaki ödev. Değerler küçük bir aralıktaysa hiç karşılaştırma yapmadan sırala. Dizi 13 11 12 13 12 12:</p><div class=\"rd-yaz\" data-ad=\"dağılımla sayma (13 11 12 13 12 12)\"><div class=\"rd-table\"><table><thead><tr><th>Değer</th><th>11</th><th>12</th><th>13</th></tr></thead><tbody><tr><td>Frekans (kaç tane)</td><td>1</td><td>3</td><td>2</td></tr><tr><td>Dağılım (birikimli)</td><td>1</td><td>4</td><td>6</td></tr></tbody></table></div><p>Dağılım değeri \"bu değerin <strong>son</strong> yeri\" demek (1'den sayarak). Diziyi <strong>sağdan sola</strong> gez, elemanı dağılım−1 indisine koy, dağılımı 1 azalt:</p><ul><li>12 → indis 3, 12 → indis 2, 13 → indis 5, 12 → indis 1, 11 → indis 0, 13 → indis 4.</li><li>Sonuç: <strong>11 12 12 12 13 13</strong>.</li></ul></div><p><strong>Analiz:</strong> n eleman ve k genişliğinde bir değer aralığı (k = en büyük − en küçük + 1) için <strong>Θ(n + k)</strong>. k ≈ n ise doğrusal. Sağdan sola gezmek kararlılığı korur.</p><blockquote><p><strong>Dur ve düşün:</strong> 100 öğrencinin 0–100 arası notu için harika. TC kimlik numarası için felaket: k milyarlarca olur.</p></blockquote><hr></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 15</div><h3>Dağılımla sayma (Distribution Counting)</h3><p>Slayttaki ödev. Değerler küçük bir aralıktaysa hiç karşılaştırma yapmadan sırala. Dizi 13 11 12 13 12 12:</p><div class=\"rd-yaz\" data-ad=\"dağılımla sayma (distribution counting; 13 11 12 13 12 12)\"><div class=\"rd-table\"><table><thead><tr><th>Değer</th><th>11</th><th>12</th><th>13</th></tr></thead><tbody><tr><td>Frekans (kaç tane)</td><td>1</td><td>3</td><td>2</td></tr><tr><td>Dağılım (birikimli)</td><td>1</td><td>4</td><td>6</td></tr></tbody></table></div><p>Dağılım değeri \"bu değerin <strong>son</strong> yeri\" demek (1'den sayarak). Diziyi <strong>sağdan sola</strong> gez, elemanı dağılım−1 indisine koy, dağılımı 1 azalt:</p><ul><li>12 → indis 3, 12 → indis 2, 13 → indis 5, 12 → indis 1, 11 → indis 0, 13 → indis 4.</li><li>Sonuç: <strong>11 12 12 12 13 13</strong>.</li></ul></div><p><strong>Analiz:</strong> n eleman ve k genişliğinde bir değer aralığı (k = en büyük − en küçük + 1) için <strong>Θ(n + k)</strong>. k ≈ n ise doğrusal. Sağdan sola gezmek kararlılığı korur.</p><blockquote><p><strong>Dur ve düşün:</strong> 100 öğrencinin 0–100 arası notu için harika. TC kimlik numarası için felaket: k milyarlarca olur.</p></blockquote><hr></section>"
   },
   {
    "toc": [
     [
      2,
-     "3. Horspool ile metin arama"
+     "3. Horspool ile metin arama (string matching)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 5–9</div><h2>3. Horspool ile metin arama</h2><p>Kaba kuvvet her uyuşmazlıkta <strong>bir</strong> kaydırıyordu. Horspool iki fikirle daha çok kaydırır:</p><ol><li>Deseni <strong>sağdan sola</strong> karşılaştır.</li><li>Uyuşmazlıkta, metinde desenin <strong>son harfinin hizasındaki</strong> harfe (c) bak. c'yi desendeki en sağdaki c ile hizalayacak kadar kaydır. c desende yoksa desenin tamamı kadar atla.</li></ol><blockquote><p><strong>Slayta dikkat:</strong> 6–8. slaytlarda aranan ifadeye de \"metin\" deniyor. Biz aranana <strong>desen (pattern)</strong>, içinde aranana <strong>metin (text)</strong> diyoruz.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 5–9</div><h2>3. Horspool ile metin arama (string matching)</h2><p>Kaba kuvvet her uyuşmazlıkta <strong>bir</strong> kaydırıyordu. Horspool iki fikirle daha çok kaydırır:</p><ol><li>Deseni <strong>sağdan sola</strong> karşılaştır.</li><li>Uyuşmazlıkta, metinde desenin <strong>son harfinin hizasındaki</strong> harfe (c) bak. c'yi desendeki en sağdaki c ile hizalayacak kadar kaydır. c desende yoksa desenin tamamı kadar atla.</li></ol><blockquote><p><strong>Slayta dikkat:</strong> 6–8. slaytlarda aranan ifadeye de \"metin\" deniyor. Biz aranana <strong>desen (pattern)</strong>, içinde aranana <strong>metin (text)</strong> diyoruz.</p></blockquote></section>"
   },
   {
    "toc": [
     [
      3,
-     "Kaydırma tablosu"
+     "Kaydırma tablosu (shift table)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 8</div><h3>Kaydırma tablosu</h3><div class=\"rd-yaz\" data-ad=\"Horspool kaydırma tablosu\"><p>Desen uzunluğu m. Desenin <strong>ilk m−1</strong> harfi için:</p><p><strong>t(c) = m − 1 − (c'nin ilk m−1 harfteki en sağ indisi)</strong>, diğer bütün harfler için <strong>t(c) = m</strong>.</p><p>BARBER, m = 6. İlk 5 harf: B A R B E.</p><div class=\"rd-table\"><table><thead><tr><th>Harf</th><th>B</th><th>A</th><th>R</th><th>E</th><th>diğerleri</th></tr></thead><tbody><tr><td>En sağ indis</td><td>3</td><td>1</td><td>2</td><td>4</td><td>yok</td></tr><tr><td>t(c)</td><td>2</td><td>4</td><td>3</td><td>1</td><td>6</td></tr></tbody></table></div><p>Son harf R de ilk m−1 harfte geçtiği için 3 aldı. Son harf yalnız sonda geçseydi t = m olurdu.</p></div></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 8</div><h3>Kaydırma tablosu (shift table)</h3><div class=\"rd-yaz\" data-ad=\"Horspool kaydırma tablosu (shift table)\"><p>Desen uzunluğu m. Desenin <strong>ilk m−1</strong> harfi için:</p><p><strong>t(c) = m − 1 − (c'nin ilk m−1 harfteki en sağ indisi)</strong>, diğer bütün harfler için <strong>t(c) = m</strong>.</p><p>BARBER, m = 6. İlk 5 harf: B A R B E.</p><div class=\"rd-table\"><table><thead><tr><th>Harf</th><th>B</th><th>A</th><th>R</th><th>E</th><th>diğerleri</th></tr></thead><tbody><tr><td>En sağ indis</td><td>3</td><td>1</td><td>2</td><td>4</td><td>yok</td></tr><tr><td>t(c)</td><td>2</td><td>4</td><td>3</td><td>1</td><td>6</td></tr></tbody></table></div><p>Son harf R de ilk m−1 harfte geçtiği için 3 aldı. Son harf yalnız sonda geçseydi t = m olurdu.</p></div></section>"
   },
   {
    "toc": [
@@ -73,10 +73,10 @@
    "toc": [
     [
      2,
-     "4. Hash tabloları"
+     "4. Hash tabloları (hash tables)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 10–14</div><h2>4. Hash tabloları</h2><p>Aranan elemanın yerini <strong>hesapla</strong>, arama. Hash fonksiyonu anahtarı dizinin bir indisine çevirir:</p><p><strong>h(anahtar) = anahtar mod boyut</strong></p><p>Bir kitabı rafta aramak yerine kütüphane numarasından rafı doğrudan bulmak gibi. Ekleme ve arama ortalama <strong>Θ(1)</strong>.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Alan – Zaman Takası Algoritmaları.pdf · slayt 10–14</div><h2>4. Hash tabloları (hash tables)</h2><p>Aranan elemanın yerini <strong>hesapla</strong>, arama. Hash fonksiyonu anahtarı dizinin bir indisine çevirir:</p><p><strong>h(anahtar) = anahtar mod boyut</strong></p><p>Bir kitabı rafta aramak yerine kütüphane numarasından rafı doğrudan bulmak gibi. Ekleme ve arama ortalama <strong>Θ(1)</strong>.</p></section>"
   },
   {
    "toc": [
