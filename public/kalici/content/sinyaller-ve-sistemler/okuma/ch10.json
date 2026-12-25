@@ -9,7 +9,7 @@
      "0. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>İNTEGRAL ALMADAN DÖNÜŞÜM</p><ul><li>KAYDIR<ul><li>x(t − t0) <span class=\"rd-note\">→ e<sup>−jωt0</sup>·X(ω) · yalnız faz değişir</span></li><li>x(t)·e<sup>jω0t</sup> <span class=\"rd-note\">→ X(ω − ω0) · modülasyon</span></li></ul></li><li>ÖLÇEKLE<ul><li>x(at) <span class=\"rd-note\">→ (1/|a|)·X(ω/a)</span></li></ul></li><li>TÜREV · İNTEGRAL<ul><li>x'(t) <span class=\"rd-note\">→ jω·X(ω)</span></li><li>t·x(t) <span class=\"rd-note\">→ j·dX/dω</span></li><li>∫ x <span class=\"rd-note\">→ X/(jω) + π·X(0)·δ(ω)</span></li></ul></li><li>ÇARP<ul><li>x * h <span class=\"rd-note\">→ X·H · EN ÖNEMLİSİ</span></li></ul></li><li>TAKAS<ul><li>X(t) <span class=\"rd-note\">→ 2π·x(−ω) · dualite</span></li></ul></li><li>ENERJİ<ul><li>∫|x|² dt = (1/2π) ∫|X|² dω <span class=\"rd-note\">· Parseval</span></li></ul></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"Fourier özellikleri haritası\"><div class=\"rd-tree\"><p>İNTEGRAL ALMADAN DÖNÜŞÜM</p><ul><li>KAYDIR (shifting)<ul><li>x(t − t0) <span class=\"rd-note\">→ e<sup>−jωt0</sup>·X(ω) · yalnız faz değişir</span></li><li>x(t)·e<sup>jω0t</sup> <span class=\"rd-note\">→ X(ω − ω0) · modülasyon (modulation)</span></li></ul></li><li>ÖLÇEKLE (scaling)<ul><li>x(at) <span class=\"rd-note\">→ (1/|a|)·X(ω/a)</span></li></ul></li><li>TÜREV (differentiation) · İNTEGRAL (integration)<ul><li>x'(t) <span class=\"rd-note\">→ jω·X(ω)</span></li><li>t·x(t) <span class=\"rd-note\">→ j·dX/dω</span></li><li>∫ x <span class=\"rd-note\">→ X/(jω) + π·X(0)·δ(ω)</span></li></ul></li><li>ÇARP (convolution → multiplication)<ul><li>x * h <span class=\"rd-note\">→ X·H · EN ÖNEMLİSİ</span></li></ul></li><li>TAKAS<ul><li>X(t) <span class=\"rd-note\">→ 2π·x(−ω) · dualite (duality)</span></li></ul></li><li>ENERJİ<ul><li>∫|x|² dt = (1/2π) ∫|X|² dω <span class=\"rd-note\">· Parseval</span></li></ul></li></ul></div></div></section>"
   },
   {
    "toc": [
@@ -18,7 +18,7 @@
      "1. Özellikler tablosu"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 120–121</div><h2>1. Özellikler tablosu</h2><div class=\"rd-table\"><table><thead><tr><th>Zaman</th><th>Frekans</th></tr></thead><tbody><tr><td>a₁x₁ + a₂x₂</td><td>a₁X₁ + a₂X₂</td></tr><tr><td>x(at)</td><td>(1/|a|)·X(ω/a)</td></tr><tr><td>x(t − t₀)</td><td>e<sup>−jωt₀</sup>·X(ω)</td></tr><tr><td>x(t)·e<sup>jω₀t</sup></td><td>X(ω − ω₀)</td></tr><tr><td>x'(t)</td><td>jω·X(ω)</td></tr><tr><td>n. türev</td><td>(jω)<sup>n</sup>·X(ω)</td></tr><tr><td>(−jt)<sup>n</sup>·x(t)</td><td>n. türev: d<sup>n</sup>X/dω<sup>n</sup></td></tr><tr><td>∫<sub>−∞</sub><sup>t</sup> x</td><td>X(ω)/(jω) + πX(0)δ(ω)</td></tr><tr><td>X(t)</td><td>2π·x(−ω)</td></tr><tr><td>x * h</td><td>X(ω)·H(ω)</td></tr></tbody></table></div><p><strong>Akılda tutma:</strong> Zamanda kaydırma → frekansta e ile <strong>çarpma</strong>. Zamanda e ile çarpma → frekansta <strong>kaydırma</strong>. Biri öbürünün aynası.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 120–121</div><h2>1. Özellikler tablosu</h2><div class=\"rd-yaz\" data-ad=\"özellikler tablosu (properties)\"><div class=\"rd-table\"><table><thead><tr><th>Zaman</th><th>Frekans</th></tr></thead><tbody><tr><td>a₁x₁ + a₂x₂</td><td>a₁X₁ + a₂X₂</td></tr><tr><td>x(at)</td><td>(1/|a|)·X(ω/a)</td></tr><tr><td>x(t − t₀)</td><td>e<sup>−jωt₀</sup>·X(ω)</td></tr><tr><td>x(t)·e<sup>jω₀t</sup></td><td>X(ω − ω₀)</td></tr><tr><td>x'(t)</td><td>jω·X(ω)</td></tr><tr><td>n. türev</td><td>(jω)<sup>n</sup>·X(ω)</td></tr><tr><td>(−jt)<sup>n</sup>·x(t)</td><td>n. türev: d<sup>n</sup>X/dω<sup>n</sup></td></tr><tr><td>∫<sub>−∞</sub><sup>t</sup> x</td><td>X(ω)/(jω) + πX(0)δ(ω)</td></tr><tr><td>X(t)</td><td>2π·x(−ω)</td></tr><tr><td>x * h</td><td>X(ω)·H(ω)</td></tr></tbody></table></div></div><p><strong>Akılda tutma:</strong> Zamanda kaydırma → frekansta e ile <strong>çarpma</strong>. Zamanda e ile çarpma → frekansta <strong>kaydırma</strong>. Biri öbürünün aynası.</p></section>"
   },
   {
    "toc": [
@@ -27,7 +27,7 @@
      "2. Verilen X'ten yenisini bulma"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 126</div><h2>2. Verilen X'ten yenisini bulma</h2><p>X(ω) = 5(1 + jω)/(8 − ω² + 6jω) verilmiş, x(t)'yi bulmadan:</p><p><strong>(a) x(t − 3):</strong> başına e<sup>−j3ω</sup> koy.</p><p><strong>(b) x(4t):</strong> (1/4)X(ω/4). ω gördüğün yere ω/4 yaz, pay ve paydayı 16 ile genişlet: <strong>5(4 + jω)/(128 − ω² + j24ω)</strong></p><p><strong>(c) e<sup>−j2t</sup>x(t):</strong> ω₀ = −2 → X(ω + 2) = <strong>5(1 + jω + j2)/(4 − ω² − 4ω + 6jω + j12)</strong></p><p><strong>(d) x(−2t):</strong> (1/2)X(−ω/2) = <strong>5(2 − jω)/(32 − ω² − 12jω)</strong></p><blockquote><p><strong>Tuzak:</strong> x(2t − 1) iki işlem. <strong>x(2(t − 1/2))</strong> yaz: önce ölçek, sonra kayma <strong>1/2</strong> (1 değil).</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 126</div><h2>2. Verilen X'ten yenisini bulma</h2><div class=\"rd-sonra\" data-ad=\"verilen X’ten dört örnek\"><p>X(ω) = 5(1 + jω)/(8 − ω² + 6jω) verilmiş, x(t)'yi bulmadan:</p><p><strong>(a) x(t − 3):</strong> başına e<sup>−j3ω</sup> koy.</p><p><strong>(b) x(4t):</strong> (1/4)X(ω/4). ω gördüğün yere ω/4 yaz, pay ve paydayı 16 ile genişlet: <strong>5(4 + jω)/(128 − ω² + j24ω)</strong></p><p><strong>(c) e<sup>−j2t</sup>x(t):</strong> ω₀ = −2 → X(ω + 2) = <strong>5(1 + jω + j2)/(4 − ω² − 4ω + 6jω + j12)</strong></p><p><strong>(d) x(−2t):</strong> (1/2)X(−ω/2) = <strong>5(2 − jω)/(32 − ω² − 12jω)</strong></p></div><blockquote><p><strong>Tuzak:</strong> x(2t − 1) iki işlem. <strong>x(2(t − 1/2))</strong> yaz: önce ölçek, sonra kayma <strong>1/2</strong> (1 değil).</p></blockquote></section>"
   },
   {
    "toc": [
@@ -36,7 +36,7 @@
      "Hocanın ödevi"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 127</div><h3>Hocanın ödevi</h3><p>X(ω) = 9/(9 + ω²). (a) x(2t − 1) (b) d/dt x(2t) (c) ∫<sub>−∞</sub><sup>t</sup> x(λ)dλ</p><details><summary>Çözüm</summary><p>x(2t) ↔ (1/2)·9/(9 + ω²/4) = <strong>18/(36 + ω²)</strong></p><p><strong>(a)</strong> Kayma 1/2: <strong>18e<sup>−jω/2</sup>/(36 + ω²)</strong></p><p><strong>(b)</strong> jω ile çarp: <strong>18jω/(36 + ω²)</strong></p><p><strong>(c)</strong> X(0) = 1: <strong>9/[jω(9 + ω²)] + πδ(ω)</strong></p><p>πX(0)δ(ω) terimini unutma. Sinyalin alanı 0 değilse integrali bir sabite oturur, sabitin dönüşümü δ'dır.</p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 127</div><h3>Hocanın ödevi</h3><div class=\"rd-coz\" data-ad=\"özellikleri uygula (hocanın ödevi)\"><p>X(ω) = 9/(9 + ω²). (a) x(2t − 1) (b) d/dt x(2t) (c) ∫<sub>−∞</sub><sup>t</sup> x(λ)dλ</p></div><details><summary>Çözüm</summary><p>x(2t) ↔ (1/2)·9/(9 + ω²/4) = <strong>18/(36 + ω²)</strong></p><p><strong>(a)</strong> Kayma 1/2: <strong>18e<sup>−jω/2</sup>/(36 + ω²)</strong></p><p><strong>(b)</strong> jω ile çarp: <strong>18jω/(36 + ω²)</strong></p><p><strong>(c)</strong> X(0) = 1: <strong>9/[jω(9 + ω²)] + πδ(ω)</strong></p><p>πX(0)δ(ω) terimini unutma. Sinyalin alanı 0 değilse integrali bir sabite oturur, sabitin dönüşümü δ'dır.</p></details></section>"
   },
   {
    "toc": [
@@ -45,7 +45,7 @@
      "3. Parçalı doğrusal şekil: iki kez türev al"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 127–129</div><h2>3. Parçalı doğrusal şekil: iki kez türev al</h2><p>Üçgen, yamuk gibi düz çizgili şekillerde integral uzun. <strong>Reçete:</strong></p><ol><li>Türev al → basamaklar (eğimler).</li><li>Bir daha al → yalnız <strong>impulslar</strong>. Eğimin değiştiği yerde (yeni eğim − eski eğim)·δ.</li><li>δ(t − t₀) → e<sup>−jωt₀</sup>.</li><li>Sonuç (jω)²X = −ω²X. X'i çek.</li><li>e'leri sin ve cos'a topla: e<sup>jθ</sup> − e<sup>−jθ</sup> = 2j·sinθ, e<sup>jθ</sup> + e<sup>−jθ</sup> = 2cosθ.</li></ol><p><strong>Örnek:</strong> −3'te 0, −2'de 4, 2'de −4, 3'te 0. Eğimler: 4, −2, 4.</p><p>x'' = 4δ(t + 3) − 6δ(t + 2) + 6δ(t − 2) − 4δ(t − 3)</p><p>−ω²X = 4(e<sup>j3ω</sup> − e<sup>−j3ω</sup>) − 6(e<sup>j2ω</sup> − e<sup>−j2ω</sup>) = j8sin3ω − j12sin2ω</p><p><strong>X = (j/ω²)(12sin2ω − 8sin3ω)</strong></p><p><strong>Sağlama:</strong> impuls katsayılarının toplamı 0 olmalı (4 − 6 + 6 − 4 ✓).</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 127–129</div><h2>3. Parçalı doğrusal şekil: iki kez türev al</h2><p>Üçgen, yamuk gibi düz çizgili şekillerde integral uzun. <strong>Reçete:</strong></p><div class=\"rd-yaz\" data-ad=\"düz çizgili şekilde iki türev\"><ol><li>Türev al → basamaklar (eğimler).</li><li>Bir daha al → yalnız <strong>impulslar</strong>. Eğimin değiştiği yerde (yeni eğim − eski eğim)·δ.</li><li>δ(t − t₀) → e<sup>−jωt₀</sup>.</li><li>Sonuç (jω)²X = −ω²X. X'i çek.</li><li>e'leri sin ve cos'a topla: e<sup>jθ</sup> − e<sup>−jθ</sup> = 2j·sinθ, e<sup>jθ</sup> + e<sup>−jθ</sup> = 2cosθ.</li></ol><p><strong>Örnek:</strong> −3'te 0, −2'de 4, 2'de −4, 3'te 0. Eğimler: 4, −2, 4.</p><p>x'' = 4δ(t + 3) − 6δ(t + 2) + 6δ(t − 2) − 4δ(t − 3)</p><p>−ω²X = 4(e<sup>j3ω</sup> − e<sup>−j3ω</sup>) − 6(e<sup>j2ω</sup> − e<sup>−j2ω</sup>) = j8sin3ω − j12sin2ω</p><p><strong>X = (j/ω²)(12sin2ω − 8sin3ω)</strong></p></div><p><strong>Sağlama:</strong> impuls katsayılarının toplamı 0 olmalı (4 − 6 + 6 − 4 ✓).</p></section>"
   },
   {
    "toc": [
@@ -60,10 +60,10 @@
    "toc": [
     [
      2,
-     "4. Modülasyon"
+     "4. Modülasyon (modulation)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 130–131</div><h2>4. Modülasyon</h2><p>B·cosω₀t ↔ πB[δ(ω − ω₀) + δ(ω + ω₀)].</p><p><strong>Örnek:</strong> g₁ = 2cos(200πt), g₂ = 5cos(1000πt), g₃ = g₁·g₂ = 10cos(200πt)cos(1000πt).</p><p>Kosinüsle çarpmak spektrumu <strong>±1000π'ye taşır</strong>. G₃'te dört çizgi: ±800π, ±1200π, her biri 5π. Zamana dön: <strong>g₃ = 5cos(1200πt) + 5cos(800πt)</strong>.</p><p>Kestirme: cosA·cosB = [cos(A+B) + cos(A−B)]/2. Radyo yayını bunu yapar: sesi taşıyıcının etrafına koyar.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 130–131</div><h2>4. Modülasyon (modulation)</h2><p>B·cosω₀t ↔ πB[δ(ω − ω₀) + δ(ω + ω₀)].</p><div class=\"rd-sonra\" data-ad=\"modülasyon örneği\"><p><strong>Örnek:</strong> g₁ = 2cos(200πt), g₂ = 5cos(1000πt), g₃ = g₁·g₂ = 10cos(200πt)cos(1000πt).</p><p>Kosinüsle çarpmak spektrumu <strong>±1000π'ye taşır</strong>. G₃'te dört çizgi: ±800π, ±1200π, her biri 5π. Zamana dön: <strong>g₃ = 5cos(1200πt) + 5cos(800πt)</strong>.</p><p>Kestirme: cosA·cosB = [cos(A+B) + cos(A−B)]/2. Radyo yayını bunu yapar: sesi taşıyıcının etrafına koyar.</p></div></section>"
   },
   {
    "toc": [
@@ -72,16 +72,16 @@
      "5. Konvolüsyon yerine çarpma"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 132–133</div><h2>5. Konvolüsyon yerine çarpma</h2><p>h = e<sup>−at</sup>u, x = e<sup>−bt</sup>u, y = x * h.</p><p>Y = 1/[(a + jω)(b + jω)]. <strong>Basit kesirlere ayır:</strong></p><p>A/(a + jω) + B/(b + jω), A = 1/(b − a) = −B</p><p><strong>y = [1/(b − a)]·(e<sup>−at</sup> − e<sup>−bt</sup>)u(t)</strong>. Bölüm 6'da integralle bulduğumuzun aynısı.</p><p><strong>b = a ise:</strong> Y = 1/(a + jω)² → <strong>t·e<sup>−at</sup>u(t)</strong>. Neden: t·x(t) ↔ j·dX/dω ve j·d/dω[1/(a + jω)] = 1/(a + jω)².</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 132–133</div><h2>5. Konvolüsyon yerine çarpma</h2><div class=\"rd-yaz\" data-ad=\"basit kesirle konvolüsyon (partial fractions)\"><p>h = e<sup>−at</sup>u, x = e<sup>−bt</sup>u, y = x * h.</p><p>Y = 1/[(a + jω)(b + jω)]. <strong>Basit kesirlere ayır:</strong></p><p>A/(a + jω) + B/(b + jω), A = 1/(b − a) = −B</p><p><strong>y = [1/(b − a)]·(e<sup>−at</sup> − e<sup>−bt</sup>)u(t)</strong>. Bölüm 6'da integralle bulduğumuzun aynısı.</p></div><p><strong>b = a ise:</strong> Y = 1/(a + jω)² → <strong>t·e<sup>−at</sup>u(t)</strong>. Neden: t·x(t) ↔ j·dX/dω ve j·d/dω[1/(a + jω)] = 1/(a + jω)².</p></section>"
   },
   {
    "toc": [
     [
      2,
-     "6. Çift ve tek fonksiyonlar"
+     "6. Çift ve tek fonksiyonlar (even / odd functions)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 134–136</div><h2>6. Çift ve tek fonksiyonlar</h2><ul><li><strong>Çift:</strong> X = 2∫<sub>0</sub><sup>∞</sup> x(t)·cosωt dt, gerçel</li><li><strong>Tek:</strong> X = −j2∫<sub>0</sub><sup>∞</sup> x(t)·sinωt dt, sanal</li></ul><p>Yarım aralık, karmaşık sayı yok. İki hazır integral:</p><ul><li>∫ t·cosωt dt = t·sinωt/ω + cosωt/ω²</li><li>∫ t·sinωt dt = −t·cosωt/ω + sinωt/ω²</li></ul><p><strong>Örnek:</strong> x₁ = 2|t| (|t| &lt; 1), 2 (1 &lt; |t| &lt; 2). Çift.</p><p>X₁ = 2[∫<sub>0</sub><sup>1</sup>2t·cosωt + ∫<sub>1</sub><sup>2</sup>2cosωt] = 4[sinω/ω + cosω/ω² − 1/ω²] + 4[sin2ω/ω − sinω/ω]</p><p>= <strong>(4/ω²)[ω·sin2ω + cosω − 1]</strong></p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 134–136</div><h2>6. Çift ve tek fonksiyonlar (even / odd functions)</h2><ul><li><strong>Çift:</strong> X = 2∫<sub>0</sub><sup>∞</sup> x(t)·cosωt dt, gerçel</li><li><strong>Tek:</strong> X = −j2∫<sub>0</sub><sup>∞</sup> x(t)·sinωt dt, sanal</li></ul><div class=\"rd-sonra\" data-ad=\"çift ve tek fonksiyonla örnek\"><p>Yarım aralık, karmaşık sayı yok. İki hazır integral:</p><ul><li>∫ t·cosωt dt = t·sinωt/ω + cosωt/ω²</li><li>∫ t·sinωt dt = −t·cosωt/ω + sinωt/ω²</li></ul><p><strong>Örnek:</strong> x₁ = 2|t| (|t| &lt; 1), 2 (1 &lt; |t| &lt; 2). Çift.</p><p>X₁ = 2[∫<sub>0</sub><sup>1</sup>2t·cosωt + ∫<sub>1</sub><sup>2</sup>2cosωt] = 4[sinω/ω + cosω/ω² − 1/ω²] + 4[sin2ω/ω − sinω/ω]</p><p>= <strong>(4/ω²)[ω·sin2ω + cosω − 1]</strong></p></div></section>"
   },
   {
    "toc": [
@@ -99,7 +99,7 @@
      "7. Parseval: enerji iki tarafta aynı"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 136–137</div><h2>7. Parseval: enerji iki tarafta aynı</h2><p><strong>E = ∫|x(t)|² dt = (1/2π)∫|X(ω)|² dω</strong></p><p><strong>Örnek:</strong> x = e<sup>−at</sup>u(t).</p><ul><li>Zamanda: ∫<sub>0</sub><sup>∞</sup>e<sup>−2at</sup> = <strong>1/(2a)</strong></li><li>Frekansta: |X|² = 1/(a² + ω²). (1/2π)·[(1/a)arctan(ω/a)] = (1/2π)(π/a) = <strong>1/(2a)</strong> ✓</li></ul><p><strong>Asıl faydası:</strong> bir taraf zorsa ötekinden hesapla. Örnek: ∫[sin(at)/(πt)]²dt = ? Frekansta darbe: (1/2π)·2a = <strong>a/π</strong>.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 136–137</div><h2>7. Parseval: enerji iki tarafta aynı</h2><p><strong>E = ∫|x(t)|² dt = (1/2π)∫|X(ω)|² dω</strong></p><div class=\"rd-sonra\" data-ad=\"Parseval örnekleri\"><p><strong>Örnek:</strong> x = e<sup>−at</sup>u(t).</p><ul><li>Zamanda: ∫<sub>0</sub><sup>∞</sup>e<sup>−2at</sup> = <strong>1/(2a)</strong></li><li>Frekansta: |X|² = 1/(a² + ω²). (1/2π)·[(1/a)arctan(ω/a)] = (1/2π)(π/a) = <strong>1/(2a)</strong> ✓</li></ul><p><strong>Asıl faydası:</strong> bir taraf zorsa ötekinden hesapla. Örnek: ∫[sin(at)/(πt)]²dt = ? Frekansta darbe: (1/2π)·2a = <strong>a/π</strong>.</p></div></section>"
   },
   {
    "toc": [
@@ -108,7 +108,7 @@
      "8. Pratik"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>8. Pratik</h2><p><strong>1.</strong> e<sup>−2(t−1)</sup>u(t − 1) <strong>2.</strong> e<sup>−2t</sup>u(t − 1) (dikkat!) <strong>3.</strong> e<sup>−3t</sup>cos(5t)u(t) <strong>4.</strong> Λ(t)'yi iki kez türevle bul <strong>5.</strong> X = 1/(1 + jω) ise x(t)'nin toplam enerjisi? <strong>6.</strong> t·e<sup>−|t|</sup></p><details><summary>Cevapları göster</summary><p><strong>1.</strong> e<sup>−jω</sup>/(2 + jω)</p><p><strong>2.</strong> Üs kaymamış: e<sup>−2t</sup> = e<sup>−2</sup>·e<sup>−2(t−1)</sup> → <strong>e<sup>−2</sup>·e<sup>−jω</sup>/(2 + jω)</strong></p><p><strong>3.</strong> cos = (e<sup>j5t</sup> + e<sup>−j5t</sup>)/2 → ½[1/(3 + j(ω − 5)) + 1/(3 + j(ω + 5))] = <strong>(3 + jω)/[(3 + jω)² + 25]</strong></p><p><strong>4.</strong> x'' = δ(t + 1) − 2δ(t) + δ(t − 1) → −ω²X = 2cosω − 2 → <strong>X = 2(1 − cosω)/ω²</strong> = [sin(ω/2)/(ω/2)]² ✓</p><p><strong>5.</strong> x = e<sup>−t</sup>u → <strong>1/2</strong>.</p><p><strong>6.</strong> j·d/dω[2/(1 + ω²)] = <strong>−j4ω/(1 + ω²)²</strong>. Tek sinyal, sanal sonuç ✓</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>8. Pratik</h2><div class=\"rd-sonra\" data-ad=\"pratik soruları\"><p><strong>1.</strong> e<sup>−2(t−1)</sup>u(t − 1) <strong>2.</strong> e<sup>−2t</sup>u(t − 1) (dikkat!) <strong>3.</strong> e<sup>−3t</sup>cos(5t)u(t) <strong>4.</strong> Λ(t)'yi iki kez türevle bul <strong>5.</strong> X = 1/(1 + jω) ise x(t)'nin toplam enerjisi? <strong>6.</strong> t·e<sup>−|t|</sup></p></div><details><summary>Cevapları göster</summary><p><strong>1.</strong> e<sup>−jω</sup>/(2 + jω)</p><p><strong>2.</strong> Üs kaymamış: e<sup>−2t</sup> = e<sup>−2</sup>·e<sup>−2(t−1)</sup> → <strong>e<sup>−2</sup>·e<sup>−jω</sup>/(2 + jω)</strong></p><p><strong>3.</strong> cos = (e<sup>j5t</sup> + e<sup>−j5t</sup>)/2 → ½[1/(3 + j(ω − 5)) + 1/(3 + j(ω + 5))] = <strong>(3 + jω)/[(3 + jω)² + 25]</strong></p><p><strong>4.</strong> x'' = δ(t + 1) − 2δ(t) + δ(t − 1) → −ω²X = 2cosω − 2 → <strong>X = 2(1 − cosω)/ω²</strong> = [sin(ω/2)/(ω/2)]² ✓</p><p><strong>5.</strong> x = e<sup>−t</sup>u → <strong>1/2</strong>.</p><p><strong>6.</strong> j·d/dω[2/(1 + ω²)] = <strong>−j4ω/(1 + ω²)²</strong>. Tek sinyal, sanal sonuç ✓</p></details></section>"
   },
   {
    "toc": [

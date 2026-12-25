@@ -9,7 +9,7 @@
      "0. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>FARK DENKLEMİ: çıkış, eski çıkışlar ve girişlerle yazılır</p><ul><li>TÜR<ul><li>yinelemeli (recursive) <span class=\"rd-note\">· eski y'leri kullanır</span></li><li>yinelemesiz <span class=\"rd-note\">· yalnız x'ler</span></li></ul></li><li>DİYAGRAMDAN YAZ<ul><li>toplayıcının çıkışı = girenlerin toplamı</li><li>birim gecikme: y[n] → y[n−1]</li></ul></li><li>TAM ÇÖZÜM = özel + homojen<ul><li>özel <span class=\"rd-note\">· girişin biçimi: x = b<sup>n</sup> ise A·b<sup>n</sup></span></li><li>homojen <span class=\"rd-note\">· B·a<sup>n</sup> · (y[n] − a·y[n−1] = 0)</span></li><li>B'yi başlangıç koşulundan bul</li></ul></li><li>İMPULS CEVABI<ul><li>yol 1 <span class=\"rd-note\">· x = δ, başlangıç 0, sırayla hesapla</span></li><li>yol 2 <span class=\"rd-note\">· h[n] = s[n] − s[n−1]</span></li></ul></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"fark denklemi haritası\"><div class=\"rd-tree\"><p>FARK DENKLEMİ (difference equation): çıkış, eski çıkışlar ve girişlerle yazılır</p><ul><li>TÜR<ul><li>yinelemeli (recursive) <span class=\"rd-note\">· eski y'leri kullanır</span></li><li>yinelemesiz (nonrecursive) <span class=\"rd-note\">· yalnız x'ler</span></li></ul></li><li>DİYAGRAMDAN YAZ<ul><li>toplayıcının çıkışı = girenlerin toplamı</li><li>birim gecikme (unit delay): y[n] → y[n−1]</li></ul></li><li>TAM ÇÖZÜM (complete solution) = özel + homojen<ul><li>özel (particular) <span class=\"rd-note\">· girişin biçimi: x = b<sup>n</sup> ise A·b<sup>n</sup></span></li><li>homojen (homogeneous) <span class=\"rd-note\">· B·a<sup>n</sup> · (y[n] − a·y[n−1] = 0)</span></li><li>B'yi başlangıç koşulundan (initial condition) bul</li></ul></li><li>İMPULS CEVABI (impulse response)<ul><li>yol 1 <span class=\"rd-note\">· x = δ, başlangıç 0, sırayla hesapla</span></li><li>yol 2 <span class=\"rd-note\">· h[n] = s[n] − s[n−1]</span></li></ul></li></ul></div></div></section>"
   },
   {
    "toc": [
@@ -51,10 +51,10 @@
    "toc": [
     [
      2,
-     "3. Tam çözüm"
+     "3. Tam çözüm (complete solution)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 103–106</div><h2>3. Tam çözüm</h2><p><strong>y[n] − a·y[n − 1] = K·b<sup>n</sup>u[n]</strong>, y[−1] veriliyor.</p><p><strong>1. Özel çözüm:</strong> Giriş b<sup>n</sup>, dene: y<sub>p</sub> = A·b<sup>n</sup>. Yerine koy: A(b − a)/b = K → A = Kb/(b − a). <strong>y<sub>p</sub> = K·b<sup>n+1</sup>/(b − a)</strong>.</p><p><strong>2. Homojen çözüm:</strong> Sağ taraf 0. z<sup>n</sup> dene: z = a. <strong>y<sub>h</sub> = B·a<sup>n</sup></strong>.</p><p><strong>3. B'yi bul:</strong> n = 0'da y[0] = a·y[−1] + K. Eşitle.</p><p><strong>Sonuç:</strong></p><p><strong>y[n] = y[−1]·a<sup>n+1</sup> + K·(b<sup>n+1</sup> − a<sup>n+1</sup>)/(b − a), n ≥ 0</strong></p><p>İki parça iki sebep: ilki başlangıçtan kalan, ikincisi girişten gelen (Bölüm 7'deki a<sup>n</sup>u * b<sup>n</sup>u'nun aynısı).</p><blockquote><p><strong>Tuzak:</strong> B'yi bulurken y[−1]'i doğrudan özel + homojene koyma. Giriş u[n] yüzünden n &lt; 0'da yok. Önce denklemden <strong>y[0]</strong>'ı hesapla, onu kullan.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 103–106</div><h2>3. Tam çözüm (complete solution)</h2><div class=\"rd-yaz\" data-ad=\"tam çözüm (complete solution)\"><p><strong>y[n] − a·y[n − 1] = K·b<sup>n</sup>u[n]</strong>, y[−1] veriliyor.</p><p><strong>1. Özel çözüm:</strong> Giriş b<sup>n</sup>, dene: y<sub>p</sub> = A·b<sup>n</sup>. Yerine koy: A(b − a)/b = K → A = Kb/(b − a). <strong>y<sub>p</sub> = K·b<sup>n+1</sup>/(b − a)</strong>.</p><p><strong>2. Homojen çözüm:</strong> Sağ taraf 0. z<sup>n</sup> dene: z = a. <strong>y<sub>h</sub> = B·a<sup>n</sup></strong>.</p><p><strong>3. B'yi bul:</strong> n = 0'da y[0] = a·y[−1] + K. Eşitle.</p><p><strong>Sonuç:</strong></p><p><strong>y[n] = y[−1]·a<sup>n+1</sup> + K·(b<sup>n+1</sup> − a<sup>n+1</sup>)/(b − a), n ≥ 0</strong></p></div><p>İki parça iki sebep: ilki başlangıçtan kalan, ikincisi girişten gelen (Bölüm 7'deki a<sup>n</sup>u * b<sup>n</sup>u'nun aynısı).</p><blockquote><p><strong>Tuzak:</strong> B'yi bulurken y[−1]'i doğrudan özel + homojene koyma. Giriş u[n] yüzünden n &lt; 0'da yok. Önce denklemden <strong>y[0]</strong>'ı hesapla, onu kullan.</p></blockquote></section>"
   },
   {
    "toc": [
@@ -63,7 +63,7 @@
      "Hocanın ödevi"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 106</div><h3>Hocanın ödevi</h3><p>y[n] + 0,5y[n − 1] = (−0,8)<sup>n</sup>u[n], tam çözüm.</p><details><summary>Çözüm</summary><p>a = −0,5, b = −0,8, K = 1. b − a = −0,3.</p><p><strong>y[n] = y[−1]·(−0,5)<sup>n+1</sup> − (10/3)[(−0,8)<sup>n+1</sup> − (−0,5)<sup>n+1</sup>], n ≥ 0</strong></p><p>Sağlama, y[−1] = 0: y[0] = −(10/3)(−0,8 + 0,5) = 1. Denklem de 1 diyor ✓ y[1] = −0,8 − 0,5 = −1,3; formül: −(10/3)(0,64 − 0,25) = −1,3 ✓</p><p>İşarete dikkat: + 0,5 olduğu için a = <strong>−0,5</strong>.</p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 106</div><h3>Hocanın ödevi</h3><div class=\"rd-coz\" data-ad=\"tam çözüm (hocanın ödevi)\"><p>y[n] + 0,5y[n − 1] = (−0,8)<sup>n</sup>u[n], tam çözüm.</p></div><details><summary>Çözüm</summary><p>a = −0,5, b = −0,8, K = 1. b − a = −0,3.</p><p><strong>y[n] = y[−1]·(−0,5)<sup>n+1</sup> − (10/3)[(−0,8)<sup>n+1</sup> − (−0,5)<sup>n+1</sup>], n ≥ 0</strong></p><p>Sağlama, y[−1] = 0: y[0] = −(10/3)(−0,8 + 0,5) = 1. Denklem de 1 diyor ✓ y[1] = −0,8 − 0,5 = −1,3; formül: −(10/3)(0,64 − 0,25) = −1,3 ✓</p><p>İşarete dikkat: + 0,5 olduğu için a = <strong>−0,5</strong>.</p></details></section>"
   },
   {
    "toc": [
@@ -72,16 +72,16 @@
      "4. Giriş impulssa"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 106–107</div><h2>4. Giriş impulssa</h2><p>y[n] − a·y[n − 1] = K·δ[n], y[−1] = α. Sırayla hesapla:</p><p>y[0] = aα + K, y[1] = a(aα + K), y[2] = a²(aα + K) …</p><p><strong>y[n] = α·a<sup>n+1</sup> + K·a<sup>n</sup>, n ≥ 0</strong></p><p>n &lt; 0 için geriye doğru: y[n − 1] = y[n]/a → y[n] = α·a<sup>n+1</sup>. Birleşik yazılış: y[n] = α·a<sup>n+1</sup> + K·a<sup>n</sup>u[n].</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 106–107</div><h2>4. Giriş impulssa</h2><div class=\"rd-sonra\" data-ad=\"giriş impulssa\"><p>y[n] − a·y[n − 1] = K·δ[n], y[−1] = α. Sırayla hesapla:</p><p>y[0] = aα + K, y[1] = a(aα + K), y[2] = a²(aα + K) …</p><p><strong>y[n] = α·a<sup>n+1</sup> + K·a<sup>n</sup>, n ≥ 0</strong></p><p>n &lt; 0 için geriye doğru: y[n − 1] = y[n]/a → y[n] = α·a<sup>n+1</sup>. Birleşik yazılış: y[n] = α·a<sup>n+1</sup> + K·a<sup>n</sup>u[n].</p></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "5. İmpuls ve basamak cevabı"
+     "5. İmpuls ve basamak cevabı (impulse / step response)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 108–109</div><h2>5. İmpuls ve basamak cevabı</h2><p>Aynı sistem, başlangıç <strong>0</strong> (LTI için durgun başlamalı):</p><ul><li><strong>h[n] = a<sup>n</sup>u[n]</strong> (K = 1, α = 0)</li><li><strong>s[n] = (1 − a<sup>n+1</sup>)/(1 − a)·u[n]</strong> (b = 1)</li><li>Bu formüller <strong>b ≠ a</strong> içindir. b = a ise: y[n] = y[−1]·a<sup>n+1</sup> + K·(n + 1)·a<sup>n</sup>.</li><li>Sağlama: s[n] − s[n − 1] = [a<sup>n</sup> − a<sup>n+1</sup>]/(1 − a) = a<sup>n</sup> ✓</li></ul><p>|a| &lt; 1 ise kararlı.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 108–109</div><h2>5. İmpuls ve basamak cevabı (impulse / step response)</h2><div class=\"rd-yaz\" data-ad=\"impuls ve basamak cevabı (impulse / step response)\"><p>Aynı sistem, başlangıç <strong>0</strong> (LTI için durgun başlamalı):</p><ul><li><strong>h[n] = a<sup>n</sup>u[n]</strong> (K = 1, α = 0)</li><li><strong>s[n] = (1 − a<sup>n+1</sup>)/(1 − a)·u[n]</strong> (b = 1)</li><li>Bu formüller <strong>b ≠ a</strong> içindir. b = a ise: y[n] = y[−1]·a<sup>n+1</sup> + K·(n + 1)·a<sup>n</sup>.</li><li>Sağlama: s[n] − s[n − 1] = [a<sup>n</sup> − a<sup>n+1</sup>]/(1 − a) = a<sup>n</sup> ✓</li></ul></div><p>|a| &lt; 1 ise kararlı.</p></section>"
   },
   {
    "toc": [
@@ -99,7 +99,7 @@
      "6. İkinci derece reçetesi"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>6. İkinci derece reçetesi</h2><ol><li>Karakteristik denklemi yaz: y[n − k] yerine z<sup>N−k</sup>.</li><li>(Sağda en çok x[n−1] varken) kökleri bul: n ≥ 0 için h = A·z₁<sup>n</sup> + B·z₂<sup>n</sup>. <strong>Çift kök</strong> ise (A + Bn)·z<sup>n</sup>.</li><li>Denklemden h[0], h[1]'i hesapla (sağ taraf bitene kadar).</li><li>A, B'yi çöz. h[2] ile sağla.</li></ol></section>"
+   "html": "<section class=\"rd-u\"><h2>6. İkinci derece reçetesi</h2><div class=\"rd-yaz\" data-ad=\"ikinci derece reçetesi\"><ol><li>Karakteristik denklemi yaz: y[n − k] yerine z<sup>N−k</sup>.</li><li>(Sağda en çok x[n−1] varken) kökleri bul: n ≥ 0 için h = A·z₁<sup>n</sup> + B·z₂<sup>n</sup>. <strong>Çift kök</strong> ise (A + Bn)·z<sup>n</sup>.</li><li>Denklemden h[0], h[1]'i hesapla (sağ taraf bitene kadar).</li><li>A, B'yi çöz. h[2] ile sağla.</li></ol></div></section>"
   },
   {
    "toc": [
@@ -108,7 +108,7 @@
      "7. Pratik"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>7. Pratik</h2><p><strong>1.</strong> y[n] = x[n] + 2x[n − 1] − x[n − 2]: h? Yinelemeli mi? <strong>2.</strong> y[n] − 0,5y[n − 1] = u[n], y[−1] = 0: y[n]? <strong>3.</strong> y[n] − 0,5y[n − 1] = δ[n], y[−1] = 4: y[0], y[1], genel? <strong>4.</strong> y[n] − 5y[n − 1] + 6y[n − 2] = x[n]: h? Kararlı mı?</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> h = {1, 2, −1}. Yinelemesiz.</p><p><strong>2.</strong> a = 0,5, b = 1, K = 1: (1 − 0,5<sup>n+1</sup>)/0,5 = <strong>2 − (0,5)<sup>n</sup></strong>, n ≥ 0. y[0] = 1 ✓</p><p><strong>3.</strong> y[0] = 0,5·4 + 1 = 3, y[1] = 1,5. Genel: 4·0,5<sup>n+1</sup> + 0,5<sup>n</sup> = <strong>3·(0,5)<sup>n</sup></strong>.</p><p><strong>4.</strong> Kökler 2, 3. h[0] = 1, h[1] = 5. A + B = 1, 2A + 3B = 5 → B = 3, A = −2. <strong>h = [3·3<sup>n</sup> − 2·2<sup>n</sup>]u[n]</strong>. Büyüyor, <strong>kararsız</strong>.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>7. Pratik</h2><div class=\"rd-sonra\" data-ad=\"pratik soruları\"><p><strong>1.</strong> y[n] = x[n] + 2x[n − 1] − x[n − 2]: h? Yinelemeli mi? <strong>2.</strong> y[n] − 0,5y[n − 1] = u[n], y[−1] = 0: y[n]? <strong>3.</strong> y[n] − 0,5y[n − 1] = δ[n], y[−1] = 4: y[0], y[1], genel? <strong>4.</strong> y[n] − 5y[n − 1] + 6y[n − 2] = x[n]: h? Kararlı mı?</p></div><details><summary>Cevapları göster</summary><p><strong>1.</strong> h = {1, 2, −1}. Yinelemesiz.</p><p><strong>2.</strong> a = 0,5, b = 1, K = 1: (1 − 0,5<sup>n+1</sup>)/0,5 = <strong>2 − (0,5)<sup>n</sup></strong>, n ≥ 0. y[0] = 1 ✓</p><p><strong>3.</strong> y[0] = 0,5·4 + 1 = 3, y[1] = 1,5. Genel: 4·0,5<sup>n+1</sup> + 0,5<sup>n</sup> = <strong>3·(0,5)<sup>n</sup></strong>.</p><p><strong>4.</strong> Kökler 2, 3. h[0] = 1, h[1] = 5. A + B = 1, 2A + 3B = 5 → B = 3, A = −2. <strong>h = [3·3<sup>n</sup> − 2·2<sup>n</sup>]u[n]</strong>. Büyüyor, <strong>kararsız</strong>.</p></details></section>"
   },
   {
    "toc": [

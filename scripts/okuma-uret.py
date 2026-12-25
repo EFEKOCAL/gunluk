@@ -167,7 +167,7 @@ def blocks(lines, tight=False):
                     parts.setdefault(x.split('.')[0], []).append(x.replace('R.', ''))
                 src = ' · '.join(f'{PDF[k]} · slayt {", ".join(v)}' for k, v in parts.items())
                 out.append(f'<div class="rd-src">{src}</div>')
-            hoca = ' class="rd-hoca"' if m[2].startswith('Hocanın sorusu') and 'sorumluluk dışı' not in m[2] else ''  # "Sınavda çıkabilir" işareti (gorunum.css)
+            hoca = ' class="rd-hoca"' if COURSE == 'isletim-sistemleri' and m[2].startswith('Hocanın sorusu') and 'sorumluluk dışı' not in m[2] else ''  # "Sınavda çıkabilir" işareti (gorunum.css)
             out.append(f'<h{level}{hoca}>{inline(SLIDES.sub("", m[2]))}</h{level}>')
             i += 1
         elif line.startswith('>'):
@@ -250,7 +250,7 @@ def build(path, ch):
         if not (same and pages):
             pages.append({'toc': [], 'html': ''})
         content = blocks(body)
-        pages[-1]['toc'] += [[int(n), t] for n, t in re.findall(r'<h([23])>(.*?)</h', content)]
+        pages[-1]['toc'] += [[int(n), t] for n, t in re.findall(r'<h([23])[^>]*>(.*?)</h', content)]
         pages[-1]['html'] += f'<section class="rd-u">{content}</section>'
     data = {'title': f'Bölüm {ch} ({PDF[str(ch)]})' if COURSE == 'isletim-sistemleri' and str(ch) in PDF else f'Bölüm {ch}', 'name': lines[0][2:], 'pages': pages}
     hedef = OUT / f'ch{ch:02}.json'

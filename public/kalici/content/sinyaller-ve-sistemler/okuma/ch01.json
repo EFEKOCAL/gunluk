@@ -9,7 +9,7 @@
      "0. Bu dersi nasıl çalışacaksın?"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>0. Bu dersi nasıl çalışacaksın?</h2><p>Bu ders <strong>hesap</strong> dersi. Okuyunca anlaşılır gibi gelir, kâğıtta takılırsın. Yöntem:</p><ol><li>Bölümün haritasını deftere çiz.</li><li>Her soru tipinin bir <strong>reçetesi</strong> var. Önce reçeteyi yaz, sonra örneği kapatıp kendin çöz.</li><li>Aynı tipten bir \"Hocanın ödevi\" çöz. Notta cevapları yoktu, burada hepsi var.</li><li>Ertesi gün tipleri <strong>karışık</strong> çöz. Sınavda kimse sana \"bu konvolüsyon sorusu\" demez.</li></ol><p>Kaynak tek dosya: Ömer Akgün'ün 147 sayfalık ders notu. Bölüm 1–5 vize konusuydu, 6–11 vizeden sonrası. Final hepsini kapsar, ağırlık sonrakilerde beklenir.</p></section>"
+   "html": "<section class=\"rd-u\"><h2>0. Bu dersi nasıl çalışacaksın?</h2><div class=\"rd-sonra\" data-ad=\"ayrıntılı çalışma adımları\"><p>Bu ders <strong>hesap</strong> dersi. Okuyunca anlaşılır gibi gelir, kâğıtta takılırsın. Yöntem:</p><ol><li>Bölümün haritasını deftere çiz.</li><li>Her soru tipinin bir <strong>reçetesi</strong> var. Önce reçeteyi yaz, sonra örneği kapatıp kendin çöz.</li><li>Aynı tipten bir \"Hocanın ödevi\" çöz. Notta cevapları yoktu, burada hepsi var.</li><li>Ertesi gün tipleri <strong>karışık</strong> çöz. Sınavda kimse sana \"bu konvolüsyon sorusu\" demez.</li></ol><p>Kaynak tek dosya: Ömer Akgün'ün 147 sayfalık ders notu. Bölüm 1–5 vize konusuydu, 6–11 vizeden sonrası. Final hepsini kapsar, ağırlık sonrakilerde beklenir.</p></div></section>"
   },
   {
    "toc": [
@@ -18,7 +18,7 @@
      "1. Dersin büyük haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>1. Dersin büyük haritası</h2><div class=\"rd-tree\"><p>SİNYALLER VE SİSTEMLER</p><ul><li>SİNYAL<ul><li>periyodik mi? <span class=\"rd-note\">→ Bölüm 1</span></li><li>enerji mi güç mü, çift mi tek mi → Bölüm 2</li><li>temel taşlar u, δ, r, Π, Λ <span class=\"rd-note\">→ Bölüm 3</span></li><li>kaydır, çevir, sıkıştır <span class=\"rd-note\">→ Bölüm 4</span></li></ul></li><li>SİSTEM<ul><li>dört özellik <span class=\"rd-note\">→ Bölüm 5</span></li><li>LTI: çıkış = giriş * h <span class=\"rd-note\">→ Bölüm 6</span></li><li>ayrık LTI, h'den özellik okuma <span class=\"rd-note\">→ Bölüm 7</span></li><li>fark denklemi <span class=\"rd-note\">→ Bölüm 8</span></li></ul></li><li>FREKANS<ul><li>Fourier dönüşümü <span class=\"rd-note\">→ Bölüm 9</span></li><li>özellikleri <span class=\"rd-note\">→ Bölüm 10</span></li><li>frekans cevabı ve filtreler <span class=\"rd-note\">→ Bölüm 11</span></li></ul></li></ul><p>Deneme, plan, formül kartı <span class=\"rd-note\">→ Bölüm 12</span></p></div></section>"
+   "html": "<section class=\"rd-u\"><h2>1. Dersin büyük haritası</h2><div class=\"rd-yaz\" data-ad=\"dersin büyük haritası (ilk sayfa)\"><div class=\"rd-tree\"><p>SİNYALLER VE SİSTEMLER</p><ul><li>SİNYAL<ul><li>periyodik (periodic) mi? <span class=\"rd-note\">→ Bölüm 1</span></li><li>enerji (energy) mi güç (power) mü, çift (even) mi tek (odd) mi → Bölüm 2</li><li>temel taşlar u, δ, r, Π, Λ <span class=\"rd-note\">→ Bölüm 3</span></li><li>kaydır, çevir, sıkıştır <span class=\"rd-note\">→ Bölüm 4</span></li></ul></li><li>SİSTEM<ul><li>dört özellik (system properties) <span class=\"rd-note\">→ Bölüm 5</span></li><li>LTI (linear time-invariant): çıkış = giriş * h <span class=\"rd-note\">→ Bölüm 6</span></li><li>ayrık LTI, h'den özellik okuma <span class=\"rd-note\">→ Bölüm 7</span></li><li>fark denklemi (difference equation) <span class=\"rd-note\">→ Bölüm 8</span></li></ul></li><li>FREKANS<ul><li>Fourier dönüşümü (Fourier transform) <span class=\"rd-note\">→ Bölüm 9</span></li><li>özellikleri <span class=\"rd-note\">→ Bölüm 10</span></li><li>frekans cevabı (frequency response) ve filtreler (filters) <span class=\"rd-note\">→ Bölüm 11</span></li></ul></li></ul><p>Deneme, plan, formül kartı <span class=\"rd-note\">→ Bölüm 12</span></p></div></div></section>"
   },
   {
    "toc": [
@@ -27,52 +27,52 @@
      "2. Defter haritası: periyot"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>2. Defter haritası: periyot</h2><div class=\"rd-tree\"><p>PERİYODİK Mİ?</p><ul><li>TEK TERİM<ul><li>sürekli <span class=\"rd-note\">· T = 2π / ω · her zaman periyodik</span></li><li>ayrık <span class=\"rd-note\">· Ω / 2π = k / N · RASYONEL olmalı, N payda</span></li></ul></li><li>TOPLAM<ul><li>1 her terimin periyodunu bul</li><li>2 oranlar rasyonel mi? <span class=\"rd-note\">· değilse periyodik DEĞİL</span></li><li>3 temel periyot = EKOK</li></ul></li><li>KISA YOL<ul><li>ω0 = EBOB(ω1, ω2, ...) · T = 2π / ω0</li></ul></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>2. Defter haritası: periyot</h2><div class=\"rd-yaz\" data-ad=\"periyot haritası\"><div class=\"rd-tree\"><p>PERİYODİK Mİ?</p><ul><li>TEK TERİM<ul><li>sürekli (continuous-time) <span class=\"rd-note\">· T = 2π / ω · her zaman periyodik</span></li><li>ayrık (discrete-time) <span class=\"rd-note\">· Ω / 2π = k / N · RASYONEL olmalı, N payda</span></li></ul></li><li>TOPLAM<ul><li>1 her terimin periyodunu bul</li><li>2 oranlar rasyonel mi? <span class=\"rd-note\">· değilse periyodik DEĞİL</span></li><li>3 temel periyot (fundamental period) = EKOK</li></ul></li><li>KISA YOL<ul><li>ω0 = EBOB(ω1, ω2, ...) · T = 2π / ω0</li></ul></li></ul></div></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "3. Sinyal ve sistem"
+     "3. Sinyal ve sistem (signal, system)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 2</div><h2>3. Sinyal ve sistem</h2><p><strong>Sinyal</strong> (işaret): bilgi taşıyan, matematikte fonksiyonla gösterilen büyüklük. Sıcaklık, ses, görüntü.</p><p><strong>Sistem:</strong> girişe karşılık çıkış üreten düzenek. Elektrik devresi, bilgisayar programı, insan vücudu.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 2</div><h2>3. Sinyal ve sistem (signal, system)</h2><p><strong>Sinyal</strong> (işaret): bilgi taşıyan, matematikte fonksiyonla gösterilen büyüklük. Sıcaklık, ses, görüntü.</p><p><strong>Sistem:</strong> girişe karşılık çıkış üreten düzenek. Elektrik devresi, bilgisayar programı, insan vücudu.</p></section>"
   },
   {
    "toc": [
     [
      2,
-     "4. Türler"
+     "4. Türler (analog, discrete, digital)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 3–5</div><h2>4. Türler</h2><div class=\"rd-table\"><table><thead><tr><th>Tür</th><th>Zaman</th><th>Genlik</th></tr></thead><tbody><tr><td>Analog</td><td>sürekli</td><td>sürekli</td></tr><tr><td>Ayrık</td><td>kesikli</td><td>sürekli</td></tr><tr><td>Sayısal</td><td>kesikli</td><td>kesikli</td></tr></tbody></table></div><ul><li><strong>Sürekli zamanlı</strong> x(t): her t anında değeri var. <strong>Ayrık zamanlı</strong> x[n]: yalnız tam sayı n'lerde.</li><li>Ayrık sinyal <strong>örnekleme</strong> ile doğar: T saniyede bir ölç.</li><li>Yazılışı iki türlü: formülle (x[n] = (1/2)<sup>n</sup>, n ≥ 0) ya da liste ile: {1, 2, <strong>2</strong>, 1, 0, 1, 0, 2}. Listede ok (burada koyu) <strong>n = 0</strong>'ı gösterir.</li></ul><blockquote><p><strong>Dur ve düşün:</strong> Listede ok yoksa ilk eleman n = 0 sayılır.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 3–5</div><h2>4. Türler (analog, discrete, digital)</h2><div class=\"rd-sonra\" data-ad=\"sinyal türleri tablosu\"><div class=\"rd-table\"><table><thead><tr><th>Tür</th><th>Zaman</th><th>Genlik</th></tr></thead><tbody><tr><td>Analog</td><td>sürekli</td><td>sürekli</td></tr><tr><td>Ayrık</td><td>kesikli</td><td>sürekli</td></tr><tr><td>Sayısal</td><td>kesikli</td><td>kesikli</td></tr></tbody></table></div><ul><li><strong>Sürekli zamanlı</strong> x(t): her t anında değeri var. <strong>Ayrık zamanlı</strong> x[n]: yalnız tam sayı n'lerde.</li><li>Ayrık sinyal <strong>örnekleme</strong> ile doğar: T saniyede bir ölç.</li><li>Yazılışı iki türlü: formülle (x[n] = (1/2)<sup>n</sup>, n ≥ 0) ya da liste ile: {1, 2, <strong>2</strong>, 1, 0, 1, 0, 2}. Listede ok (burada koyu) <strong>n = 0</strong>'ı gösterir.</li></ul><blockquote><p><strong>Dur ve düşün:</strong> Listede ok yoksa ilk eleman n = 0 sayılır.</p></blockquote></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "5. Sürekli periyodik sinyal"
+     "5. Sürekli periyodik sinyal (continuous-time periodic signal)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 6–9</div><h2>5. Sürekli periyodik sinyal</h2><p>x(t + T) = x(t) her t için doğruysa periyodik. En küçük pozitif T <strong>temel periyottur</strong>.</p><p>A·sin(ωt + θ): A genlik, ω açısal frekans (rad/s), θ faz. <strong>ω = 2πf = 2π/T</strong>.</p><p><strong>Tek terim reçetesi:</strong> T = 2π/ω. Faz ve genlik periyodu <strong>etkilemez</strong>.</p><div class=\"rd-table\"><table><thead><tr><th>Sinyal</th><th>ω</th><th>T</th></tr></thead><tbody><tr><td>j·e<sup>j5t</sup></td><td>5</td><td>2π/5</td></tr><tr><td>2cos(10πt + π/6)</td><td>10π</td><td>1/5</td></tr><tr><td>e<sup>jω₀t</sup> (hocanın ödevi)</td><td>ω₀</td><td>2π/ω₀</td></tr></tbody></table></div><p><strong>İspat nasıl yazılır?</strong> e<sup>jω₀(t+T)</sup> = e<sup>jω₀t</sup>·e<sup>jω₀T</sup>. T = 2π/ω₀ koy: e<sup>j2π</sup> = 1. Demek ki x(t+T) = x(t).</p><p><strong>Bileşik fonksiyonlar:</strong> e<sup>sin t</sup> periyodiktir (içindeki sin t tekrar ediyor, T = 2π). t·e<sup>sin t</sup> periyodik <strong>değildir</strong>, çünkü öndeki t sürekli büyür.</p><blockquote><p><strong>Slayta dikkat:</strong> 8. sayfada \"w/T = 10π\" yazıyor. Doğrusu 2π/T = 10π, T = 1/5.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 6–9</div><h2>5. Sürekli periyodik sinyal (continuous-time periodic signal)</h2><p>x(t + T) = x(t) her t için doğruysa periyodik. En küçük pozitif T <strong>temel periyottur</strong>.</p><p>A·sin(ωt + θ): A genlik, ω açısal frekans (rad/s), θ faz. <strong>ω = 2πf = 2π/T</strong>.</p><div class=\"rd-yaz\" data-ad=\"sürekli tek terim (continuous-time)\"><p><strong>Tek terim reçetesi:</strong> T = 2π/ω. Faz ve genlik periyodu <strong>etkilemez</strong>.</p><div class=\"rd-table\"><table><thead><tr><th>Sinyal</th><th>ω</th><th>T</th></tr></thead><tbody><tr><td>j·e<sup>j5t</sup></td><td>5</td><td>2π/5</td></tr><tr><td>2cos(10πt + π/6)</td><td>10π</td><td>1/5</td></tr><tr><td>e<sup>jω₀t</sup> (hocanın ödevi)</td><td>ω₀</td><td>2π/ω₀</td></tr></tbody></table></div></div><div class=\"rd-sonra\" data-ad=\"ispat ve bileşik fonksiyonlar\"><p><strong>İspat nasıl yazılır?</strong> e<sup>jω₀(t+T)</sup> = e<sup>jω₀t</sup>·e<sup>jω₀T</sup>. T = 2π/ω₀ koy: e<sup>j2π</sup> = 1. Demek ki x(t+T) = x(t).</p><p><strong>Bileşik fonksiyonlar:</strong> e<sup>sin t</sup> periyodiktir (içindeki sin t tekrar ediyor, T = 2π). t·e<sup>sin t</sup> periyodik <strong>değildir</strong>, çünkü öndeki t sürekli büyür.</p><blockquote><p><strong>Slayta dikkat:</strong> 8. sayfada \"w/T = 10π\" yazıyor. Doğrusu 2π/T = 10π, T = 1/5.</p></blockquote></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "6. Ayrık periyodik sinyal"
+     "6. Ayrık periyodik sinyal (discrete-time periodic signal)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 7, 9–10, 14</div><h2>6. Ayrık periyodik sinyal</h2><p>x[n + N] = x[n], N <strong>tam sayı</strong> olmak zorunda. Fark burada.</p><p>cos(Ωn) periyodik mi? <strong>Ω/2π rasyonel</strong> olmalı. Kesri sadeleştir: Ω/2π = k/N. Payda temel periyottur.</p><div class=\"rd-table\"><table><thead><tr><th>Sinyal</th><th>Ω/2π</th><th>N</th></tr></thead><tbody><tr><td>cos(πn/8) (hocanın ödevi)</td><td>1/16</td><td>16</td></tr><tr><td>cos(3πn/4)</td><td>3/8</td><td>8</td></tr><tr><td>cos(2n)</td><td>1/π, irrasyonel</td><td>periyodik değil</td></tr></tbody></table></div><blockquote><p><strong>Tuzak:</strong> N = 2π/Ω yazma. Ω = 3π/4 için 8/3 çıkar, tam sayı değildir. Doğru cevap <strong>8</strong>.</p></blockquote><p><strong>cos²'li soru:</strong> x[n] = cos²(πn/8). Önce kareden kurtul: cos²θ = (1 + cos2θ)/2 → 1/2 + (1/2)cos(πn/4). Sabitin periyodu 1, ikincinin 8. Temel periyot <strong>8</strong>.</p><p><strong>Euler formülleri</strong> (her yerde lazım):</p><ul><li>e<sup>jθ</sup> = cosθ + j·sinθ</li><li>cosθ = (e<sup>jθ</sup> + e<sup>−jθ</sup>)/2</li><li>sinθ = (e<sup>jθ</sup> − e<sup>−jθ</sup>)/(2j)</li></ul></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 7, 9–10, 14</div><h2>6. Ayrık periyodik sinyal (discrete-time periodic signal)</h2><p>x[n + N] = x[n], N <strong>tam sayı</strong> olmak zorunda. Fark burada.</p><div class=\"rd-yaz\" data-ad=\"ayrıkta N bulma (discrete-time)\"><p>cos(Ωn) periyodik mi? <strong>Ω/2π rasyonel</strong> olmalı. Kesri sadeleştir: Ω/2π = k/N. Payda temel periyottur.</p><div class=\"rd-table\"><table><thead><tr><th>Sinyal</th><th>Ω/2π</th><th>N</th></tr></thead><tbody><tr><td>cos(πn/8) (hocanın ödevi)</td><td>1/16</td><td>16</td></tr><tr><td>cos(3πn/4)</td><td>3/8</td><td>8</td></tr><tr><td>cos(2n)</td><td>1/π, irrasyonel</td><td>periyodik değil</td></tr></tbody></table></div><blockquote><p><strong>Tuzak:</strong> N = 2π/Ω yazma. Ω = 3π/4 için 8/3 çıkar, tam sayı değildir. Doğru cevap <strong>8</strong>.</p></blockquote></div><div class=\"rd-sonra\" data-ad=\"cos²’li soru\"><p><strong>cos²'li soru:</strong> x[n] = cos²(πn/8). Önce kareden kurtul: cos²θ = (1 + cos2θ)/2 → 1/2 + (1/2)cos(πn/4). Sabitin periyodu 1, ikincinin 8. Temel periyot <strong>8</strong>.</p></div><div class=\"rd-yaz\" data-ad=\"Euler formülleri\"><p><strong>Euler formülleri</strong> (her yerde lazım):</p><ul><li>e<sup>jθ</sup> = cosθ + j·sinθ</li><li>cosθ = (e<sup>jθ</sup> + e<sup>−jθ</sup>)/2</li><li>sinθ = (e<sup>jθ</sup> − e<sup>−jθ</sup>)/(2j)</li></ul></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "7. Toplamın periyodu"
+     "7. Toplamın periyodu (period of a sum)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 10–13</div><h2>7. Toplamın periyodu</h2><p>İki periyodik sinyalin toplamı, T₁/T₂ = k/m <strong>rasyonelse</strong> periyodiktir. Ortak an: m·T₁ = k·T₂ = T.</p><p><strong>Reçete:</strong> periyotları bul → oranları al → rasyonel mi → EKOK.</p><p><strong>Örnek 1:</strong> 2cos(10t + 1) − 2sin(4t − 1)</p><p>T₁ = 2π/10 = π/5, T₂ = 2π/4 = π/2. T₁/T₂ = 2/5, rasyonel. 5T₁ = 2T₂ = <strong>π</strong>.</p><p><strong>Örnek 2:</strong> cos2t + cos3t + cos5t</p><p>T₁ = π, T₂ = 2π/3, T₃ = 2π/5. T₁/T₂ = 3/2, T₁/T₃ = 5/2. Paydaların EKOK'u 2 → T = 2T₁ = <strong>2π</strong>.</p><p><strong>Örnek 3:</strong> cos(3,5t) + sin(2t) + 2cos(7t/6)</p><p>T₁/T₂ = 2/3,5 = 4/7. T₁/T₃ = (7/6)/3,5 = 1/3. EKOK(7, 3) = 21 → T = 21·(2π/3,5) = <strong>12π</strong>. Buna 3sin(5πt) eklersen oran 5π/3,5 olur, irrasyonel, periyodiklik <strong>bozulur</strong>.</p><p><strong>Kısa yol, EBOB:</strong> Örnek 2'de EBOB(2, 3, 5) = 1 → T = 2π/1. Örnek 1'de EBOB(10, 4) = 2 → T = π. Örnek 3'te 7/2, 2, 7/6 → ortak payda 6: 21, 12, 7 → EBOB 1 → ω₀ = 1/6 → T = 12π.</p><blockquote><p><strong>Sınav notu:</strong> Birinin <strong>frekansında</strong> π var ötekinde yoksa (sin 2t ile sin 5πt) toplam periyodik değildir.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 10–13</div><h2>7. Toplamın periyodu (period of a sum)</h2><p>İki periyodik sinyalin toplamı, T₁/T₂ = k/m <strong>rasyonelse</strong> periyodiktir. Ortak an: m·T₁ = k·T₂ = T.</p><div class=\"rd-yaz\" data-ad=\"toplamın periyodu (period of a sum)\"><p><strong>Reçete:</strong> periyotları bul → oranları al → rasyonel mi → EKOK.</p><p><strong>Örnek 1:</strong> 2cos(10t + 1) − 2sin(4t − 1)</p><p>T₁ = 2π/10 = π/5, T₂ = 2π/4 = π/2. T₁/T₂ = 2/5, rasyonel. 5T₁ = 2T₂ = <strong>π</strong>.</p></div><div class=\"rd-sonra\" data-ad=\"iki örnek daha\"><p><strong>Örnek 2:</strong> cos2t + cos3t + cos5t</p><p>T₁ = π, T₂ = 2π/3, T₃ = 2π/5. T₁/T₂ = 3/2, T₁/T₃ = 5/2. Paydaların EKOK'u 2 → T = 2T₁ = <strong>2π</strong>.</p><p><strong>Örnek 3:</strong> cos(3,5t) + sin(2t) + 2cos(7t/6)</p><p>T₁/T₂ = 2/3,5 = 4/7. T₁/T₃ = (7/6)/3,5 = 1/3. EKOK(7, 3) = 21 → T = 21·(2π/3,5) = <strong>12π</strong>. Buna 3sin(5πt) eklersen oran 5π/3,5 olur, irrasyonel, periyodiklik <strong>bozulur</strong>.</p></div><p><strong>Kısa yol, EBOB:</strong> Örnek 2'de EBOB(2, 3, 5) = 1 → T = 2π/1. Örnek 1'de EBOB(10, 4) = 2 → T = π. Örnek 3'te 7/2, 2, 7/6 → ortak payda 6: 21, 12, 7 → EBOB 1 → ω₀ = 1/6 → T = 12π.</p><blockquote><p><strong>Sınav notu:</strong> Birinin <strong>frekansında</strong> π var ötekinde yoksa (sin 2t ile sin 5πt) toplam periyodik değildir.</p></blockquote></section>"
   },
   {
    "toc": [
@@ -81,7 +81,7 @@
      "8. Hocanın ödevleri"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>8. Hocanın ödevleri</h2><p><strong>a)</strong> cos(πt/3) + sin(πt/4) <strong>b)</strong> e<sup>j(2π/3)n</sup> + e<sup>j(3π/4)n</sup> (N s.14–15)</p><details><summary>Çözümler</summary><p><strong>a)</strong> T₁ = 6, T₂ = 8. Oran 3/4, rasyonel. EKOK(6, 8) = <strong>24</strong>.</p><p><strong>b)</strong> Birinci: (2π/3)/2π = 1/3 → N₁ = 3. İkinci: (3π/4)/2π = 3/8 → N₂ = 8. EKOK = <strong>24</strong>.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>8. Hocanın ödevleri</h2><div class=\"rd-coz\" data-ad=\"toplamın periyodu (hocanın ödevi)\"><p><strong>a)</strong> cos(πt/3) + sin(πt/4) <strong>b)</strong> e<sup>j(2π/3)n</sup> + e<sup>j(3π/4)n</sup> (N s.14–15)</p></div><details><summary>Çözümler</summary><p><strong>a)</strong> T₁ = 6, T₂ = 8. Oran 3/4, rasyonel. EKOK(6, 8) = <strong>24</strong>.</p><p><strong>b)</strong> Birinci: (2π/3)/2π = 1/3 → N₁ = 3. İkinci: (3π/4)/2π = 3/8 → N₂ = 8. EKOK = <strong>24</strong>.</p></details></section>"
   },
   {
    "toc": [
@@ -90,7 +90,7 @@
      "9. Pratik"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>9. Pratik</h2><p><strong>1.</strong> 3cos(4t + π/3) + 2sin(6t) − cos(10t) <strong>2.</strong> cos(√2·t) + cos(t) <strong>3.</strong> cos(5πn/6) <strong>4.</strong> sin²(3t) <strong>5.</strong> cos(n/4)</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> EBOB(4, 6, 10) = 2 → T = <strong>π</strong>.</p><p><strong>2.</strong> Oran √2, irrasyonel. <strong>Periyodik değil.</strong></p><p><strong>3.</strong> (5π/6)/2π = 5/12 → N = <strong>12</strong>.</p><p><strong>4.</strong> sin² = (1 − cos6t)/2 → T = 2π/6 = <strong>π/3</strong>.</p><p><strong>5.</strong> (1/4)/2π = 1/(8π), irrasyonel. <strong>Periyodik değil.</strong> Aynı ifade sürekli olsaydı T = 8π olurdu.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>9. Pratik</h2><div class=\"rd-sonra\" data-ad=\"pratik soruları\"><p><strong>1.</strong> 3cos(4t + π/3) + 2sin(6t) − cos(10t) <strong>2.</strong> cos(√2·t) + cos(t) <strong>3.</strong> cos(5πn/6) <strong>4.</strong> sin²(3t) <strong>5.</strong> cos(n/4)</p></div><details><summary>Cevapları göster</summary><p><strong>1.</strong> EBOB(4, 6, 10) = 2 → T = <strong>π</strong>.</p><p><strong>2.</strong> Oran √2, irrasyonel. <strong>Periyodik değil.</strong></p><p><strong>3.</strong> (5π/6)/2π = 5/12 → N = <strong>12</strong>.</p><p><strong>4.</strong> sin² = (1 − cos6t)/2 → T = 2π/6 = <strong>π/3</strong>.</p><p><strong>5.</strong> (1/4)/2π = 1/(8π), irrasyonel. <strong>Periyodik değil.</strong> Aynı ifade sürekli olsaydı T = 8π olurdu.</p></details></section>"
   },
   {
    "toc": [

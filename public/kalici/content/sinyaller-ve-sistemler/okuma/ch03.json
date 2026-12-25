@@ -9,25 +9,25 @@
      "0. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>TEMEL TAŞLAR</p><ul><li>SÜREKLİ<ul><li>r(t) rampa ──türev──&gt; u(t) basamak ──türev──&gt; δ(t) impuls</li><li>Π(t/τ) <span class=\"rd-note\">· dikdörtgen · genişlik τ, yükseklik 1</span></li><li>Λ(t/τ) <span class=\"rd-note\">· üçgen · genişlik 2τ, tepe 1</span></li><li>üstel Ae<sup>at</sup> · sinüs</li></ul></li><li>δ'NIN ÜÇ KURALI<ul><li>alanı 1</li><li>∫ φ(t)·δ(t−a) dt = φ(a) <span class=\"rd-note\">· elek</span></li><li>δ(at) = δ(t) / |a|</li></ul></li><li>AYRIK<ul><li>u[n], δ[n], r[n]</li><li>δ[n] = u[n] − u[n−1]</li><li>x[n] = Σ x[k]·δ[n−k] <span class=\"rd-note\">· her dizi impulslardan</span></li></ul></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"temel sinyaller haritası\"><div class=\"rd-tree\"><p>TEMEL TAŞLAR</p><ul><li>SÜREKLİ<ul><li>r(t) rampa (ramp) ──türev──&gt; u(t) basamak (unit step) ──türev──&gt; δ(t) impuls (unit impulse)</li><li>Π(t/τ) <span class=\"rd-note\">· dikdörtgen (rectangular) · genişlik τ, yükseklik 1</span></li><li>Λ(t/τ) <span class=\"rd-note\">· üçgen (triangular) · genişlik 2τ, tepe 1</span></li><li>üstel (exponential) Ae<sup>at</sup> · sinüs</li></ul></li><li>δ'NIN ÜÇ KURALI<ul><li>alanı 1</li><li>∫ φ(t)·δ(t−a) dt = φ(a) <span class=\"rd-note\">· elek (sifting)</span></li><li>δ(at) = δ(t) / |a|</li></ul></li><li>AYRIK<ul><li>u[n], δ[n], r[n]</li><li>δ[n] = u[n] − u[n−1]</li><li>x[n] = Σ x[k]·δ[n−k] <span class=\"rd-note\">· her dizi impulslardan</span></li></ul></li></ul></div></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "1. Birim basamak u(t)"
+     "1. Birim basamak u(t) (unit step)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 28</div><h2>1. Birim basamak u(t)</h2><p>u(t) = 1 (t &gt; 0), 0 (t &lt; 0). Bir <strong>anahtar</strong>: x(t)·u(t) sinyali t = 0'da açar, öncesini siler.</p><p>u(t − 3): 3. saniyede açılan anahtar. u(t − 2) − u(t − 5): yalnız 2 ile 5 arasında 1, yani bir <strong>pencere</strong>.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 28</div><h2>1. Birim basamak u(t) (unit step)</h2><p>u(t) = 1 (t &gt; 0), 0 (t &lt; 0). Bir <strong>anahtar</strong>: x(t)·u(t) sinyali t = 0'da açar, öncesini siler.</p><p>u(t − 3): 3. saniyede açılan anahtar. u(t − 2) − u(t − 5): yalnız 2 ile 5 arasında 1, yani bir <strong>pencere</strong>.</p></section>"
   },
   {
    "toc": [
     [
      2,
-     "2. Birim impuls δ(t)"
+     "2. Birim impuls δ(t) (unit impulse)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 29–30</div><h2>2. Birim impuls δ(t)</h2><p>Sıfırdan başka her yerde 0, alanı <strong>1</strong> olan, sonsuz dar ve yüksek darbe. Çekiç vuruşu gibi düşün: süre sıfıra yakın, etki sonlu.</p><p><strong>Kurallar:</strong></p><ol><li>∫ δ(t) dt = 1</li><li><strong>Elek özelliği:</strong> ∫ φ(t)·δ(t − a) dt = φ(a). İmpuls, fonksiyonun yalnız a'daki değerini seçer.</li><li>x(t)·δ(t − a) = x(a)·δ(t − a)</li><li>δ(at) = δ(t)/|a|, δ(−t) = δ(t)</li></ol><p><strong>Reçete:</strong> İmpuls nerede? (içini sıfırla) → orası integral <strong>aralığının içinde mi?</strong> → fonksiyona koy. Dışındaysa cevap 0. İçeride <strong>δ(at + b)</strong> varsa sonucu |a|'ya böl.</p><p><strong>Örnekler (N s.36):</strong> ∫ sin3t·δ(t − π/2) dt = sin(3π/2) = <strong>−1</strong>. ∫ t⁴·δ(t − 2) dt = <strong>16</strong>.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 29–30</div><h2>2. Birim impuls δ(t) (unit impulse)</h2><p>Sıfırdan başka her yerde 0, alanı <strong>1</strong> olan, sonsuz dar ve yüksek darbe. Çekiç vuruşu gibi düşün: süre sıfıra yakın, etki sonlu.</p><p><strong>Kurallar:</strong></p><ol><li>∫ δ(t) dt = 1</li><li><strong>Elek özelliği:</strong> ∫ φ(t)·δ(t − a) dt = φ(a). İmpuls, fonksiyonun yalnız a'daki değerini seçer.</li><li>x(t)·δ(t − a) = x(a)·δ(t − a)</li><li>δ(at) = δ(t)/|a|, δ(−t) = δ(t)</li></ol><div class=\"rd-yaz\" data-ad=\"δ integrali reçetesi (sifting property)\"><p><strong>Reçete:</strong> İmpuls nerede? (içini sıfırla) → orası integral <strong>aralığının içinde mi?</strong> → fonksiyona koy. Dışındaysa cevap 0. İçeride <strong>δ(at + b)</strong> varsa sonucu |a|'ya böl.</p><p><strong>Örnekler (N s.36):</strong> ∫ sin3t·δ(t − π/2) dt = sin(3π/2) = <strong>−1</strong>. ∫ t⁴·δ(t − 2) dt = <strong>16</strong>.</p></div></section>"
   },
   {
    "toc": [
@@ -36,16 +36,16 @@
      "Hocanın ödevi"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 36</div><h3>Hocanın ödevi</h3><p>(a) ∫<sub>−∞</sub><sup>∞</sup> sin(t³ + π/2)·δ(t) dt (b) ∫<sub>0</sub><sup>10</sup> (t² + 4t − 2)·δ(t − 1) dt</p><details><summary>Çözüm</summary><p><strong>(a)</strong> t = 0 koy: sin(π/2) = <strong>1</strong>.</p><p><strong>(b)</strong> t = 1, aralığın içinde: 1 + 4 − 2 = <strong>3</strong>. (Aralık 2'den 10'a olsaydı 0.)</p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 36</div><h3>Hocanın ödevi</h3><div class=\"rd-coz\" data-ad=\"δ integrali (hocanın ödevi)\"><p>(a) ∫<sub>−∞</sub><sup>∞</sup> sin(t³ + π/2)·δ(t) dt (b) ∫<sub>0</sub><sup>10</sup> (t² + 4t − 2)·δ(t − 1) dt</p></div><details><summary>Çözüm</summary><p><strong>(a)</strong> t = 0 koy: sin(π/2) = <strong>1</strong>.</p><p><strong>(b)</strong> t = 1, aralığın içinde: 1 + 4 − 2 = <strong>3</strong>. (Aralık 2'den 10'a olsaydı 0.)</p></details></section>"
   },
   {
    "toc": [
     [
      2,
-     "3. Rampa, dikdörtgen, üçgen"
+     "3. Rampa, dikdörtgen, üçgen (ramp, rectangular and triangular pulse)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 30–33</div><h2>3. Rampa, dikdörtgen, üçgen</h2><ul><li><strong>Rampa:</strong> r(t) = t·u(t). δ = du/dt, u = dr/dt.</li><li><strong>Dikdörtgen:</strong> Π(t/τ) = 1, |t| &lt; τ/2. Ayrıca u(t + τ/2) − u(t − τ/2).</li><li><strong>Üçgen:</strong> Λ(t/τ) = 1 − |t|/τ, |t| &lt; τ.</li></ul><blockquote><p><strong>Tuzak:</strong> Π(t/τ)'nun <strong>toplam</strong> genişliği τ, Λ(t/τ)'nun toplam genişliği <strong>2τ</strong>.</p></blockquote><p><strong>Kaydırılmış darbe reçetesi:</strong> içini eşitsizliğe koy, t'yi yalnız bırak.</p><p><strong>x(t) = 3Π((t − 4)/2):</strong> −1 &lt; t − 4 &lt; 1 → <strong>3 &lt; t &lt; 5</strong> arası 3. Yani merkez 4, genişlik 2.</p><p><strong>y(t) = 2Λ((t − 3)/2):</strong> merkez 3, yarı genişlik 2 → 1'den 5'e, tepe 2. 1 &lt; t &lt; 3: t − 1; 3 &lt; t &lt; 5: 5 − t. (N s.39–40)</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 30–33</div><h2>3. Rampa, dikdörtgen, üçgen (ramp, rectangular and triangular pulse)</h2><ul><li><strong>Rampa:</strong> r(t) = t·u(t). δ = du/dt, u = dr/dt.</li><li><strong>Dikdörtgen:</strong> Π(t/τ) = 1, |t| &lt; τ/2. Ayrıca u(t + τ/2) − u(t − τ/2).</li><li><strong>Üçgen:</strong> Λ(t/τ) = 1 − |t|/τ, |t| &lt; τ.</li></ul><blockquote><p><strong>Tuzak:</strong> Π(t/τ)'nun <strong>toplam</strong> genişliği τ, Λ(t/τ)'nun toplam genişliği <strong>2τ</strong>.</p></blockquote><div class=\"rd-yaz\" data-ad=\"kaydırılmış darbe (shifted pulse)\"><p><strong>Kaydırılmış darbe reçetesi:</strong> içini eşitsizliğe koy, t'yi yalnız bırak.</p><p><strong>x(t) = 3Π((t − 4)/2):</strong> −1 &lt; t − 4 &lt; 1 → <strong>3 &lt; t &lt; 5</strong> arası 3. Yani merkez 4, genişlik 2.</p><p><strong>y(t) = 2Λ((t − 3)/2):</strong> merkez 3, yarı genişlik 2 → 1'den 5'e, tepe 2. 1 &lt; t &lt; 3: t − 1; 3 &lt; t &lt; 5: 5 − t. (N s.39–40)</p></div></section>"
   },
   {
    "toc": [
@@ -63,7 +63,7 @@
      "4. Şekli basamakla yaz, türevini al"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 37–38</div><h2>4. Şekli basamakla yaz, türevini al</h2><p><strong>Kural:</strong> Soldan sağa yürü. Her <strong>sıçrama</strong> A kadar yukarıysa +A·u(t − t₀), aşağıysa −A·u(t − t₀). Türevde u yerine δ yaz.</p><p><strong>Örnek:</strong> 2 ile 5 arası 10 yüksekliğinde darbe: v(t) = 10u(t − 2) − 10u(t − 5). Türevi: 10δ(t − 2) − 10δ(t − 5). Yani yukarı sıçramada yukarı ok, aşağı sıçramada aşağı ok.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 37–38</div><h2>4. Şekli basamakla yaz, türevini al</h2><div class=\"rd-yaz\" data-ad=\"şekli basamakla yazma (unit step)\"><p><strong>Kural:</strong> Soldan sağa yürü. Her <strong>sıçrama</strong> A kadar yukarıysa +A·u(t − t₀), aşağıysa −A·u(t − t₀). Türevde u yerine δ yaz.</p><p><strong>Örnek:</strong> 2 ile 5 arası 10 yüksekliğinde darbe: v(t) = 10u(t − 2) − 10u(t − 5). Türevi: 10δ(t − 2) − 10δ(t − 5). Yani yukarı sıçramada yukarı ok, aşağı sıçramada aşağı ok.</p></div></section>"
   },
   {
    "toc": [
@@ -78,19 +78,19 @@
    "toc": [
     [
      2,
-     "5. Üstel ve sinüs"
+     "5. Üstel ve sinüs (exponential, sinusoid)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 34–35</div><h2>5. Üstel ve sinüs</h2><p>x(t) = A·e<sup>at</sup>: a &gt; 0 büyür, a &lt; 0 söner. e<sup>jωt</sup> = cosωt + j·sinωt, birim çember üstünde dönen nokta; gölgeleri kosinüs ve sinüs.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 34–35</div><h2>5. Üstel ve sinüs (exponential, sinusoid)</h2><div class=\"rd-sonra\" data-ad=\"üstel ve sinüs\"><p>x(t) = A·e<sup>at</sup>: a &gt; 0 büyür, a &lt; 0 söner. e<sup>jωt</sup> = cosωt + j·sinωt, birim çember üstünde dönen nokta; gölgeleri kosinüs ve sinüs.</p></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "6. Ayrık temel sinyaller"
+     "6. Ayrık temel sinyaller (discrete-time basic signals)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 41–44</div><h2>6. Ayrık temel sinyaller</h2><div class=\"rd-table\"><table><thead><tr><th>Dizi</th><th>Tanım</th></tr></thead><tbody><tr><td>u[n]</td><td>1 (n ≥ 0)</td></tr><tr><td>δ[n]</td><td>1 (n = 0), yoksa 0. Burada sonsuzluk yok, düpedüz 1</td></tr><tr><td>r[n]</td><td>n (n ≥ 0)</td></tr><tr><td>A·cos(2πn/N + θ)</td><td>periyot N</td></tr><tr><td>A·α<sup>n</sup></td><td>|α| &lt; 1 söner</td></tr></tbody></table></div><p><strong>Beş ilişki:</strong></p><ol><li>x[n]·δ[n] = x[0]·δ[n]</li><li>x[n]·δ[n − k] = x[k]·δ[n − k]</li><li>δ[n] = u[n] − u[n − 1]</li><li>u[n] = Σ δ[k], k = −∞ → n</li><li><strong>x[n] = Σ x[k]·δ[n − k]</strong></li></ol><p>Beşinci ilişki konvolüsyonun temelidir: her dizi, kaydırılmış impulsların toplamı.</p><p><strong>Diziyi δ ile yazma:</strong> n = k'de yükseklik a ise a·δ[n − k] yaz. Örnek: 0'da 1, 3'te 2 → δ[n] + 2δ[n − 3]. (N s.45)</p><p><strong>Örnek (N s.44):</strong> r[n] = n·u[n]. y[n] = 2r[1 − n] = 2(1 − n)·u[1 − n] → n ≤ 1 için <strong>2 − 2n</strong>, n &gt; 1 için 0.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 41–44</div><h2>6. Ayrık temel sinyaller (discrete-time basic signals)</h2><div class=\"rd-table\"><table><thead><tr><th>Dizi</th><th>Tanım</th></tr></thead><tbody><tr><td>u[n]</td><td>1 (n ≥ 0)</td></tr><tr><td>δ[n]</td><td>1 (n = 0), yoksa 0. Burada sonsuzluk yok, düpedüz 1</td></tr><tr><td>r[n]</td><td>n (n ≥ 0)</td></tr><tr><td>A·cos(2πn/N + θ)</td><td>periyot N</td></tr><tr><td>A·α<sup>n</sup></td><td>|α| &lt; 1 söner</td></tr></tbody></table></div><p><strong>Beş ilişki:</strong></p><div class=\"rd-yaz\" data-ad=\"ayrıkta beş ilişki\"><ol><li>x[n]·δ[n] = x[0]·δ[n]</li><li>x[n]·δ[n − k] = x[k]·δ[n − k]</li><li>δ[n] = u[n] − u[n − 1]</li><li>u[n] = Σ δ[k], k = −∞ → n</li><li><strong>x[n] = Σ x[k]·δ[n − k]</strong></li></ol></div><p>Beşinci ilişki konvolüsyonun temelidir: her dizi, kaydırılmış impulsların toplamı.</p><div class=\"rd-sonra\" data-ad=\"diziyi δ ile yazma\"><p><strong>Diziyi δ ile yazma:</strong> n = k'de yükseklik a ise a·δ[n − k] yaz. Örnek: 0'da 1, 3'te 2 → δ[n] + 2δ[n − 3]. (N s.45)</p><p><strong>Örnek (N s.44):</strong> r[n] = n·u[n]. y[n] = 2r[1 − n] = 2(1 − n)·u[1 − n] → n ≤ 1 için <strong>2 − 2n</strong>, n &gt; 1 için 0.</p></div></section>"
   },
   {
    "toc": [
@@ -108,7 +108,7 @@
      "7. Pratik"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>7. Pratik</h2><p><strong>1.</strong> ∫<sub>−3</sub><sup>3</sup> (t² + 1)·δ(t − 5) dt <strong>2.</strong> ∫ cos(πt)·δ(2t − 2) dt <strong>3.</strong> t²·δ(t − 3) sadeleştir <strong>4.</strong> 0–1 arası 2, 1–3 arası 5 olan sinyali u ile yaz, türevini al <strong>5.</strong> u[n + 1] − u[n − 3] hangi n'lerde 1?</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> 0, impuls 5'te, aralığın dışında.</p><p><strong>2.</strong> δ(2t − 2) = δ(2(t − 1)) = δ(t − 1)/2. Sonuç cos(π)/2 = <strong>−1/2</strong>.</p><p><strong>3.</strong> 9δ(t − 3).</p><p><strong>4.</strong> 2u(t) + 3u(t − 1) − 5u(t − 3). Türev: 2δ(t) + 3δ(t − 1) − 5δ(t − 3).</p><p><strong>5.</strong> n = −1, 0, 1, 2 (4 tane).</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>7. Pratik</h2><div class=\"rd-sonra\" data-ad=\"pratik soruları\"><p><strong>1.</strong> ∫<sub>−3</sub><sup>3</sup> (t² + 1)·δ(t − 5) dt <strong>2.</strong> ∫ cos(πt)·δ(2t − 2) dt <strong>3.</strong> t²·δ(t − 3) sadeleştir <strong>4.</strong> 0–1 arası 2, 1–3 arası 5 olan sinyali u ile yaz, türevini al <strong>5.</strong> u[n + 1] − u[n − 3] hangi n'lerde 1?</p></div><details><summary>Cevapları göster</summary><p><strong>1.</strong> 0, impuls 5'te, aralığın dışında.</p><p><strong>2.</strong> δ(2t − 2) = δ(2(t − 1)) = δ(t − 1)/2. Sonuç cos(π)/2 = <strong>−1/2</strong>.</p><p><strong>3.</strong> 9δ(t − 3).</p><p><strong>4.</strong> 2u(t) + 3u(t − 1) − 5u(t − 3). Türev: 2δ(t) + 3δ(t − 1) − 5δ(t − 3).</p><p><strong>5.</strong> n = −1, 0, 1, 2 (4 tane).</p></details></section>"
   },
   {
    "toc": [
