@@ -182,7 +182,6 @@ export default function BookDetail() {
 
   return (
     <>
-      <p><Link to={BACK}>← Kitaplar</Link></p>
       {error && <p className="error">{error}</p>}
 
       <section className="card">

@@ -41,7 +41,9 @@ export function initTheme() {
 export function syncFrame(el: HTMLIFrameElement | null) {
   try {
     const d = el?.contentDocument
-    if (d) d.documentElement.dataset.theme = resolved()
+    if (!d) return
+    d.documentElement.dataset.theme = resolved()
+    d.documentElement.dataset.gomulu = '' // gömülü kopya kendi başlık çubuğunu sadeleştirir (gunluk-theme.css)
   } catch { /* farklı origin */ }
 }
 

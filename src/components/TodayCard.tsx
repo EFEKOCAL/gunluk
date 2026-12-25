@@ -21,23 +21,23 @@ function Goal({ habit, value, target, onClick, busy, expanded }: { habit: Habit;
   const body = (
     <>
       <span className="goal-head">
-        <span className="goal-title">{habit.title}{done && <span className="goal-check" aria-hidden="true"> ✓</span>}</span>
+        <span className="goal-title">{habit.title}{done && habit.kind === 'amount' && <span className="goal-check" aria-hidden="true"> ✓</span>}</span>
         {habit.kind === 'amount' && <span className="goal-val">{fmtNum(value)} / {fmtNum(target)} {unit}</span>}
       </span>
       {sub && <small className="goal-sub">{sub}</small>}
-      <Progress thin kind="floor" value={value} target={target} label={habit.title} />
+      {habit.kind === 'amount' && <Progress thin kind="floor" value={value} target={target} label={habit.title} />}
     </>
   )
   return onClick ? (
     <button
       type="button"
-      className="goal"
+      className={habit.kind === 'check' ? 'goal tik' : 'goal'}
       onClick={onClick}
       disabled={busy}
       aria-pressed={habit.kind === 'check' ? done : undefined}
       aria-expanded={habit.kind === 'amount' ? expanded : undefined}
     >
-      {body}
+      {habit.kind === 'check' ? <><i className="tik-kutu" aria-hidden="true">{done && '✓'}</i><span>{body}</span></> : body}
     </button>
   ) : (
     <div className="goal">{body}</div>
@@ -141,7 +141,7 @@ export default function TodayCard() {
 
   return (
     <section className="card compact today-card">
-      <h2>{date === today ? 'Bugün' : 'Hedefler'}</h2>
+      <h2>{date === today ? 'Hedefler ve notlar' : 'Hedefler'}</h2>
       {loading ? (
         <p className="muted">Yükleniyor…</p>
       ) : loadErr ? (
@@ -152,8 +152,8 @@ export default function TodayCard() {
       ) : (
         <>
           {empty ? (
-            <p className="today-links">
-              <Link to="/hedefler">+ Hedef ekle</Link> · <button className="linkbtn" onClick={openNote}>+ Not ekle</button>
+            <p className="alt-eylem">
+              <Link to="/hedefler">+ Hedef ekle</Link><button className="linkbtn" onClick={openNote}>+ Not ekle</button>
             </p>
           ) : (
             <>
@@ -265,8 +265,8 @@ export default function TodayCard() {
                   </div>
                 </form>
               ) : (
-                <p className="today-links">
-                  <button className="linkbtn" onClick={openNote}>+ Not ekle</button> · <Link to="/hedefler">Hedefleri düzenle</Link>
+                <p className="alt-eylem">
+                  <button className="linkbtn" onClick={openNote}>+ Not ekle</button><Link to="/hedefler">Hedefleri düzenle</Link>
                 </p>
               )}
             </>

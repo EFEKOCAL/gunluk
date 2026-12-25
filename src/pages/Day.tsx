@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { addDays, daysBetween, formatKg, nextMeasureDate } from '../date'
 import { computeTrend, trendAt } from '../trend'
@@ -6,9 +6,10 @@ import { fmt, fmtDuration, fmtMin, fmtNum } from '../format'
 import WeightForm from '../WeightForm'
 import { fiberTarget, fiberTotals, measuredExpenditure, targetsFor } from '../nutrition'
 import Progress from '../Progress'
+import Ikon from '../components/Ikon'
 import DateBar from '../components/DateBar'
 import OneriCard from '../components/OneriCard'
-import PusulaCard from '../components/PusulaCard'
+import PusulaCard, { DinlenmeCard, aksamMi } from '../components/PusulaCard'
 import TodayCard from '../components/TodayCard'
 import UpcomingSide from '../components/UpcomingSide'
 import EksikKayit from '../components/EksikKayit'
@@ -27,15 +28,17 @@ import { useGuest } from '../data/local'
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
-// Özet şeridi kutusu: mono etiket + serif sayı. Boş değer soluk "—".
-function Cell({ to, label, value, sub }: { to: string; label: string; value: string | null; sub?: string }) {
-  return (
-    <Link to={to}>
+// Özet karosu: ad, büyük sayı, kısa not, varsa hedef çubuğu. Boş değer soluk "—". to yerine onClick verilirse düğmedir.
+function Karo({ to, onClick, label, value, unit, sub, children }: { to?: string; onClick?: () => void; label: string; value: string | null; unit?: string; sub?: string; children?: ReactNode }) {
+  const ic = (
+    <>
       <span className="k">{label}</span>
-      <span className={`v${value == null ? ' empty' : ''}`}>{value ?? '—'}</span>
-      {sub && <span className="s">{sub}</span>}
-    </Link>
+      <span className={`v${value == null ? ' bos' : ''}`}>{value ?? '—'}{value != null && unit && <small className="muted"> {unit}</small>}</span>
+      <span className="s">{sub}</span>
+      {children}
+    </>
   )
+  return to ? <Link to={to} className="karo">{ic}</Link> : <button type="button" className="karo" onClick={onClick}>{ic}</button>
 }
 
 export default function Day() {
@@ -79,7 +82,6 @@ export default function Day() {
   const fiberT = fiberTarget(targets.kcal)
   const sportSec = activities.reduce((s, a) => s + (a.moving_time_s ?? 0), 0)
   const focusMin = studies.reduce((s, r) => s + r.minutes, 0)
-  const pages = readings.reduce((s, r) => s + r.pages, 0)
   const waterMl = (waterQ.data ?? []).reduce((s, w) => s + w.ml, 0)
   const waterKg = ana ?? last?.kg ?? null
   const waterT = waterKg != null ? waterTarget(waterKg, profile?.height_cm ?? null, profile?.sex ?? null).target : null
@@ -94,152 +96,98 @@ export default function Day() {
   const loading = <p className="muted">Yükleniyor…</p>
   const retry = (fn: () => unknown) => <button onClick={() => fn()}>Tekrar dene</button>
 
+  const kiloFormu = ready && !wQ.isError && (editing || !weight)
+  const olcuGunu = showMeasureDay && (
+    <Link to={`/vucut?sekme=olculer&tarih=${date}`} className="card nasil-link"><span>{measureTitle}<small className="muted">ölçüleri gir</small></span><Ikon ad="ileri" boy={18} /></Link>
+  )
+
   return (
     <>
       <DateBar />
-      <p style={{ margin: '-.5rem 0 .75rem', textAlign: 'right' }}><small><Link to="/hafta">Haftalık özet →</Link></small></p>
       {dayQ.isError && <p className="error">{'Yüklenemedi: ' + msg(dayQ.error)}</p>}
+      <div className="duzen">
+        <div>
+          {date === today && <PusulaCard key={today} today={today} />}
+          {date === today && aksamMi() && <><DinlenmeCard key={'aksam' + today} today={today} /><SleepCard key={'uyku' + today} date={today} isToday /></>}
+          <div className="card birlesik">
+            {date === today && <OneriCard today={today} />}
+            <TodayCard key={date} />
+          </div>
+          {ready && date === today && intakeQ.data && <EksikKayit days={intakeQ.data} today={today} />}
+          {olcuGunu}
+        </div>
 
-      <UpcomingSide />
-      {date === today && (
-        <>
-          <PusulaCard key={today} today={today} />
-          <SleepCard date={date} isToday />
-          <OneriCard today={today} />
-        </>
-      )}
-      <TodayCard key={date} />
-      {ready && date === today && intakeQ.data && <EksikKayit days={intakeQ.data} today={today} />}
+        <div>
+          <section className="karolar" aria-label="Günün özeti">
+            <Karo
+              onClick={() => setEditing(!editing)}
+              label="Kilo"
+              value={ready && weight ? formatKg(weight.kg) : null}
+              unit="kg"
+              sub={!ready ? undefined : ana != null ? `ana kilo ${fmt(ana)}${profile?.goal_kg != null ? ` · hedefe ${fmt(Math.abs(profile.goal_kg - ana))}` : ''}` : undefined}
+            />
+            <Karo
+              to="/yemek"
+              label="Kalori"
+              value={ready && meals.length > 0 ? fmt(totalKcal, 0) : null}
+              unit="kcal"
+              sub={!ready ? undefined : targets.kcal != null ? `hedef ${fmt(targets.kcal, 0)}` : !measure.ready ? `keşif dönemi: ${measure.logged}/${measure.needLogged} gün, ${measure.weighIns}/${measure.needWeighIns} tartı` : undefined}
+            >
+              {ready && targets.kcal != null && <Progress thin value={totalKcal} target={targets.kcal} label="Kalori" />}
+            </Karo>
+            <Karo to="/yemek" label="Protein" value={ready && meals.length > 0 ? fmt(totalProtein, 0) : null} unit="g" sub={ready && targets.protein != null ? `hedef ${fmt(targets.protein, 0)}` : undefined}>
+              {ready && targets.protein != null && <Progress thin kind="floor" value={totalProtein} target={targets.protein} label="Protein" />}
+            </Karo>
+            <Karo to="/yemek" label="Su" value={fmtNum(waterMl / 1000)} unit="L" sub={waterT != null ? `hedef ${fmtNum(waterT / 1000)}` : undefined}>
+              {waterT != null && <Progress thin kind="floor" value={waterMl} target={waterT} label="Su" />}
+            </Karo>
+          </section>
 
-      <section className="card summary" aria-label="Günün özeti">
-        <Cell
-          to="/vucut"
-          label="Kilo"
-          value={ready && weight ? `${formatKg(weight.kg)} kg` : null}
-          sub={ready && ana != null ? `Ana ${fmt(ana)} kg` : undefined}
-        />
-        <Cell
-          to="/yemek"
-          label="Kalori"
-          value={ready && meals.length > 0 ? fmt(totalKcal, 0) : null}
-          sub={ready ? (targets.kcal != null ? `hedef ${fmt(targets.kcal, 0)}` : !measure.ready ? 'keşif dönemi' : undefined) : undefined}
-        />
-        <Cell
-          to="/yemek"
-          label="Protein"
-          value={ready && meals.length > 0 ? `${fmt(totalProtein, 0)} g` : null}
-          sub={ready && targets.protein != null ? `hedef ${fmt(targets.protein, 0)}` : undefined}
-        />
-        <Cell
-          to="/spor"
-          label="Spor"
-          value={ready && activities.length > 0 && sportSec > 0 ? fmtDuration(sportSec) : null}
-          sub={ready && activities.length > 0 ? `${activities.length} aktivite` : undefined}
-        />
-        <Cell
-          to="/calisma"
-          label="Odak"
-          value={ready && focusMin > 0 ? fmtMin(focusMin) : null}
-          sub={ready && pages > 0 ? `${pages.toLocaleString('tr-TR')} sayfa okuma` : undefined}
-        />
-      </section>
+          {wQ.isError && <section className="card"><p className="error">{msg(wQ.error)}</p>{retry(wQ.refetch)}</section>}
+          {kiloFormu && (
+            <section className="card compact">
+              <h2>Kilo</h2>
+              {weight?.note && <p className="muted">{weight.note}</p>}
+              <WeightForm key={`${date}-${weight?.id ?? 'yeni'}`} inline date={date} initialKg={weight?.kg} initialNote={weight?.note} onSaved={() => setEditing(false)} />
+            </section>
+          )}
 
-      <section className="card compact">
-        <h2>Kilo</h2>
-        {!ready ? (
-          loading
-        ) : wQ.isError ? (
-          <>
-            <p className="error">{msg(wQ.error)}</p>
-            {retry(wQ.refetch)}
-          </>
-        ) : weight && !editing ? (
-          <>
-            <div className="emptyrow">
-              <p className="big" style={{ margin: 0 }}>{formatKg(weight.kg)} kg</p>
-              <button className="small" onClick={() => setEditing(true)}>Düzenle</button>
+          {!(date === today && aksamMi()) && <SleepCard key={'uyku' + date} date={date} isToday={date === today} />}
+          {date === today && !aksamMi() && <DinlenmeCard key={'dinlenme' + today} today={today} />}
+
+          <section className="card" aria-label="Günün kayıtları">
+            <div className="bolum">
+              <div className="kart-bas"><h2>Yemek</h2><Link to={meals.length ? '/yemek' : '/yemek?ekle=1'}>{meals.length ? 'Düzenle' : 'Yemek ekle'}</Link></div>
+              {!ready ? (
+                loading
+              ) : mealError ? (
+                <>
+                  <p className="error">{mealError}</p>
+                  {retry(() => { dayQ.refetch(); intakeQ.refetch() })}
+                </>
+              ) : meals.length === 0 ? (
+                <p className="muted">Henüz yemek girilmedi</p>
+              ) : (
+                <>
+                  <ul className="list">
+                    {[...new Set(meals.map((r) => r.meal))].sort((a, b) => a - b).map((n) => (
+                      <li key={n}>
+                        <span>{mealLabel(n)}</span>
+                        <span className="muted">{fmt(meals.filter((r) => r.meal === n).reduce((s, r) => s + r.kcal, 0), 0)} kcal</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="olcu-satir">
+                    <span>Lif{fiber.unknown > 0 && <small className="muted"> · {fiber.unknown} kalemin lif bilgisi yok</small>}</span>
+                    <span><b>{fmt(fiber.total, 0)}</b> / {fiberT} g</span>
+                    <Progress thin kind="floor" value={fiber.total} target={fiberT} label="Lif" />
+                  </div>
+                </>
+              )}
             </div>
-            {(ana != null || weight.note) && (
-              <p className="muted" style={{ margin: '.25rem 0 0' }}>
-                <small>
-                  {ana != null && `Ana kilo ${fmt(ana)} kg`}
-                  {ana != null && profile?.goal_kg != null && ` · Hedefe ${fmt(Math.abs(profile.goal_kg - ana))} kg`}
-                  {weight.note && `${ana != null ? ' · ' : ''}${weight.note}`}
-                </small>
-              </p>
-            )}
-          </>
-        ) : (
-          <WeightForm key={`${date}-${weight?.id ?? 'yeni'}`} inline date={date} initialKg={weight?.kg} initialNote={weight?.note} onSaved={() => setEditing(false)} />
-        )}
-      </section>
 
-      <section className="card compact">
-        <h2>Yemek</h2>
-        {!ready ? (
-          loading
-        ) : mealError ? (
-          <>
-            <p className="error">{mealError}</p>
-            {retry(() => { dayQ.refetch(); intakeQ.refetch() })}
-          </>
-        ) : meals.length === 0 ? (
-          <>
-            <div className="emptyrow">
-              <p className="muted">Henüz yemek girilmedi</p>
-              <Link to="/yemek?ekle=1">Yemek ekle</Link>
-            </div>
-      <div>
-        <Link to="/yemek" className="stat-line" style={{ display: 'block', marginTop: '.25rem', color: 'var(--text)' }}>
-          Su {fmtNum(waterMl / 1000)}{waterT != null && ` / ${fmtNum(waterT / 1000)}`} L
-        </Link>
-        <Progress thin kind="floor" value={waterMl} target={waterT} label="Su" />
-      </div>
-          </>
-        ) : (
-          <>
-            <p className="stat-line" style={{ marginTop: 0 }}>
-              {fmt(totalKcal, 0)}{targets.kcal != null && ` / ${fmt(targets.kcal, 0)}`} kcal
-            </p>
-            {targets.kcal != null ? (
-              <Progress thin value={totalKcal} target={targets.kcal} label="Kalori" />
-            ) : (
-              !measure.ready && <p className="muted"><small>Keşif dönemi: {measure.logged}/{measure.needLogged} gün · {measure.weighIns}/{measure.needWeighIns} tartı</small></p>
-            )}
-            <p className="stat-line" style={{ marginTop: '.25rem' }}>
-              Protein {fmt(totalProtein, 0)}{targets.protein != null && ` / ${fmt(targets.protein, 0)}`} g
-            </p>
-            <Progress thin kind="floor" value={totalProtein} target={targets.protein} label="Protein" />
-            {meals.length > 0 && (
-              <>
-                <p className="stat-line" style={{ marginTop: '.25rem' }}>Lif {fmt(fiber.total, 0)} / {fiberT} g</p>
-                <Progress thin kind="floor" value={fiber.total} target={fiberT} label="Lif" />
-                {fiber.unknown > 0 && <p className="muted"><small>{fiber.unknown} kalemin lif bilgisi yok</small></p>}
-              </>
-            )}
-      <div>
-        <Link to="/yemek" className="stat-line" style={{ display: 'block', marginTop: '.25rem', color: 'var(--text)' }}>
-          Su {fmtNum(waterMl / 1000)}{waterT != null && ` / ${fmtNum(waterT / 1000)}`} L
-        </Link>
-        <Progress thin kind="floor" value={waterMl} target={waterT} label="Su" />
-      </div>
-            <ul className="list">
-              {[...new Set(meals.map((r) => r.meal))].sort((a, b) => a - b).map((n) => (
-                <li key={n}>
-                  <span>{mealLabel(n)}</span>
-                  <span className="muted">{fmt(meals.filter((r) => r.meal === n).reduce((s, r) => s + r.kcal, 0), 0)} kcal</span>
-                </li>
-              ))}
-            </ul>
-            <Link to="/yemek">Yemeği düzenle</Link>
-          </>
-        )}
-      </section>
-
-      {date !== today && <SleepCard date={date} />}
-
-      <section className="card compact">
-        <h2>Spor</h2>
+            <div className="bolum">
+              <div className="kart-bas"><h2>Spor</h2>{ready && sportSec > 0 && <span className="deger">{fmtDuration(sportSec)}</span>}</div>
         {!ready ? (
           loading
         ) : d?.sportError && stravaConnected !== false ? (
@@ -270,10 +218,10 @@ export default function Day() {
         ) : (
           <p className="muted" style={{ margin: 0 }}>Bu gün aktivite yok</p>
         )}
-      </section>
+            </div>
 
-      <section className="card compact">
-        <h2>Çalışma</h2>
+            <div className="bolum">
+              <div className="kart-bas"><h2>Çalışma</h2>{ready && focusMin > 0 && <span className="deger">{fmtMin(focusMin)}</span>}</div>
         {!ready ? (
           loading
         ) : d?.studyError ? (
@@ -309,14 +257,13 @@ export default function Day() {
             ))}
           </ul>
         )}
-      </section>
+            </div>
+          </section>
 
-      {showMeasureDay && (
-        <section className="card compact">
-          <h2>{measureTitle}</h2>
-          <Link to={`/vucut?sekme=olculer&tarih=${date}`}>Ölçüleri gir</Link>
-        </section>
-      )}
+          <UpcomingSide />
+          <Link to="/hafta" className="card nasil-link"><span>Haftalık özet<small className="muted">kilo, yemek, spor, çalışma ve uyku yan yana</small></span><Ikon ad="ileri" boy={18} /></Link>
+        </div>
+      </div>
     </>
   )
 }

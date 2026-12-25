@@ -17,10 +17,10 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #ecebe8; --card: #f5f4f2; --ink: #2e2d2b; --muted: #6b6862; --line: #dddbd6;
-  --accent: #3f6f5f; --accent-soft: #dfe8e3; --accent-mid: #5f8f7b; --accent-ink: #f5f4f2;
-  --warn: #7a6224; --warn-soft: #ebe5d6; --warn-mid: #9a7d35;
-  --ok: #3f7a56; --ok-soft: #e0e8e1; --no: #a8443f; --no-soft: #eddedc;
+  --bg: #ecebe8; --card: #faf9f7; --ink: #2e2d2b; --muted: #625f5a; --line: #dddbd6;
+  --accent: #38675a; --accent-soft: #dfe8e3; --accent-mid: #5f8f7b; --accent-ink: #faf9f7;
+  --warn: #6f581f; --warn-soft: #ebe5d6; --warn-mid: #9a7d35;
+  --ok: #386e4d; --ok-soft: #e0e8e1; --no: #a03e39; --no-soft: #eddedc;
   --signal: #a65a30;
 }
 h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.012em; }

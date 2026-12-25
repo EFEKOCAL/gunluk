@@ -78,13 +78,13 @@ export default function SleepCard({ date, isToday = false }: { date: string; isT
         </>
       ) : log && !open ? (
         <div className="emptyrow">
-          <p style={{ margin: 0 }}>
-            {fmtMin(sleepMinutes(log.bed_time, log.wake_time))} · {log.bed_time} → {log.wake_time}
-            {log.quality != null && ` · dinçlik ${log.quality}`}
+          <p>
+            <span className="deger">{fmtMin(sleepMinutes(log.bed_time, log.wake_time))}</span>
+            <small className="alt">{log.bed_time} – {log.wake_time}{log.quality != null && ` · dinçlik ${log.quality} / 5`}</small>
           </p>
           <span>
             <button className="small" onClick={edit}>Düzenle</button>{' '}
-            <button className="small" disabled={busy} onClick={() => del.mutate(date, { onError: (x) => setErr(msg(x)) })}>Sil</button>
+            <button className="small sessiz" disabled={busy} onClick={() => del.mutate(date, { onError: (x) => setErr(msg(x)) })}>Sil</button>
           </span>
         </div>
       ) : open ? (
@@ -123,7 +123,7 @@ export default function SleepCard({ date, isToday = false }: { date: string; isT
         </div>
       )}
       {err && <p className="error" style={{ marginTop: '.5rem' }}>{err}</p>}
-      <p className="muted" style={{ margin: '.5rem 0 0' }}><small>{SLEEP_NOTE}</small></p>
+      <p className="aciklama">{SLEEP_NOTE}</p>
     </section>
   )
 }

@@ -10,9 +10,21 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #ecebe8; --surface: #f5f4f2; --text: #2e2d2b; --muted: #6b6862; --line: #dddbd6; --field: #8f8b84;
-  --accent: #3f6f5f; --accent-ink: #f5f4f2; --accent-soft: #dfe8e3;
+  --bg: #ecebe8; --surface: #faf9f7; --text: #2e2d2b; --muted: #625f5a; --line: #dddbd6; --field: #8f8b84;
+  --accent: #38675a; --accent-ink: #faf9f7; --accent-soft: #dfe8e3;
   --l1: #4a8a72; --l2: #8a6d2a; --l3: #a65a30; --l4: #a8443f;
-  --strong: #3f7a56; --mid: #7a6224; --weak: #6b6e73; --warn-text: #a8443f;
-  --alert: #a65a30; --alert-ink: #f5f4f2;
+  --strong: #386e4d; --mid: #6f581f; --weak: #6b6e73; --warn-text: #a03e39;
+  --alert: #a65a30; --alert-ink: #faf9f7;
 }
+/* Günlük içinde gömülüyken (src/theme.ts data-gomulu yazar): kart ve düğmeler Günlük'le aynı; menünün yerini
+   Çalışma'nın girişi tutar. Doğrudan açılınca Odak'ın kendi menüsü durur. */
+[data-gomulu] .top { display: none; }
+/* Ana ekranda Çalışma girişiyle yinelenenler (blok başlat, bugün, süreler) gizlenir; yoklama, haftalık değerlendirme, yedek kalır. */
+[data-gomulu] #app:has(> .today.card) > :is(.actions, .today, .work) { display: none; }
+[data-gomulu] main { max-width: 672px; padding-top: 8px; }
+[data-gomulu] :is(.card, .tile, .stats div, .intv, .sday, .prep-item) { border-color: transparent; border-radius: 16px; }
+[data-gomulu] .prep-item.on { border-color: var(--strong); }
+[data-gomulu] .prep-item.hl { border-color: var(--alert); }
+[data-gomulu] .card .stats div { background: var(--bg); }
+[data-gomulu] .btn.alert { background: var(--surface); border-color: transparent; color: var(--alert); }
+[data-gomulu] .btn { min-height: 44px; border-radius: 12px; }

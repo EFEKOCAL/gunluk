@@ -65,22 +65,33 @@ export function loadSeries(acts: Activity[]): { days: LoadDay[]; skipped: number
   return { days, skipped }
 }
 
+// Son 7 ya da 42 günde sürenin dörtte birinden fazlası nabızsızsa yükün yönü söylenemez (sınır varsayım).
+export function nabizEksik(acts: Activity[]): boolean {
+  const today = todayStr()
+  const pay = (gun: number) => {
+    const l = acts.filter((a) => { const d = daysBetween(activityDate(a), today); return d >= 0 && d < gun })
+    const top = (x: Activity[]) => x.reduce((s, a) => s + (a.moving_time_s ?? 0), 0)
+    return top(l) > 0 ? top(l.filter((a) => !a.avg_hr && !a.hr_zones?.length)) / top(l) : 0
+  }
+  return pay(7) > 0.25 || pay(42) > 0.25
+}
+
 // Form/CTL oranına göre durum; CTL çok düşükse null.
 export function formLabel(form: number, ctlPrev: number): string | null {
   if (ctlPrev < 10) return null
   const r = form / ctlPrev
-  if (r > 0.05) return 'Dinç'
-  if (r >= -0.1) return 'Dengeli'
-  if (r >= -0.3) return 'Yükleniyor (verimli aralık)'
-  return 'Aşırı yük, toparlanmaya öncelik ver'
+  if (r > 0.05) return 'Yük azalıyor'
+  if (r >= -0.1) return 'Yük dengede'
+  if (r >= -0.3) return 'Yük artıyor'
+  return 'Yük çok arttı'
 }
 
-// Durum etiketinin altındaki küçük açıklama.
+// Durum etiketinin altındaki küçük açıklama. Bu yük bütün sporların nabzından gelir; koşuya hazır olmayı göstermez.
 export const FORM_HINT: Record<string, string> = {
-  'Dinç': 'son günlerde yük azaldı, vücut dinlenmiş; yarış ya da zorlu antrenman için uygun',
-  'Dengeli': 'yükle toparlanma birbirini karşılıyor',
-  'Yükleniyor (verimli aralık)': 'yük kondisyonun biraz üstünde; gelişmenin olduğu yer',
-  'Aşırı yük, toparlanmaya öncelik ver': 'son haftanın yükü kondisyonunun çok üstünde; sakatlık ve yorgunluk riski',
+  'Yük azalıyor': 'son günlerde alıştığından az çalıştın, vücut dinleniyor',
+  'Yük dengede': 'son günlerin yükü alıştığın kadar',
+  'Yük artıyor': 'son günlerde alıştığından biraz çok çalıştın',
+  'Yük çok arttı': 'son haftanın yükü alıştığının çok üstünde; toparlanmaya öncelik ver',
 }
 
 // ---- 2) Yoğunluk dağılımı ----
@@ -132,7 +143,7 @@ export const PRED_DISTS = [
   { key: 'M', label: 'Maraton', m: 42195, minLongest: 25000 },
 ]
 
-export type Prediction = { label: string; s: number | null; prev: number | null }
+export type Prediction = { label: string; s: number | null }
 
 function bestPredictions(runs: Activity[]) {
   const longest = Math.max(0, ...runs.map((a) => a.distance_m ?? 0))
@@ -144,13 +155,14 @@ function bestPredictions(runs: Activity[]) {
   return out
 }
 
+// Son 6 haftada tempolu (Z3 ve üstü) koşu yoksa tahmin yok: yalnızca kolay koşulardan çıkan süre kondisyonu olduğundan kötü gösterir.
 export function runPredictions(acts: Activity[]): Prediction[] {
   const today = todayStr()
-  const ok = acts.filter((a) => RUN_TYPES.includes(a.sport_type) && (a.distance_m ?? 0) >= 3000 && (a.moving_time_s ?? 0) > 0)
-  const age = (a: Activity) => daysBetween(activityDate(a), today)
-  const cur = bestPredictions(ok.filter((a) => age(a) < 42))
-  const prev = bestPredictions(ok.filter((a) => age(a) >= 42 && age(a) < 84))
-  return PRED_DISTS.map((p) => ({ label: p.label, s: cur.get(p.key) ?? null, prev: prev.get(p.key) ?? null }))
+  const bounds = zoneBounds(acts)
+  const son = acts.filter((a) => RUN_TYPES.includes(a.sport_type) && (a.distance_m ?? 0) >= 3000 && (a.moving_time_s ?? 0) > 0 && daysBetween(activityDate(a), today) < 42)
+  if (!son.some((a) => trainingTags(a, bounds).tags.some((x) => x.label === 'Eşik' || x.label === 'VO2max'))) return []
+  const cur = bestPredictions(son)
+  return PRED_DISTS.map((p) => ({ label: p.label, s: cur.get(p.key) ?? null }))
 }
 
 // saniye → h:mm:ss / mm:ss
@@ -242,8 +254,11 @@ export function goalReadiness(acts: Activity[]): { m: ReadinessMetrics; goals: G
   const sum = (days: number, f: (a: Activity) => number) => runs.filter((a) => age(a) < days).reduce((s, a) => s + f(a), 0)
   const weeklyKm = Math.min(sum(14, (a) => a.distance_m!) / 1000 / 2, sum(28, (a) => a.distance_m!) / 1000 / 4)
   const weeklyVert = Math.min(sum(14, (a) => a.elevation_gain_m ?? 0) / 2, sum(28, (a) => a.elevation_gain_m ?? 0) / 4)
-  // Son 6 hafta: en uzun tek koşu; 2 haftadan uzun arada sayılmaz
-  const longestKm = paused ? 0 : Math.max(0, ...runs.filter((a) => age(a) < 42).map((a) => a.distance_m! / 1000))
+  // Son 6 hafta: en uzun tek koşu; 2 haftadan uzun aradan önceki koşular sayılmaz
+  const ages = runs.map(age).sort((x, y) => x - y)
+  const cut = ages.findIndex((x, i) => i > 0 && x - ages[i - 1] > 14)
+  const from = cut < 0 ? Infinity : ages[cut - 1]
+  const longestKm = paused ? 0 : Math.max(0, ...runs.filter((a) => age(a) < 42 && age(a) <= from).map((a) => a.distance_m! / 1000))
   const m = { weeklyKm, longestKm, weeklyVert, gapDays, paused }
 
   const goals = GOALS.map((g) => {
@@ -467,6 +482,7 @@ export type ReturnPlan = {
   held: boolean // ağrı notu yeni kapandı: artış yok
   gapDays: number
   runs28: number
+  sert: boolean // koşu dışı sert gün: ilk tarih en erken yarın
 }
 
 // Dönüş 4–5 km ile başlar, her koşuda yaklaşık yarım km artar (kullanıcı tercihi; kanıtlanmış eşik değildir).
@@ -522,7 +538,9 @@ export function returnPlan(acts: Activity[], freq: number, painClearedOn: string
   const fit = (d: string) => ((perWeek.get(weekStart(d)) ?? 0) >= f ? addDays(weekStart(d), 7) : d)
   const { habitKm, ego } = habitTrend(runs, today, freq, painClearedOn)
   const earliest = addDays(rec.lastDate, ego ? 3 : 2)
-  let date = fit(earliest > today ? earliest : today)
+  const sert = sertGun(acts)
+  const enErken = sert ? addDays(today, 1) : today
+  let date = fit(earliest > enErken ? earliest : enErken)
   const dates = runs.map(activityDate) // planlanan koşular da eklenir: tavan ilerleyen haftalarda açılır
   const cap = (km: number) => Math.min(km, earnedKm(regularWeeks(dates, date, freq)))
   let habit = habitKm
@@ -540,12 +558,20 @@ export function returnPlan(acts: Activity[], freq: number, painClearedOn: string
     habit = Math.max(habit, km)
     km = cap(growKm(habit, start.targetKm))
   }
-  return { steps, left, targetKm: start.targetKm, baseKnown: start.baseKnown, started: !!active, walkRun: !active && start.walkRun, ego, held, gapDays: rec.gapDays, runs28: rec.runs28 }
+  return { steps, left, targetKm: start.targetKm, baseKnown: start.baseKnown, started: !!active, walkRun: !active && start.walkRun, ego, held, gapDays: rec.gapDays, runs28: rec.runs28, sert }
 }
 
 // ---- 9) Sıradaki antrenman ----
 
-export type NextWorkout = { title: string; detail: string; why: string }
+// Koşu dışı sert gün: dün ya da bugün toplam en az 10 dk 4.–5. bölge (bisiklet, kayak...).
+export function sertGun(acts: Activity[]): boolean {
+  const today = todayStr()
+  const sn = acts.filter((a) => { const d = daysBetween(activityDate(a), today); return d >= 0 && d < 2 && !ALL_RUN_TYPES.includes(a.sport_type) })
+    .reduce((s, a) => s + (a.hr_zones ?? []).slice(3, 5).reduce((x, z) => x + z.time, 0), 0)
+  return sn >= 600
+}
+
+export type NextWorkout = { title: string; detail: string; why: string; tur?: 'dinlen' | 'kademeli' } // tur yoksa haftalık plandan
 export const FREQ_NOTE: Record<number, string> = {
   1: 'Haftada 1 koşu kaybı yavaşlatır ama kondisyonu tam korumaz; o tek koşuda yoğunluğu korumak önemli.',
   2: 'Haftada 2 koşu, yoğunluk korunursa kondisyonu korur (Spiering ve ark. 2021); hafif gelişim de mümkün.',
@@ -572,7 +598,20 @@ function zoneRange(bounds: Zones | null, from: number, to = from): string {
 }
 
 // Dönüş döneminde kullanılmaz: kart önce returnPlan'a bakar.
+// Sert gün ve yorgunluk öneriyi yalnızca kısıtlar: dinlenme günü dinlenme, kademeli mesafe aynı kalır; tempo ve uzun koşu kolaya döner.
 export function nextWorkout(acts: Activity[], freq: number, run: 'normal' | 'easy' | 'easyOrRest' = 'normal', painClearedOn: string | null = null): NextWorkout | null {
+  const o = temelOneri(acts, freq, painClearedOn)
+  if (!o) return null
+  const why = o.sertKosu ? 'Son 48 saatte sert koşu yaptın; sert günün ardından kolay gün gelir.'
+    : sertGun(acts) ? 'Son 48 saatte başka bir sporda yüksek nabza çıktın; sert günün ardından kolay gün gelir.'
+    : run === 'easyOrRest' ? 'Kas yorgunluğu ağır: bugün zorlamadan.'
+    : run === 'easy' ? 'Kas yorgunluğu orta: sert antrenman bugüne konmaz.' : null
+  if (!why || o.w.tur === 'dinlen') return o.w
+  const title = run === 'easy' && !o.sertKosu && !sertGun(acts) ? 'Kolay koşu' : 'Kolay koşu ya da dinlenme'
+  return o.w.tur === 'kademeli' ? { ...o.w, title, why } : { ...o.kolay, title, why }
+}
+
+function temelOneri(acts: Activity[], freq: number, painClearedOn: string | null): { w: NextWorkout; kolay: NextWorkout; sertKosu: boolean } | null {
   const today = todayStr()
   const runs = acts.filter((a) => ALL_RUN_TYPES.includes(a.sport_type) && (a.distance_m ?? 0) > 0)
   if (!runs.length) return null
@@ -607,22 +646,14 @@ export function nextWorkout(acts: Activity[], freq: number, run: 'normal' | 'eas
   }
 
   const latest = sorted[sorted.length - 1]
+  const since = daysBetween(activityDate(latest), today)
+  const sar = (w: NextWorkout) => ({ w, kolay: easy(), sertKosu: since < 2 && quality(latest) })
   const f = Math.min(4, Math.max(1, Math.round(freq)))
   const slots = ({ 1: ['karma'], 2: ['esik', 'uzun'], 3: ['esik', 'uzun', 'kolay'], 4: ['kalite', 'uzun', 'kolay', 'kolay'] } as Record<number, string[]>)[f]
   const mon = weekStart(today)
   const thisWeek = runs.filter((a) => activityDate(a) >= mon)
   if (thisWeek.length >= f) {
-    return { title: 'Bu haftanın koşuları tamam', detail: 'Dinlenme, kuvvet ya da esneklik çalışması.', why: `Haftada ${f} koşu hedefine ulaştın.` }
-  }
-  const since = daysBetween(activityDate(latest), today)
-  if (since < 2 && quality(latest)) {
-    return { ...easy(), title: 'Kolay koşu ya da dinlenme', why: 'Son 48 saatte sert antrenman yaptın; sert günün ardından kolay gün gelir.' }
-  }
-  if (run === 'easy') {
-    return { ...easy(), why: 'Kas yorgunluğu orta: sert antrenman bugüne konmaz.' }
-  }
-  if (run === 'easyOrRest') {
-    return { ...easy(), title: 'Kolay koşu ya da dinlenme', why: 'Kas yorgunluğu ağır: bugün zorlamadan.' }
+    return sar({ title: 'Bu haftanın koşuları tamam', detail: 'Dinlenme, kuvvet ya da esneklik çalışması.', why: `Haftada ${f} koşu hedefine ulaştın.`, tur: 'dinlen' })
   }
   // Yeni dönüş, 4'ten az düzenli hafta ya da az hacim/sıklık: önce hacim, sonra hız (Warden 2021). Tempo antrenmanı ve uzun mesafe yok, azar azar artan kolay koşu.
   if (ego || justBack || weeks < 4 || last14.length < Math.min(4, 2 * f) || (f > 1 && limitKm < 8)) {
@@ -639,12 +670,12 @@ export function nextWorkout(acts: Activity[], freq: number, run: 'normal' | 'eas
       ? 'Aradan sonraki ilk 2 hafta: sadece kolay koşu, azar azar artarak. Önce tendon ve eklemler, sonra yoğunluk.'
       : 'Temel dönemi: düzenli koş, mesafeyi azar azar artır. Tempo antrenmanı 4 düzenli haftadan sonra.'
     const left = (ego ? 3 : 2) - since
-    return left > 0
-      ? { title: left > 1 ? `Dinlen, ${left} gün sonra koş` : 'Bugün dinlen, yarın koş', detail: `Sıradaki koşu: ${range}.`, why }
-      : { title: 'Bugün koş', detail: range[0].toUpperCase() + range.slice(1) + '.', why }
+    return sar(left > 0
+      ? { title: left > 1 ? `Dinlen, ${left} gün sonra koş` : 'Bugün dinlen, yarın koş', detail: `Sıradaki koşu: ${range}.`, why, tur: 'dinlen' }
+      : { title: 'Bugün koş', detail: range[0].toUpperCase() + range.slice(1) + '.', why, tur: 'kademeli' })
   }
   if (f <= 3 && since < 2) {
-    return { title: 'Bugün dinlen', detail: 'Dinlenme, kuvvet ya da esneklik çalışması.', why: 'Koşular arasında en az bir boş gün.' }
+    return sar({ title: 'Bugün dinlen', detail: 'Dinlenme, kuvvet ya da esneklik çalışması.', why: 'Koşular arasında en az bir boş gün.', tur: 'dinlen' })
   }
   const isQ = (s: string) => s === 'esik' || s === 'kalite' || s === 'karma'
   const take = (...order: ((s: string) => boolean)[]) => {
@@ -664,15 +695,15 @@ export function nextWorkout(acts: Activity[], freq: number, run: 'normal' | 'eas
     const lastQ = [...sorted].reverse().find((a) => daysBetween(activityDate(a), today) <= 14 && quality(a))
     const lastTags = lastQ ? trainingTags(lastQ, bounds).tags.map((x) => x.label) : []
     if (slot === 'kalite' && lastTags.includes('Eşik') && !lastTags.includes('VO2max')) {
-      return { title: 'VO2max antrenmanı', detail: `15 dk kolay ısınma, 5×3 dk yüksek tempo (${highZ}), aralarda 2 dk yavaş koşu, 10 dk soğuma.`, why: 'Haftanın kalite antrenmanı; eşik ile dönüşümlü.' }
+      return sar({ title: 'VO2max antrenmanı', detail: `15 dk kolay ısınma, 5×3 dk yüksek tempo (${highZ}), aralarda 2 dk yavaş koşu, 10 dk soğuma.`, why: 'Haftanın kalite antrenmanı; eşik ile dönüşümlü.' })
     }
-    return { title: 'Eşik antrenmanı', detail: `15 dk kolay ısınma, 3×8 dk eşik tempo (${thrZ}), aralarda 2 dk yavaş koşu, 10 dk soğuma.`, why: 'Haftanın kalite antrenmanı: zorlayan ama sürdürülebilir tempo.' }
+    return sar({ title: 'Eşik antrenmanı', detail: `15 dk kolay ısınma, 3×8 dk eşik tempo (${thrZ}), aralarda 2 dk yavaş koşu, 10 dk soğuma.`, why: 'Haftanın kalite antrenmanı: zorlayan ama sürdürülebilir tempo.' })
   }
   if (slot === 'karma') {
-    return { title: 'Kolay koşu + kısa eşik', detail: `Kolay tempo (${easyZ}) içinde 2×8 dk eşik (${thrZ}), toplam ~${fmt1(easyKm)} km.`, why: 'Haftada tek koşuda kondisyonu korumanın anahtarı yoğunluğu korumak (Spiering ve ark. 2021).' }
+    return sar({ title: 'Kolay koşu + kısa eşik', detail: `Kolay tempo (${easyZ}) içinde 2×8 dk eşik (${thrZ}), toplam ~${fmt1(easyKm)} km.`, why: 'Haftada tek koşuda kondisyonu korumanın anahtarı yoğunluğu korumak (Spiering ve ark. 2021).' })
   }
   if (slot === 'uzun') {
-    return { title: 'Uzun koşu', detail: `Kolay tempo (${easyZ}), en fazla ${fmt1(longKm)} km.`, why: 'Haftanın uzun koşusu: süreklilik için. Sınır, alıştığın mesafenin %10 fazlası; son 2 haftada az koştuysan ya da düzenli hafta sayın azsa daha düşük.' }
+    return sar({ title: 'Uzun koşu', detail: `Kolay tempo (${easyZ}), en fazla ${fmt1(longKm)} km.`, why: 'Haftanın uzun koşusu: süreklilik için. Sınır, alıştığın mesafenin %10 fazlası; son 2 haftada az koştuysan ya da düzenli hafta sayın azsa daha düşük.' })
   }
-  return { ...easy(), why: 'Haftalık koşuların çoğu kolay olmalı (~%80; Seiler 2010).' }
+  return sar({ ...easy(), why: 'Haftalık koşuların çoğu kolay olmalı (~%80; Seiler 2010).' })
 }

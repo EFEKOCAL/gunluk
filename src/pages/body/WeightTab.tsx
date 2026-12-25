@@ -9,6 +9,8 @@ import { fmt, signed } from '../../format'
 import { useProfile } from '../../data/profile'
 import { WEIGHTS_KEY, useAllWeights } from '../../data/weights'
 import WeightForm from '../../WeightForm'
+import Ipucu from '../../components/Ipucu'
+import { useSelectedDate } from '../../selectedDate'
 
 const RANGES = [
   { key: '1A', label: '1A' },
@@ -21,6 +23,8 @@ type RangeKey = (typeof RANGES)[number]['key']
 // Kova uzunluğu (hafta). 2 haftalıkta kovalar kaymasın diye sabit bir Pazartesi'ye (2000-01-03) göre hizalanır.
 const BUCKET_ANCHOR = '2000-01-03'
 const CHART_BUCKETS = 12
+const WEEKS_SHOWN = 4
+const ROWS_SHOWN = 7
 function bucketStart(date: string, k: number): string {
   const ws = weekStart(date)
   const w = daysBetween(BUCKET_ANCHOR, ws) / 7
@@ -39,8 +43,10 @@ export default function WeightTab() {
   const qc = useQueryClient()
   const weightsQ = useAllWeights() // tüm geçmiş, eskiden yeniye
   const profileQ = useProfile()
+  const { date: selected } = useSelectedDate()
   const [range, setRange] = useState<RangeKey>('all')
   const [actionError, setActionError] = useState('')
+  const [showAllRows, setShowAllRows] = useState(false)
   const [showAllWeeks, setShowAllWeeks] = useState(false)
   const [bucketWeeks, setBucketWeeks] = useState<1 | 2>(1)
 
@@ -105,6 +111,7 @@ export default function WeightTab() {
   // "Son ölçüm" ve ana kilo: bugünden ileri tarihli kayıtlar sayılmaz.
   const today = todayStr()
   const pastRows = useMemo(() => rows.filter((r) => r.date <= today), [rows, today])
+  const selectedRow = rows.find((r) => r.date === selected)
   const lastRaw = pastRows[pastRows.length - 1]
   const lastTrend = [...all].reverse().find((p) => p.date <= today)
   const min = points.length ? Math.min(...points.map((p) => p.kg)) : null
@@ -193,6 +200,15 @@ export default function WeightTab() {
     const y = a.getFullYear() !== b.getFullYear() ? ` ${a.getFullYear()}` : ''
     return `${a.getDate()} ${mon(a)}${y} – ${b.getDate()} ${mon(b)} ${b.getFullYear()}`
   }
+  // Tümü'nde eksen ay başlarını gösterir (aynı ay iki kez yazılmasın), en çok 6 etiket.
+  const monthTicks = useMemo(() => {
+    if (range !== 'all' || points.length < 2) return undefined
+    const [a, b] = [points[0].t, points[points.length - 1].t]
+    const out: number[] = []
+    for (const d = new Date(new Date(a).getFullYear(), new Date(a).getMonth() + 1, 1); d.getTime() <= b; d.setMonth(d.getMonth() + 1)) out.push(d.getTime())
+    const n = Math.ceil(out.length / 6)
+    return out.length >= 2 ? out.filter((_, i) => i % n === 0) : undefined
+  }, [points, range])
   // Seyrek eski veride tek başına kalan ölçümler de görünsün diye noktalar çok küçülmez.
   const dotR = range === '1A' || range === '3A' ? 3.5 : 3
   // Tümü'nde veri yıllara yayılabilir: eksende yıl da yazsın. Kısa aralıklarda gün ve ay yeterli.
@@ -202,11 +218,16 @@ export default function WeightTab() {
   return (
     <>
       <section className="card">
-        <h2>Kilo girişi</h2>
-        <WeightForm />
-      </section>
-
-      <section className="card">
+        {lastRaw && lastTrend && (
+          <>
+            <p className="ust-etiket">Ana kilo</p>
+            <p className="big">{kg1(lastTrend.trend)} <small>kg</small></p>
+            <p className="muted"><small>
+              son ölçüm {formatKg(lastRaw.kg)} kg, {formatDate(lastRaw.date).replace(/ \d{4}$/, '')}
+            </small></p>
+            <p className="aciklama" style={{ marginBottom: '1rem' }}>Ana kilo: günlük su ve yemek oynamalarından arındırılmış eğilim</p>
+          </>
+        )}
         <div className="ranges">
           {RANGES.map((r) => (
             <button key={r.key} className={r.key === range ? 'active' : ''} onClick={() => setRange(r.key)}>
@@ -223,7 +244,7 @@ export default function WeightTab() {
               <span className="chart-note">Hedef {goal.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} kg {lastTrend.trend > goal ? '↓' : '↑'}</span>
             )}
             <ResponsiveContainer width="100%" height={260}>
-              <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
+              <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -4 }}>
                 <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis
                   dataKey="t"
@@ -231,6 +252,7 @@ export default function WeightTab() {
                   scale="time"
                   domain={['dataMin', 'dataMax']}
                   tickFormatter={fmtT}
+                  minTickGap={36} tickMargin={10} ticks={monthTicks}
                   stroke="var(--border)" tick={{ fill: 'var(--muted)' }}
                   fontSize={12}
                 />
@@ -238,21 +260,20 @@ export default function WeightTab() {
                   domain={yAxis!.domain}
                   ticks={yAxis!.ticks}
                   allowDataOverflow
-                  tickFormatter={(v: number) => `${formatKg(v).replace(/,0$/, '')} kg`}
+                  tickFormatter={(v: number) => formatKg(v).replace(/,0$/, '')}
                   stroke="var(--border)" tick={{ fill: 'var(--muted)' }}
                   fontSize={12}
-                  width={56}
+                  width={36}
                 />
                 <Tooltip
                   content={({ active, payload, label }) => {
                     const p = payload?.[0]?.payload as { kg: number | null; trend: number | null } | undefined
                     if (!active || !p || p.kg == null || p.trend == null) return null
                     return (
-                      <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }}>
-                        <div style={{ marginBottom: 2 }}>{formatDate(toDateStr(new Date(Number(label))))}</div>
+                      <Ipucu baslik={formatDate(toDateStr(new Date(Number(label))))}>
                         <div>Ölçüm: {formatKg(p.kg)} kg</div>
                         <div>Trend: {kg1(p.trend)} kg</div>
-                      </div>
+                      </Ipucu>
                     )
                   }}
                 />
@@ -271,8 +292,8 @@ export default function WeightTab() {
                     />
                   ))}
                 <Line name="Ölçüm" dataKey="kg" stroke="none" connectNulls={false} isAnimationActive={false}
-                  dot={{ r: dotR, fill: 'var(--chart-daily)', fillOpacity: 1, stroke: 'none' }} activeDot={{ r: dotR + 2, fill: 'var(--chart-daily)', stroke: 'var(--card)', strokeWidth: 1.5 }} />
-                <Line name="Trend" dataKey="trend" type="monotone" stroke="var(--chart-avg)" strokeWidth={3}
+                  dot={{ r: dotR, fill: 'var(--chart-daily)', fillOpacity: .7, stroke: 'none' }} activeDot={{ r: dotR + 2, fill: 'var(--chart-daily)', stroke: 'var(--card)', strokeWidth: 1.5 }} />
+                <Line name="Trend" dataKey="trend" type="monotone" stroke="var(--chart-avg)" strokeWidth={2.5}
                   connectNulls={false} dot={false} activeDot={false} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -284,11 +305,6 @@ export default function WeightTab() {
         </div>
         {lastRaw && lastTrend && (
           <dl className="stats">
-            <div>
-              <dt>Ana kilo</dt>
-              <dd style={{ fontSize: '1.4rem' }}>{kg1(lastTrend.trend)} kg</dd>
-              <small className="muted">son ölçüm {formatKg(lastRaw.kg)} kg · {formatDate(lastRaw.date).replace(/ \d{4}$/, '')}</small>
-            </div>
             <div>
               <dt>Haftalık hız</dt>
               <dd>{rate != null ? `${signed(rate, 2)} kg/hafta` : '—'}</dd>
@@ -309,7 +325,16 @@ export default function WeightTab() {
             )}
           </dl>
         )}
-        {profileReady && goal == null && <p><Link to="/profil">Hedef kilo belirle</Link></p>}
+        {profileReady && goal == null && <p style={{ marginTop: '1rem' }}><Link to="/profil">Hedef kilo belirle</Link></p>}
+      </section>
+
+      <section className="card">
+        <h2>Kilo gir</h2>
+        {!weightsQ.isPending && <WeightForm key={selected} inline date={selected} initialKg={selectedRow?.kg} initialNote={selectedRow?.note} />}
+        <details>
+          <summary>Başka bir gün için gir</summary>
+          <WeightForm />
+        </details>
       </section>
 
       <section className="card">
@@ -324,23 +349,23 @@ export default function WeightTab() {
         {hasBucketData && (
           <div className="chart">
             <ResponsiveContainer width="100%" height={200}>
-              <LineChart data={bucketChart} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
+              <LineChart data={bucketChart} margin={{ top: 8, right: 8, bottom: 0, left: -4 }}>
                 <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis
                   dataKey="start"
                   tickFormatter={(v: string) => parseDate(v).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}
                   interval="preserveStartEnd"
-                  minTickGap={24}
+                  minTickGap={24} tickMargin={10}
                   stroke="var(--border)" tick={{ fill: 'var(--muted)' }}
                   fontSize={12}
                 />
                 <YAxis
                   domain={[(m: number) => Math.floor(m - 0.5), (m: number) => Math.ceil(m + 0.5)]}
                   allowDecimals={false}
-                  tickFormatter={(v: number) => `${v} kg`}
+                  tickFormatter={(v: number) => String(v)}
                   stroke="var(--border)" tick={{ fill: 'var(--muted)' }}
                   fontSize={12}
-                  width={56}
+                  width={36}
                 />
                 <Tooltip
                   content={({ active, payload }) => {
@@ -348,12 +373,11 @@ export default function WeightTab() {
                     const v = b ? b.avg ?? (b.partial ? b.cur : null) : null
                     if (!active || !b || v == null) return null
                     return (
-                      <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }}>
-                        <div style={{ marginBottom: 2 }}>{weekLabel(b.start)}{b.partial && ' (devam ediyor)'}</div>
+                      <Ipucu baslik={weekLabel(b.start) + (b.partial ? ' (devam ediyor)' : '')}>
                         <div>Ortalama: {kg1(v)} kg</div>
                         <div>Önceki döneme göre: {b.diff != null ? `${signed(b.diff)} kg` : '—'}</div>
                         <div>{b.n} ölçüm</div>
-                      </div>
+                      </Ipucu>
                     )
                   }}
                 />
@@ -370,34 +394,35 @@ export default function WeightTab() {
           </div>
         )}
         <ul className="list">
-          {(showAllWeeks ? weeks : weeks.slice(0, 8)).map((w) => (
+          {(showAllWeeks ? weeks : weeks.slice(0, WEEKS_SHOWN)).map((w) => (
             <li key={w.start}>
               <span>
-                <strong>{weekLabel(w.start)}</strong>
-                <small className="muted"> · {w.n} ölçüm</small>
+                {weekLabel(w.start)}
+                <small className="alt">{w.n} ölçüm</small>
               </span>
               <span>{kg1(w.avg)} kg <small className="muted">{w.diff != null ? signed(w.diff) : '—'}</small></span>
             </li>
           ))}
           {weeks.length === 0 && <li className="muted">Henüz kayıt yok.</li>}
         </ul>
-        {weeks.length > 8 && !showAllWeeks && <button onClick={() => setShowAllWeeks(true)}>Tümünü göster</button>}
+        {weeks.length > WEEKS_SHOWN && !showAllWeeks && <button className="small" onClick={() => setShowAllWeeks(true)}>Tümünü göster</button>}
       </section>
 
       <section className="card">
         <h2>Kayıtlar</h2>
         <ul className="list">
-          {[...rows].reverse().map((r) => (
+          {[...rows].reverse().slice(0, showAllRows ? undefined : ROWS_SHOWN).map((r) => (
             <li key={r.id}>
               <span>
-                <strong>{formatDate(r.date)}</strong> · {formatKg(r.kg)} kg
-                {r.note && <small className="muted"> — {r.note}</small>}
+                {formatKg(r.kg)} kg
+                <small className="alt">{formatDate(r.date)}{r.note && ` · ${r.note}`}</small>
               </span>
               <button className="small danger" onClick={() => remove(r)}>Sil</button>
             </li>
           ))}
           {rows.length === 0 && <li className="muted">Henüz kayıt yok.</li>}
         </ul>
+        {rows.length > ROWS_SHOWN && !showAllRows && <button className="small" onClick={() => setShowAllRows(true)}>Tümünü göster ({rows.length})</button>}
       </section>
     </>
   )

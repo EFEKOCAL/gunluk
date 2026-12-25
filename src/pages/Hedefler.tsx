@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { fmtNum, parseNum, toInput } from '../format'
 import { useSelectedDate } from '../selectedDate'
 import {
@@ -98,9 +97,8 @@ export default function Hedefler() {
 
   return (
     <>
-      <p style={{ margin: '.25rem 0 .75rem' }}><Link to="/">← Gün</Link></p>
       <section className="card">
-        <h1>Hedefler</h1>
+        <h2>{editing ? 'Hedefi düzenle' : 'Yeni hedef'}</h2>
         {habits.length > 3 && <p className="muted"><small>Aynı anda en fazla 2–3 yeni alışkanlık önerilir.</small></p>}
 
         {!editing && (

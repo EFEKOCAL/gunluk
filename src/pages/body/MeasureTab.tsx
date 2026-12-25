@@ -12,6 +12,7 @@ import { useSelectedDate } from '../../selectedDate'
 import { useProfile } from '../../data/profile'
 import { useAllWeights } from '../../data/weights'
 import { DAY_KEY } from '../../data/day'
+import Ipucu from '../../components/Ipucu'
 import { bmi, bmiClass, bodyFat, leanMass } from './bodyMath'
 
 const COLS = 'id,date,waist_cm,neck_cm,hip_cm,chest_cm,arm_cm,thigh_cm,note'
@@ -205,6 +206,70 @@ export default function MeasureTab() {
 
   return (
     <>
+      {last && (
+        <section className="card">
+          <h2>Hesaplanan değerler</h2>
+          <p className="muted"><small>{formatDate(last.date)} ölçümüne göre</small></p>
+          <dl className="stats">
+            <div>
+              <dt>Beden kitle indeksi (BMI)</dt>
+              <dd>{b != null ? `${fmt(b)} ` : '—'}{b != null && <small className="muted">{bmiClass(b)}</small>}</dd>
+              {profileReady && !height && <small>{profileLink}</small>}
+            </div>
+            <div>
+              <dt>Vücut yağı (tahmini)</dt>
+              <dd>{fat != null ? `%${fmt(fat)}` : '—'}</dd>
+              {needsHeightSex && <small>{profileLink}</small>}
+            </div>
+            <div>
+              <dt>Yağsız kütle</dt>
+              <dd>{ana != null && fat != null ? `${fmt(leanMass(ana, fat))} kg` : '—'}</dd>
+              {needsHeightSex && <small>{profileLink}</small>}
+            </div>
+            <div>
+              <dt>Bel / boy oranı</dt>
+              <dd>{whr != null ? fmt(whr, 2) : '—'}</dd>
+              {profileReady && !height ? <small>{profileLink}</small> : <small className="muted">0,50 altı sağlıklı kabul edilir</small>}
+            </div>
+          </dl>
+        </section>
+      )}
+
+      <section className="card">
+        <h2>Değişim</h2>
+        <div className="ranges wrap">
+          {chips.map((s) => (
+            <button key={s.key} className={s.key === series ? 'active' : ''} onClick={() => setSeries(s.key)}>{s.label}</button>
+          ))}
+        </div>
+        {!axis ? (
+          <p className="muted center">Grafik için en az 2 ölçüm gerekli</p>
+        ) : (
+          <div className="chart">
+            <ResponsiveContainer width="100%" height={260}>
+              <LineChart data={pts} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
+                <CartesianGrid vertical={false} stroke="var(--border)" />
+                <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={fmtT} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} />
+                <YAxis domain={axis.domain} ticks={axis.ticks} allowDataOverflow tickFormatter={(v: number) => fmt(v, meta.digits).replace(/,0$/, '')} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} width={48} />
+                <Tooltip
+                  content={({ active, payload }) => {
+                    const p = payload?.[0]?.payload as { t: number; v: number } | undefined
+                    if (!active || !p) return null
+                    return (
+                      <Ipucu baslik={formatDate(toDateStr(new Date(p.t)))}>
+                        <div>{meta.label}: {fmtV(p.v)}</div>
+                      </Ipucu>
+                    )
+                  }}
+                />
+                <Line dataKey="v" stroke="var(--chart-avg)" strokeWidth={2.5} isAnimationActive={false}
+                  dot={{ r: 3, fill: 'var(--chart-avg)', stroke: 'none' }} activeDot={{ r: 5, fill: 'var(--chart-avg)', stroke: 'var(--card)', strokeWidth: 1.5 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </section>
+
       <details className="card">
         <summary>Nasıl ölçülür?</summary>
         <ul>
@@ -218,7 +283,7 @@ export default function MeasureTab() {
 
       <section className="card">
         {listLoaded && profileReady && (
-          <p style={untilNext < 0 ? { color: 'var(--danger)', fontWeight: 600 } : undefined} className={untilNext < 0 ? undefined : 'muted'}>
+          <p style={untilNext < 0 ? { color: 'var(--warn)', fontWeight: 600 } : undefined} className={untilNext < 0 ? undefined : 'muted'}>
             {!last && untilNext !== 0 && `İlk ölçümünü yap: ${formatDate(next, true)}`}
             {!last && untilNext === 0 && 'İlk ölçümünü yap: bugün'}
             {last && untilNext === 0 && 'Bugün ölçüm günü'}
@@ -262,78 +327,14 @@ export default function MeasureTab() {
         </form>
       </section>
 
-      {last && (
-        <section className="card">
-          <h2>Hesaplanan değerler</h2>
-          <p className="muted"><small>{formatDate(last.date)} ölçümüne göre</small></p>
-          <dl className="stats">
-            <div>
-              <dt>BMI</dt>
-              <dd>{b != null ? `${fmt(b)} ` : '—'}{b != null && <small className="muted">{bmiClass(b)}</small>}</dd>
-              {profileReady && !height && <small>{profileLink}</small>}
-            </div>
-            <div>
-              <dt>Vücut yağı (tahmini)</dt>
-              <dd>{fat != null ? `%${fmt(fat)}` : '—'}</dd>
-              {needsHeightSex && <small>{profileLink}</small>}
-            </div>
-            <div>
-              <dt>Yağsız kütle</dt>
-              <dd>{ana != null && fat != null ? `${fmt(leanMass(ana, fat))} kg` : '—'}</dd>
-              {needsHeightSex && <small>{profileLink}</small>}
-            </div>
-            <div>
-              <dt>Bel / boy oranı</dt>
-              <dd>{whr != null ? fmt(whr, 2) : '—'}</dd>
-              {profileReady && !height ? <small>{profileLink}</small> : <small className="muted">0,50 altı sağlıklı kabul edilir</small>}
-            </div>
-          </dl>
-        </section>
-      )}
-
-      <section className="card">
-        <div className="ranges wrap">
-          {chips.map((s) => (
-            <button key={s.key} className={s.key === series ? 'active' : ''} onClick={() => setSeries(s.key)}>{s.label}</button>
-          ))}
-        </div>
-        {!axis ? (
-          <p className="muted center">Grafik için en az 2 ölçüm gerekli</p>
-        ) : (
-          <div className="chart">
-            <ResponsiveContainer width="100%" height={260}>
-              <LineChart data={pts} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
-                <CartesianGrid vertical={false} stroke="var(--border)" />
-                <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={fmtT} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} />
-                <YAxis domain={axis.domain} ticks={axis.ticks} allowDataOverflow tickFormatter={(v: number) => fmt(v, meta.digits).replace(/,0$/, '')} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} width={48} />
-                <Tooltip
-                  content={({ active, payload }) => {
-                    const p = payload?.[0]?.payload as { t: number; v: number } | undefined
-                    if (!active || !p) return null
-                    return (
-                      <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }}>
-                        <div style={{ marginBottom: 2 }}>{formatDate(toDateStr(new Date(p.t)))}</div>
-                        <div>{meta.label}: {fmtV(p.v)}</div>
-                      </div>
-                    )
-                  }}
-                />
-                <Line dataKey="v" stroke="var(--chart-avg)" strokeWidth={1.5} isAnimationActive={false}
-                  dot={{ r: 3, fill: 'var(--chart-avg)', stroke: 'none' }} activeDot={{ r: 5, fill: 'var(--chart-avg)', stroke: 'var(--card)', strokeWidth: 1.5 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        )}
-      </section>
-
       <section className="card">
         <h2>Kayıtlar</h2>
         <ul className="list">
           {[...rows].reverse().map((m) => (
             <li key={m.id}>
               <span>
-                <strong>{formatDate(m.date)}</strong>
-                <small className="muted"> — {LIST_FIELDS.filter(([k]) => m[k] != null).map(([k, l]) => `${l} ${fmt(m[k]!)}`).join(' · ')}</small>
+                {formatDate(m.date)}
+                <small className="alt">{LIST_FIELDS.filter(([k]) => m[k] != null).map(([k, l]) => `${l} ${fmt(m[k]!)}`).join(' · ')}</small>
               </span>
               <button className="small danger" onClick={() => remove(m)}>Sil</button>
             </li>

@@ -47,6 +47,11 @@ const NAMES: Record<string, string> = {
   Snowboard: 'Snowboard', Rowing: 'Kürek', Elliptical: 'Eliptik', StairStepper: 'Merdiven', Crossfit: 'Crossfit',
   RockClimbing: 'Tırmanış', IceSkate: 'Buz pateni', InlineSkate: 'Paten', Kayaking: 'Kano', Soccer: 'Futbol',
   Tennis: 'Tenis', Badminton: 'Badminton', TableTennis: 'Masa tenisi', Pilates: 'Pilates', Golf: 'Golf',
+  Basketball: 'Basketbol', Volleyball: 'Voleybol', Padel: 'Padel', Pickleball: 'Pickleball', Squash: 'Squash', Racquetball: 'Raketbol',
+  Cricket: 'Kriket', Dance: 'Dans', HighIntensityIntervalTraining: 'HIIT', HybridRacing: 'Hibrit yarış', PhysicalTherapy: 'Fizik tedavi',
+  Snowshoe: 'Kar ayakkabısı', RollerSki: 'Tekerlekli kayak', Skateboard: 'Kaykay', Canoeing: 'Kanoe', StandUpPaddling: 'Ayakta kürek',
+  Surfing: 'Sörf', Kitesurf: 'Uçurtma sörfü', Windsurf: 'Rüzgâr sörfü', Sail: 'Yelken', Handcycle: 'El bisikleti', Wheelchair: 'Tekerlekli sandalye',
+  Velomobile: 'Velomobil', VirtualRow: 'Sanal kürek',
 }
 export const sportLabel = (t: string) => NAMES[t] ?? t
 

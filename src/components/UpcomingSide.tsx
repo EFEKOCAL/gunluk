@@ -4,7 +4,7 @@ import { useDeleteReminder, useUpcomingReminders } from '../data/habits'
 
 const WD = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']
 
-// Geniş ekranda orta sütunun sağında sabit duran, sakin "Yaklaşan" kutusu (önümüzdeki 7 gün). Not yoksa görünmez.
+// Geniş ekranda sağ sütunda duran, sakin "Yaklaşan" kutusu (önümüzdeki 7 gün). Not yoksa görünmez.
 export default function UpcomingSide() {
   const { date, today } = useSelectedDate()
   const q = useUpcomingReminders(today, date === today)
@@ -19,7 +19,8 @@ export default function UpcomingSide() {
   }
   const days = [...new Set(rows.map((r) => r.date))]
   return (
-    <aside className="upcoming-side" aria-label="Yaklaşan notlar">
+    <aside className="card upcoming-side" aria-label="Yaklaşan notlar">
+      <h2>Yaklaşan</h2>
       {days.map((d) => (
         <div key={d}>
           <span className="k">{label(d)}</span>

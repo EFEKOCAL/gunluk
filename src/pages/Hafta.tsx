@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { addDays, formatDate, todayStr, weekStart } from '../date'
+import Ikon from '../components/Ikon'
 import { computeTrend, trendAt } from '../trend'
 import { fmt, fmtDuration, fmtMin, fmtNum, signed } from '../format'
 import { fiberTarget, measuredExpenditure, targetsFor } from '../nutrition'
@@ -86,13 +86,13 @@ export default function Hafta() {
   return (
     <>
       <div className="datebar">
-        <button onClick={() => setWs(addDays(ws, -7))} aria-label="Önceki hafta">‹</button>
-        <div className="datebar-mid">
-          <span>{formatDate(ws)} – {formatDate(we)}{current && ' · devam ediyor'}</span>
+        <div className="datebar-mid" style={{ cursor: 'auto' }}>
+          <span>{formatDate(ws).replace(/ \d{4}$/, '')} – {formatDate(we)}</span>
+          <small>{current ? 'devam ediyor' : 'tamamlandı'}</small>
         </div>
-        <button onClick={() => setWs(addDays(ws, 7))} disabled={current} aria-label="Sonraki hafta">›</button>
+        <button onClick={() => setWs(addDays(ws, -7))} aria-label="Önceki hafta"><Ikon ad="geri" /></button>
+        <button onClick={() => setWs(addDays(ws, 7))} disabled={current} aria-label="Sonraki hafta"><Ikon ad="ileri" /></button>
       </div>
-      <p style={{ margin: '-.5rem 0 .75rem' }}><small><Link to="/">← Gün</Link></small></p>
 
       {error ? <p className="error">{msg(error)}</p> : null}
       {!ready && !error ? <p className="muted">Yükleniyor…</p> : null}

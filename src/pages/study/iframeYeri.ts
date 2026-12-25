@@ -1,7 +1,12 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { useFrameTheme } from '../../theme'
 
-// Sayfa içindeki yerinden alt gezinmeye kadar kalan alanı ölçer (InlineFrame ve KaynakFrame ortak kullanır).
+// Alt gezinmenin kapladığı yükseklik; geniş ekranda gezinme üstte durduğu için 0.
+export function altBosluk(): number {
+  const n = document.querySelector<HTMLElement>('.bottomnav')
+  return n && getComputedStyle(n).top !== '0px' ? n.offsetHeight : 0
+}
+
+// Sayfa içindeki yerinden alt gezinmeye kadar kalan alanı ölçer (KaynakFrame).
 export function useYer() {
   const box = useRef<HTMLDivElement>(null)
   const [yer, setYer] = useState<{ top: number; height: number } | null>(null)
@@ -10,9 +15,8 @@ export function useYer() {
     const el = box.current
     if (!el) return
     function measure() {
-      const nav = document.querySelector<HTMLElement>('.bottomnav')
       const top = Math.ceil(el!.getBoundingClientRect().top + window.scrollY) // kesirli yerde iframe'in üst kenarı bulanık çizilir
-      const height = Math.max(320, window.innerHeight - top - (nav ? nav.offsetHeight : 0))
+      const height = Math.max(320, window.innerHeight - top - altBosluk())
       setYer((p) => (p && p.top === top && p.height === height ? p : { top, height }))
     }
     measure()
@@ -50,19 +54,4 @@ export function useKalinanYer(ref: RefObject<HTMLIFrameElement | null>, url: str
   }, [ref, title])
 
   return s.src
-}
-
-// Sayfa içindeki yerinden alt gezinmeye kadar kalan alanı dolduran iframe (Çalışma › Çalışma geçmişi'nde Kendine Gel).
-export default function InlineFrame({ url, title }: { url: string; title: string }) {
-  const ref = useRef<HTMLIFrameElement>(null)
-  const { box, yer } = useYer()
-  const src = useKalinanYer(ref, url, title)
-  const onLoad = useFrameTheme(ref)
-
-  return (
-    <div ref={box}>
-      <iframe ref={ref} src={src} title={title} onLoad={onLoad}
-        style={{ width: '100%', height: yer?.height ?? 500, border: 0, display: 'block', background: 'var(--bg)' }} />
-    </div>
-  )
 }

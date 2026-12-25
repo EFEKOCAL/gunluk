@@ -1,4 +1,4 @@
-// Bugünün önerisi: kademeli artan ders ve kitap hedefi (saf mantık, React ve veritabanı yok).
+// Bugünün önerisi: kademeli artan kitap hedefi, ders blokları ve sıradaki ders (saf mantık, React ve veritabanı yok).
 // Koşudaki dönüş planı gibi saklanmaz, her seferinde geçmişten yeniden hesaplanır. Sayılar kanıtlanmış eşik değil, temkinli varsayımdır.
 import { addDays, daysBetween } from './date'
 import { courseName, isBlock, localDate, netOf, type Session } from './study'
@@ -11,7 +11,6 @@ export type RampRule = {
   cap: number
   round: number
 }
-export const STUDY_RULE: RampRule = { minDay: 10, first: 20, step: 15, cap: 240, round: 5 } // net dakika
 export const READ_RULE: RampRule = { minDay: 1, first: 5, step: 2, cap: 40, round: 1 } // sayfa
 
 export const HIT = 0.8 // hedefin bu kadarı yapılınca gün tutmuş sayılır
@@ -37,7 +36,7 @@ function restart(before: number[], r: RampRule): { goal: number; base: number | 
   return { goal: Math.min(r.cap, Math.max(r.first, Math.round(base / 2 / r.round) * r.round)), base }
 }
 
-// totals: gün -> toplam (net dakika ya da sayfa).
+// totals: gün -> toplam (sayfa).
 export function ramp(totals: Map<string, number>, today: string, r: RampRule): Ramp {
   const days = [...totals].filter(([d, v]) => d < today && v >= r.minDay).sort((a, b) => (a[0] < b[0] ? -1 : 1))
   const gapTooLong = (a: string, b: string) => daysBetween(a, b) - 1 >= RESTART_MISSED
@@ -51,10 +50,6 @@ export function ramp(totals: Map<string, number>, today: string, r: RampRule): R
   if (restarted) ({ goal, base } = restart(days.map((x) => x[1]), r))
   return { goal, done: totals.get(today) ?? 0, next: Math.min(r.cap, goal + r.step), restarted, base }
 }
-
-// Her gün tutarsa önümüzdeki n günün hedefleri (bugün dahil).
-export const preview = (p: Ramp, today: string, r: RampRule, n: number) =>
-  Array.from({ length: n }, (_, i) => ({ date: addDays(today, i), goal: Math.min(r.cap, p.goal + i * r.step) }))
 
 // Kalan süreyi bloklara böl: kısa hedefte ~25 dk, uzayınca en fazla 50 dk.
 export function blocksFor(min: number): { n: number; len: number } {

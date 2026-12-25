@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useFrameTheme } from '../../theme'
 import { KALICI_URL } from '../../study'
-import { useYer } from './InlineFrame'
+import { useYer } from './iframeYeri'
 
 // Ders kaynakları iframe'i bir kez açılınca uygulama açık kaldıkça yaşar: başka sayfadayken yalnızca gizlenir,
 // açık ders/sayfa ve kaydırma korunur. Çalışma sayfası yalnızca yerini (KaynakYeri) bildirir.

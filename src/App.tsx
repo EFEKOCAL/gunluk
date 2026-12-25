@@ -11,6 +11,8 @@ import { clearMirror, setOfflineUser, storedSession } from './data/offline'
 import { kimligeGec } from './data/cihazKaydi'
 import OfflineBar from './components/OfflineBar'
 import KaynakFrame from './pages/study/KaynakFrame'
+import Ikon from './components/Ikon'
+import { KENDINE_GEL_URL } from './study'
 
 // Gün ve Giriş dışındaki sayfalar ilk açılışta yüklenmez (özellikle grafik kütüphanesi).
 const Vucut = lazy(() => import('./pages/Vucut'))
@@ -35,6 +37,22 @@ function sonCalisma() {
   return '/calisma'
 }
 
+// Üst çubuğun başlığı. geri varsa başlık bir üst sayfaya dönen bağlantıdır.
+// Gömülü ekranlar (Odak, geçmiş, ders kaynakları) kendi başlığını taşır; orada yalnızca "Çalışma"ya dönülür.
+function baslik(pathname: string, search: string): { ad: string; geri?: string } {
+  const sekme = new URLSearchParams(search).get('sekme')
+  if (pathname === '/calisma' && sekme === 'durum') return { ad: 'Ders durumu', geri: '/calisma' }
+  if (pathname === '/calisma' && sekme === 'kitaplar') return { ad: 'Kitaplar', geri: '/calisma' }
+  if (pathname === '/calisma' && sekme) return { ad: 'Çalışma', geri: '/calisma' }
+  if (pathname.startsWith('/calisma/kitap/')) return { ad: 'Kitaplar', geri: '/calisma?sekme=kitaplar' }
+  if (pathname.startsWith('/calisma/')) return { ad: 'Çalışma', geri: '/calisma' }
+  return ({
+    '/vucut': { ad: 'Vücut' }, '/yemek': { ad: 'Yemek' }, '/spor': { ad: 'Spor' }, '/calisma': { ad: 'Çalışma' },
+    '/yemek/besinler': { ad: 'Yemek', geri: '/yemek' }, '/hafta': { ad: 'Haftalık özet', geri: '/' }, '/hedefler': { ad: 'Hedefler', geri: '/' },
+    '/profil': { ad: 'Profil' }, '/profil/nasil-calisiyor': { ad: 'Profil', geri: '/profil' },
+  } as Record<string, { ad: string; geri?: string }>)[pathname] ?? { ad: 'Günlük' }
+}
+
 export default function App() {
   // Saklı oturum varsa beklemeden açılır (çevrimdışıyken auth kütüphanesi yenilemeyi ~20 sn dener).
   const [session, setSession] = useState<Session | null | undefined>(() => {
@@ -46,6 +64,7 @@ export default function App() {
   const loggedIn = Boolean(session)
   const guest = useGuest()
   const { pathname, search } = useLocation()
+  const ust = baslik(pathname, search)
   const calismada = pathname === '/calisma' || pathname.startsWith('/calisma/')
   // Odak sorgusuz hatırlanır: blok formu yeniden dolmasın.
   const calismaYeri = calismada ? (pathname === '/calisma/odak' ? pathname : pathname + search) : null
@@ -86,10 +105,11 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <strong>Günlük</strong>
+        {ust.geri ? <Link to={ust.geri} className="ust-geri"><Ikon ad="geri" /><strong>{ust.ad}</strong></Link> : <strong>{ust.ad}</strong>}
         <span>
+          {pathname === '/calisma/odak' && <a href={KENDINE_GEL_URL} target="_blank" rel="noopener noreferrer" aria-label="Odak'ı yeni sekmede aç" title="Yeni sekmede aç"><Ikon ad="disari" /></a>}
           {guest && <NavLink to="/profil" className="guest-chip">Misafir</NavLink>}
-          <NavLink to="/profil">Profil</NavLink>
+          <NavLink to="/profil" aria-label="Profil" title="Profil"><Ikon ad="profil" /></NavLink>
         </span>
       </header>
       <main>
@@ -116,13 +136,13 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <KaynakFrame key={session?.user.id ?? 'misafir'} />
-      <nav className="bottomnav">
-        <NavLink to="/" end>Gün</NavLink>
-        <NavLink to="/vucut">Vücut</NavLink>
-        <NavLink to="/yemek">Yemek</NavLink>
-        <NavLink to="/spor">Spor</NavLink>
-        {/* NavLink değil: hedef bir alt adresken de /calisma altındaki her sayfada seçili görünsün. */}
-        <Link to={calismaYeri ?? sonCalisma()} className={calismada ? 'active' : undefined} aria-current={calismada ? 'page' : undefined}>Çalışma</Link>
+      <nav className="bottomnav" aria-label="Bölümler">
+        <NavLink to="/" end><Ikon ad="gun" />Gün</NavLink>
+        <NavLink to="/vucut"><Ikon ad="vucut" />Vücut</NavLink>
+        <NavLink to="/yemek"><Ikon ad="yemek" />Yemek</NavLink>
+        <NavLink to="/spor"><Ikon ad="spor" />Spor</NavLink>
+        {/* NavLink değil: hedef bir alt adresken de /calisma altındaki her sayfada seçili görünsün. Çalışma'dayken dokununca girişe döner. */}
+        <Link to={calismada ? '/calisma' : sonCalisma()} className={calismada ? 'active' : undefined} aria-current={calismada ? 'page' : undefined}><Ikon ad="calisma" />Çalışma</Link>
       </nav>
       {loggedIn && <GuestTransfer />}
     </div>

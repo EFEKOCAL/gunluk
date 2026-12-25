@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -6,6 +6,7 @@ import { supabase } from '../../supabase'
 import { addDays, daysBetween, formatDate, parseDate, todayStr, weekStart } from '../../date'
 import { fmt } from '../../format'
 import { fetchAllPages } from '../../lib/fetchAll'
+import Ipucu from '../../components/Ipucu'
 import DateBar from '../../components/DateBar'
 import { useSelectedDate } from '../../selectedDate'
 import { DAY_KEY } from '../../data/day'
@@ -16,15 +17,12 @@ import { Cover, Stars } from './bookui'
 
 const NO_LOGS: LogDelta[] = []
 
-const tipStyle ={ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)', padding: '.5rem .7rem', fontSize: '.85rem' }
-const Tip = ({ children }: { children: ReactNode }) => <div style={tipStyle}>{children}</div>
-
 // Alt sekmeler (?alt=): yoksa Okuyorum.
 const SUBTABS = [
   { key: '', label: 'Okuyorum', status: 'okunuyor' },
-  { key: 'okunacak', label: 'Okunacaklar', status: 'okunacak' },
+  { key: 'okunacak', label: 'Sırada', status: 'okunacak' },
   { key: 'arsiv', label: 'Arşiv', status: 'bitti' },
-  { key: 'birakilan', label: 'Bırakılanlar', status: 'birakildi' },
+  { key: 'birakilan', label: 'Bırakılan', status: 'birakildi' },
 ] as const
 
 // Son 14 günün sayfa/gün hızı: bu aralıktaki okunan sayfa ÷ gün. Bölen, ilk kayıt gününü de sayarak
@@ -162,7 +160,7 @@ export default function Kitaplar() {
   return (
     <>
       {error && <p className="error">{error}</p>}
-      <div className="ranges wrap">
+      <div className="ranges">
         {SUBTABS.map((t) => (
           <button key={t.key} className={t.key === alt.key ? 'active' : ''} onClick={() => setParams(t.key ? { sekme: 'kitaplar', alt: t.key } : { sekme: 'kitaplar' })}>
             {t.label}
@@ -170,13 +168,11 @@ export default function Kitaplar() {
         ))}
       </div>
 
-      <section className="card">
-        {adding ? (
+      {adding && (
+        <section className="card">
           <BookForm defaultStatus={alt.status === 'birakildi' ? 'okunuyor' : (alt.status as BookStatus)} onDone={formDone} onCancel={() => setAdding(false)} />
-        ) : (
-          <button onClick={() => { setAdding(true); setEditingId(null) }}>+ Kitap ekle</button>
-        )}
-      </section>
+        </section>
+      )}
 
       {alt.key === '' && (
         <>
@@ -193,7 +189,8 @@ export default function Kitaplar() {
 
           {logs.length > 0 && (
             <section className="card">
-              <h2 style={{ fontSize: '1rem' }}>Haftalık okunan sayfa (son 8 hafta)</h2>
+              <h2>Haftalık okunan sayfa</h2>
+              <p className="aciklama" style={{ marginTop: '-.25rem' }}>son 8 hafta</p>
               <div className="chart">
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={weekly} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
@@ -201,11 +198,11 @@ export default function Kitaplar() {
                     <XAxis dataKey="w" tickFormatter={(w: string) => parseDate(w).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} />
                     <YAxis allowDecimals={false} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} width={40} />
                     <Tooltip
-                      cursor={{ fill: 'var(--accent-soft)' }}
+                      cursor={{ fill: 'var(--raised)' }}
                       content={({ active, payload }) => {
                         const p = payload?.[0]?.payload as { w: string; v: number } | undefined
                         if (!active || !p) return null
-                        return <Tip><div style={{ marginBottom: 2 }}>{formatDate(p.w)} haftası</div><div>{fmt(p.v, 0)} sayfa</div></Tip>
+                        return <Ipucu baslik={`${formatDate(p.w)} haftası`}>{fmt(p.v, 0)} sayfa</Ipucu>
                       }}
                     />
                     <Bar dataKey="v" fill="var(--chart-avg)" radius={[3, 3, 0, 0]} isAnimationActive={false} />
@@ -260,6 +257,7 @@ export default function Kitaplar() {
           )}
         </section>
       )}
+      {!adding && <button onClick={() => { setAdding(true); setEditingId(null); window.scrollTo({ top: 0 }) }}>+ Kitap ekle</button>}
     </>
   )
 }
@@ -319,7 +317,7 @@ function BookCard({ book, logs, date, onSaved, onEdit }: { book: Book; logs: Log
           <div className="progress" role="progressbar" aria-label="İlerleme" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
             <div className="fill" style={{ width: `${pct}%` }} />
           </div>
-          <p className="stat-line">{current.toLocaleString('tr-TR')} / {total!.toLocaleString('tr-TR')} sayfa · %{fmt(pct, 0)}</p>
+          <p><span className="deger">{current.toLocaleString('tr-TR')}</span> <span className="muted">/ {total!.toLocaleString('tr-TR')} sayfa · %{fmt(pct, 0)}</span></p>
         </>
       ) : (
         <p className="stat-line">Sayfa {current.toLocaleString('tr-TR')}</p>
@@ -337,7 +335,7 @@ function BookCard({ book, logs, date, onSaved, onEdit }: { book: Book; logs: Log
       {finishing && <FinishPrompt book={book} onDone={onSaved} onCancel={() => setFinishing(false)} />}
       <form className="form" style={{ marginTop: '.75rem' }} onSubmit={save}>
         <div className="row2">
-          <label>Bugün kaçıncı sayfadasın?
+          <label>Kaçıncı sayfadasın?
             <input inputMode="numeric" value={page} onChange={(e) => setPage(e.target.value)} placeholder={String(prevPage)} />
           </label>
           <label>Dakika (isteğe bağlı)

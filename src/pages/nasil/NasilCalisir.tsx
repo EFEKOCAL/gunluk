@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
 import { ALANLAR, DURUM, STRAVA_ADIMLARI, VERI_NOTLARI, type Durum, type Hesap, type Kaynak } from './icerik'
 
 const Baglanti = ({ k }: { k: Kaynak }) => <a href={k.url} target="_blank" rel="noreferrer">{k.ad}</a>
@@ -41,7 +40,6 @@ export default function NasilCalisir() {
   useEffect(() => { window.scrollTo(0, 0) }, [])
   return (
     <div className="nasil">
-      <p style={{ margin: '0 0 .75rem' }}><Link to="/profil" className="linkbtn">← Profil</Link></p>
       <h1>Uygulama nasıl çalışıyor</h1>
       <p className="muted" style={{ marginTop: 0 }}>Hangi sayı nereden geliyor, ne kadar güvenilir. Merak ettiğin alanı aç.</p>
 

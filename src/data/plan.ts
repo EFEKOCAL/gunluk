@@ -5,7 +5,7 @@ import { BOOK_COLS, LOG_COLS, SESSION_COLS, toBook, toSession, withDeltas, type 
 import { ACTIVITY_COLUMNS, toActivity, type Activity } from '../strava'
 import { AUTO_KEY } from './habits'
 import { useCoursePlans } from './coursePlans'
-import { HIT, STUDY_RULE, blocksFor, courseRows, nextCourse, ramp, studyTotals } from '../plan'
+import { blocksFor, courseRows, nextCourse, studyTotals } from '../plan'
 
 export function useAllSessions() {
   return useQuery({
@@ -71,16 +71,49 @@ export function focusCourses(): string[] {
   }
 }
 
+// Bu cihazda süren odak bloğu varsa dersinin adı ('' = ders seçilmemiş), yoksa null; yalnızca okunur.
+export function activeBlock(): string | null {
+  try {
+    const d = JSON.parse(localStorage.getItem('kendinegel.v1') ?? 'null')
+    if (!d?.active) return null
+    const e = d.entries?.find((x: { id: string }) => x.id === d.active.id)
+    return (e?.course === 'diger' ? e.courseOther : e?.course) || ''
+  } catch {
+    return null
+  }
+}
+
+// Günlük ders hedefi (net dakika) sabittir ve tek yerdedir: Odak'ın hedefi (Çalışma geçmişi'nden değişir, varsayılan 2 saat).
+export function studyGoal(): number {
+  try {
+    const g = Number(JSON.parse(localStorage.getItem('kendinegel.v1') ?? 'null')?.prefs?.goalMin)
+    return g >= 15 && g <= 900 ? g : 120
+  } catch {
+    return 120
+  }
+}
+
 // Bugünün ders hedefi: Ders satırı ve Pusula kartı aynı hesabı kullanır.
 export function useStudyPlan(today: string) {
   const q = useAllSessions()
   const plans = useCoursePlans()
   const error = q.error ?? plans.error
   if (error || !q.data || !plans.data) return { data: null, error }
-  const p = ramp(studyTotals(q.data), today, STUDY_RULE)
+  const p = { goal: studyGoal(), done: studyTotals(q.data).get(today) ?? 0 }
   const exams = new Map([...plans.data].map(([k, v]) => [k, v.exam_date]))
   const rows = courseRows(q.data, exams, focusCourses(), today)
   const course = nextCourse(rows)
   const left = Math.max(0, p.goal - p.done)
-  return { data: { p, course, goal: p.goal, left, blocks: blocksFor(left), hit: p.done >= p.goal * HIT }, error: null }
+  return { data: { p, course, goal: p.goal, left, blocks: blocksFor(left), hit: left < 5 }, error: null }
+}
+
+const MINS = [5, 10, 15, 20, 25, 30, 45, 60, 90] // Odak'ın (kendine-gel app.js) blok süreleri
+
+// Sıradaki blok ve onu dolu formla açan adres: Gün'deki "Şimdi" ile Çalışma girişi aynı bloğu önerir.
+export function nextBlock(s: NonNullable<ReturnType<typeof useStudyPlan>['data']>) {
+  const len = s.p.done === 0 ? 10 : s.blocks.len
+  const dk = [...MINS].reverse().find((m) => m <= len) ?? MINS[0]
+  const recall = s.p.done === 0 && s.course?.last != null // günün ilk bloğu, daha önce çalışılmış ders
+  const query = new URLSearchParams({ dk: String(dk), ...(s.course && { ders: s.course.name }), ...(recall && { hatirla: '1' }) })
+  return { dk, recall, to: `/calisma/odak?${query}` }
 }

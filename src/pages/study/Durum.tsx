@@ -5,6 +5,7 @@ import { fmtNum, parseNum, toInput } from '../../format'
 import { buildMemory, curve, examPlan, lostTime, type CourseMemory, type LostTime } from '../../studyMemory'
 import { useCoursePlans, useDeleteCoursePlan, useSaveCoursePlan, type CoursePlan } from '../../data/coursePlans'
 import { useAllSessions } from '../../data/plan'
+import Ipucu from '../../components/Ipucu'
 import DersPlani from './DersPlani'
 
 const pct = (r: number) => Math.round(r * 100)
@@ -63,36 +64,33 @@ function CourseCard({ m, plan, today, open, onToggle }: { m: CourseMemory; plan:
   const left = plan?.target_hours != null ? Math.max(0, plan.target_hours - doneH) : null
 
   return (
-    <section className="card">
-      <button type="button" onClick={onToggle} aria-expanded={open} style={{ all: 'unset', cursor: 'pointer', display: 'block', width: '100%' }}>
-        <h2 style={{ margin: 0 }}>{m.name}</h2>
-        <p style={{ margin: '.25rem 0 0' }}>
-          <strong>{m.label}</strong> <span className="muted">· Hatırlama tahmini %{pct(m.r)}</span>
-        </p>
-        <div className="progress thin"><div className={'fill' + (m.r < 0.5 ? ' over' : '')} style={{ width: `${pct(m.r)}%` }} /></div>
-        <p className="muted" style={{ margin: 0 }}>
-          Son çalışma: {m.daysSince === 0 ? 'bugün' : `${m.daysSince} gün önce`} · {m.overdue || m.next === today ? 'Tekrar günü geldi' : `Sonraki tekrar: ${shortDate(m.next)}`}
-        </p>
-        <p className="muted" style={{ margin: 0 }}>
-          Son 28 günde {m.days28} gün{m.avgInterval != null ? ` · ortalama ${fmtNum(Math.round(m.avgInterval * 10) / 10)} günde bir` : ''}
-        </p>
-        <p className="muted" style={{ margin: 0 }}>Toplam {hours(m.totalNetMin)} sa · bu hafta {Math.round(m.weekNetMin)} dk</p>
-        {ep && <p style={{ margin: '.25rem 0 0' }}>Sınava {ep.daysLeft} gün</p>}
+    <li className="ders">
+      <button type="button" className="linkrow" onClick={onToggle} aria-expanded={open}>
+        <span>
+          {m.name}
+          <small className="alt">{m.label} · {m.overdue || m.next === today ? 'tekrar günü geldi' : `sonraki tekrar ${shortDate(m.next)}`}</small>
+        </span>
+        <span className="sag">
+          <span className="deger">%{pct(m.r)}</span>
+          {ep && <small className="alt">sınava {ep.daysLeft} gün</small>}
+        </span>
       </button>
 
       {open && (
-        <>
-          <div style={{ height: 160, marginTop: '.75rem' }}>
+        <div className="ders-ic">
+          <dl className="stats">
+            <div><dt>Son çalışma</dt><dd>{m.daysSince === 0 ? 'bugün' : `${m.daysSince} gün önce`}</dd></div>
+            <div><dt>Bu hafta</dt><dd>{Math.round(m.weekNetMin)} dk</dd><small className="muted">toplam {hours(m.totalNetMin)} sa</small></div>
+            <div><dt>Son 28 gün</dt><dd>{m.days28} gün</dd>{m.avgInterval != null && <small className="muted">ortalama {fmtNum(Math.round(m.avgInterval * 10) / 10)} günde bir</small>}</div>
+          </dl>
+          <p className="aciklama">Hatırlama tahmininin seyri</p>
+          <div style={{ height: 160 }}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={pts.map((p) => ({ date: p.date, r: p.r == null ? null : pct(p.r) }))} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
-                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
+                <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis dataKey="date" tickFormatter={shortDate} stroke="var(--muted)" fontSize={11} minTickGap={32} />
                 <YAxis domain={[0, 100]} unit="%" stroke="var(--muted)" fontSize={11} />
-                <Tooltip
-                  formatter={(v) => [`%${v}`, 'Hatırlama tahmini']}
-                  labelFormatter={(l) => formatDate(String(l))}
-                  contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', color: 'var(--text)' }}
-                />
+                <Tooltip content={({ active, payload, label }) => active && payload?.[0]?.value != null ? <Ipucu baslik={formatDate(String(label))}>Hatırlama tahmini %{payload[0].value}</Ipucu> : null} />
                 <Line type="linear" dataKey="r" stroke="var(--accent)" strokeWidth={2} dot={false} connectNulls={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -104,7 +102,7 @@ function CourseCard({ m, plan, today, open, onToggle }: { m: CourseMemory; plan:
             <div style={{ marginTop: '.75rem' }}>
               <p style={{ margin: '0 0 .3rem' }}>Önerilen tekrar günleri ({ep.dates.length})</p>
               <div className="chips">
-                {ep.dates.map((d) => <span key={d} className="muted" style={{ border: '1px solid var(--border)', borderRadius: 99, padding: '.15rem .6rem', fontSize: '.85rem' }}>{shortDate(d)}</span>)}
+                {ep.dates.map((d) => <span key={d}>{shortDate(d)}</span>)}
                 {ep.dates.length === 0 && <span className="muted">Sınava kadar ek tekrar gerekmiyor.</span>}
               </div>
               <p className="muted" style={{ margin: '.4rem 0 0' }}>Plana uyarsan sınav günü hatırlama tahmini ~%{pct(ep.examR)}</p>
@@ -117,9 +115,9 @@ function CourseCard({ m, plan, today, open, onToggle }: { m: CourseMemory; plan:
               {left === 0 && ' · hedefe ulaştın'}
             </p>
           )}
-        </>
+        </div>
       )}
-    </section>
+    </li>
   )
 }
 
@@ -137,18 +135,26 @@ export default function Durum() {
   if (q.isPending) return <p className="muted">Yükleniyor…</p>
   if (q.error) return <p className="error" role="alert">{msg(q.error)}</p>
   const plan = plansQ.data && <DersPlani sessions={sessions} plans={plansQ.data} today={today} />
-  if (sessions.length === 0) return <>{plan}<section className="card"><p className="muted" style={{ margin: 0 }}>Henüz ders oturumu yok. Dersler sekmesinden bir odak bloğu başlat.</p></section></>
+  if (sessions.length === 0) return <>{plan}<section className="card"><p className="muted" style={{ margin: 0 }}>Henüz ders oturumu yok. Çalışma girişinden bir odak bloğu başlat.</p></section></>
 
   return (
     <>
       {plan}
       {plansQ.error && <p className="error" role="alert">{msg(plansQ.error)}</p>}
-      {memory.map((m) => (
-        <CourseCard
-          key={m.key} m={m} plan={plansQ.data?.get(m.key)} today={today}
-          open={openKey === m.key} onToggle={() => setOpenKey(openKey === m.key ? null : m.key)}
-        />
-      ))}
+      {memory.length > 0 && (
+        <section className="card">
+          <h2>Dersler</h2>
+          <p className="aciklama" style={{ marginTop: '-.25rem' }}>Yüzde: bugün sorulsa ne kadarını hatırlarsın (tahmin). Ayrıntı ve sınav tarihi için derse dokun.</p>
+          <ul className="list">
+            {memory.map((m) => (
+              <CourseCard
+                key={m.key} m={m} plan={plansQ.data?.get(m.key)} today={today}
+                open={openKey === m.key} onToggle={() => setOpenKey(openKey === m.key ? null : m.key)}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
       {memory.length === 0 && <section className="card"><p className="muted" style={{ margin: 0 }}>Henüz tekrar sayılacak gün yok: bir derste günde en az 10 net dakika çalışınca hafıza tahmini başlar.</p></section>}
 
       <section className="card">
@@ -157,7 +163,7 @@ export default function Durum() {
         <LostLine t={four.all} label="Son 4 hafta" />
         {fourRows.length > 0 && (
           <ul className="list" style={{ marginTop: '.5rem' }}>
-            {fourRows.map((c) => <li key={c.name}>{c.name}: {Math.round(c.lost)} dk · {c.distractions} dağılma</li>)}
+            {fourRows.map((c) => <li key={c.name}><span>{c.name}<small className="alt">{c.distractions} dağılma</small></span><span className="muted">{Math.round(c.lost)} dk</span></li>)}
           </ul>
         )}
         <p className="muted" style={{ margin: '.5rem 0 0' }}><small>Dağılmak insani; asıl kazanç, fark edip geri dönmek.</small></p>

@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase, type Food } from '../../supabase'
 import { fmt } from '../../format'
@@ -42,7 +41,6 @@ export default function MyFoods() {
 
   return (
     <>
-      <p><Link to="/yemek">‹ Yemek</Link></p>
       {error && <p className="error">{error}</p>}
 
       {open ? (

@@ -16,6 +16,7 @@ import { FOODS_KEY, USAGE_KEY, useFoodUsage, useFoods } from '../../data/foods'
 import { DAY_KEY } from '../../data/day'
 import { TEMPLATES_KEY, useTemplates, type MealTemplate } from '../../data/templates'
 import WaterCard from '../../components/WaterCard'
+import Ikon from '../../components/Ikon'
 import AddPanel from './AddPanel'
 import TemplateNameForm from './TemplateNameForm'
 import { ENTRY_COLS, MAX_MEAL, mealLabel, rowToEntry, type LastAmount, unitName } from './foodData'
@@ -197,8 +198,10 @@ export default function FoodPage() {
       {error && <p className="error">{error}</p>}
       {foodsError && <p className="error">{foodsError}</p>}
 
+      <div className="duzen">
+      <div>
       <section className="card">
-        <h2>Günlük özet</h2>
+        <h2>Kalori</h2>
         {dataError ? (
           <>
             <p className="error">{dataError}</p>
@@ -209,9 +212,7 @@ export default function FoodPage() {
         ) : (
           <>
             <p className="big">
-              {k0(kcal)}
-              {t.kcal != null && <small className="muted"> / {k0(t.kcal)} kcal</small>}
-              {t.kcal == null && <small className="muted"> kcal</small>}
+              {k0(kcal)} <small>{t.kcal != null && `/ ${k0(t.kcal)} `}kcal</small>
             </p>
             {t.kcal != null ? (
               <Progress value={kcal} target={t.kcal} label="Kalori" />
@@ -219,43 +220,31 @@ export default function FoodPage() {
               !t.measure.ready && <p className="muted"><small>Keşif dönemi: {t.measure.logged}/{t.measure.needLogged} gün · {t.measure.weighIns}/{t.measure.needWeighIns} tartı</small></p>
             )}
             {t.kcal != null && kcal > t.kcal && <p style={{ color: 'var(--warn)', margin: 0 }}><small>+{k0(kcal - t.kcal)} kcal fazla</small></p>}
-            <p className="stat-line">Protein {k0(protein)}{t.protein != null && ` / ${k0(t.protein)}`} g</p>
-            <Progress kind="floor" value={protein} target={t.protein} label="Protein" />
-            {shown.length > 0 && (
-              <>
-                <p className="stat-line" title="Lif: her 1000 kcal için 14 g (IOM 2005); kalori hedefi yoksa 25 g (EFSA 2010).">Lif {k0(fiber.total)} / {fiberT} g</p>
-                <Progress kind="floor" value={fiber.total} target={fiberT} label="Lif" />
-                {fiber.unknown > 0 && <p className="muted"><small>{fiber.unknown} kalemin lif bilgisi yok</small></p>}
-                <p className="muted"><small>Lif: her 1000 kcal için 14 g (IOM 2005); kalori hedefi yoksa 25 g (EFSA 2010).</small></p>
-              </>
-            )}
-            <label className="muted" style={{ display: 'flex', alignItems: 'center', gap: '.5rem', margin: '.5rem 0' }}>
+            <div className="olcu-ikili">
+              <div className="olcu-satir">
+                <span>Protein</span>
+                <span><b>{k0(protein)}</b>{t.protein != null && ` / ${k0(t.protein)}`} g</span>
+                <Progress thin kind="floor" value={protein} target={t.protein} label="Protein" />
+              </div>
+              <div className="olcu-satir">
+                <span>Lif</span>
+                <span><b>{k0(fiber.total)}</b> / {fiberT} g</span>
+                <Progress thin kind="floor" value={fiber.total} target={fiberT} label="Lif" />
+              </div>
+            </div>
+            <p className="muted"><small>
+              Karbonhidrat {fmt(sum(shown, 'carb'), 0)} g · Yağ {fmt(sum(shown, 'fat'), 0)} g
+              {approxKcal > 0 && ` · ~${k0(approxKcal)} kcal yaklaşık değerlerden`}
+              {fiber.unknown > 0 && ` · ${fiber.unknown} kalemin lif bilgisi yok`}
+            </small></p>
+            <p className="aciklama">Lif hedefi: her 1000 kcal için 14 g (IOM 2005); kalori hedefi yoksa 25 g (EFSA 2010).</p>
+            <label className="radio">
               <input type="checkbox" checked={flagQ.data === true} disabled={flagQ.isPending} onChange={(e) => toggleIncomplete(e.target.checked)} />
-              <small>Bu günün kaydı eksik (ölçülen harcamaya katılmasın)</small>
+              <span>Bu günün kaydı eksik<small className="alt">ölçülen harcamaya katılmaz</small></span>
             </label>
-            <p className="muted"><small>Karbonhidrat {fmt(sum(shown, 'carb'), 0)} g · Yağ {fmt(sum(shown, 'fat'), 0)} g</small></p>
-            {approxKcal > 0 && <p className="muted"><small>~{k0(approxKcal)} kcal yaklaşık değerlerden</small></p>}
           </>
         )}
       </section>
-
-      {profileReady && onBreak && (
-        <p className="muted">
-          Diyet molası: {parseDate(breakUntil!).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} dahil koruma kalorisi{' '}
-          <button className="small" onClick={() => setBreak(addDays(today, -1))}>Bitir</button>
-        </p>
-      )}
-      {profileReady && suggest && (
-        <section className="card">
-          <p>8 haftadır düzenli kilo veriyorsun. İstersen 2 hafta koruma kalorisine geçebilirsin; aralıklı verme, sürekli açığa göre daha iyi sonuç verdi (MATADOR, Byrne 2018).</p>
-          <div className="row2">
-            <button className="primary" onClick={() => setBreak(addDays(today, BREAK_DAYS - 1))}>2 hafta mola ver</button>
-            <button onClick={() => { localStorage.setItem(BREAK_HIDE_KEY, addDays(today, 14)); bumpHide((n) => n + 1) }}>Şimdi değil</button>
-          </div>
-        </section>
-      )}
-
-      {profileReady && <WaterCard date={date} kg={ana ?? wQ.data?.[wQ.data.length - 1]?.kg ?? null} heightCm={profile?.height_cm ?? null} sex={profile?.sex ?? null} />}
 
       {ready && nums.map((n) => {
         const rows = entries.filter((e) => e.meal === n)
@@ -264,10 +253,7 @@ export default function FoodPage() {
           <section className="card" key={n}>
             <div className="meal-head">
               <h2>{mealLabel(n)}</h2>
-              <span className="muted">
-                {k0(sum(rows, 'kcal'))} kcal
-                {rows.length > 0 && <> <button className="small" onClick={() => setSavingMeal(savingMeal === n ? null : n)}>Şablon olarak kaydet</button></>}
-              </span>
+              <span className="deger">{k0(sum(rows, 'kcal'))} <small className="muted">kcal</small></span>
             </div>
             {savingMeal === n && rows.length > 0 && (
               <TemplateNameForm
@@ -287,11 +273,11 @@ export default function FoodPage() {
                       <button className="linkrow" aria-label={`${en.name} düzenle`} onClick={() => setEditingId(en.id)}>
                         <span>
                           {en.name}
-                          {en.amount != null && <small className="muted"> · {fmtAmount(en.amount)} {unitName(en.unit_label)}</small>}
-                          <small className="muted"> · {en.approx && '~'}{k0(en.kcal)} kcal</small>
+                          {en.amount != null && <small className="alt">{fmtAmount(en.amount)} {unitName(en.unit_label)}</small>}
                         </span>
+                        <span className="muted">{en.approx && '~'}{k0(en.kcal)}</span>
                       </button>
-                      <button className="small danger" onClick={() => remove(en)} aria-label={`${en.name} sil`}>Sil</button>
+                      <button className="small danger" onClick={() => remove(en)} aria-label={`${en.name} sil`} title="Sil"><Ikon ad="sil" boy={18} /></button>
                     </>
                   )}
                 </li>
@@ -320,7 +306,10 @@ export default function FoodPage() {
                 }}
               />
             ) : (
-              <button onClick={() => setAdding(n)}>+ Ekle</button>
+              <div className="alt-eylem">
+                <button className="linkbtn" onClick={() => setAdding(n)}>+ Ekle</button>
+                {rows.length > 0 && <button className="linkbtn soluk" onClick={() => setSavingMeal(savingMeal === n ? null : n)}>Şablon olarak kaydet</button>}
+              </div>
             )}
           </section>
         )
@@ -335,7 +324,27 @@ export default function FoodPage() {
         </div>
       )}
 
-      <p className="center"><Link to="/yemek/besinler">Besinlerim</Link></p>
+      </div>
+      <div>
+      {profileReady && <WaterCard date={date} kg={ana ?? wQ.data?.[wQ.data.length - 1]?.kg ?? null} heightCm={profile?.height_cm ?? null} sex={profile?.sex ?? null} />}
+      {profileReady && onBreak && (
+        <p className="muted">
+          Diyet molası: {parseDate(breakUntil!).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} dahil koruma kalorisi{' '}
+          <button className="small" onClick={() => setBreak(addDays(today, -1))}>Bitir</button>
+        </p>
+      )}
+      {profileReady && suggest && (
+        <section className="card">
+          <p>8 haftadır düzenli kilo veriyorsun. İstersen 2 hafta koruma kalorisine geçebilirsin; aralıklı verme, sürekli açığa göre daha iyi sonuç verdi (MATADOR, Byrne 2018).</p>
+          <div className="row2">
+            <button onClick={() => setBreak(addDays(today, BREAK_DAYS - 1))}>2 hafta mola ver</button>
+            <button onClick={() => { localStorage.setItem(BREAK_HIDE_KEY, addDays(today, 14)); bumpHide((n) => n + 1) }}>Şimdi değil</button>
+          </div>
+        </section>
+      )}
+      <Link to="/yemek/besinler" className="card nasil-link"><span>Besinlerim<small className="muted">kendi eklediğin besinler ve porsiyonlar</small></span><Ikon ad="ileri" boy={18} /></Link>
+      </div>
+      </div>
     </>
   )
 }

@@ -3,7 +3,7 @@
 // kimlik değişince geçerli değerler eski kimliğin altına konur, yenisininkiler geri getirilir. Hiçbir kayıt silinmez.
 const ANAHTARLAR = [
   'ozel.v1', 'kendinegel.v1', 'ogrenme.v2', 'ogrenme.v1', 'okuma.v1', 'kaynak.yer', 'gunluk.calismaYeri',
-  'pusula_ipucu', 'pusula_engel', 'pusula_kalkis', 'pusula_yatis', 'spor_haftalik_kosu', 'eksik-kayit-kapali', 'molaOnerisiGizli',
+  'pusula_ipucu', 'pusula_engel', 'pusula_kalkis', 'pusula_yatis', 'spor_haftalik_kosu', 'spor_kuvvet_bolge', 'eksik-kayit-kapali', 'molaOnerisiGizli',
 ]
 const SAHIP = 'gunluk.cihaz.sahip' // geçerli değerlerin kimliği: kullanıcı id'si ya da 'misafir'
 const MISAFIR = 'misafir'

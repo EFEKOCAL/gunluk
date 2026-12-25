@@ -9,7 +9,16 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // Kalıcı kopyası kendi index.html'iyle açılsın; Günlük'ün sayfasına yönlendirilmesin.
-      workbox: { navigateFallbackDenylist: [/\/kalici\//, /\/kendine-gel\//] },
+      workbox: {
+        navigateFallbackDenylist: [/\/kalici\//, /\/kendine-gel\//],
+        // 3B vücut haritası (three + model, ~1,5 MB) baştan indirilmez; Spor sayfası ilk açılınca gelir, sonra çevrimdışı da çalışır.
+        globIgnores: ['**/Vucut3B-*.js'],
+        runtimeCaching: [{
+          urlPattern: /\/assets\/(Vucut3B|vucut)-[^/]+\.(js|glb)$/,
+          handler: 'CacheFirst',
+          options: { cacheName: 'vucut-3b', expiration: { maxEntries: 4 } },
+        }],
+      },
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Günlük',

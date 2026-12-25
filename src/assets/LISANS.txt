@@ -1,0 +1,5 @@
+vucut.glb — Creative Commons Atıf-AynıLisanslaPaylaş 4.0 (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/
+Kaynak: Z-Anatomy (https://www.z-anatomy.com), CC BY-SA 4.0. Temeli BodyParts3D, (c) The Database Center for Life Science, CC BY 4.0.
+Muscle Map (https://github.com/kalpokasaugustinas/muscle-map) sadeleştirmesinden uyarlandı.
+Değişiklikler: bölgelere ayrıldı, küçültüldü, görünmeyen iç yüzeyler atıldı, gölge köşe rengine işlendi; baş ve diz tendonu temsilidir.
+Üretim: scripts/vucut-model-uret.mjs

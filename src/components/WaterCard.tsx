@@ -65,8 +65,7 @@ export default function WaterCard({ date, kg, heightCm, sex }: { date: string; k
           <Pitcher pct={pct} full={Boolean(t) && total >= t!.target} />
           <div className="water-main">
             <p className="big" style={{ margin: 0 }}>
-              {fmtNum(total)}
-              {t ? <small className="muted"> / {fmtNum(t.target)} mL</small> : <small className="muted"> mL</small>}
+              {fmtNum(total)} <small>{t && `/ ${fmtNum(t.target)} `}mL</small>
             </p>
             {t ? (
               <p className="muted" style={{ margin: 0 }}>
@@ -97,7 +96,7 @@ export default function WaterCard({ date, kg, heightCm, sex }: { date: string; k
                 <button className="linkbtn" disabled={busy} onClick={() => { setErr(''); del.mutate(last.id, { onError: (e) => setErr(msg(e)) }) }}>Son eklemeyi geri al ({fmtNum(last.ml)} mL)</button>
               </p>
             )}
-            <p className="muted" style={{ margin: '.5rem 0 0' }}><small>Saatte 1 litreden fazlasını bir kerede içme.</small></p>
+            <p className="aciklama">Saatte 1 litreden fazlasını bir kerede içme.</p>
             {err && <p className="error" style={{ marginTop: '.5rem' }}>{err}</p>}
           </div>
         </div>

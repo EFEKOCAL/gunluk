@@ -12,6 +12,7 @@ import { useWeightWindow } from '../data/weights'
 import { useIntake } from '../data/intake'
 import { getTema, setTema, type Tema } from '../theme'
 import { clearLocalData, exportLocal, hasLocalData, importLocal, useGuest } from '../data/local'
+import Ikon from '../components/Ikon'
 import Login from './Login'
 
 const TEMALAR: [Tema, string][] = [['koyu', 'Koyu'], ['acik', 'Açık'], ['sistem', 'Sistem']]
@@ -129,16 +130,6 @@ export default function Profil() {
           Yedekten içe aktar
           <input type="file" accept="application/json,.json" hidden onChange={(e) => { yedekYukle(e.target.files?.[0]); e.target.value = '' }} />
         </label>
-        <button
-          className="danger"
-          onClick={() => {
-            if (!confirm('Bu cihazdaki tüm veriler silinsin mi? Bu geri alınamaz.')) return
-            clearLocalData()
-            window.location.reload() // formlar ve önbellek boş veriyle yeniden yüklensin
-          }}
-        >
-          Bu cihazdaki verileri sil
-        </button>
       </div>
       {yedekErr && <p className="error">{yedekErr}</p>}
     </section>
@@ -186,17 +177,19 @@ export default function Profil() {
       </section>
       <Link to="/profil/nasil-calisiyor" className="card nasil-link">
         <span>Uygulama nasıl çalışıyor<small className="muted">hesaplar, kaynaklar, hata payları, veri akışı</small></span>
-        <span aria-hidden="true" className="muted">→</span>
+        <Ikon ad="ileri" boy={18} />
       </Link>
-      <section className="card">
-        <h2>Profil</h2>
-        <form className="form" onSubmit={submit}>
+      <form onSubmit={submit}>
+        <section className="card form">
+          <h2>Kişisel</h2>
+          <div className="row2">
           <label>Boy (cm)
             <input inputMode="decimal" placeholder="180" value={height} onChange={(e) => setHeight(e.target.value)} />
           </label>
           <label>Doğum tarihi
             <input type="date" value={birth} onChange={(e) => setBirth(e.target.value)} />
           </label>
+          </div>
           <label>Cinsiyet
             <select value={sex} onChange={(e) => setSex(e.target.value)}>
               <option value="">Seçilmedi</option>
@@ -214,9 +207,14 @@ export default function Profil() {
             </select>
             <small>İlk ölçüm bu güne denk gelir; sonra iki haftada bir hatırlatılır.</small>
           </label>
+        </section>
+        <section className="card form">
           <h2>Beslenme hedefi</h2>
           {t.measure.ready ? (
-            <p>Ölçülen harcama: <strong>{t.measure.kcal.toLocaleString('tr-TR')} kcal/gün</strong> <small className="muted">(son {t.measure.windowDays} gün · {t.measure.logged} gün kayıt)</small></p>
+            <div>
+              <p className="big">{t.measure.kcal.toLocaleString('tr-TR')} <small>kcal/gün</small></p>
+              <p className="muted"><small>ölçülen harcama · son {t.measure.windowDays} gün, {t.measure.logged} gün kayıt</small></p>
+            </div>
           ) : (
             <div className="muted">
               <strong>Keşif dönemi</strong>
@@ -228,8 +226,11 @@ export default function Profil() {
               </p>
             </div>
           )}
+          <details>
+          <summary>Bu değerler nereden geliyor?</summary>
           <p className="muted"><small>Kayıtların hep aynı şekilde eksikse bile sonuç bozulmaz: ölçülen harcama da aynı oranda düşük çıkar ve hedef buna göre ayarlanır. Önemli olan tutarlılık.</small></p>
           <p className="muted"><small>Sağlıklı aralık haftada vücut ağırlığının %0,5–1'idir. Yüzde olduğu için kilo düştükçe hız da kendiliğinden yavaşlar.</small></p>
+          </details>
           {mode === 'koru' ? (
             <p className="muted">
               <small>
@@ -254,8 +255,8 @@ export default function Profil() {
                       onChange={() => setPace(o.pct === defaultPct ? '' : String(o.pct))}
                     />
                     <span>
-                      <strong>{o.label} %{pctText(o.pct)}</strong>
-                      <small> {paceInfo(o.pct)}</small>
+                      {o.label} · %{pctText(o.pct)}
+                      <small className="alt">{paceInfo(o.pct)}</small>
                     </span>
                   </label>
                 )
@@ -291,7 +292,7 @@ export default function Profil() {
                   )
                 })}
               </div>
-              <p className="muted">
+              <p className="aciklama">
                 <small>
                   {PROTEIN_PRESETS.map((o) => `${o.label} ${o.perKg.toLocaleString('tr-TR')} g/kg${o.note ? ` (${o.note})` : ''}`).join(' · ')}.
                   {' '}Hesap {refW.adjusted ? `düzeltilmiş kiloyla yapıldı: ${fmt(refW.kg, 1)} kg (BKİ 25 üstünde fazla kilonun üçte biri sayılır).` : `ana kiloyla yapıldı: ${fmt(refW.kg, 1)} kg.`}
@@ -302,14 +303,28 @@ export default function Profil() {
           {error && <p className="error">{error}</p>}
           {ok && <p className="ok">{ok}</p>}
           <button className="primary" disabled={busy}>Kaydet</button>
-        </form>
-      </section>
+        </section>
+      </form>
       {!guest ? (
         <button className="danger" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Çıkış</button>
       ) : girisAcik ? (
         <Login onCancel={() => setGirisAcik(false)} />
       ) : (
         <p className="center"><button className="linkbtn" onClick={() => setGirisAcik(true)}>Site sahibi girişi</button></p>
+      )}
+      {guest && (
+        <p className="center" style={{ marginTop: '2rem' }}>
+          <button
+            className="linkbtn danger"
+            onClick={() => {
+              if (!confirm('Bu cihazdaki tüm veriler silinsin mi? Bu geri alınamaz.')) return
+              clearLocalData()
+              window.location.reload() // formlar ve önbellek boş veriyle yeniden yüklensin
+            }}
+          >
+            Bu cihazdaki verileri sil
+          </button>
+        </p>
       )}
     </>
   )

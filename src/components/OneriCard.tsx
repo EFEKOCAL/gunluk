@@ -33,14 +33,12 @@ const Wait = ({ name, error }: { name: string; error: unknown }) =>
 function Ders({ today }: { today: string }) {
   const { data, error } = useStudyPlan(today)
   if (!data) return <Wait name="Ders" error={error} />
-  const { p, course: c, goal, left, blocks: b, hit } = data
-  const done = left < 5 || p.done >= goal
-  const sub = done
-    ? `Bugünlük tamam · yarın ${fmtMin(p.next)}`
+  const { p, course: c, goal, blocks: b, hit } = data
+  const sub = hit
+    ? 'Bugünlük tamam'
     : [
         `${b.n} × ${b.len} dk`,
         c && `sıradaki ${c.name}${c.daysLeft != null ? ` (sınava ${c.daysLeft} gün)` : ''}`,
-        p.next > p.goal && (hit ? `yarın ${fmtMin(p.next)}` : `tutarsa yarın ${fmtMin(p.next)}`),
       ].filter(Boolean).join(' · ')
   return (
     <Row to="/calisma" name="Ders" goal={p.done > 0 ? `${Math.round(p.done)} / ${goal} dk` : fmtMin(goal)} sub={sub} done={hit}>
@@ -104,13 +102,13 @@ function Spor({ today }: { today: string }) {
 export default function OneriCard({ today }: { today: string }) {
   return (
     <section className="card compact">
-      <h2>Bugün için öneri</h2>
-      <div className="goals" style={{ marginBottom: 0 }}>
+      <div className="kart-bas"><h2>Bugün için öneri</h2><Link to="/calisma?sekme=durum">Ders planı</Link></div>
+      <div className="goals">
         <Ders today={today} />
         <Kitap today={today} />
         <Spor today={today} />
       </div>
-      <p className="muted" style={{ margin: '.6rem 0 0' }}><small>Son günlerde yaptıklarına göre hesaplanır. <Link to="/calisma?sekme=durum">Ders planı →</Link></small></p>
+      <p className="aciklama">Son günlerde yaptıklarına göre hesaplanır.</p>
     </section>
   )
 }

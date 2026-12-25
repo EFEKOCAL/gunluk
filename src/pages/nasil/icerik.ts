@@ -1,6 +1,6 @@
 // "Uygulama nasıl çalışıyor" sayfasının içeriği (saf veri). Kaynaklar 25 Aralık 2026'da kontrol edildi.
 // Buradaki sayılar hesap dosyalarındaki sabitleri anlatır: src/nutrition.ts, trend.ts, sleep.ts, sport.ts, water.ts,
-// studyMemory.ts, plan.ts, habits.ts, checkin.ts, pages/body/bodyMath.ts. Oradaki bir sabit değişirse bu metin de değişmeli.
+// studyMemory.ts, plan.ts, habits.ts, checkin.ts, vucutHaritasi.ts, pages/body/bodyMath.ts. Oradaki bir sabit değişirse bu metin de değişmeli.
 // Kural: hata payı yalnızca kaynakta varsa ve kaynağın kendi birimiyle yazılır. Kişisel veri yazılmaz (site herkese açık).
 
 export type Kaynak = { ad: string; url: string }
@@ -301,11 +301,11 @@ export const ALANLAR: Alan[] = [
         ad: 'Kondisyon, yorgunluk, form',
         olcer: 'Biriken antrenman ile son yorgunluk arasındaki denge',
         durum: 'kismen',
-        hesap: 'Kondisyon: yükün 42 günlük üstel ortalaması. Yorgunluk: 7 günlük üstel ortalaması. Form: dünkü kondisyon − dünkü yorgunluk.',
+        hesap: 'Kondisyon: yükün 42 günlük üstel ortalaması. Yorgunluk: 7 günlük üstel ortalaması. Form: dünkü kondisyon − dünkü yorgunluk. Son 7 ya da 42 günde sürenin dörtte birinden fazlası nabızsızsa durum yazılmaz.',
         dayanak: 'Banister\'ın kondisyon–yorgunluk modelinden türeyen yaygın bir sadeleştirme.',
         hata: 'Bu sade hâli için yayımlanmış hata payı yok. Tam modelde süreler kişiden kişiye çok değişti: 9 yüzücüde kondisyon 38 gün (%95 aralık 17–59), yorgunluk 19 gün (6–32) (Hellard 2006).',
         literatur: 'Herkese 42 ve 7 gün vermek zayıf bir varsayım. Antrenmanı izlemek için kullanılır, performansı öngörmek için güvenilmez.',
-        sinir: '"Dinç", "Dengeli", "Yükleniyor" sınırlarını uygulama seçti. Uyku, stres ve hastalık hesaba girmez.',
+        sinir: '"Yük azalıyor", "dengede", "artıyor" sınırlarını uygulama seçti. Bütün sporların kalp yüküdür; koşuya hazır olduğunu göstermez. Uyku, stres ve hastalık hesaba girmez.',
         kaynaklar: [
           { ad: 'Hellard ve ark. 2006, J Sports Sci', url: doi('10.1080/02640410500244697') },
           { ad: 'Passfield ve ark. 2022, IJSPP', url: doi('10.1123/ijspp.2021-0536') },
@@ -344,7 +344,7 @@ export const ALANLAR: Alan[] = [
         ad: 'Koşu tahmini',
         olcer: 'Yarış mesafelerinde olası süre',
         durum: 'kismen',
-        hesap: 'Süre × (hedef mesafe ÷ koşulan mesafe) üssü 1,06. Son 42 günün en az 3 km\'lik yol koşularından en iyi sonuç alınır. Yarı maraton için en az 10 km, maraton için 25 km\'lik koşu ister.',
+        hesap: 'Süre × (hedef mesafe ÷ koşulan mesafe) üssü 1,06. Son 42 günün en az 3 km\'lik yol koşularından en iyi sonuç alınır; bu sürede tempolu (Z3 ve üstü) koşu yoksa ya da dönüş planı sürüyorsa tahmin gösterilmez. Yarı maraton için en az 10 km, maraton için 25 km\'lik koşu ister.',
         dayanak: 'Riegel formülü (1981): mesafe uzadıkça tempo öngörülebilir biçimde yavaşlar.',
         hata: 'Yarı maratona kadar tahminler gerçek sürelerle uyumluydu. Maratonda koşucuların yarısına en az 10 dakika fazla iyimser süre verdi (Vickers 2016, 2.303 amatör koşucu).',
         literatur: 'Yarı maratona kadar hâlâ geçerli, maraton için geride. Dayanıklılığı ayrıca hesaba katan modeller daha isabetli (Emig 2020).',
@@ -392,7 +392,7 @@ export const ALANLAR: Alan[] = [
         ad: 'Hedefe hazırlık',
         olcer: '10 km ve yarı maratonu rahat bitirmeye yakınlık',
         durum: 'kural',
-        hesap: 'Haftalık km, en uzun koşu ve patikada tırmanış, gereken değerle karşılaştırılır; en zayıf olan sonucu belirler. Eksik, kademeli artışla kaç haftada kapanacağına çevrilir. Örnek: yarı maraton için haftada 30 km ve 16 km\'lik uzun koşu.',
+        hesap: 'Dönüş planı sürerken gösterilmez. Haftalık km, en uzun koşu (2 haftadan uzun aradan öncesi sayılmaz) ve patikada tırmanış, gereken değerle karşılaştırılır; en zayıf olan sonucu belirler. Eksik, kademeli artışla kaç haftada kapanacağına çevrilir. Örnek: yarı maraton için haftada 30 km ve 16 km\'lik uzun koşu.',
         dayanak: 'Yaygın antrenör kuralları; tek bir araştırmaya dayanmaz.',
         hata: 'Uygulamanın kendi kuralı, bilimsel ölçüm değil.',
         literatur: 'Karşılaştırılacak doğrulanmış bir eşik bulamadık.',
@@ -403,12 +403,30 @@ export const ALANLAR: Alan[] = [
         ad: 'Sıradaki antrenman ve etiketler',
         olcer: 'Bugün ne tür koşu uygun, geçen koşu neyi çalıştırdı',
         durum: 'kural',
-        hesap: 'Kurallar sırayla denenir, ilk tutan öneriyi verir: dönüş planı → haftalık hedef doldu mu → sert günün ardından kolay gün → kas yorgunluğu → 4 düzenli haftadan önce yalnızca kademeli kolay koşu → boş gün → haftalık plan. Etiketler nabız bölgelerinde geçen süreden; süreklilik, kuvvet ve esneklik ise mesafe, tırmanış ve spor türünden çıkar.',
+        hesap: 'Kurallar sırayla denenir, ilk tutan öneriyi verir: dönüş planı → haftalık hedef doldu mu → 4 düzenli haftadan önce yalnızca kademeli kolay koşu → boş gün → haftalık plan. Sert gün (son 48 saatte tempolu koşu ya da başka sporda en az 10 dk 4.–5. bölge) ve kas yorgunluğu öneriyi yalnızca hafifletir, mesafeyi artırmaz. Etiketler nabız bölgelerinde geçen süreden; süreklilik, kuvvet ve esneklik ise mesafe, tırmanış ve spor türünden çıkar.',
         dayanak: 'Yoğunluk korunursa haftada 2 antrenman kondisyonu 15 haftaya kadar koruyabiliyor (Spiering 2021). ACSM gelişim için düzenli aerobik çalışma öneriyor (Garber 2011).',
         hata: 'Uygulamanın kendi kuralı, bilimsel ölçüm değil.',
         literatur: 'Parçaların dayanağı var; bu sıralamanın bütünü hiçbir çalışmada denenmedi.',
         sinir: 'Etiket faydayı değil, zamanın nerede geçtiğini gösterir. Seni tanıyan bir antrenörün yerini tutmaz.',
         kaynaklar: [SPIERING, { ad: 'Garber ve ark. 2011, ACSM', url: doi('10.1249/MSS.0b013e318213fefb') }, SEILER],
+      },
+      {
+        ad: 'Vücut haritası',
+        olcer: 'Hangi bölgenin ne kadar düzenli çalıştığı (soğuktan sıcağa)',
+        durum: 'kural',
+        hesap: 'Her bölge kendi haftalık hedefine bölünür. Kas ve kalp: 150 dakika (1. bölge çeyrek, 4. ve 5. bölge iki kat sayılır; nabız yoksa süreden ve aynı türden en az 5 nabızlı aktivitenin ortancasından) ya da 2 kuvvet seansı. İkisi de varsa büyüğü sayılır, küçüğün %30\'u eklenir. Puan hedefin %120\'sinde durur. Tendon ve kemik: 20 km koşu; diz tendonunda koşu yarım sayılır, bacak kuvveti tam. Tırmanış Aşil\'in payını en çok %50, diz tendonununkini iniş yüzünden en çok %30 artırır; dik rotada kalça, ön bacak ve baldır da daha çok pay alır. Kas ve kalp 42, tendon ve kemik 84 günlük üstel ortalamadır; 10 günden uzun arada tendon 28 günlük hızla soğur. Yürüyüş Aşil\'i en çok yarıya kadar ısıtabilir. Hedefin %20\'sinin altı soğuk, %45\'inin altı serin, %75\'inin altı ılık, üstü sıcak.',
+        dayanak: '150 dakika ve 2 kuvvet günü Dünya Sağlık Örgütü 2020\'den. Tendonun yüke daha çok sertleşerek uyum sağladığı 61 çalışmalık derlemeden (2022). Koşu hacmi ve tırmanış arttıkça Aşil daha kalındı, ama ilişki zayıf (yaklaşık 0,3; 66 koşucu, 2024). Tendon sertliği 3 ayda arttı, bırakınca 1–2 ayda başa döndü (Kubo 2010, 2012; 8 ve 9 kişi).',
+        hata: 'Uygulamanın kendi kuralı, bilimsel ölçüm değil.',
+        literatur: 'Tek bir kişinin tendon ya da kas gelişimini koşu kaydından hesaplayan doğrulanmış bir yöntem bulamadık. Bölge payları, süreler ve renk sınırları uygulamanın varsayımıdır.',
+        sinir: 'Kas gücünü ya da sakatlık riskini göstermez. İniş kayıtlı değil, tırmanış kadar olduğu varsayılır. Bölgesi seçilmeyen ağırlık seansı haritaya girmez.',
+        kaynaklar: [
+          { ad: 'Bull ve ark. 2020, BJSM (DSÖ rehberi)', url: doi('10.1136/bjsports-2020-102955') },
+          { ad: 'Alt bacak tendonlarının yüke uyumu 2022, Sports Medicine (meta-analiz)', url: doi('10.1007/s40279-022-01695-y') },
+          { ad: 'Patika ve yol koşucularında tendon 2024, J Funct Morphol Kinesiol', url: doi('10.3390/jfmk10010001') },
+          { ad: 'Kubo ve ark. 2010, J Strength Cond Res', url: doi('10.1519/jsc.0b013e3181c865e2') },
+          { ad: 'Kubo ve ark. 2012, Eur J Appl Physiol', url: doi('10.1007/s00421-011-2248-x') },
+          { ad: 'Van Hooren ve ark. 2024, Scand J Med Sci Sports', url: doi('10.1111/sms.14570') },
+        ],
       },
       {
         ad: 'Kas yorgunluğu',
@@ -531,7 +549,7 @@ export const ALANLAR: Alan[] = [
         ad: 'Günlük ders ve kitap hedefi',
         olcer: 'Bugün için ulaşılabilir hedef',
         durum: 'kural',
-        hesap: 'Hedefin %80\'i tutarsa ertesi gün ders +15 dk (en çok 240), kitap +2 sayfa (en çok 40). 2 boş günden sonra, son 3 çalışma gününün ortancasının yarısıyla yeniden başlar. Kendi koyduğun hedeflerde artış ya da küçültme önerisi 14 güne bakar ve yalnızca sen onaylarsan uygulanır.',
+        hesap: 'Ders hedefi sabittir: Odak\'taki günlük hedef, varsayılan 2 saat net çalışma. Kitap hedefi, %80\'i tutarsa ertesi gün 2 sayfa artar (en çok 40). 2 boş günden sonra, son 3 çalışma gününün ortancasının yarısıyla yeniden başlar. Kendi koyduğun hedeflerde artış ya da küçültme önerisi 14 güne bakar ve yalnızca sen onaylarsan uygulanır.',
         dayanak: 'İlerlemeyi izlemek hedefe ulaşmayı artırıyor: 138 çalışmada etki 0,40 (Harkin 2016). Adım büyüklükleri uygulamanın.',
         hata: 'Uygulamanın kendi kuralı, bilimsel ölçüm değil.',
         literatur: 'Alışkanlık 21 günde oturmuyor: ortanca 59–66 gün, kişiden kişiye 4–335 gün (Singh 2024). Bu yüzden seri sayacı yok, boş gün cezalandırılmaz.',
