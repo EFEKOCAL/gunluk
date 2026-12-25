@@ -175,7 +175,7 @@ function median(xs: number[]): number {
 
 // Son koşudan bu yana > 14 gün geçtiyse (paused) sınır, aradan önceki 8 haftanın ortanca koşusunun yarısıdır
 // (amatör varsayımı, alt sınır). > 112 gün aradan sonra null.
-export function runLimit(acts: Activity[]): { longestKm: number; limitKm: number; weekKm: number; avgKm: number; over: boolean; gapDays: number; paused: boolean } | null {
+export function runLimit(acts: Activity[]): { longestKm: number; limitKm: number; weekKm: number; avgKm: number; gapDays: number; paused: boolean } | null {
   const today = todayStr()
   const runs = acts.filter((a) => ALL_RUN_TYPES.includes(a.sport_type) && (a.distance_m ?? 0) > 0)
   if (!runs.length) return null
@@ -197,7 +197,7 @@ export function runLimit(acts: Activity[]): { longestKm: number; limitKm: number
     runs.filter((a) => activityDate(a) >= from && activityDate(a) < to).reduce((s, a) => s + a.distance_m!, 0) / 1000
   const weekKm = km(mon, addDays(mon, 7))
   const avgKm = [1, 2, 3, 4].reduce((s, i) => s + km(addDays(mon, -7 * i), addDays(mon, -7 * (i - 1))), 0) / 4
-  return { longestKm, limitKm, weekKm, avgKm, over: avgKm > 0 && weekKm > avgKm * 1.3, gapDays, paused }
+  return { longestKm, limitKm, weekKm, avgKm, gapDays, paused }
 }
 
 // Koşu yükü kartı: 30 günlük sınır geçerli bir referans mı? Son koşudan beri > 14 gün geçtiyse
@@ -320,83 +320,227 @@ export function trainingTags(a: Activity, bounds: Zones | null): { tags: Trainin
   return { tags, estimated }
 }
 
-// ---- 8) Dönüş planı ----
+// ---- 8) Uzun koşu hakkı ve dönüş planı ----
+
+// Tek koşu tavanı, düzenli koşulan hafta sayısına göre (0, 1, 2 … hafta); sonra haftada 1,5 km açılır, 12. haftada kalkar. Kanıtlanmış eşik değil, varsayım.
+const EARNED_KM = [6, 7, 8, 10, 12, 15]
+const earnedKm = (weeks: number) => EARNED_KM[weeks] ?? (weeks < 12 ? 15 + 1.5 * (weeks - 5) : Infinity)
+
+// daysBetween ile aynı sonuç; trend aynı tarihleri binlerce kez karşılaştırdığı için gün numarası saklanır.
+const dayNos = new Map<string, number>()
+function dayNo(s: string): number {
+  let n = dayNos.get(s)
+  if (n == null) {
+    const [y, m, d] = s.split('-').map(Number)
+    dayNos.set(s, (n = Date.UTC(y, m - 1, d) / 86400000))
+  }
+  return n
+}
+const dayGap = (a: string, b: string) => dayNo(b) - dayNo(a)
+
+// d gününden geriye 7'şer günlük pencerelerde kaç hafta düzenli koşulmuş (haftada en az 2 koşu; sıklık 1 ise 1).
+// Arada bir eksik hafta affedilir ama sayılmaz; 14 günden uzun ara sayacı sıfırlar.
+function regularWeeks(dates: string[], d: string, freq: number): number {
+  const since = addDays(d, -100) // tavan 12 haftada kalkar, daha eskisi gerekmez
+  const ago = dates.filter((x) => x >= since && x < d).map((x) => dayGap(x, d)).sort((a, b) => a - b)
+  const cut = ago.findIndex((x, i) => x - (i ? ago[i - 1] : 0) > 14)
+  const chain = cut < 0 ? ago : ago.slice(0, cut)
+  const need = Math.min(2, Math.max(1, Math.round(freq)))
+  let n = 0
+  let missed = 0
+  const oldest = chain[chain.length - 1] ?? 0
+  for (let k = 0; 7 * k < oldest; k++) {
+    const w = chain.filter((x) => x > 7 * k && x <= 7 * k + 7)
+    if (w.length >= need) n++
+    else if (++missed > 1) break
+  }
+  return Math.min(n, Math.floor(oldest / 7))
+}
+
+// Alışılmış mesafe: kilodaki ana kilo gibi, tek tek koşulara değil düzene bakan trend.
+// - Önerilen sınırda kalan koşu trendi o mesafeye taşır; kısa kolay koşu düşürmez.
+// - Sınırı %10'dan fazla aşan koşu (ego) yalnızca farkın onda biri kadar sayılır (fark en çok trendin yarısı, 4 günde bir).
+//   O mesafe son 4 haftada en az 6 kez (haftada 1 koşuda 4 kez) ağrısız koşulduysa artık ego sayılmaz; trend ona
+//   bir anda değil, her koşuda normal artış adımıyla yaklaşır. Diz ağrısı notu kapanmadan önceki koşular kanıt sayılmaz.
+// - 10 gün boyunca trendin %80'ine varan koşu yoksa trend her gün %2 düşer; 14 günden uzun ara baştan başlatır.
+// Katsayılar varsayımdır. ego: son koşu sınırı aştıysa o koşunun mesafesi.
+function habitTrend(sorted: Activity[], ref: string, freq: number, painClearedOn: string | null): { habitKm: number; ego: number | null } {
+  const dates = sorted.map(activityDate)
+  let i0 = 0
+  dates.forEach((d, i) => { if (i && dayGap(dates[i - 1], d) > 14) i0 = i })
+  let habit = START_KM - 0.5
+  let fresh = true
+  const from = dates.findIndex((d) => dayGap(d, ref) <= 120)
+  if (from > i0) {
+    // Aradan beri uzun süredir koşuyor: pencerenin ilk 4 haftasında en az iki kez koşulan mesafeden başla.
+    const kms = sorted.slice(from).filter((a) => dayGap(activityDate(a), ref) > 92).map((a) => a.distance_m! / 1000).sort((a, b) => b - a)
+    if (kms.length > 1) { habit = kms[1]; fresh = false }
+    i0 = from
+  }
+  let anchor = dates[i0] ?? ref // trendi ayakta tutan son koşu
+  const decay = (d: string) => {
+    const days = dayGap(anchor, d) - 10
+    if (days <= 0) return
+    habit *= 0.98 ** days
+    anchor = addDays(d, -10)
+  }
+  let ego: number | null = null
+  let credited = '' // üst üste ego koşuları trendi taşımasın: 4 günde bir sayılır
+  for (let i = i0; i < sorted.length; i++) {
+    const km = sorted[i].distance_m! / 1000
+    const d = dates[i]
+    decay(d)
+    const allowed = Math.min(growKm(habit, Infinity), earnedKm(regularWeeks(dates, d, freq)))
+    const month = addDays(d, -28)
+    const proven = km > allowed * 1.1 && sorted.filter((a, j) => j < i && dates[j] >= month && (!painClearedOn || painClearedOn > d || dates[j] > painClearedOn) && a.distance_m! / 1000 >= km * 0.9).length >= (freq <= 1 ? 4 : 6)
+    ego = null
+    if (km > allowed * 1.1 && !proven) {
+      ego = km
+      if (!credited || dayGap(credited, d) >= 4) { habit += 0.1 * Math.min(km - habit, habit * 0.5); credited = d }
+    }
+    else if (km > habit) habit = Math.max(habit, Math.min(km, allowed))
+    else if (fresh) habit = Math.max(START_KM - 1.5, km)
+    fresh = false
+    if (km >= habit * 0.8) anchor = d
+  }
+  if (dates.length && dayGap(dates[dates.length - 1], ref) > 14) return { habitKm: START_KM - 0.5, ego: null }
+  decay(ref)
+  return { habitKm: habit, ego }
+}
+
+// Kartta gösterilen koşu trendi ve uzun koşu tavanı (capKm null = tavan kalktı).
+export function runTrend(acts: Activity[], freq: number, painClearedOn: string | null = null): { habitKm: number; ego: number | null; weeks: number; capKm: number | null; need: number } | null {
+  const today = todayStr()
+  const runs = sortedRuns(acts)
+  if (!runs.length || daysBetween(activityDate(runs[runs.length - 1]), today) > 14) return null
+  const weeks = regularWeeks(runs.map(activityDate), today, freq)
+  const cap = earnedKm(weeks)
+  return { ...habitTrend(runs, today, freq, painClearedOn), weeks, capKm: cap === Infinity ? null : cap, need: Math.min(2, freq) }
+}
+
+export type TrendDay = { d: string; km: number | null; habit: number | null }
+
+// Grafik: son 90 günün her günü için o günkü koşu (günün en uzunu) ve alışılmış mesafe; 14 günden uzun arada çizgi kesilir.
+export function runTrendSeries(acts: Activity[], freq: number, painClearedOn: string | null = null): TrendDay[] {
+  const today = todayStr()
+  const runs = sortedRuns(acts)
+  const first = runs.find((a) => daysBetween(activityDate(a), today) < 90)
+  if (!first) return []
+  const out: TrendDay[] = []
+  let n = 0
+  for (let d = activityDate(first); d <= today; d = addDays(d, 1)) {
+    let km: number | null = null
+    while (n < runs.length && activityDate(runs[n]) <= d) {
+      if (activityDate(runs[n]) === d) km = Math.max(km ?? 0, runs[n].distance_m! / 1000)
+      n++
+    }
+    const paused = daysBetween(activityDate(runs[n - 1]), d) > 14
+    out.push({ d, km, habit: paused ? null : habitTrend(runs.slice(Math.max(0, n - 200), n), d, freq, painClearedOn).habitKm })
+  }
+  return out
+}
+
+const sortedRuns = (acts: Activity[]) => acts
+  .filter((a) => ALL_RUN_TYPES.includes(a.sport_type) && (a.distance_m ?? 0) > 0)
+  .sort((a, b) => a.start_date_local.localeCompare(b.start_date_local))
+
+// Mesafe aralığının yaklaşık süresi: son 10 koşunun ortanca temposuyla.
+export function runMinutes(acts: Activity[], from: number, to: number): string | null {
+  const paces = acts
+    .filter((a) => ALL_RUN_TYPES.includes(a.sport_type) && (a.distance_m ?? 0) >= 1000 && (a.moving_time_s ?? 0) > 0)
+    .sort((a, b) => b.start_date_local.localeCompare(a.start_date_local))
+    .slice(0, 10)
+    .map((a) => a.moving_time_s! / 60 / (a.distance_m! / 1000))
+  if (!paces.length) return null
+  const p = median(paces)
+  return `yaklaşık ${Math.round(from * p)}–${Math.round(to * p)} dk`
+}
 
 export type ReturnPlan = {
-  steps: { date: string; km: number }[] // sıradaki koşu ve devamı (en fazla 5)
+  steps: { date: string; fromKm: number; km: number }[] // sıradaki koşu ve devamı (en fazla 5); fromKm–km aralığı
   left: number // hedefe kalan koşu sayısı (steps dahil)
   targetKm: number
-  baseKnown: boolean // hedef ortancadan mı geldi (yoksa varsayılan 5 km)
+  baseKnown: boolean // hedef ortancadan mı geldi (yoksa varsayılan 6 km)
   started: boolean // dönüş koşularına başlandı mı
-  walkRun: boolean // ilk koşu yürüyüş-koşu mu
+  walkRun: boolean // uzun ara ya da az geçmiş: ilk koşuda yürüyüş araları önerilir
+  ego: number | null // son koşu önerinin çok üstündeyse mesafesi: sıradaki koşu kısalır, bir gün fazla dinlenilir
   held: boolean // ağrı notu yeni kapandı: artış yok
   gapDays: number
   runs28: number
 }
 
-// Aradan önceki 8 haftanın (son koşudan geriye) ortanca mesafesinden hedef ve ilk koşu. Yüzdeler temkinli varsayımdır.
-function returnStart(before: Activity[], gapDays: number): { targetKm: number; firstKm: number; baseKnown: boolean; walkRun: boolean } {
+// Dönüş 4–5 km ile başlar, her koşuda yaklaşık yarım km artar (kullanıcı tercihi; kanıtlanmış eşik değildir).
+const START_KM = 5
+const MIN_TARGET_KM = 6
+const MIN_PLAN_RUNS = 3
+
+// Hedef: aradan önceki 8 haftanın (son koşudan geriye) ortanca mesafesi, en az 6 km.
+function returnStart(before: Activity[], gapDays: number): { targetKm: number; baseKnown: boolean; walkRun: boolean } {
   const last = before.length ? activityDate(before[before.length - 1]) : ''
   const base = before.filter((a) => daysBetween(activityDate(a), last) <= 55).map((a) => a.distance_m! / 1000)
   const baseKnown = base.length >= 3
-  const targetKm = baseKnown ? Math.max(1, floor1(median(base))) : 5
-  const walkRun = !baseKnown || gapDays > 56
-  const pct = gapDays > 28 ? 0.35 : gapDays > 14 ? 0.5 : 0.7
-  const firstKm = walkRun ? Math.min(3, targetKm) : Math.max(1, floor1(Math.min(6, targetKm * pct)))
-  return { targetKm, firstKm, baseKnown, walkRun }
+  const targetKm = Math.max(MIN_TARGET_KM, baseKnown ? floor1(median(base)) : 0)
+  return { targetKm, baseKnown, walkRun: !baseKnown || gapDays > 56 }
 }
 
-// Aşağı yuvarlanır ki %10 aşılmasın.
 const floor1 = (x: number) => Math.floor(x * 10 + 1e-6) / 10
-const growKm = (longest: number, target: number) => Math.min(target, Math.max(1, floor1(longest * 1.1)))
+// Bir sonraki koşunun üst ucu: alışılmış mesafeden 0,5 km ya da %10 fazla (büyük olan).
+const growKm = (longest: number, target: number) => Math.min(target, Math.max(START_KM - 1, floor1(longest + Math.max(0.5, longest * 0.1))))
+// Önerilen aralığın alt ucu
+const fromKm = (km: number) => Math.max(1, floor1(km - 1))
 
 // Plan saklanmaz, her seferinde koşu geçmişinden yeniden kurulur. Dönüş döneminde (runRecency ile aynı kural) yapılan
-// ilk koşuyla başlar; > 14 gün arada baştan kurulur; hedef mesafeye (%5 payla) ulaşınca biter.
+// ilk koşuyla başlar; > 14 gün arada baştan kurulur; en az 3 koşudan sonra hedef mesafeye (%5 payla) ulaşınca biter.
 // painClearedOn: diz ağrısı notunun en son kapatıldığı gün; o günden sonra koşu yoksa mesafe artmaz.
 export function returnPlan(acts: Activity[], freq: number, painClearedOn: string | null = null): ReturnPlan | null {
   const today = todayStr()
-  const runs = acts
-    .filter((a) => ALL_RUN_TYPES.includes(a.sport_type) && (a.distance_m ?? 0) > 0)
-    .sort((a, b) => a.start_date_local.localeCompare(b.start_date_local))
+  const runs = sortedRuns(acts)
   const rec = runRecency(runs)
   if (!rec) return null
 
-  let plan: (ReturnType<typeof returnStart> & { longest: number }) | null = null
+  let plan: (ReturnType<typeof returnStart> & { n: number }) | null = null
   runs.forEach((a, i) => {
     const d = activityDate(a)
     const gap = i ? daysBetween(activityDate(runs[i - 1]), d) : Infinity
     let prior = 0
     for (let j = i - 1; j >= 0 && daysBetween(activityDate(runs[j]), d) < 28; j--) prior++
-    if (gap > 14 || (!plan && prior < 3)) plan = { ...returnStart(runs.slice(0, i), gap), longest: 0 }
+    if (gap > 14 || (!plan && prior < 3)) plan = { ...returnStart(runs.slice(0, i), gap), n: 0 }
     if (!plan) return
-    plan.longest = Math.max(plan.longest, a.distance_m! / 1000)
-    if (plan.longest >= plan.targetKm * 0.95) plan = null
+    plan.n++
+    if (plan.n >= MIN_PLAN_RUNS && habitTrend(runs.slice(0, i + 1), d, freq, painClearedOn).habitKm >= plan.targetKm * 0.95) plan = null
   })
-  const active = (rec.gapDays > 14 ? null : plan) as (ReturnType<typeof returnStart> & { longest: number }) | null
+  const active = (rec.gapDays > 14 ? null : plan) as (ReturnType<typeof returnStart> & { n: number }) | null
   if (!active && !rec.returning) return null
 
   const start = active ?? returnStart(runs, rec.gapDays)
   const held = !!active && painClearedOn != null && painClearedOn >= rec.lastDate
-  let km = active ? (held ? Math.min(start.targetKm, Math.max(1, floor1(active.longest))) : growKm(active.longest, start.targetKm)) : start.firstKm
 
   // Tarihler: araya en az 1 boş gün, haftada en fazla 3 koşu.
   const f = Math.min(3, Math.max(1, Math.round(freq)))
   const perWeek = new Map<string, number>()
   runs.forEach((a) => { const w = weekStart(activityDate(a)); perWeek.set(w, (perWeek.get(w) ?? 0) + 1) })
   const fit = (d: string) => ((perWeek.get(weekStart(d)) ?? 0) >= f ? addDays(weekStart(d), 7) : d)
-  const earliest = addDays(rec.lastDate, 2)
+  const { habitKm, ego } = habitTrend(runs, today, freq, painClearedOn)
+  const earliest = addDays(rec.lastDate, ego ? 3 : 2)
   let date = fit(earliest > today ? earliest : today)
+  const dates = runs.map(activityDate) // planlanan koşular da eklenir: tavan ilerleyen haftalarda açılır
+  const cap = (km: number) => Math.min(km, earnedKm(regularWeeks(dates, date, freq)))
+  let habit = habitKm
+  let km = cap(active ? (held ? Math.min(start.targetKm, Math.max(1, floor1(habit))) : growKm(habit, start.targetKm)) : START_KM)
+  if (ego) km = floor1(km * 0.8)
   const steps: ReturnPlan['steps'] = []
   let left = 0
   for (;;) {
     left++
-    if (steps.length < 5) steps.push({ date, km })
-    if (km >= start.targetKm * 0.95) break
+    if (steps.length < 5) steps.push({ date, fromKm: fromKm(km), km })
+    if (km >= start.targetKm * 0.95 && (active?.n ?? 0) + left >= MIN_PLAN_RUNS) break
     perWeek.set(weekStart(date), (perWeek.get(weekStart(date)) ?? 0) + 1)
+    dates.push(date)
     date = fit(addDays(date, { 1: 7, 2: 3, 3: 2 }[f]!))
-    km = growKm(km, start.targetKm)
+    habit = Math.max(habit, km)
+    km = cap(growKm(habit, start.targetKm))
   }
-  return { steps, left, targetKm: start.targetKm, baseKnown: start.baseKnown, started: !!active, walkRun: !active && start.walkRun, held, gapDays: rec.gapDays, runs28: rec.runs28 }
+  return { steps, left, targetKm: start.targetKm, baseKnown: start.baseKnown, started: !!active, walkRun: !active && start.walkRun, ego, held, gapDays: rec.gapDays, runs28: rec.runs28 }
 }
 
 // ---- 9) Sıradaki antrenman ----
@@ -410,12 +554,13 @@ export const FREQ_NOTE: Record<number, string> = {
 }
 
 const fmt1 = (x: number) => x.toLocaleString('tr-TR', { maximumFractionDigits: 1 })
+export const fmtKmRange = (from: number, to: number) => `${fmt1(from)}–${fmt1(to)} km`
 
-// Son 28 gündeki koşu sayısı / 4, 1..4 arası
+// Seçim yapılmadıysa 3 (gelişim için önerilen en alt sıklık); zaten daha sık koşuluyorsa 4
 export function defaultFreq(acts: Activity[]): number {
   const today = todayStr()
   const n = acts.filter((a) => ALL_RUN_TYPES.includes(a.sport_type) && (a.distance_m ?? 0) > 0 && daysBetween(activityDate(a), today) < 28).length
-  return Math.min(4, Math.max(1, Math.round(n / 4)))
+  return Math.min(4, Math.max(3, Math.floor(n / 4)))
 }
 
 // Bölge aralığı metni: "Z2, 130–150 nabız"; sınır yoksa sadece "Z2". Başlangıç ve bitiş bölge indeksi (0 tabanlı).
@@ -427,12 +572,18 @@ function zoneRange(bounds: Zones | null, from: number, to = from): string {
 }
 
 // Dönüş döneminde kullanılmaz: kart önce returnPlan'a bakar.
-export function nextWorkout(acts: Activity[], freq: number, run: 'normal' | 'easy' | 'easyOrRest' = 'normal'): NextWorkout | null {
+export function nextWorkout(acts: Activity[], freq: number, run: 'normal' | 'easy' | 'easyOrRest' = 'normal', painClearedOn: string | null = null): NextWorkout | null {
   const today = todayStr()
   const runs = acts.filter((a) => ALL_RUN_TYPES.includes(a.sport_type) && (a.distance_m ?? 0) > 0)
   if (!runs.length) return null
   const lim = runLimit(acts)
-  const limitKm = lim?.limitKm ?? 5
+  // Üst sınır alışılmış mesafeden (trend) gelir. Son 2 haftanın hacmi azsa düşer: tek koşu, haftalık ortalamanın %10 fazlasını (en az 5 km) geçmez.
+  const last14 = runs.filter((a) => daysBetween(activityDate(a), today) <= 14) // 14 dahil: haftada 1 koşan iki koşuyla sayılsın
+  const weekly14 = last14.reduce((s, a) => s + a.distance_m!, 0) / 1000 / 2
+  // Uzun mesafe ayrıca düzenli haftalarla hak edilir (longRunRight).
+  const weeks = regularWeeks(runs.map(activityDate), today, freq)
+  const { habitKm, ego } = habitTrend(sortedRuns(runs), today, freq, painClearedOn)
+  const limitKm = floor1(Math.min(lim?.limitKm ?? START_KM, growKm(habitKm, Infinity), Math.max(START_KM, weekly14 * 1.1), earnedKm(weeks)))
   const bounds = zoneBounds(acts)
   const easyZ = zoneRange(bounds, 0, 1)
   const thrZ = zoneRange(bounds, 2)
@@ -442,29 +593,20 @@ export function nextWorkout(acts: Activity[], freq: number, run: 'normal' | 'eas
     return t.some((x) => x.label === 'Eşik' || x.label === 'VO2max')
   }
   const last28 = runs.filter((a) => daysBetween(activityDate(a), today) < 28)
-  const easyKm = Math.round(Math.min(last28.length ? median(last28.map((a) => a.distance_m! / 1000)) : limitKm, limitKm) * 2) / 2
+  const easyKm = Math.min(limitKm, Math.round((last28.length ? median(last28.map((a) => a.distance_m! / 1000)) : limitKm) * 2) / 2)
   const longKm = limitKm
   const easy = (): NextWorkout => ({ title: 'Kolay koşu', detail: `Kolay tempo (${easyZ}), ~${fmt1(easyKm)} km.`, why: '' })
 
   const sorted = [...runs].sort((a, b) => (activityDate(a) < activityDate(b) ? -1 : activityDate(a) > activityDate(b) ? 1 : 0))
+  let justBack = false
   for (let i = sorted.length - 1; i > 0; i--) {
     if (daysBetween(activityDate(sorted[i - 1]), activityDate(sorted[i])) > 14) {
-      if (daysBetween(activityDate(sorted[i]), today) <= 14) {
-        return { ...easy(), why: 'Aradan sonraki ilk 2 hafta: sadece kolay koşu. Önce tendon ve eklemler, sonra yoğunluk.' }
-      }
+      justBack = daysBetween(activityDate(sorted[i]), today) <= 14
       break
     }
   }
 
-  if (lim?.over) {
-    return { title: 'Dinlenme ya da kısa kolay koşu', detail: `Koşacaksan kolay tempo (${easyZ}), en fazla ${fmt1(easyKm / 2)} km.`, why: 'Bu hafta son 4 haftanın ortalamasından %30\'dan fazla koştun (Nielsen 2014).' }
-  }
-
   const latest = sorted[sorted.length - 1]
-  if (daysBetween(activityDate(latest), today) < 2 && quality(latest)) {
-    return { ...easy(), title: 'Kolay koşu ya da dinlenme', why: 'Son 48 saatte sert antrenman yaptın; sert günün ardından kolay gün gelir.' }
-  }
-
   const f = Math.min(4, Math.max(1, Math.round(freq)))
   const slots = ({ 1: ['karma'], 2: ['esik', 'uzun'], 3: ['esik', 'uzun', 'kolay'], 4: ['kalite', 'uzun', 'kolay', 'kolay'] } as Record<number, string[]>)[f]
   const mon = weekStart(today)
@@ -472,11 +614,37 @@ export function nextWorkout(acts: Activity[], freq: number, run: 'normal' | 'eas
   if (thisWeek.length >= f) {
     return { title: 'Bu haftanın koşuları tamam', detail: 'Dinlenme, kuvvet ya da esneklik çalışması.', why: `Haftada ${f} koşu hedefine ulaştın.` }
   }
+  const since = daysBetween(activityDate(latest), today)
+  if (since < 2 && quality(latest)) {
+    return { ...easy(), title: 'Kolay koşu ya da dinlenme', why: 'Son 48 saatte sert antrenman yaptın; sert günün ardından kolay gün gelir.' }
+  }
   if (run === 'easy') {
     return { ...easy(), why: 'Kas yorgunluğu orta: sert antrenman bugüne konmaz.' }
   }
   if (run === 'easyOrRest') {
     return { ...easy(), title: 'Kolay koşu ya da dinlenme', why: 'Kas yorgunluğu ağır: bugün zorlamadan.' }
+  }
+  // Yeni dönüş, 4'ten az düzenli hafta ya da az hacim/sıklık: önce hacim, sonra hız (Warden 2021). Tempo antrenmanı ve uzun mesafe yok, azar azar artan kolay koşu.
+  if (ego || justBack || weeks < 4 || last14.length < Math.min(4, 2 * f) || (f > 1 && limitKm < 8)) {
+    // 8 km ve üstünde her koşu uzun olmasın: son 6 günde sınıra yakın koşulduysa sıradaki kısa.
+    const short = limitKm >= 8 && runs.some((a) => daysBetween(activityDate(a), today) < 6 && a.distance_m! / 1000 >= limitKm * 0.8)
+    const upTo = short ? floor1(limitKm * 0.65) : ego ? floor1(limitKm * 0.8) : limitKm
+    const min = runMinutes(acts, fromKm(upTo), upTo)
+    const range = `kolay tempo (${easyZ}), ${fmtKmRange(fromKm(upTo), upTo)}${min ? `, ${min}` : ''}`
+    const why = ego
+      ? `Son koşun ${fmt1(ego)} km, alıştığın mesafenin çok üstünde. Bir gün fazla dinlen, sıradaki kısa; trend bu koşuyla sıçramaz.`
+      : short
+      ? 'Bu haftanın uzun koşusunu yaptın; sıradaki kısa ve kolay, uzun olan haftada bir.'
+      : justBack
+      ? 'Aradan sonraki ilk 2 hafta: sadece kolay koşu, azar azar artarak. Önce tendon ve eklemler, sonra yoğunluk.'
+      : 'Temel dönemi: düzenli koş, mesafeyi azar azar artır. Tempo antrenmanı 4 düzenli haftadan sonra.'
+    const left = (ego ? 3 : 2) - since
+    return left > 0
+      ? { title: left > 1 ? `Dinlen, ${left} gün sonra koş` : 'Bugün dinlen, yarın koş', detail: `Sıradaki koşu: ${range}.`, why }
+      : { title: 'Bugün koş', detail: range[0].toUpperCase() + range.slice(1) + '.', why }
+  }
+  if (f <= 3 && since < 2) {
+    return { title: 'Bugün dinlen', detail: 'Dinlenme, kuvvet ya da esneklik çalışması.', why: 'Koşular arasında en az bir boş gün.' }
   }
   const isQ = (s: string) => s === 'esik' || s === 'kalite' || s === 'karma'
   const take = (...order: ((s: string) => boolean)[]) => {
@@ -485,7 +653,7 @@ export function nextWorkout(acts: Activity[], freq: number, run: 'normal' | 'eas
       if (i >= 0) { slots.splice(i, 1); return }
     }
   }
-  const longMin = Math.max(8, 0.8 * (lim?.longestKm ?? 0))
+  const longMin = Math.max(8, 0.8 * habitKm)
   for (const a of thisWeek) {
     if (quality(a)) take(isQ)
     else if (trainingTags(a, bounds).tags.some((x) => x.label === 'Süreklilik') || a.distance_m! / 1000 >= longMin) take((s) => s === 'uzun', (s) => s === 'kolay')
@@ -504,7 +672,7 @@ export function nextWorkout(acts: Activity[], freq: number, run: 'normal' | 'eas
     return { title: 'Kolay koşu + kısa eşik', detail: `Kolay tempo (${easyZ}) içinde 2×8 dk eşik (${thrZ}), toplam ~${fmt1(easyKm)} km.`, why: 'Haftada tek koşuda kondisyonu korumanın anahtarı yoğunluğu korumak (Spiering ve ark. 2021).' }
   }
   if (slot === 'uzun') {
-    return { title: 'Uzun koşu', detail: `Kolay tempo (${easyZ}), en fazla ${fmt1(longKm)} km.`, why: 'Haftanın uzun koşusu: süreklilik için. Sınır, son 30 günün en uzun koşusunun %10 fazlası.' }
+    return { title: 'Uzun koşu', detail: `Kolay tempo (${easyZ}), en fazla ${fmt1(longKm)} km.`, why: 'Haftanın uzun koşusu: süreklilik için. Sınır, alıştığın mesafenin %10 fazlası; son 2 haftada az koştuysan ya da düzenli hafta sayın azsa daha düşük.' }
   }
   return { ...easy(), why: 'Haftalık koşuların çoğu kolay olmalı (~%80; Seiler 2010).' }
 }

@@ -8,7 +8,7 @@ import { useHabits, useKneePain } from '../data/habits'
 import { useAllActivities, useReading, useStudyPlan } from '../data/plan'
 import { scheduledOn, targetAt } from '../habits'
 import { HIT, READ_RULE, ramp } from '../plan'
-import { defaultFreq, nextWorkout, returnPlan } from '../sport'
+import { defaultFreq, fmtKmRange, nextWorkout, returnPlan, runMinutes } from '../sport'
 import { activityDate } from '../strava'
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -90,12 +90,13 @@ function Spor({ today }: { today: string }) {
   const plan = returnPlan(acts, freq, pain.data.clearedOn)
   if (plan) {
     const s = plan.steps[0]
-    const km = `${fmt(s.km, 1)} km`
-    if (s.date !== today) return <Row to="/spor" name="Spor" goal="Dinlen" sub={`Sıradaki koşu ${shortDate(s.date)} · ${plan.walkRun ? '~' : 'en fazla '}${km}`} />
+    const km = fmtKmRange(s.fromKm, s.km)
+    const min = runMinutes(acts, s.fromKm, s.km)
+    if (s.date !== today) return <Row to="/spor" name="Spor" goal="Dinlen" sub={`Sıradaki koşu ${shortDate(s.date)} · ${km}`} />
     const rest = run === 'easyOrRest' ? ' · istersen dinlen' : ''
-    return <Row to="/spor" name="Spor" goal={plan.walkRun ? `~${km} yürüyüş-koşu` : `${km} koşu`} sub={(plan.walkRun ? 'Koşu bölümleri kolay tempo · dönüş planı' : 'En fazla bu kadar, kolay tempo · dönüş planı') + rest} />
+    return <Row to="/spor" name="Spor" goal={`${km} koşu`} sub={(min ? `${min} · ` : '') + (plan.walkRun ? 'Kolay tempo, gerekirse yürüyüş arası · dönüş planı' : 'Kolay tempo · dönüş planı') + rest} />
   }
-  const w = nextWorkout(acts, freq, run)
+  const w = nextWorkout(acts, freq, run, pain.data.clearedOn)
   return w ? <Row to="/spor" name="Spor" goal={w.title} sub={w.detail} /> : <Row to="/spor" name="Spor" goal="20 dk yürüyüş" sub="Koşu kaydı gelince öneri geçmişine göre hesaplanır" />
 }
 
