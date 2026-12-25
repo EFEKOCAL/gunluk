@@ -9,7 +9,7 @@
      "0. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>FOURIER: sinyali FREKANSLARINA ayır</p><ul><li>TANIM<ul><li>X(ω) = ∫ x(t)·e<sup>−jωt</sup> dt <span class=\"rd-note\">· zaman → frekans</span></li><li>x(t) = (1/2π) ∫ X(ω)·e<sup>jωt</sup> dω <span class=\"rd-note\">· frekans → zaman</span></li></ul></li><li>NASIL BULURUM?<ul><li>1 tabloda var mı?</li><li>2 özellikle tabloya benzer mi? <span class=\"rd-note\">→ Bölüm 10</span></li><li>3 yoksa integral al</li></ul></li><li>EN ÇOK KULLANILAN ÇİFTLER<ul><li>δ(t) ↔ 1 <span class=\"rd-note\">· · 1 ↔ 2πδ(ω)</span></li><li>e<sup>−at</sup>u(t) <span class=\"rd-note\">· ↔ · 1/(a+jω)</span></li><li>e<sup>−a|t|</sup> <span class=\"rd-note\">· ↔ · 2a/(a²+ω²)</span></li><li>darbe <span class=\"rd-note\">· ↔ · sinc</span></li><li>cos, sin <span class=\"rd-note\">· ↔ · iki impuls, ±ω0'da</span></li></ul></li><li>SPEKTRUM<ul><li>genlik |X| = √(gerçel² + sanal²)</li><li>faz φ = arctan(sanal / gerçel) <span class=\"rd-note\">· gerçel &lt; 0 ise ±π ekle</span></li></ul></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"Fourier haritası\"><div class=\"rd-tree\"><p>FOURIER: sinyali FREKANSLARINA ayır</p><ul><li>TANIM<ul><li>X(ω) = ∫ x(t)·e<sup>−jωt</sup> dt <span class=\"rd-note\">· zaman → frekans</span></li><li>x(t) = (1/2π) ∫ X(ω)·e<sup>jωt</sup> dω <span class=\"rd-note\">· frekans → zaman</span></li></ul></li><li>NASIL BULURUM?<ul><li>1 tabloda var mı?</li><li>2 özellikle tabloya benzer mi? <span class=\"rd-note\">→ Bölüm 10</span></li><li>3 yoksa integral al</li></ul></li><li>EN ÇOK KULLANILAN ÇİFTLER<ul><li>δ(t) ↔ 1 <span class=\"rd-note\">· · 1 ↔ 2πδ(ω)</span></li><li>e<sup>−at</sup>u(t) <span class=\"rd-note\">· ↔ · 1/(a+jω)</span></li><li>e<sup>−a|t|</sup> <span class=\"rd-note\">· ↔ · 2a/(a²+ω²)</span></li><li>darbe (pulse) <span class=\"rd-note\">· ↔ · sinc</span></li><li>cos, sin <span class=\"rd-note\">· ↔ · iki impuls, ±ω0'da</span></li></ul></li><li>SPEKTRUM (spectrum)<ul><li>genlik (magnitude) |X| = √(gerçel² + sanal²)</li><li>faz (phase) φ = arctan(sanal / gerçel) <span class=\"rd-note\">· gerçel &lt; 0 ise ±π ekle</span></li></ul></li></ul></div></div></section>"
   },
   {
    "toc": [
@@ -45,7 +45,7 @@
      "Hocanın ödevi"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 113</div><h3>Hocanın ödevi</h3><p>(a) Π(t/τ) (b) δ(t + 3) (c) 2cosω₀t</p><details><summary>Çözüm</summary><p><strong>(a)</strong> ∫ e<sup>−jωt</sup>dt, −τ/2 → τ/2 = (e<sup>jωτ/2</sup> − e<sup>−jωτ/2</sup>)/jω = <strong>2sin(ωτ/2)/ω</strong></p><p><strong>(b)</strong> t = −3 koy: <strong>e<sup>j3ω</sup></strong></p><p><strong>(c)</strong> 2cos = e<sup>jω₀t</sup> + e<sup>−jω₀t</sup> → <strong>2π[δ(ω − ω₀) + δ(ω + ω₀)]</strong></p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 113</div><h3>Hocanın ödevi</h3><div class=\"rd-coz\" data-ad=\"temel dönüşümler (hocanın ödevi)\"><p>(a) Π(t/τ) (b) δ(t + 3) (c) 2cosω₀t</p></div><details><summary>Çözüm</summary><p><strong>(a)</strong> ∫ e<sup>−jωt</sup>dt, −τ/2 → τ/2 = (e<sup>jωτ/2</sup> − e<sup>−jωτ/2</sup>)/jω = <strong>2sin(ωτ/2)/ω</strong></p><p><strong>(b)</strong> t = −3 koy: <strong>e<sup>j3ω</sup></strong></p><p><strong>(c)</strong> 2cos = e<sup>jω₀t</sup> + e<sup>−jω₀t</sup> → <strong>2π[δ(ω − ω₀) + δ(ω + ω₀)]</strong></p></details></section>"
   },
   {
    "toc": [
@@ -54,7 +54,7 @@
      "4. İntegralle dönüşüm"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 117–119</div><h2>4. İntegralle dönüşüm</h2><p><strong>Tek darbe çifti:</strong> −1 &lt; t &lt; 0'da −A, 0 &lt; t &lt; 1'de A.</p><p>X = ∫<sub>−1</sub><sup>0</sup>(−A)e<sup>−jωt</sup> + ∫<sub>0</sub><sup>1</sup>A·e<sup>−jωt</sup> = <strong>(j2A/ω)(cosω − 1)</strong>. Sinyal tek, sonuç <strong>saf sanal</strong>.</p><p><strong>İki yanlı üstel e<sup>−a|t|</sup>:</strong> Sol yarı e<sup>at</sup>, sağ yarı e<sup>−at</sup>.</p><p>1/(a − jω) + 1/(a + jω) = <strong>2a/(a² + ω²)</strong>. Sinyal çift, sonuç <strong>gerçel</strong>. ω = 0'da 2/a, ω = ±a'da yarısı 1/a.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 117–119</div><h2>4. İntegralle dönüşüm</h2><div class=\"rd-sonra\" data-ad=\"integralle iki örnek\"><p><strong>Tek darbe çifti:</strong> −1 &lt; t &lt; 0'da −A, 0 &lt; t &lt; 1'de A.</p><p>X = ∫<sub>−1</sub><sup>0</sup>(−A)e<sup>−jωt</sup> + ∫<sub>0</sub><sup>1</sup>A·e<sup>−jωt</sup> = <strong>(j2A/ω)(cosω − 1)</strong>. Sinyal tek, sonuç <strong>saf sanal</strong>.</p><p><strong>İki yanlı üstel e<sup>−a|t|</sup>:</strong> Sol yarı e<sup>at</sup>, sağ yarı e<sup>−at</sup>.</p><p>1/(a − jω) + 1/(a + jω) = <strong>2a/(a² + ω²)</strong>. Sinyal çift, sonuç <strong>gerçel</strong>. ω = 0'da 2/a, ω = ±a'da yarısı 1/a.</p></div></section>"
   },
   {
    "toc": [
@@ -69,19 +69,19 @@
    "toc": [
     [
      2,
-     "5. Darbe ve sinc"
+     "5. Darbe ve sinc (rectangular pulse)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 122–125</div><h2>5. Darbe ve sinc</h2><p><strong>sinc t = sin(πt)/(πt)</strong>. sinc 0 = 1, tam sayılarda 0.</p><p><strong>Ortası t = 0'da</strong>, genişliği b, yüksekliği A olan darbe: X(f) = <strong>A·b·sinc(fb)</strong>. ω ile: p<sub>a</sub>(t) = 1 (|t| &lt; a) ↔ <strong>2a·sin(ωa)/(ωa) = 2sin(ωa)/ω</strong>.</p><p><strong>Şekilden oku:</strong> Tepe = darbenin <strong>alanı</strong> (X(0) = ∫x). İlk sıfır: ω = π/a, yani f = 1/b.</p><blockquote><p><strong>Dur ve düşün:</strong> Darbe daralınca sinc <strong>genişler</strong>. Zamanda kısa olan, frekansta yayılır. İmpuls en kısası, spektrumu dümdüz.</p></blockquote><blockquote><p><strong>Tuzak:</strong> p<sub>a</sub>'da a <strong>yarı</strong> genişlik, Π(t/τ)'da τ tam genişliktir.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 122–125</div><h2>5. Darbe ve sinc (rectangular pulse)</h2><p><strong>sinc t = sin(πt)/(πt)</strong>. sinc 0 = 1, tam sayılarda 0.</p><div class=\"rd-yaz\" data-ad=\"darbe ve sinc (rectangular pulse)\"><p><strong>Ortası t = 0'da</strong>, genişliği b, yüksekliği A olan darbe: X(f) = <strong>A·b·sinc(fb)</strong>. ω ile: p<sub>a</sub>(t) = 1 (|t| &lt; a) ↔ <strong>2a·sin(ωa)/(ωa) = 2sin(ωa)/ω</strong>.</p><p><strong>Şekilden oku:</strong> Tepe = darbenin <strong>alanı</strong> (X(0) = ∫x). İlk sıfır: ω = π/a, yani f = 1/b.</p></div><blockquote><p><strong>Dur ve düşün:</strong> Darbe daralınca sinc <strong>genişler</strong>. Zamanda kısa olan, frekansta yayılır. İmpuls en kısası, spektrumu dümdüz.</p></blockquote><blockquote><p><strong>Tuzak:</strong> p<sub>a</sub>'da a <strong>yarı</strong> genişlik, Π(t/τ)'da τ tam genişliktir.</p></blockquote></section>"
   },
   {
    "toc": [
     [
      2,
-     "6. Genlik ve faz spektrumu"
+     "6. Genlik ve faz spektrumu (magnitude / phase spectrum)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 114–116</div><h2>6. Genlik ve faz spektrumu</h2><p>X = |X|·e<sup>jφ</sup>. <strong>Örnek:</strong> X(f) = 1/(2 + jf)</p><ul><li>|X| = 1/√(4 + f²). f = 0'da 1/2, iki yana söner, <strong>çift</strong>.</li><li>φ = 0 − arctan(f/2) = <strong>−arctan(f/2)</strong>. +90°'den −90°'ye iner, <strong>tek</strong>.</li></ul><p><strong>Kısa yol:</strong> Bölümde genlikler bölünür, fazlar <strong>çıkarılır</strong>. Eşlenikle çarpmaya gerek yok.</p><p>x(t) gerçelse genlik spektrumu her zaman çift, faz spektrumu tektir.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 114–116</div><h2>6. Genlik ve faz spektrumu (magnitude / phase spectrum)</h2><div class=\"rd-yaz\" data-ad=\"genlik ve faz örneği (magnitude, phase)\"><p>X = |X|·e<sup>jφ</sup>. <strong>Örnek:</strong> X(f) = 1/(2 + jf)</p><ul><li>|X| = 1/√(4 + f²). f = 0'da 1/2, iki yana söner, <strong>çift</strong>.</li><li>φ = 0 − arctan(f/2) = <strong>−arctan(f/2)</strong>. +90°'den −90°'ye iner, <strong>tek</strong>.</li></ul></div><p><strong>Kısa yol:</strong> Bölümde genlikler bölünür, fazlar <strong>çıkarılır</strong>. Eşlenikle çarpmaya gerek yok.</p><p>x(t) gerçelse genlik spektrumu her zaman çift, faz spektrumu tektir.</p></section>"
   },
   {
    "toc": [
@@ -96,10 +96,10 @@
    "toc": [
     [
      2,
-     "7. Dönüşüm tablosu"
+     "7. Dönüşüm tablosu (transform pairs)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 141–142</div><h2>7. Dönüşüm tablosu</h2><div class=\"rd-table\"><table><thead><tr><th>x(t)</th><th>X(ω)</th></tr></thead><tbody><tr><td>δ(t)</td><td>1</td></tr><tr><td>δ(t − t₀)</td><td>e<sup>−jωt₀</sup></td></tr><tr><td>1</td><td>2πδ(ω)</td></tr><tr><td>e<sup>jω₀t</sup></td><td>2πδ(ω − ω₀)</td></tr><tr><td>cosω₀t</td><td>π[δ(ω − ω₀) + δ(ω + ω₀)]</td></tr><tr><td>sinω₀t</td><td>−jπ[δ(ω − ω₀) − δ(ω + ω₀)]</td></tr><tr><td>u(t)</td><td>πδ(ω) + 1/(jω)</td></tr><tr><td>u(−t)</td><td>πδ(ω) − 1/(jω)</td></tr><tr><td>e<sup>−at</sup>u(t)</td><td>1/(a + jω)</td></tr><tr><td>t·e<sup>−at</sup>u(t)</td><td>1/(a + jω)²</td></tr><tr><td>e<sup>−a|t|</sup></td><td>2a/(a² + ω²)</td></tr><tr><td>1/(a² + t²)</td><td>(π/a)·e<sup>−a|ω|</sup></td></tr><tr><td>e<sup>−at²</sup></td><td>√(π/a)·e<sup>−ω²/4a</sup></td></tr><tr><td>p<sub>a</sub>(t) (yarı genişlik a)</td><td>2sin(ωa)/ω</td></tr><tr><td>sin(at)/(πt)</td><td>p<sub>a</sub>(ω)</td></tr><tr><td>sgn t</td><td>2/(jω)</td></tr><tr><td>Σ δ(t − kT)</td><td>ω₀·Σ δ(ω − kω₀), ω₀ = 2π/T</td></tr></tbody></table></div><blockquote><p><strong>Slayta dikkat:</strong> 142. sayfada 1/(a² + t²)'nin karşılığı e<sup>−a|ω|</sup> yazıyor, <strong>π/a çarpanı unutulmuş</strong>. Sayısal olarak denedim, doğrusu tablodaki gibi. (a = π olmadıkça fark eder.)</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 141–142</div><h2>7. Dönüşüm tablosu (transform pairs)</h2><div class=\"rd-yaz\" data-ad=\"dönüşüm tablosu (transform pairs)\"><div class=\"rd-table\"><table><thead><tr><th>x(t)</th><th>X(ω)</th></tr></thead><tbody><tr><td>δ(t)</td><td>1</td></tr><tr><td>δ(t − t₀)</td><td>e<sup>−jωt₀</sup></td></tr><tr><td>1</td><td>2πδ(ω)</td></tr><tr><td>e<sup>jω₀t</sup></td><td>2πδ(ω − ω₀)</td></tr><tr><td>cosω₀t</td><td>π[δ(ω − ω₀) + δ(ω + ω₀)]</td></tr><tr><td>sinω₀t</td><td>−jπ[δ(ω − ω₀) − δ(ω + ω₀)]</td></tr><tr><td>u(t)</td><td>πδ(ω) + 1/(jω)</td></tr><tr><td>u(−t)</td><td>πδ(ω) − 1/(jω)</td></tr><tr><td>e<sup>−at</sup>u(t)</td><td>1/(a + jω)</td></tr><tr><td>t·e<sup>−at</sup>u(t)</td><td>1/(a + jω)²</td></tr><tr><td>e<sup>−a|t|</sup></td><td>2a/(a² + ω²)</td></tr><tr><td>1/(a² + t²)</td><td>(π/a)·e<sup>−a|ω|</sup></td></tr><tr><td>e<sup>−at²</sup></td><td>√(π/a)·e<sup>−ω²/4a</sup></td></tr><tr><td>p<sub>a</sub>(t) (yarı genişlik a)</td><td>2sin(ωa)/ω</td></tr><tr><td>sin(at)/(πt)</td><td>p<sub>a</sub>(ω)</td></tr><tr><td>sgn t</td><td>2/(jω)</td></tr><tr><td>Σ δ(t − kT)</td><td>ω₀·Σ δ(ω − kω₀), ω₀ = 2π/T</td></tr></tbody></table></div></div><blockquote><p><strong>Slayta dikkat:</strong> 142. sayfada 1/(a² + t²)'nin karşılığı e<sup>−a|ω|</sup> yazıyor, <strong>π/a çarpanı unutulmuş</strong>. Sayısal olarak denedim, doğrusu tablodaki gibi. (a = π olmadıkça fark eder.)</p></blockquote></section>"
   },
   {
    "toc": [
@@ -108,7 +108,7 @@
      "8. Pratik"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>8. Pratik</h2><p><strong>1.</strong> 5e<sup>−2t</sup>u(t) <strong>2.</strong> 4e<sup>−3|t|</sup> <strong>3.</strong> 3cos(10t) <strong>4.</strong> −3 &lt; t &lt; 3 arası 2 olan darbe; X(0)? İlk sıfır? <strong>5.</strong> X(ω) = 10/(3 + j4), genlik ve faz <strong>6.</strong> e<sup>2t</sup>u(−t)</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> 5/(2 + jω)</p><p><strong>2.</strong> 24/(9 + ω²)</p><p><strong>3.</strong> 3π[δ(ω − 10) + δ(ω + 10)]</p><p><strong>4.</strong> 4sin(3ω)/ω. X(0) = alan = 12. İlk sıfır ω = π/3.</p><p><strong>5.</strong> |X| = 10/5 = <strong>2</strong>, φ = −arctan(4/3) = <strong>−53,1°</strong>.</p><p><strong>6.</strong> ∫<sub>−∞</sub><sup>0</sup> e<sup>(2−jω)t</sup>dt = <strong>1/(2 − jω)</strong>. Sol taraflı üstel: paydada <strong>eksi</strong> jω. Bölüm 11'de lazım.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>8. Pratik</h2><div class=\"rd-sonra\" data-ad=\"pratik soruları\"><p><strong>1.</strong> 5e<sup>−2t</sup>u(t) <strong>2.</strong> 4e<sup>−3|t|</sup> <strong>3.</strong> 3cos(10t) <strong>4.</strong> −3 &lt; t &lt; 3 arası 2 olan darbe; X(0)? İlk sıfır? <strong>5.</strong> X(ω) = 10/(3 + j4), genlik ve faz <strong>6.</strong> e<sup>2t</sup>u(−t)</p></div><details><summary>Cevapları göster</summary><p><strong>1.</strong> 5/(2 + jω)</p><p><strong>2.</strong> 24/(9 + ω²)</p><p><strong>3.</strong> 3π[δ(ω − 10) + δ(ω + 10)]</p><p><strong>4.</strong> 4sin(3ω)/ω. X(0) = alan = 12. İlk sıfır ω = π/3.</p><p><strong>5.</strong> |X| = 10/5 = <strong>2</strong>, φ = −arctan(4/3) = <strong>−53,1°</strong>.</p><p><strong>6.</strong> ∫<sub>−∞</sub><sup>0</sup> e<sup>(2−jω)t</sup>dt = <strong>1/(2 − jω)</strong>. Sol taraflı üstel: paydada <strong>eksi</strong> jω. Bölüm 11'de lazım.</p></details></section>"
   },
   {
    "toc": [

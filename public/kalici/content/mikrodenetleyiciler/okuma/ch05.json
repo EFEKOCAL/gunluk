@@ -9,7 +9,7 @@
      "1. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>KESME <span class=\"rd-note\">· \"işini bırak, buna bak, sonra dön\"</span></p><ul><li>KAYNAK<ul><li>DIŞ <span class=\"rd-note\">· RB0/INT, RB4–RB7 değişimi</span></li><li>İÇ <span class=\"rd-note\">· Timer, ADC, USART, CCP</span></li></ul></li><li>ÜÇ KİLİT <span class=\"rd-note\">· kesme ancak hepsi açıksa çalışır</span><ul><li>kendi izin biti <span class=\"rd-note\">· INTE, TMR0IE, ADIE ...</span></li><li>PEIE <span class=\"rd-note\">· yalnız çevre birimleri için</span></li><li>GIE <span class=\"rd-note\">· ana şalter</span></li></ul></li><li>BAYRAK <span class=\"rd-note\">· INTF, TMR0IF ... · yazılımla SIFIRLA</span></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"kesme haritası\"><div class=\"rd-tree\"><p>KESME (interrupt) <span class=\"rd-note\">· \"işini bırak, buna bak, sonra dön\"</span></p><ul><li>KAYNAK<ul><li>DIŞ (external) <span class=\"rd-note\">· RB0/INT, RB4–RB7 değişimi</span></li><li>İÇ (internal) <span class=\"rd-note\">· Timer, ADC, USART, CCP</span></li></ul></li><li>ÜÇ KİLİT <span class=\"rd-note\">· kesme ancak hepsi açıksa çalışır</span><ul><li>kendi izin biti (enable) <span class=\"rd-note\">· INTE, TMR0IE, ADIE ...</span></li><li>PEIE <span class=\"rd-note\">· yalnız çevre birimleri (peripherals) için</span></li><li>GIE <span class=\"rd-note\">· ana şalter (global enable)</span></li></ul></li><li>BAYRAK (flag) <span class=\"rd-note\">· INTF, TMR0IF ... · yazılımla SIFIRLA</span></li></ul></div></div></section>"
   },
   {
    "toc": [
@@ -27,16 +27,16 @@
      "3. Kesme olunca ne olur?"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 21–23; Deney 4 föyü · slayt 2</div><h2>3. Kesme olunca ne olur?</h2><ol><li>Kesme algılanır.</li><li>Kalınan yerin adresi (<strong>PC</strong>) <strong>yığına</strong> (stack) yazılır.</li><li>PC'ye <strong>0004h</strong> (kesme vektörü) yüklenir, kesme alt programı çalışır.</li><li>Bitince yığındaki adres geri alınır, ana program <strong>kaldığı yerden</strong> sürer.</li></ol><ul><li>Slayt \"DURUM kaydedicisi de yığına yazılır\" der. PIC16'da donanım yalnız <strong>PC</strong>'yi saklar; W ve STATUS'u <strong>derleyicinin eklediği kod</strong> saklar. Sınavda slayttaki adımları yaz.</li><li>Yığın 8 seviyelidir.</li><li>PIC16F877A'da <strong>15</strong> kesme kaynağı, <strong>tek</strong> kesme vektörü var. Hangi kesmenin geldiğini <strong>bayraklara</strong> bakarak anlarsın.</li></ul></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 21–23; Deney 4 föyü · slayt 2</div><h2>3. Kesme olunca ne olur?</h2><div class=\"rd-yaz\" data-ad=\"kesme olunca ne olur?\"><ol><li>Kesme algılanır.</li><li>Kalınan yerin adresi (<strong>PC</strong>) <strong>yığına</strong> (stack) yazılır.</li><li>PC'ye <strong>0004h</strong> (kesme vektörü) yüklenir, kesme alt programı çalışır.</li><li>Bitince yığındaki adres geri alınır, ana program <strong>kaldığı yerden</strong> sürer.</li></ol></div><ul><li>Slayt \"DURUM kaydedicisi de yığına yazılır\" der. PIC16'da donanım yalnız <strong>PC</strong>'yi saklar; W ve STATUS'u <strong>derleyicinin eklediği kod</strong> saklar. Sınavda slayttaki adımları yaz.</li><li>Yığın 8 seviyelidir.</li><li>PIC16F877A'da <strong>15</strong> kesme kaynağı, <strong>tek</strong> kesme vektörü var. Hangi kesmenin geldiğini <strong>bayraklara</strong> bakarak anlarsın.</li></ul></section>"
   },
   {
    "toc": [
     [
      2,
-     "4. INTCON kaydedicisi"
+     "4. INTCON kaydedicisi (interrupt control register)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 24–26; Deney 4 föyü · slayt 3</div><h2>4. INTCON kaydedicisi</h2><div class=\"rd-table\"><table><thead><tr><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>0</th></tr></thead><tbody><tr><td><strong>GIE</strong></td><td><strong>PEIE</strong></td><td>TMR0IE</td><td><strong>INTE</strong></td><td>RBIE</td><td>TMR0IF</td><td><strong>INTF</strong></td><td>RBIF</td></tr></tbody></table></div><ul><li><strong>E ile biten</strong> = izin (Enable). <strong>F ile biten</strong> = bayrak (Flag).</li><li>GIE: bütün kesmelerin ana şalteri. PEIE: çevre birimleri (ADC, Timer1, Timer2, USART, CCP).</li><li>Timer0 ve RB0 için <strong>PEIE gerekmez</strong>.</li></ul><p>Hazır değerler: <code>INTCON = 0x90</code> → GIE + INTE. <code>INTCON = 0xA0</code> → GIE + TMR0IE.</p><p><strong>Kenar seçimi:</strong> <code>OPTION_REG.INTEDG</code> (6. bit). 1 = yükselen, 0 = düşen kenar.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 24–26; Deney 4 föyü · slayt 3</div><h2>4. INTCON kaydedicisi (interrupt control register)</h2><div class=\"rd-yaz\" data-ad=\"INTCON bitleri\"><div class=\"rd-table\"><table><thead><tr><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>0</th></tr></thead><tbody><tr><td><strong>GIE</strong></td><td><strong>PEIE</strong></td><td>TMR0IE</td><td><strong>INTE</strong></td><td>RBIE</td><td>TMR0IF</td><td><strong>INTF</strong></td><td>RBIF</td></tr></tbody></table></div><ul><li><strong>E ile biten</strong> = izin (Enable). <strong>F ile biten</strong> = bayrak (Flag).</li><li>GIE: bütün kesmelerin ana şalteri. PEIE: çevre birimleri (ADC, Timer1, Timer2, USART, CCP).</li><li>Timer0 ve RB0 için <strong>PEIE gerekmez</strong>.</li></ul><p>Hazır değerler: <code>INTCON = 0x90</code> → GIE + INTE. <code>INTCON = 0xA0</code> → GIE + TMR0IE.</p><p><strong>Kenar seçimi:</strong> <code>OPTION_REG.INTEDG</code> (6. bit). 1 = yükselen, 0 = düşen kenar.</p></div></section>"
   },
   {
    "toc": [
@@ -45,7 +45,7 @@
      "5. Kod kalıbı: RB0 dış kesmesi"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 4 föyü · slayt 4</div><h2>5. Kod kalıbı: RB0 dış kesmesi</h2><pre><code>void interrupt() {\n  PORTD.F0 = 0;\n  Delay_ms(1000);\n  INTCON.INTF = 0;          // bayrağı temizle\n}\nvoid main() {\n  TRISD = 0;  PORTD = 0;\n  TRISB = 0xFF;             // RB0 giriş\n  OPTION_REG.F6 = 1;        // yükselen kenar\n  INTCON.INTE = 1;          // RB0 kesmesi açık\n  INTCON.GIE  = 1;          // ana şalter\n  while(1) PORTD.F0 = 1;\n}</code></pre><p>Ne görürsün? LED sürekli yanar. Butona basınca <strong>1 sn söner</strong>, sonra yine yanar. (B grubunda aynısı RD5 ile.)</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 4 föyü · slayt 4</div><h2>5. Kod kalıbı: RB0 dış kesmesi</h2><div class=\"rd-yaz\" data-ad=\"RB0 kesmesi kod kalıbı\"><pre><code>void interrupt() {\n  PORTD.F0 = 0;\n  Delay_ms(1000);\n  INTCON.INTF = 0;          // bayrağı temizle\n}\nvoid main() {\n  TRISD = 0;  PORTD = 0;\n  TRISB = 0xFF;             // RB0 giriş\n  OPTION_REG.F6 = 1;        // yükselen kenar\n  INTCON.INTE = 1;          // RB0 kesmesi açık\n  INTCON.GIE  = 1;          // ana şalter\n  while(1) PORTD.F0 = 1;\n}</code></pre></div><p>Ne görürsün? LED sürekli yanar. Butona basınca <strong>1 sn söner</strong>, sonra yine yanar. (B grubunda aynısı RD5 ile.)</p></section>"
   },
   {
    "toc": [
@@ -54,7 +54,7 @@
      "6. Deney 4 soruları"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 4 föyü · slayt 5–7</div><h2>6. Deney 4 soruları</h2><details><summary>Çalışırken kaydedici değerleri ne olur?</summary><div class=\"rd-table\"><table><thead><tr><th>Kaydedici</th><th>Değer</th></tr></thead><tbody><tr><td>TRISD</td><td>00h</td></tr><tr><td>TRISB</td><td>FFh</td></tr><tr><td>PORTD</td><td>01h (LED yanıkken)</td></tr><tr><td>OPTION_REG</td><td>FFh (açılışta FFh, 6. bit zaten 1)</td></tr><tr><td>INTCON</td><td>90h (GIE, INTE). Kesme içinde donanım GIE'yi 0 yapar: 12h (INTE, INTF)</td></tr></tbody></table></div></details><details><summary>INTEDG, INTE, GIE bitlerinin amacı ve programdaki değeri?</summary><ul><li>INTEDG = 1: yükselen kenarda kesme.</li><li>INTE = 1: RB0 dış kesmesine izin.</li><li>GIE = 1: bütün kesmelere genel izin.</li></ul></details><details><summary>RB0'daki butona basınca ne gözlenir?</summary><p>RD0'daki LED 1 saniye söner, sonra yeniden yanar.</p></details><details><summary>INTCON.INTF = 0 satırı silinirse ne olur, neden?</summary><p>LED bir kez söner ve <strong>sönük kalır</strong>. Bayrak 1 kaldığı için alt programdan çıkılır çıkılmaz yeniden kesmeye girilir. Ana program pratikte çalışamaz.</p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 4 föyü · slayt 5–7</div><h2>6. Deney 4 soruları</h2><details><summary>Çalışırken kaydedici değerleri ne olur?</summary><div class=\"rd-table\"><table><thead><tr><th>Kaydedici</th><th>Değer</th></tr></thead><tbody><tr><td>TRISD</td><td>00h</td></tr><tr><td>TRISB</td><td>FFh</td></tr><tr><td>PORTD</td><td>01h (LED yanıkken)</td></tr><tr><td>OPTION_REG</td><td>FFh (açılışta FFh, 6. bit zaten 1)</td></tr><tr><td>INTCON</td><td>90h (GIE, INTE). Kesme içinde donanım GIE'yi 0 yapar: 12h (INTE, INTF)</td></tr></tbody></table></div></details><details><summary>INTEDG, INTE, GIE bitlerinin amacı ve programdaki değeri?</summary><ul><li>INTEDG = 1: yükselen kenarda kesme.</li><li>INTE = 1: RB0 dış kesmesine izin.</li><li>GIE = 1: bütün kesmelere genel izin.</li></ul></details><details><summary>RB0'daki butona basınca ne gözlenir?</summary><p>RD0'daki LED 1 saniye söner, sonra yeniden yanar.</p></details><div class=\"rd-coz\" data-ad=\"INTF satırı silinirse? (föy sorusu)\"><details><summary>INTCON.INTF = 0 satırı silinirse ne olur, neden?</summary><p>LED bir kez söner ve <strong>sönük kalır</strong>. Bayrak 1 kaldığı için alt programdan çıkılır çıkılmaz yeniden kesmeye girilir. Ana program pratikte çalışamaz.</p></details></div></section>"
   },
   {
    "toc": [
@@ -63,7 +63,7 @@
      "7. Birden çok kesme: hangisi geldi?"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>7. Birden çok kesme: hangisi geldi?</h2><pre><code>void interrupt() {\n  if (INTCON.INTF)   { sayac++;       INTCON.INTF = 0;   }\n  if (INTCON.TMR0IF) { TMR0 = 6; t++; INTCON.TMR0IF = 0; }\n}</code></pre></section>"
+   "html": "<section class=\"rd-u\"><h2>7. Birden çok kesme: hangisi geldi?</h2><div class=\"rd-sonra\" data-ad=\"birden çok kesme kaynağı\"><pre><code>void interrupt() {\n  if (INTCON.INTF)   { sayac++;       INTCON.INTF = 0;   }\n  if (INTCON.TMR0IF) { TMR0 = 6; t++; INTCON.TMR0IF = 0; }\n}</code></pre></div></section>"
   },
   {
    "toc": [

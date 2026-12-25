@@ -74,6 +74,8 @@ def inline(text):
 
     text = re.sub(r'`([^`]+)`', lambda m: keep(f'<code>{html.escape(m[1].replace(chr(92) + "|", "|"), quote=False)}</code>'), text)
     text = re.sub(ALLOWED, lambda m: keep(m[0]), text)
+    text = re.sub(r'\[([^\]]+)\]\((https://www\.youtube\.com/watch\?v=[\w-]+)\)',  # izleme önerisi: tek canlı bağlantı türü
+                  lambda m: keep(f'<a href="{m[2]}" target="_blank" rel="noopener">') + m[1] + keep('</a>'), text)
     text = re.sub(r'\[([^\]]+)\]\([^)\s]+\)', r'\1', text)  # yerel dosya bağlantısı: yalnız yazısı
     text = html.escape(text.replace('\\|', '|'), quote=False)
     text = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', text)
@@ -139,6 +141,10 @@ def blocks(lines, tight=False):
             j = i + 1
             while not lines[j].startswith('```'):
                 j += 1
+            if line == '```gorsel':  # etkileşimli görsel: içindeki satır gorsel.js'teki addır
+                out.append(f'<div data-gorsel="{html.escape(lines[i + 1].strip())}"></div>')
+                i = j + 1
+                continue
             code = html.escape('\n'.join(lines[i + 1:j]), quote=False)
             out.append(tree(lines[i + 1:j]) if line == '```harita' else f'<pre><code>{code}</code></pre>')
             i = j + 1
@@ -161,7 +167,7 @@ def blocks(lines, tight=False):
                     parts.setdefault(x.split('.')[0], []).append(x.replace('R.', ''))
                 src = ' · '.join(f'{PDF[k]} · slayt {", ".join(v)}' for k, v in parts.items())
                 out.append(f'<div class="rd-src">{src}</div>')
-            hoca = ' class="rd-hoca"' if m[2].startswith('Hocanın sorusu') and 'sorumluluk dışı' not in m[2] else ''  # "Sınavda çıkabilir" işareti (gorunum.css)
+            hoca = ' class="rd-hoca"' if COURSE == 'isletim-sistemleri' and m[2].startswith('Hocanın sorusu') and 'sorumluluk dışı' not in m[2] else ''  # "Sınavda çıkabilir" işareti (gorunum.css)
             out.append(f'<h{level}{hoca}>{inline(SLIDES.sub("", m[2]))}</h{level}>')
             i += 1
         elif line.startswith('>'):
@@ -244,7 +250,7 @@ def build(path, ch):
         if not (same and pages):
             pages.append({'toc': [], 'html': ''})
         content = blocks(body)
-        pages[-1]['toc'] += [[int(n), t] for n, t in re.findall(r'<h([23])>(.*?)</h', content)]
+        pages[-1]['toc'] += [[int(n), t] for n, t in re.findall(r'<h([23])[^>]*>(.*?)</h', content)]
         pages[-1]['html'] += f'<section class="rd-u">{content}</section>'
     data = {'title': f'Bölüm {ch} ({PDF[str(ch)]})' if COURSE == 'isletim-sistemleri' and str(ch) in PDF else f'Bölüm {ch}', 'name': lines[0][2:], 'pages': pages}
     hedef = OUT / f'ch{ch:02}.json'

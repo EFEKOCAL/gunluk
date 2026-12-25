@@ -9,7 +9,7 @@
      "1. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>PERCEPTRON <span class=\"rd-note\">· tek hücre, tek doğru</span></p><ul><li>HESAP <span class=\"rd-note\">· NET = w1·x1 + w2·x2 · Ç = 1 eğer NET &gt; φ, yoksa 0</span></li><li>ÖĞRENME <span class=\"rd-note\">· yalnız HATA varsa</span><ul><li>1 olmalıydı 0 dedi → W = W + λX</li><li>0 olmalıydı 1 dedi → W = W − λX</li></ul></li><li>BİTİŞ <span class=\"rd-note\">· bütün örnekler doğru</span></li><li>SINIR <span class=\"rd-note\">· doğrusal ayrılabilir olmalı → XOR'u çözemez</span></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"perceptron haritası\"><div class=\"rd-tree\"><p>PERCEPTRON <span class=\"rd-note\">· tek hücre, tek doğru</span></p><ul><li>HESAP <span class=\"rd-note\">· NET = w1·x1 + w2·x2 · Ç = 1 eğer NET &gt; φ, yoksa 0</span></li><li>ÖĞRENME <span class=\"rd-note\">· yalnız HATA varsa</span><ul><li>1 olmalıydı 0 dedi → W = W + λX</li><li>0 olmalıydı 1 dedi → W = W − λX</li></ul></li><li>BİTİŞ <span class=\"rd-note\">· bütün örnekler doğru</span></li><li>SINIR <span class=\"rd-note\">· doğrusal ayrılabilir (linearly separable) olmalı → XOR'u çözemez</span></li></ul></div></div></section>"
   },
   {
    "toc": [
@@ -18,16 +18,16 @@
      "2. Tek katmanlı ağ ne yapar?"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">3_Tek_katmanli_algilayicilar.pdf · slayt 2–3</div><h2>2. Tek katmanlı ağ ne yapar?</h2><p>Uzayı <strong>bir doğruyla ikiye böler</strong>. Sınıf ayracı:</p><pre><code>w1·x1 + w2·x2 + φ = 0      →  x2 = −(w1/w2)·x1 − φ/w2</code></pre><ul><li><strong>Ağırlıklar</strong> doğruyu <strong>döndürür</strong>, <strong>eşik</strong> doğruyu <strong>kaydırır</strong>.</li><li>Öğrenmek = bu doğruyu iki grubu en iyi ayıracak yere taşımak.</li></ul><blockquote><p><strong>Dikkat, işaret:</strong> iki yazım var. Eşik toplama katılırsa (NET + φ ≥ 0) ya da ayrı karşılaştırılırsa (NET &gt; φ). Soruda hangisi yazılıysa onu kullan. Hocanın perceptron örneği <strong>NET &gt; φ</strong>, ADALINE örneği <strong>NET + φ ≥ 0</strong> kullanır.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">3_Tek_katmanli_algilayicilar.pdf · slayt 2–3</div><h2>2. Tek katmanlı ağ ne yapar?</h2><p>Uzayı <strong>bir doğruyla ikiye böler</strong>. Sınıf ayracı:</p><div class=\"rd-yaz\" data-ad=\"ayırıcı doğru\"><pre><code>w1·x1 + w2·x2 + φ = 0      →  x2 = −(w1/w2)·x1 − φ/w2</code></pre><ul><li><strong>Ağırlıklar</strong> doğruyu <strong>döndürür</strong>, <strong>eşik</strong> doğruyu <strong>kaydırır</strong>.</li><li>Öğrenmek = bu doğruyu iki grubu en iyi ayıracak yere taşımak.</li></ul></div><blockquote><p><strong>Dikkat, işaret:</strong> iki yazım var. Eşik toplama katılırsa (NET + φ ≥ 0) ya da ayrı karşılaştırılırsa (NET &gt; φ). Soruda hangisi yazılıysa onu kullan. Hocanın perceptron örneği <strong>NET &gt; φ</strong>, ADALINE örneği <strong>NET + φ ≥ 0</strong> kullanır.</p></blockquote></section>"
   },
   {
    "toc": [
     [
      2,
-     "3. Öğrenme kuralı"
+     "3. Öğrenme kuralı (learning rule)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">3_Tek_katmanli_algilayicilar.pdf · slayt 4–7</div><h2>3. Öğrenme kuralı</h2><ol><li>Örneği ve beklenen çıktıyı (B) göster.</li><li>NET = Σ w·x</li><li>Ç = 1 (NET &gt; φ) ya da 0 (NET ≤ φ)</li><li><strong>Ç = B</strong> ise dokunma. Değilse:<ul><li>B = 0, Ç = 1 → <strong>W = W − λX</strong> (NET çok büyüktü, küçült)</li><li>B = 1, Ç = 0 → <strong>W = W + λX</strong> (NET çok küçüktü, büyüt)</li></ul></li><li>Bütün örnekler doğru olana kadar başa dön.</li></ol><p>Tek formülde: <strong>W = W + λ(B − Ç)X</strong>. λ öğrenme katsayısı.</p><details><summary>Neden girdisi 0 olan ağırlık değişmez?</summary><p>Değişim λ·X kadardır. Girdi 0 ise o ağırlık çıktıya katkı yapmamıştır; hatadan <strong>sorumlu değildir</strong>.</p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">3_Tek_katmanli_algilayicilar.pdf · slayt 4–7</div><h2>3. Öğrenme kuralı (learning rule)</h2><div class=\"rd-yaz\" data-ad=\"öğrenme kuralı\"><ol><li>Örneği ve beklenen çıktıyı (B) göster.</li><li>NET = Σ w·x</li><li>Ç = 1 (NET &gt; φ) ya da 0 (NET ≤ φ)</li><li><strong>Ç = B</strong> ise dokunma. Değilse:<ul><li>B = 0, Ç = 1 → <strong>W = W − λX</strong> (NET çok büyüktü, küçült)</li><li>B = 1, Ç = 0 → <strong>W = W + λX</strong> (NET çok küçüktü, büyüt)</li></ul></li><li>Bütün örnekler doğru olana kadar başa dön.</li></ol><p>Tek formülde: <strong>W = W + λ(B − Ç)X</strong>. λ öğrenme katsayısı.</p></div><details><summary>Neden girdisi 0 olan ağırlık değişmez?</summary><p>Değişim λ·X kadardır. Girdi 0 ise o ağırlık çıktıya katkı yapmamıştır; hatadan <strong>sorumlu değildir</strong>.</p></details></section>"
   },
   {
    "toc": [
@@ -45,7 +45,7 @@
      "5. Geometrik örnek"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 95–96</div><h2>5. Geometrik örnek</h2><p>η = 0,2, w = (w₀, w₁, w₂) = (0; 1; 0,5), x₀ = 1. Doğru: x₂ = −2x₁.</p><ul><li>x = (1, 1), artı sınıf → w·x = 1,5 &gt; 0 ✓</li><li>x = (2, −2), <strong>eksi</strong> sınıf → 0 + 2 − 1 = <strong>1 &gt; 0, hata!</strong></li></ul><p>Düzelt: w = w − 0,2·(1, 2, −2) = (<strong>−0,2; 0,6; 0,9</strong>).</p><p>Yeni doğru: −0,2 + 0,6x₁ + 0,9x₂ = 0. Kontrol: −0,2 + 1,2 − 1,8 = −0,8 &lt; 0 ✓</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 95–96</div><h2>5. Geometrik örnek</h2><div class=\"rd-sonra\" data-ad=\"geometrik örnek\"><p>η = 0,2, w = (w₀, w₁, w₂) = (0; 1; 0,5), x₀ = 1. Doğru: x₂ = −2x₁.</p><ul><li>x = (1, 1), artı sınıf → w·x = 1,5 &gt; 0 ✓</li><li>x = (2, −2), <strong>eksi</strong> sınıf → 0 + 2 − 1 = <strong>1 &gt; 0, hata!</strong></li></ul><p>Düzelt: w = w − 0,2·(1, 2, −2) = (<strong>−0,2; 0,6; 0,9</strong>).</p><p>Yeni doğru: −0,2 + 0,6x₁ + 0,9x₂ = 0. Kontrol: −0,2 + 1,2 − 1,8 = −0,8 &lt; 0 ✓</p></div></section>"
   },
   {
    "toc": [
@@ -54,16 +54,16 @@
      "6. Senin sıran: OR kapısı"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>6. Senin sıran: OR kapısı</h2><p>W = (0, 0), φ = 0,4 (sabit), λ = 0,5, kural NET &gt; φ. Sıra: (0,0), (0,1), (1,0), (1,1).</p><details><summary>Çözüm</summary><div class=\"rd-table\"><table><thead><tr><th>İter.</th><th>X</th><th>B</th><th>NET</th><th>Ç</th><th>Yeni W</th></tr></thead><tbody><tr><td>1</td><td>(0,0)</td><td>0</td><td>0</td><td>0</td><td>(0; 0)</td></tr><tr><td>2</td><td>(0,1)</td><td>1</td><td>0</td><td><strong>0</strong></td><td>(0; 0,5)</td></tr><tr><td>3</td><td>(1,0)</td><td>1</td><td>0</td><td><strong>0</strong></td><td>(0,5; 0,5)</td></tr><tr><td>4</td><td>(1,1)</td><td>1</td><td>1</td><td>1</td><td>aynı</td></tr><tr><td>5–8</td><td>hepsi</td><td></td><td>0; 0,5; 0,5; 1</td><td>doğru</td><td><strong>(0,5; 0,5)</strong></td></tr></tbody></table></div><p>İkinci turda hiç değişim olmadı → öğrenme bitti.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>6. Senin sıran: OR kapısı</h2><div class=\"rd-coz\" data-ad=\"OR kapısı\"><p>W = (0, 0), φ = 0,4 (sabit), λ = 0,5, kural NET &gt; φ. Sıra: (0,0), (0,1), (1,0), (1,1).</p><details><summary>Çözüm</summary><div class=\"rd-table\"><table><thead><tr><th>İter.</th><th>X</th><th>B</th><th>NET</th><th>Ç</th><th>Yeni W</th></tr></thead><tbody><tr><td>1</td><td>(0,0)</td><td>0</td><td>0</td><td>0</td><td>(0; 0)</td></tr><tr><td>2</td><td>(0,1)</td><td>1</td><td>0</td><td><strong>0</strong></td><td>(0; 0,5)</td></tr><tr><td>3</td><td>(1,0)</td><td>1</td><td>0</td><td><strong>0</strong></td><td>(0,5; 0,5)</td></tr><tr><td>4</td><td>(1,1)</td><td>1</td><td>1</td><td>1</td><td>aynı</td></tr><tr><td>5–8</td><td>hepsi</td><td></td><td>0; 0,5; 0,5; 1</td><td>doğru</td><td><strong>(0,5; 0,5)</strong></td></tr></tbody></table></div><p>İkinci turda hiç değişim olmadı → öğrenme bitti.</p></details></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "7. Perceptron'un sınırı: XOR"
+     "7. Perceptron'un sınırı: XOR (linear separability)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 93–94</div><h2>7. Perceptron'un sınırı: XOR</h2><div class=\"rd-table\"><table><thead><tr><th>x₁</th><th>x₂</th><th>XOR</th><th>Koşul (θ eşik)</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0 &lt; θ</td></tr><tr><td>0</td><td>1</td><td>1</td><td>w₂ &gt; θ</td></tr><tr><td>1</td><td>0</td><td>1</td><td>w₁ &gt; θ</td></tr><tr><td>1</td><td>1</td><td>0</td><td>w₁ + w₂ &lt; θ</td></tr></tbody></table></div><p><strong>Çelişki:</strong> ikinci ve üçüncü satırı toplayınca w₁ + w₂ &gt; 2θ çıkar. İlk satıra göre θ artı olduğundan 2θ &gt; θ, yani w₁ + w₂ &gt; θ; dördüncü satır tersini ister. <strong>Hiçbir</strong> ağırlık dördünü birden sağlamaz.</p><p>Geometri: (0,1) ile (1,0) bir köşegende, (0,0) ile (1,1) öbüründe. Tek doğru ayıramaz.</p><p><strong>İkinci sorun (P3 s.14):</strong> bir örnek ağırlığı artırırken öbürü azaltır; ağ öğrendiğini <strong>unutabilir</strong>, eğitim uzar.</p><details><summary>Neden AND ve OR öğrenilir de XOR öğrenilmez?</summary><p>AND ve OR'da 1'ler ile 0'lar bir doğruyla ayrılır (<strong>doğrusal ayrılabilir</strong>). XOR'da ayrılmaz.</p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 93–94</div><h2>7. Perceptron'un sınırı: XOR (linear separability)</h2><div class=\"rd-yaz\" data-ad=\"XOR neden çözülmez?\"><div class=\"rd-table\"><table><thead><tr><th>x₁</th><th>x₂</th><th>XOR</th><th>Koşul (θ eşik)</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0 &lt; θ</td></tr><tr><td>0</td><td>1</td><td>1</td><td>w₂ &gt; θ</td></tr><tr><td>1</td><td>0</td><td>1</td><td>w₁ &gt; θ</td></tr><tr><td>1</td><td>1</td><td>0</td><td>w₁ + w₂ &lt; θ</td></tr></tbody></table></div><p><strong>Çelişki:</strong> ikinci ve üçüncü satırı toplayınca w₁ + w₂ &gt; 2θ çıkar. İlk satıra göre θ artı olduğundan 2θ &gt; θ, yani w₁ + w₂ &gt; θ; dördüncü satır tersini ister. <strong>Hiçbir</strong> ağırlık dördünü birden sağlamaz.</p></div><p>Geometri: (0,1) ile (1,0) bir köşegende, (0,0) ile (1,1) öbüründe. Tek doğru ayıramaz.</p><p><strong>İkinci sorun (P3 s.14):</strong> bir örnek ağırlığı artırırken öbürü azaltır; ağ öğrendiğini <strong>unutabilir</strong>, eğitim uzar.</p><details><summary>Neden AND ve OR öğrenilir de XOR öğrenilmez?</summary><p>AND ve OR'da 1'ler ile 0'lar bir doğruyla ayrılır (<strong>doğrusal ayrılabilir</strong>). XOR'da ayrılmaz.</p></details></section>"
   },
   {
    "toc": [

@@ -9,7 +9,7 @@
      "1. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>GRADYAN AZALMASI <span class=\"rd-note\">· hatayı küçülten ağırlığı bul</span></p><ul><li>FİKİR <span class=\"rd-note\">· eğime bak, ters yöne küçük adım at</span><ul><li>w = w − η · ∂E/∂w</li></ul></li><li>TÜRLER<ul><li>BATCH <span class=\"rd-note\">· bütün veri · düzgün, pahalı</span></li><li>STOKASTİK <span class=\"rd-note\">· 1 örnek · hızlı, zikzak</span></li><li>MİNİ-BATCH <span class=\"rd-note\">· küçük grup · ikisinin ortası</span></li></ul></li><li>SORUNLAR<ul><li>yerel minimum <span class=\"rd-note\">→ momentum, Adam</span></li><li>eyer noktası <span class=\"rd-note\">→ RMSProp</span></li><li>yavaş yakınsama <span class=\"rd-note\">→ mini-batch, oranı zamanla değiştir</span></li></ul></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"gradyan azalması haritası\"><div class=\"rd-tree\"><p>GRADYAN AZALMASI <span class=\"rd-note\">· hatayı küçülten ağırlığı bul</span></p><ul><li>FİKİR <span class=\"rd-note\">· eğime bak, ters yöne küçük adım at</span><ul><li>w = w − η · ∂E/∂w</li></ul></li><li>TÜRLER<ul><li>BATCH <span class=\"rd-note\">· bütün veri · düzgün, pahalı</span></li><li>STOKASTİK (SGD) <span class=\"rd-note\">· 1 örnek · hızlı, zikzak</span></li><li>MİNİ-BATCH <span class=\"rd-note\">· küçük grup · ikisinin ortası</span></li></ul></li><li>SORUNLAR<ul><li>yerel minimum (local minimum) <span class=\"rd-note\">→ momentum, Adam</span></li><li>eyer noktası (saddle point) <span class=\"rd-note\">→ RMSProp</span></li><li>yavaş yakınsama (slow convergence) <span class=\"rd-note\">→ mini-batch, oranı zamanla değiştir</span></li></ul></li></ul></div></div></section>"
   },
   {
    "toc": [
@@ -27,16 +27,16 @@
      "3. Elle bir örnek"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>3. Elle bir örnek</h2><p>E(w) = (w − 3)². Minimum w = 3. Türev: 2(w − 3). Başlangıç w = 0, η = 0,1.</p><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>w</th><th>Türev</th><th>Yeni w</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>−6</td><td>0,6</td></tr><tr><td>2</td><td>0,6</td><td>−4,8</td><td>1,08</td></tr><tr><td>3</td><td>1,08</td><td>−3,84</td><td>1,464</td></tr></tbody></table></div><p>3'e yaklaşıyor; yaklaştıkça eğim azaldığı için adımlar da <strong>kısalıyor</strong>.</p><p><strong>Öğrenme oranını değiştir:</strong></p><div class=\"rd-table\"><table><thead><tr><th>η</th><th>Ne olur?</th></tr></thead><tbody><tr><td>0,1</td><td>yavaş yavaş iner</td></tr><tr><td>0,5</td><td>0 → <strong>3</strong>, tek adımda</td></tr><tr><td>1</td><td>0 → 6 → 0 → 6 … <strong>salınır</strong></td></tr><tr><td>1,1</td><td>0 → 6,6 → −1,32 … <strong>uzaklaşır</strong></td></tr></tbody></table></div><details><summary>Neden türevin işareti yönü kendiliğinden veriyor?</summary><p>Türev eksiyse (minimumun solundayız) −η·(eksi) = artı, sağa gideriz. Türev artıysa sola gideriz. İşaret bizi hep aşağı götürür.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>3. Elle bir örnek</h2><div class=\"rd-yaz\" data-ad=\"elle bir örnek\"><p>E(w) = (w − 3)². Minimum w = 3. Türev: 2(w − 3). Başlangıç w = 0, η = 0,1.</p><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>w</th><th>Türev</th><th>Yeni w</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>−6</td><td>0,6</td></tr><tr><td>2</td><td>0,6</td><td>−4,8</td><td>1,08</td></tr><tr><td>3</td><td>1,08</td><td>−3,84</td><td>1,464</td></tr></tbody></table></div></div><p>3'e yaklaşıyor; yaklaştıkça eğim azaldığı için adımlar da <strong>kısalıyor</strong>.</p><p><strong>Öğrenme oranını değiştir:</strong></p><div class=\"rd-table\"><table><thead><tr><th>η</th><th>Ne olur?</th></tr></thead><tbody><tr><td>0,1</td><td>yavaş yavaş iner</td></tr><tr><td>0,5</td><td>0 → <strong>3</strong>, tek adımda</td></tr><tr><td>1</td><td>0 → 6 → 0 → 6 … <strong>salınır</strong></td></tr><tr><td>1,1</td><td>0 → 6,6 → −1,32 … <strong>uzaklaşır</strong></td></tr></tbody></table></div><details><summary>Neden türevin işareti yönü kendiliğinden veriyor?</summary><p>Türev eksiyse (minimumun solundayız) −η·(eksi) = artı, sağa gideriz. Türev artıysa sola gideriz. İşaret bizi hep aşağı götürür.</p></details></section>"
   },
   {
    "toc": [
     [
      2,
-     "4. Üç tür"
+     "4. Üç tür (batch, stochastic, mini-batch)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 57–58</div><h2>4. Üç tür</h2><div class=\"rd-table\"><table><thead><tr><th></th><th>Batch</th><th>Stokastik (SGD)</th><th>Mini-batch</th></tr></thead><tbody><tr><td>Gradyan neyle?</td><td><strong>bütün</strong> veri</td><td><strong>bir</strong> örnek</td><td>küçük grup (32, 64 …)</td></tr><tr><td>Güncelleme</td><td>epoch'ta 1</td><td>örnek sayısı kadar</td><td>grup sayısı kadar</td></tr><tr><td>Yol</td><td>düzgün</td><td><strong>zikzak</strong></td><td>az zikzak</td></tr><tr><td>Büyük veride</td><td>pahalı</td><td>hızlı</td><td><strong>en yaygın</strong></td></tr><tr><td>Eksik</td><td>yavaş, bellek ister</td><td>minimumda titrer</td><td>grup boyunu seçmek gerekir</td></tr></tbody></table></div><details><summary>Neden SGD'nin zikzağı bazen iyidir?</summary><p>Rastgele oynama, sığ yerel minimumdan ve eyer noktasından <strong>çıkmaya</strong> yardım eder.</p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 57–58</div><h2>4. Üç tür (batch, stochastic, mini-batch)</h2><div class=\"rd-yaz\" data-ad=\"batch, SGD, mini-batch farkı\"><div class=\"rd-table\"><table><thead><tr><th></th><th>Batch</th><th>Stokastik (SGD)</th><th>Mini-batch</th></tr></thead><tbody><tr><td>Gradyan neyle?</td><td><strong>bütün</strong> veri</td><td><strong>bir</strong> örnek</td><td>küçük grup (32, 64 …)</td></tr><tr><td>Güncelleme</td><td>epoch'ta 1</td><td>örnek sayısı kadar</td><td>grup sayısı kadar</td></tr><tr><td>Yol</td><td>düzgün</td><td><strong>zikzak</strong></td><td>az zikzak</td></tr><tr><td>Büyük veride</td><td>pahalı</td><td>hızlı</td><td><strong>en yaygın</strong></td></tr><tr><td>Eksik</td><td>yavaş, bellek ister</td><td>minimumda titrer</td><td>grup boyunu seçmek gerekir</td></tr></tbody></table></div></div><details><summary>Neden SGD'nin zikzağı bazen iyidir?</summary><p>Rastgele oynama, sığ yerel minimumdan ve eyer noktasından <strong>çıkmaya</strong> yardım eder.</p></details></section>"
   },
   {
    "toc": [
@@ -45,7 +45,7 @@
      "5. Öğrenme oranını seçmek"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 59–60</div><h2>5. Öğrenme oranını seçmek</h2><ul><li>Çok küçük → yavaş. Çok büyük → minimumu kaçırır.</li><li><strong>Uyarlanır oran</strong> (adaptive): başta büyük, sona doğru küçük. Adam ve RMSProp bunu her ağırlık için ayrı yapar.</li></ul></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 59–60</div><h2>5. Öğrenme oranını seçmek</h2><div class=\"rd-sonra\" data-ad=\"öğrenme oranını seçmek\"><ul><li>Çok küçük → yavaş. Çok büyük → minimumu kaçırır.</li><li><strong>Uyarlanır oran</strong> (adaptive): başta büyük, sona doğru küçük. Adam ve RMSProp bunu her ağırlık için ayrı yapar.</li></ul></div></section>"
   },
   {
    "toc": [
@@ -54,7 +54,7 @@
      "6. Sorunlar ve çözümleri"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 61</div><h2>6. Sorunlar ve çözümleri</h2><div class=\"rd-table\"><table><thead><tr><th>Sorun</th><th>Ne demek?</th><th>Çözüm</th></tr></thead><tbody><tr><td><strong>Yerel minimum</strong></td><td>çukurdayız ama en derini değil</td><td>momentum, Adam, başka başlangıç</td></tr><tr><td><strong>Eyer noktası</strong> (saddle)</td><td>eğim 0, ama bir yöne aşağı bir yöne yukarı</td><td>RMSProp, momentum</td></tr><tr><td><strong>Yavaş yakınsama</strong></td><td>eğim çok küçük, veri çok büyük</td><td>mini-batch, öğrenme oranı takvimi</td></tr></tbody></table></div><p>Eyer noktası adını at eyerinden alır: at boyunca çukur, yana doğru tepe.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 61</div><h2>6. Sorunlar ve çözümleri</h2><div class=\"rd-yaz\" data-ad=\"sorunlar ve çözümleri\"><div class=\"rd-table\"><table><thead><tr><th>Sorun</th><th>Ne demek?</th><th>Çözüm</th></tr></thead><tbody><tr><td><strong>Yerel minimum</strong></td><td>çukurdayız ama en derini değil</td><td>momentum, Adam, başka başlangıç</td></tr><tr><td><strong>Eyer noktası</strong> (saddle)</td><td>eğim 0, ama bir yöne aşağı bir yöne yukarı</td><td>RMSProp, momentum</td></tr><tr><td><strong>Yavaş yakınsama</strong></td><td>eğim çok küçük, veri çok büyük</td><td>mini-batch, öğrenme oranı takvimi</td></tr></tbody></table></div></div><p>Eyer noktası adını at eyerinden alır: at boyunca çukur, yana doğru tepe.</p></section>"
   },
   {
    "toc": [
@@ -63,7 +63,7 @@
      "7. Kendini yokla"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>7. Kendini yokla</h2><details><summary>1. E(w) = w², w = 4, η = 0,25. İki adım sonra w?</summary><p>Türev 2w. 4 − 0,25·8 = 2 → 2 − 0,25·4 = <strong>1</strong>.</p></details><details><summary>2. Gradyan 0 oldu. Kesin minimumda mıyız?</summary><p>Hayır. Yerel minimum, maksimum ya da eyer noktası olabilir.</p></details><details><summary>3. 10.000 örnek, mini-batch 100. Bir epoch'ta kaç güncelleme? Batch ve SGD'de?</summary><p>Mini-batch <strong>100</strong>, batch <strong>1</strong>, SGD <strong>10.000</strong>.</p></details><details><summary>4. Adım (step) fonksiyonuyla gradyan azalması neden çalışmaz?</summary><p>Türevi her yerde 0, atladığı noktada tanımsız. Eğim bilgisi yoksa yön de yok.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>7. Kendini yokla</h2><div class=\"rd-coz\" data-ad=\"iki adım sonra w\"><details><summary>1. E(w) = w², w = 4, η = 0,25. İki adım sonra w?</summary><p>Türev 2w. 4 − 0,25·8 = 2 → 2 − 0,25·4 = <strong>1</strong>.</p></details></div><details><summary>2. Gradyan 0 oldu. Kesin minimumda mıyız?</summary><p>Hayır. Yerel minimum, maksimum ya da eyer noktası olabilir.</p></details><details><summary>3. 10.000 örnek, mini-batch 100. Bir epoch'ta kaç güncelleme? Batch ve SGD'de?</summary><p>Mini-batch <strong>100</strong>, batch <strong>1</strong>, SGD <strong>10.000</strong>.</p></details><details><summary>4. Adım (step) fonksiyonuyla gradyan azalması neden çalışmaz?</summary><p>Türevi her yerde 0, atladığı noktada tanımsız. Eğim bilgisi yoksa yön de yok.</p></details></section>"
   }
  ]
 }

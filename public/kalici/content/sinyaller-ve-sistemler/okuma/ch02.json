@@ -9,25 +9,25 @@
      "0. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-tree\"><p>SİNYALİ SINIFLA</p><ul><li>ENERJİ Mİ, GÜÇ MÜ?<ul><li>hızla sönüyor (üstel) ya da süresi sonlu <span class=\"rd-note\">→ enerji (E sonlu, P = 0)</span></li><li>periyodik ya da sabit <span class=\"rd-note\">→ güç (P sonlu, E = ∞)</span></li><li>sınırsız büyüyor <span class=\"rd-note\">→ hiçbiri</span></li></ul></li><li>FORMÜL<ul><li>E = ∫ |x|² dt · Σ |x[n]|²</li><li>P = (1/T) · bir periyottaki enerji</li><li>sinüs: P = A² / 2</li></ul></li><li>ÇİFT Mİ, TEK Mİ?<ul><li>çift <span class=\"rd-note\">· x(−t) = x(t) · dikey eksene ayna</span></li><li>tek <span class=\"rd-note\">· x(−t) = −x(t) · orijine göre dönme</span></li><li>her sinyal = çift parça + tek parça</li></ul></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"enerji, güç, çift, tek haritası\"><div class=\"rd-tree\"><p>SİNYALİ SINIFLA</p><ul><li>ENERJİ Mİ, GÜÇ MÜ?<ul><li>hızla sönüyor (üstel) ya da süresi sonlu <span class=\"rd-note\">→ enerji sinyali (energy signal; E sonlu, P = 0)</span></li><li>periyodik ya da sabit <span class=\"rd-note\">→ güç sinyali (power signal; P sonlu, E = ∞)</span></li><li>sınırsız büyüyor <span class=\"rd-note\">→ hiçbiri</span></li></ul></li><li>FORMÜL<ul><li>E = ∫ |x|² dt · Σ |x[n]|²</li><li>P = (1/T) · bir periyottaki enerji</li><li>sinüs: P = A² / 2</li></ul></li><li>ÇİFT Mİ, TEK Mİ?<ul><li>çift (even) <span class=\"rd-note\">· x(−t) = x(t) · dikey eksene ayna</span></li><li>tek (odd) <span class=\"rd-note\">· x(−t) = −x(t) · orijine göre dönme</span></li><li>her sinyal = çift parça + tek parça</li></ul></li></ul></div></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "1. Enerji ve güç"
+     "1. Enerji ve güç (energy and power signals)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 16</div><h2>1. Enerji ve güç</h2><div class=\"rd-table\"><table><thead><tr><th></th><th>Sürekli</th><th>Ayrık</th></tr></thead><tbody><tr><td>Enerji</td><td>E = ∫ |x(t)|² dt</td><td>E = Σ |x[n]|²</td></tr><tr><td>Güç</td><td>P = lim (1/T) ∫ |x(t)|² dt, −T/2 → T/2</td><td>P = lim (1/(2N+1)) Σ |x[n]|², −N → N</td></tr></tbody></table></div><ul><li><strong>0 &lt; E &lt; ∞</strong> ve P = 0 → <strong>enerji sinyali</strong></li><li><strong>0 &lt; P &lt; ∞</strong> ve E = ∞ → <strong>güç sinyali</strong></li><li>İkisi de olmayabilir. İkisi birden <strong>olamaz</strong>.</li></ul><p><strong>Bakınca tahmin et, sonra hesapla:</strong> sönüyorsa enerji, tekrar ediyorsa güç, büyüyorsa hiçbiri.</p><p>Periyodikse limit almana gerek yok: P = (1/T) · <strong>bir periyodun</strong> enerjisi.</p><p><strong>Karmaşık sinyalde</strong> |x| gerekir: |e<sup>jθ</sup>| = <strong>1</strong>. O yüzden |10e<sup>j2n</sup>| = 10.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 16</div><h2>1. Enerji ve güç (energy and power signals)</h2><div class=\"rd-table\"><table><thead><tr><th></th><th>Sürekli</th><th>Ayrık</th></tr></thead><tbody><tr><td>Enerji</td><td>E = ∫ |x(t)|² dt</td><td>E = Σ |x[n]|²</td></tr><tr><td>Güç</td><td>P = lim (1/T) ∫ |x(t)|² dt, −T/2 → T/2</td><td>P = lim (1/(2N+1)) Σ |x[n]|², −N → N</td></tr></tbody></table></div><ul><li><strong>0 &lt; E &lt; ∞</strong> ve P = 0 → <strong>enerji sinyali</strong></li><li><strong>0 &lt; P &lt; ∞</strong> ve E = ∞ → <strong>güç sinyali</strong></li><li>İkisi de olmayabilir. İkisi birden <strong>olamaz</strong>.</li></ul><p><strong>Bakınca tahmin et, sonra hesapla:</strong> sönüyorsa enerji, tekrar ediyorsa güç, büyüyorsa hiçbiri.</p><p>Periyodikse limit almana gerek yok: P = (1/T) · <strong>bir periyodun</strong> enerjisi.</p><p><strong>Karmaşık sinyalde</strong> |x| gerekir: |e<sup>jθ</sup>| = <strong>1</strong>. O yüzden |10e<sup>j2n</sup>| = 10.</p></section>"
   },
   {
    "toc": [
     [
      2,
-     "2. Toplam formülleri"
+     "2. Toplam formülleri (geometric series)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 17</div><h2>2. Toplam formülleri</h2><div class=\"rd-table\"><table><thead><tr><th>Toplam</th><th>Sonuç</th><th>Şart</th></tr></thead><tbody><tr><td>Σ α<sup>n</sup>, 0 → N−1</td><td>(1 − α<sup>N</sup>)/(1 − α)</td><td>α ≠ 1</td></tr><tr><td>Σ α<sup>n</sup>, 0 → ∞</td><td>1/(1 − α)</td><td>|α| &lt; 1</td></tr><tr><td>Σ α<sup>n</sup>, k → ∞</td><td>α<sup>k</sup>/(1 − α)</td><td>|α| &lt; 1</td></tr><tr><td>Σ n·α<sup>n</sup>, 0 → ∞</td><td>α/(1 − α)²</td><td>|α| &lt; 1</td></tr><tr><td>Σ n²·α<sup>n</sup>, 0 → ∞</td><td>(α² + α)/(1 − α)³</td><td>|α| &lt; 1</td></tr></tbody></table></div><p>Sözle: <strong>ilk terim / (1 − oran)</strong>. Bölüm 7'deki ayrık konvolüsyon bu tabloyla yürür.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 17</div><h2>2. Toplam formülleri (geometric series)</h2><div class=\"rd-yaz\" data-ad=\"toplam formülleri (geometric series)\"><div class=\"rd-table\"><table><thead><tr><th>Toplam</th><th>Sonuç</th><th>Şart</th></tr></thead><tbody><tr><td>Σ α<sup>n</sup>, 0 → N−1</td><td>(1 − α<sup>N</sup>)/(1 − α)</td><td>α ≠ 1</td></tr><tr><td>Σ α<sup>n</sup>, 0 → ∞</td><td>1/(1 − α)</td><td>|α| &lt; 1</td></tr><tr><td>Σ α<sup>n</sup>, k → ∞</td><td>α<sup>k</sup>/(1 − α)</td><td>|α| &lt; 1</td></tr><tr><td>Σ n·α<sup>n</sup>, 0 → ∞</td><td>α/(1 − α)²</td><td>|α| &lt; 1</td></tr><tr><td>Σ n²·α<sup>n</sup>, 0 → ∞</td><td>(α² + α)/(1 − α)³</td><td>|α| &lt; 1</td></tr></tbody></table></div></div><p>Sözle: <strong>ilk terim / (1 − oran)</strong>. Bölüm 7'deki ayrık konvolüsyon bu tabloyla yürür.</p></section>"
   },
   {
    "toc": [
@@ -36,7 +36,7 @@
      "3. Çözümlü örnekler"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 18–21</div><h2>3. Çözümlü örnekler</h2><p><strong>a) x[n] = 4(0,5)<sup>n</sup>, n ≥ 0.</strong> Kare al: 16·(0,25)<sup>n</sup>. E = 16/(1 − 0,25) = <strong>64/3</strong>. Enerji sinyali.</p><p><strong>b) x[n] = 2cos(2πn/4).</strong> Periyot 4, değerler 2, 0, −2, 0. P = (4 + 0 + 4 + 0)/4 = <strong>2</strong>. Güç.</p><p><strong>c) x(t) = 3e<sup>−t</sup>, t ≥ 0.</strong> E = ∫ 9e<sup>−2t</sup> dt = <strong>9/2</strong>. Enerji.</p><p><strong>d) x(t) = 3cos(πt/8).</strong> Güç: A²/2 = <strong>9/2</strong>.</p><p><strong>e) e<sup>−at</sup>u(t), a &gt; 0.</strong> E = <strong>1/(2a)</strong>. Bu sonucu Bölüm 10'da Parseval ile yeniden bulacaksın.</p><p><strong>f) A·cos(ωt + θ).</strong> P = <strong>A²/2</strong>. Neden: cos² = (1 + cos2(·))/2, bir periyotta kosinüs kısmı sıfırlanır, ortalama 1/2 kalır.</p><p><strong>g) 10e<sup>j2n</sup>.</strong> |x|² = 100, hep sabit. P = <strong>100</strong>. Güç. (2e<sup>j3n</sup> için P = 4.)</p><p><strong>h) t·u(t).</strong> E = ∫ t² → ∞. P = lim (1/T)·(T/2)³/3 → ∞. <strong>Ne enerji ne güç.</strong></p><blockquote><p><strong>Dur ve düşün:</strong> cos(2n) periyodik değil ama yine de güç sinyalidir. Güç için periyodiklik şart değil: ortalama güç sonlu ve sıfırdan büyükse yeter.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 18–21</div><h2>3. Çözümlü örnekler</h2><div class=\"rd-yaz\" data-ad=\"enerji ve güç örneği\"><p><strong>a) x[n] = 4(0,5)<sup>n</sup>, n ≥ 0.</strong> Kare al: 16·(0,25)<sup>n</sup>. E = 16/(1 − 0,25) = <strong>64/3</strong>. Enerji sinyali.</p><p><strong>b) x[n] = 2cos(2πn/4).</strong> Periyot 4, değerler 2, 0, −2, 0. P = (4 + 0 + 4 + 0)/4 = <strong>2</strong>. Güç.</p></div><p><strong>c) x(t) = 3e<sup>−t</sup>, t ≥ 0.</strong> E = ∫ 9e<sup>−2t</sup> dt = <strong>9/2</strong>. Enerji.</p><p><strong>d) x(t) = 3cos(πt/8).</strong> Güç: A²/2 = <strong>9/2</strong>.</p><div class=\"rd-sonra\" data-ad=\"dört örnek daha\"><p><strong>e) e<sup>−at</sup>u(t), a &gt; 0.</strong> E = <strong>1/(2a)</strong>. Bu sonucu Bölüm 10'da Parseval ile yeniden bulacaksın.</p><p><strong>f) A·cos(ωt + θ).</strong> P = <strong>A²/2</strong>. Neden: cos² = (1 + cos2(·))/2, bir periyotta kosinüs kısmı sıfırlanır, ortalama 1/2 kalır.</p><p><strong>g) 10e<sup>j2n</sup>.</strong> |x|² = 100, hep sabit. P = <strong>100</strong>. Güç. (2e<sup>j3n</sup> için P = 4.)</p><p><strong>h) t·u(t).</strong> E = ∫ t² → ∞. P = lim (1/T)·(T/2)³/3 → ∞. <strong>Ne enerji ne güç.</strong></p></div><blockquote><p><strong>Dur ve düşün:</strong> cos(2n) periyodik değil ama yine de güç sinyalidir. Güç için periyodiklik şart değil: ortalama güç sonlu ve sıfırdan büyükse yeter.</p></blockquote></section>"
   },
   {
    "toc": [
@@ -45,16 +45,16 @@
      "Hocanın ödevi"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 20</div><h3>Hocanın ödevi</h3><p>(a) −2 &lt; t &lt; 2 arası 5 yüksekliğinde tek darbe. (b) Aynı darbenin 8 saniyede bir tekrarı. (c) f[k] = e<sup>−0,5k</sup>, k ≥ 0.</p><details><summary>Çözüm</summary><p><strong>(a)</strong> E = 5²·4 = <strong>100</strong>. Enerji sinyali.</p><p><strong>(b)</strong> Bir periyodun enerjisi 100, T = 8. P = 100/8 = <strong>12,5</strong>. Güç sinyali.</p><p><strong>(c)</strong> Kare: e<sup>−k</sup>. E = 1/(1 − e<sup>−1</sup>) ≈ <strong>1,582</strong>. Enerji sinyali.</p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 20</div><h3>Hocanın ödevi</h3><div class=\"rd-coz\" data-ad=\"enerji ve güç (hocanın ödevi)\"><p>(a) −2 &lt; t &lt; 2 arası 5 yüksekliğinde tek darbe. (b) Aynı darbenin 8 saniyede bir tekrarı. (c) f[k] = e<sup>−0,5k</sup>, k ≥ 0.</p></div><details><summary>Çözüm</summary><p><strong>(a)</strong> E = 5²·4 = <strong>100</strong>. Enerji sinyali.</p><p><strong>(b)</strong> Bir periyodun enerjisi 100, T = 8. P = 100/8 = <strong>12,5</strong>. Güç sinyali.</p><p><strong>(c)</strong> Kare: e<sup>−k</sup>. E = 1/(1 − e<sup>−1</sup>) ≈ <strong>1,582</strong>. Enerji sinyali.</p></details></section>"
   },
   {
    "toc": [
     [
      2,
-     "4. Çift ve tek sinyal"
+     "4. Çift ve tek sinyal (even / odd signals)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 22</div><h2>4. Çift ve tek sinyal</h2><ul><li><strong>Çift</strong> (even): x(−t) = x(t). cos t, t², |t|.</li><li><strong>Tek</strong> (odd): x(−t) = −x(t). sin t, t, t³. Tek sinyalde x(0) = 0.</li></ul><p>Her sinyal ikisinin toplamıdır:</p><ul><li>çift parça: x<sub>e</sub>(t) = [x(t) + x(−t)]/2</li><li>tek parça: x<sub>o</sub>(t) = [x(t) − x(−t)]/2</li></ul><p><strong>Reçete:</strong> önce x(−t)'yi yaz ya da çiz → topla, ikiye böl → çıkar, ikiye böl → denetle: toplamları x(t) etmeli.</p><p><strong>Çarpım kuralı</strong> (işaret gibi): çift·çift = çift, tek·tek = <strong>çift</strong>, çift·tek = tek.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 22</div><h2>4. Çift ve tek sinyal (even / odd signals)</h2><ul><li><strong>Çift</strong> (even): x(−t) = x(t). cos t, t², |t|.</li><li><strong>Tek</strong> (odd): x(−t) = −x(t). sin t, t, t³. Tek sinyalde x(0) = 0.</li></ul><div class=\"rd-yaz\" data-ad=\"çift ve tek parça (even / odd part)\"><p>Her sinyal ikisinin toplamıdır:</p><ul><li>çift parça: x<sub>e</sub>(t) = [x(t) + x(−t)]/2</li><li>tek parça: x<sub>o</sub>(t) = [x(t) − x(−t)]/2</li></ul><p><strong>Reçete:</strong> önce x(−t)'yi yaz ya da çiz → topla, ikiye böl → çıkar, ikiye böl → denetle: toplamları x(t) etmeli.</p></div><p><strong>Çarpım kuralı</strong> (işaret gibi): çift·çift = çift, tek·tek = <strong>çift</strong>, çift·tek = tek.</p></section>"
   },
   {
    "toc": [
@@ -63,7 +63,7 @@
      "5. Çözümlü örnekler"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 23–27</div><h2>5. Çözümlü örnekler</h2><p><strong>a) x(t) = 10sin t + 5cos t − 2cos t·sin t.</strong> Terimlere bak: sin tek, cos çift, cos·sin tek. Çift: <strong>5cos t</strong>. Tek: <strong>10sin t − 2cos t·sin t</strong>. Formül yazmadan bitti.</p><p><strong>b) y(t) = u(t)</strong> (birim basamak). y(−t) t &lt; 0'da 1. Çift parça: <strong>her yerde 1/2</strong>. Tek parça: t &gt; 0'da <strong>+1/2</strong>, t &lt; 0'da <strong>−1/2</strong>, yani (1/2)sgn(t).</p><p><strong>c) x[n] = 2, 4, 2</strong> (n = 1, 2, 3). Çift: n = ±1, ±2, ±3'te 1, 2, 1. Tek: n = 1, 2, 3'te 1, 2, 1; n = −1, −2, −3'te −1, −2, −1.</p><p><strong>d) e<sup>jt</sup>.</strong> Çift: <strong>cos t</strong>. Tek: <strong>j·sin t</strong>. Euler'in kendisi.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 23–27</div><h2>5. Çözümlü örnekler</h2><p><strong>a) x(t) = 10sin t + 5cos t − 2cos t·sin t.</strong> Terimlere bak: sin tek, cos çift, cos·sin tek. Çift: <strong>5cos t</strong>. Tek: <strong>10sin t − 2cos t·sin t</strong>. Formül yazmadan bitti.</p><p><strong>b) y(t) = u(t)</strong> (birim basamak). y(−t) t &lt; 0'da 1. Çift parça: <strong>her yerde 1/2</strong>. Tek parça: t &gt; 0'da <strong>+1/2</strong>, t &lt; 0'da <strong>−1/2</strong>, yani (1/2)sgn(t).</p><div class=\"rd-sonra\" data-ad=\"iki örnek daha\"><p><strong>c) x[n] = 2, 4, 2</strong> (n = 1, 2, 3). Çift: n = ±1, ±2, ±3'te 1, 2, 1. Tek: n = 1, 2, 3'te 1, 2, 1; n = −1, −2, −3'te −1, −2, −1.</p><p><strong>d) e<sup>jt</sup>.</strong> Çift: <strong>cos t</strong>. Tek: <strong>j·sin t</strong>. Euler'in kendisi.</p></div></section>"
   },
   {
    "toc": [
@@ -81,7 +81,7 @@
      "6. Pratik"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>6. Pratik</h2><p><strong>1.</strong> Enerji mi güç mü? a) e<sup>−3|t|</sup> b) 5 c) 2sin(3t) + cos(5t) d) (0,8)<sup>n</sup>u[n] e) 2<sup>n</sup>u[n]</p><p><strong>2.</strong> x(t) = (1 + t)² için çift ve tek parçalar?</p><p><strong>3.</strong> x tek bir sinyalse ∫<sub>−5</sub><sup>5</sup> x(t) dt kaçtır?</p><details><summary>Cevapları göster</summary><p><strong>1.</strong> a) E = 2·(1/6) = 1/3, enerji. b) P = 25, güç. c) Frekanslar farklı, güçler toplanır: 4/2 + 1/2 = 2,5, güç. d) E = 1/(1 − 0,64) ≈ 2,78, enerji. e) Büyüyor, hiçbiri.</p><p><strong>2.</strong> 1 + 2t + t²: çift <strong>1 + t²</strong>, tek <strong>2t</strong>.</p><p><strong>3.</strong> 0. Sol ve sağ yarı birbirini götürür. Fourier'de çok işe yarar.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>6. Pratik</h2><div class=\"rd-sonra\" data-ad=\"pratik soruları\"><p><strong>1.</strong> Enerji mi güç mü? a) e<sup>−3|t|</sup> b) 5 c) 2sin(3t) + cos(5t) d) (0,8)<sup>n</sup>u[n] e) 2<sup>n</sup>u[n]</p><p><strong>2.</strong> x(t) = (1 + t)² için çift ve tek parçalar?</p><p><strong>3.</strong> x tek bir sinyalse ∫<sub>−5</sub><sup>5</sup> x(t) dt kaçtır?</p></div><details><summary>Cevapları göster</summary><p><strong>1.</strong> a) E = 2·(1/6) = 1/3, enerji. b) P = 25, güç. c) Frekanslar farklı, güçler toplanır: 4/2 + 1/2 = 2,5, güç. d) E = 1/(1 − 0,64) ≈ 2,78, enerji. e) Büyüyor, hiçbiri.</p><p><strong>2.</strong> 1 + 2t + t²: çift <strong>1 + t²</strong>, tek <strong>2t</strong>.</p><p><strong>3.</strong> 0. Sol ve sağ yarı birbirini götürür. Fourier'de çok işe yarar.</p></details></section>"
   },
   {
    "toc": [
