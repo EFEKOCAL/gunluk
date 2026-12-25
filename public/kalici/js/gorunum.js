@@ -131,6 +131,7 @@
         pre.replaceWith(w);
         w.appendChild(pre);
       });
+      article.querySelectorAll('[data-gorsel]').forEach(L.gorsel);
       article.querySelectorAll('.rd-sonra').forEach((x) => {
         const ad = x.dataset.ad;
         x.insertAdjacentHTML('afterbegin', `<button type="button" data-sonra data-ad="${esc(ad)}" aria-label="Vakit kalırsa: ${esc(ad)}" aria-expanded="false"></button>`);
