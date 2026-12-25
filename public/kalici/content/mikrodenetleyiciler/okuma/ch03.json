@@ -9,7 +9,7 @@
      "1. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>MikroC</p><ul><li>TİPLER <span class=\"rd-note\">· kaç bayt, işaretli mi → taşma sorusu</span></li><li>YERLEŞTİRME <span class=\"rd-note\">· absolute (değişken), org (fonksiyon), code / data</span></li><li>OPERATÖRLER <span class=\"rd-note\">· bitwise &amp; | ^ ~ &lt;&lt; &gt;&gt; · ↔ · lojik &amp;&amp; || !</span></li><li>PORTA ERİŞİM PORTB = 0xF0; <span class=\"rd-note\">· PORTB.F3 = 1;</span></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"MikroC haritası\"><div class=\"rd-tree\"><p>MikroC</p><ul><li>TİPLER (data types) <span class=\"rd-note\">· kaç bayt, işaretli mi → taşma (overflow) sorusu</span></li><li>YERLEŞTİRME <span class=\"rd-note\">· absolute (değişken), org (fonksiyon), code / data</span></li><li>OPERATÖRLER (operators) <span class=\"rd-note\">· bitwise &amp; | ^ ~ &lt;&lt; &gt;&gt; · ↔ · lojik &amp;&amp; || !</span></li><li>PORTA ERİŞİM PORTB = 0xF0; <span class=\"rd-note\">· PORTB.F3 = 1;</span></li></ul></div></div></section>"
   },
   {
    "toc": [
@@ -18,16 +18,16 @@
      "2. C mi Assembly mi?"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 1–3</div><h2>2. C mi Assembly mi?</h2><p>Aynı iş, iki dil:</p><pre><code>while(1){\n  if(PORTB.F7 == 1) PORTB.F0 = 1;\n  else              PORTB.F0 = 0;\n}</code></pre><pre><code>L0: BTFSS PORTB,7    ; RB7 1 ise atla\n    GOTO  L2\n    BSF   PORTB,0\n    GOTO  L3\nL2: BCF   PORTB,0\nL3: GOTO  L0</code></pre><p>Assembly hızlı ve az yer tutar, C kolay okunur ve taşınır.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 1–3</div><h2>2. C mi Assembly mi?</h2><div class=\"rd-sonra\" data-ad=\"aynı iş, iki dilde\"><p>Aynı iş, iki dil:</p><pre><code>while(1){\n  if(PORTB.F7 == 1) PORTB.F0 = 1;\n  else              PORTB.F0 = 0;\n}</code></pre><pre><code>L0: BTFSS PORTB,7    ; RB7 1 ise atla\n    GOTO  L2\n    BSF   PORTB,0\n    GOTO  L3\nL2: BCF   PORTB,0\nL3: GOTO  L0</code></pre><p>Assembly hızlı ve az yer tutar, C kolay okunur ve taşınır.</p></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "3. Tipler ve sınırları (H3 s.4–5, D1)"
+     "3. Tipler ve sınırları (data types) (H3 s.4–5, D1)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>3. Tipler ve sınırları (H3 s.4–5, D1)</h2><div class=\"rd-table\"><table><thead><tr><th>Tip</th><th>Bayt</th><th>Aralık</th></tr></thead><tbody><tr><td><code>bit</code>, <code>sbit</code></td><td>1 bit</td><td>0–1</td></tr><tr><td><code>char</code>, <code>unsigned short</code></td><td>1</td><td>0 … 255</td></tr><tr><td><code>short</code>, <code>signed char</code></td><td>1</td><td>−128 … 127</td></tr><tr><td><code>int</code></td><td><strong>2</strong></td><td>−32768 … 32767</td></tr><tr><td><code>unsigned int</code></td><td>2</td><td>0 … 65535</td></tr><tr><td><code>long</code></td><td>4</td><td>±2,1 milyar</td></tr><tr><td><code>float</code>, <code>double</code></td><td>4</td><td>ondalıklı</td></tr></tbody></table></div><blockquote><p><strong>Tuzak:</strong> MikroC'de <code>int</code> <strong>2 bayt</strong>, <code>short</code> <strong>1 bayt</strong>tır. Bilgisayardaki C'den farklı.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><h2>3. Tipler ve sınırları (data types) (H3 s.4–5, D1)</h2><div class=\"rd-yaz\" data-ad=\"tipler ve sınırları\"><div class=\"rd-table\"><table><thead><tr><th>Tip</th><th>Bayt</th><th>Aralık</th></tr></thead><tbody><tr><td><code>bit</code>, <code>sbit</code></td><td>1 bit</td><td>0–1</td></tr><tr><td><code>char</code>, <code>unsigned short</code></td><td>1</td><td>0 … 255</td></tr><tr><td><code>short</code>, <code>signed char</code></td><td>1</td><td>−128 … 127</td></tr><tr><td><code>int</code></td><td><strong>2</strong></td><td>−32768 … 32767</td></tr><tr><td><code>unsigned int</code></td><td>2</td><td>0 … 65535</td></tr><tr><td><code>long</code></td><td>4</td><td>±2,1 milyar</td></tr><tr><td><code>float</code>, <code>double</code></td><td>4</td><td>ondalıklı</td></tr></tbody></table></div><blockquote><p><strong>Tuzak:</strong> MikroC'de <code>int</code> <strong>2 bayt</strong>, <code>short</code> <strong>1 bayt</strong>tır. Bilgisayardaki C'den farklı.</p></blockquote></div></section>"
   },
   {
    "toc": [
@@ -42,19 +42,19 @@
    "toc": [
     [
      2,
-     "5. Diziler ve metin"
+     "5. Diziler ve metin (arrays, strings)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 6–7</div><h2>5. Diziler ve metin</h2><pre><code>int  gunler[12] = {31,28,31,30,31,30,31,31,30,31,30,31};\nchar msg[] = \"Test\";        // 5 bayt: sonda '\\0' var\nint  a[3][2] = {{1,2},{2,6},{3,7}};</code></pre><p><code>#define MAX 50</code> doğrudur. Slayttaki <code>#define MAX = 50</code> <strong>hatalıdır</strong>: MAX yerine \"= 50\" konur.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 6–7</div><h2>5. Diziler ve metin (arrays, strings)</h2><div class=\"rd-sonra\" data-ad=\"dizi, metin ve #define\"><pre><code>int  gunler[12] = {31,28,31,30,31,30,31,31,30,31,30,31};\nchar msg[] = \"Test\";        // 5 bayt: sonda '\\0' var\nint  a[3][2] = {{1,2},{2,6},{3,7}};</code></pre><p><code>#define MAX 50</code> doğrudur. Slayttaki <code>#define MAX = 50</code> <strong>hatalıdır</strong>: MAX yerine \"= 50\" konur.</p></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "6. Bitwise ile lojik operatör"
+     "6. Bitwise ile lojik operatör (bitwise / logical operators)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 14–17</div><h2>6. Bitwise ile lojik operatör</h2><div class=\"rd-table\"><table><thead><tr><th>Bitwise</th><th>Ne yapar</th><th>Lojik karşılığı</th></tr></thead><tbody><tr><td><code>&amp;</code></td><td>bit bit VE</td><td><code>&amp;&amp;</code></td></tr><tr><td><code>|</code></td><td>bit bit VEYA</td><td><code>||</code></td></tr><tr><td><code>^</code></td><td>farklıysa 1 (XOR)</td><td></td></tr><tr><td><code>~</code></td><td>tersini al</td><td><code>!</code></td></tr><tr><td><code>&lt;&lt;</code> <code>&gt;&gt;</code></td><td>kaydır</td><td></td></tr></tbody></table></div><ul><li><code>5 &amp; 2</code> → 0101 &amp; 0010 = <strong>0</strong>. <code>5 &amp;&amp; 2</code> → ikisi de sıfır değil = <strong>1</strong>.</li><li><code>&lt;&lt; 1</code> ikiyle çarpar, <code>&gt;&gt; 1</code> ikiye böler.</li></ul><p><strong>Dört temel bit işi</strong> (X portu, n. bit)</p><pre><code>X = X |  (1 &lt;&lt; n);    // biti 1 yap\nX = X &amp; ~(1 &lt;&lt; n);    // biti 0 yap\nX = X ^  (1 &lt;&lt; n);    // biti çevir\nif (X &amp; (1 &lt;&lt; n)) ... // biti sına</code></pre><p><strong>Öncelik (yüksekten düşüğe):</strong> <code>! ~ ++ --</code> → <code>* / %</code> → <code>+ -</code> → <code>&lt;&lt; &gt;&gt;</code> → <code>&lt; &gt;</code> → <code>== !=</code> → <code>&amp;</code> → <code>^</code> → <code>|</code> → <code>&amp;&amp;</code> → <code>||</code></p><blockquote><p><strong>Tuzak:</strong> <code>if (X &amp; 1 == 0)</code> önce <code>1 == 0</code> hesaplanır. Parantez koy: <code>if ((X &amp; 1) == 0)</code>.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 14–17</div><h2>6. Bitwise ile lojik operatör (bitwise / logical operators)</h2><div class=\"rd-yaz\" data-ad=\"bitwise ile lojik farkı\"><div class=\"rd-table\"><table><thead><tr><th>Bitwise</th><th>Ne yapar</th><th>Lojik karşılığı</th></tr></thead><tbody><tr><td><code>&amp;</code></td><td>bit bit VE</td><td><code>&amp;&amp;</code></td></tr><tr><td><code>|</code></td><td>bit bit VEYA</td><td><code>||</code></td></tr><tr><td><code>^</code></td><td>farklıysa 1 (XOR)</td><td></td></tr><tr><td><code>~</code></td><td>tersini al</td><td><code>!</code></td></tr><tr><td><code>&lt;&lt;</code> <code>&gt;&gt;</code></td><td>kaydır</td><td></td></tr></tbody></table></div><ul><li><code>5 &amp; 2</code> → 0101 &amp; 0010 = <strong>0</strong>. <code>5 &amp;&amp; 2</code> → ikisi de sıfır değil = <strong>1</strong>.</li><li><code>&lt;&lt; 1</code> ikiyle çarpar, <code>&gt;&gt; 1</code> ikiye böler.</li></ul></div><div class=\"rd-yaz\" data-ad=\"dört temel bit işi\"><p><strong>Dört temel bit işi</strong> (X portu, n. bit)</p><pre><code>X = X |  (1 &lt;&lt; n);    // biti 1 yap\nX = X &amp; ~(1 &lt;&lt; n);    // biti 0 yap\nX = X ^  (1 &lt;&lt; n);    // biti çevir\nif (X &amp; (1 &lt;&lt; n)) ... // biti sına</code></pre></div><p><strong>Öncelik (yüksekten düşüğe):</strong> <code>! ~ ++ --</code> → <code>* / %</code> → <code>+ -</code> → <code>&lt;&lt; &gt;&gt;</code> → <code>&lt; &gt;</code> → <code>== !=</code> → <code>&amp;</code> → <code>^</code> → <code>|</code> → <code>&amp;&amp;</code> → <code>||</code></p><blockquote><p><strong>Tuzak:</strong> <code>if (X &amp; 1 == 0)</code> önce <code>1 == 0</code> hesaplanır. Parantez koy: <code>if ((X &amp; 1) == 0)</code>.</p></blockquote></section>"
   },
   {
    "toc": [
@@ -63,7 +63,7 @@
      "7. C içinde Assembly"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 13</div><h2>7. C içinde Assembly</h2><pre><code>asm { bsf PORTB, 0 };\nDelay_ms(250);\nasm { bcf PORTB, 0 };</code></pre></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 3 · slayt 13</div><h2>7. C içinde Assembly</h2><div class=\"rd-sonra\" data-ad=\"C içinde Assembly\"><pre><code>asm { bsf PORTB, 0 };\nDelay_ms(250);\nasm { bcf PORTB, 0 };</code></pre></div></section>"
   },
   {
    "toc": [
@@ -72,7 +72,7 @@
      "8. Proje ayarları"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 1 föyü · slayt 2–3</div><h2>8. Proje ayarları</h2><ul><li><strong>Osilatör:</strong> föye göre 8 MHz'e kadar <strong>XT</strong>, 8 MHz ve üstünde <strong>HS</strong>. (Veri sayfasında sınır <strong>4 MHz</strong>'tir.)</li><li><strong>Watchdog Timer: kapalı.</strong> Açık kalırsa süre dolunca mikrodenetleyici kendini <strong>sıfırlar</strong>, program hep baştan başlar.</li><li>Proje adı ve yolunda Türkçe karakter kullanma.</li></ul></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Deney 1 föyü · slayt 2–3</div><h2>8. Proje ayarları</h2><div class=\"rd-sonra\" data-ad=\"proje ayarları\"><ul><li><strong>Osilatör:</strong> föye göre 8 MHz'e kadar <strong>XT</strong>, 8 MHz ve üstünde <strong>HS</strong>. (Veri sayfasında sınır <strong>4 MHz</strong>'tir.)</li><li><strong>Watchdog Timer: kapalı.</strong> Açık kalırsa süre dolunca mikrodenetleyici kendini <strong>sıfırlar</strong>, program hep baştan başlar.</li><li>Proje adı ve yolunda Türkçe karakter kullanma.</li></ul></div></section>"
   },
   {
    "toc": [
@@ -99,7 +99,7 @@
      "11. Kendini yokla"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>11. Kendini yokla</h2><details><summary>1. char x = 250; x = x + 10; sonuç?</summary><p>260 − 256 = <strong>4</strong>. 1 bayt taşar.</p></details><details><summary>2. PORTB'nin 5. bitini öbürlerine dokunmadan çevir.</summary><p><code>PORTB = PORTB ^ 0b00100000;</code> ya da <code>PORTB.F5 = ~PORTB.F5;</code></p></details><details><summary>3. float f absolute 0x24 hangi adresleri kaplar?</summary><p>24h, 25h, 26h, 27h.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>11. Kendini yokla</h2><div class=\"rd-coz\" data-ad=\"taşma sorusu (overflow)\"><details><summary>1. char x = 250; x = x + 10; sonuç?</summary><p>260 − 256 = <strong>4</strong>. 1 bayt taşar.</p></details></div><details><summary>2. PORTB'nin 5. bitini öbürlerine dokunmadan çevir.</summary><p><code>PORTB = PORTB ^ 0b00100000;</code> ya da <code>PORTB.F5 = ~PORTB.F5;</code></p></details><details><summary>3. float f absolute 0x24 hangi adresleri kaplar?</summary><p>24h, 25h, 26h, 27h.</p></details></section>"
   }
  ]
 }

@@ -9,7 +9,7 @@
      "1. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>ÇKA (MLP)</p><ul><li>YAPI <span class=\"rd-note\">· girdi → ara (gizli) → çıktı, her biri sonrakine tam bağlı</span></li><li>BİLGİ <span class=\"rd-note\">· ağırlıklarda, dağıtık</span></li><li>KAVRAMLAR<ul><li>EPOCH <span class=\"rd-note\">· bütün örneklerin bir turu</span></li><li>ÖĞRENME ORANI <span class=\"rd-note\">· adım boyu (η, λ)</span></li><li>MOMENTUM <span class=\"rd-note\">· önceki yönü koru (α)</span></li><li>DURDURMA <span class=\"rd-note\">· süre, epoch, hata, değişim</span></li></ul></li><li>SINIF <span class=\"rd-note\">· ileri beslemeli / geri beslemeli</span></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"ÇKA haritası\"><div class=\"rd-tree\"><p>ÇKA (MLP)</p><ul><li>YAPI <span class=\"rd-note\">· girdi (input) → ara, gizli (hidden) → çıktı (output), her biri sonrakine tam bağlı</span></li><li>BİLGİ <span class=\"rd-note\">· ağırlıklarda, dağıtık</span></li><li>KAVRAMLAR<ul><li>EPOCH <span class=\"rd-note\">· bütün örneklerin bir turu</span></li><li>ÖĞRENME ORANI (learning rate) <span class=\"rd-note\">· adım boyu (η, λ)</span></li><li>MOMENTUM <span class=\"rd-note\">· önceki yönü koru (α)</span></li><li>DURDURMA (stopping) <span class=\"rd-note\">· süre, epoch, hata, değişim</span></li></ul></li><li>SINIF <span class=\"rd-note\">· ileri beslemeli (feedforward) / geri beslemeli (feedback)</span></li></ul></div></div></section>"
   },
   {
    "toc": [
@@ -18,16 +18,16 @@
      "2. Neden gerekti?"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 2–3</div><h2>2. Neden gerekti?</h2><p>Tek katman yalnız doğru çizer. Gerçek olayların çoğu <strong>doğrusal değil</strong>; en küçük örneği XOR.</p><p><strong>Ara katman ne sağlar?</strong> Her ara hücre bir doğru çizer, çıktı hücresi bu doğruları birleştirip <strong>bölge</strong> oluşturur.</p><div class=\"rd-table\"><table><thead><tr><th>Katman (P2 s.99)</th><th>Ayırabildiği bölge</th></tr></thead><tbody><tr><td>tek katman</td><td>yarım düzlem</td></tr><tr><td>iki katman</td><td>dışbükey bölge</td></tr><tr><td>üç katman</td><td>her şekil</td></tr></tbody></table></div><p>Bu tabloda <strong>girdi katmanı sayılmaz</strong>: \"iki katman\" = 1 ara + 1 çıktı.</p><p>Rumelhart ve arkadaşları geliştirdi. Öbür adları: hata yayma ağı, geriye yayılım modeli.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 2–3</div><h2>2. Neden gerekti?</h2><p>Tek katman yalnız doğru çizer. Gerçek olayların çoğu <strong>doğrusal değil</strong>; en küçük örneği XOR.</p><p><strong>Ara katman ne sağlar?</strong> Her ara hücre bir doğru çizer, çıktı hücresi bu doğruları birleştirip <strong>bölge</strong> oluşturur.</p><div class=\"rd-sonra\" data-ad=\"katman sayısı ve bölge tablosu\"><div class=\"rd-table\"><table><thead><tr><th>Katman (P2 s.99)</th><th>Ayırabildiği bölge</th></tr></thead><tbody><tr><td>tek katman</td><td>yarım düzlem</td></tr><tr><td>iki katman</td><td>dışbükey bölge</td></tr><tr><td>üç katman</td><td>her şekil</td></tr></tbody></table></div><p>Bu tabloda <strong>girdi katmanı sayılmaz</strong>: \"iki katman\" = 1 ara + 1 çıktı.</p><p>Rumelhart ve arkadaşları geliştirdi. Öbür adları: hata yayma ağı, geriye yayılım modeli.</p></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "3. Üç katman"
+     "3. Üç katman (input / hidden / output layer)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 4–5, 17–19</div><h2>3. Üç katman</h2><div class=\"rd-table\"><table><thead><tr><th>Katman</th><th>Görevi</th><th>Hücre sayısı</th></tr></thead><tbody><tr><td><strong>Girdi</strong></td><td>bilgiyi olduğu gibi iletir, <strong>işlem yok</strong></td><td>girdi sayısı kadar</td></tr><tr><td><strong>Ara (gizli)</strong></td><td>asıl işleme; bir ya da daha çok</td><td>serbest, denemeyle</td></tr><tr><td><strong>Çıktı</strong></td><td>sonucu üretir</td><td>beklenen çıktı kadar</td></tr></tbody></table></div><ul><li>Bütün hücreler bir sonraki katmanın hepsine bağlı.</li><li>Girdi katmanı dışındaki her hücrenin bir <strong>eşiği (bias)</strong> vardır; girdisi hep 1 olan bir ağırlık gibidir.</li><li>Katman artınca güç de işlem süresi de artar.</li><li>Öğrenme <strong>denetimlidir</strong> (öğretmenli).</li></ul><details><summary>Neden? Hücre ya da katman artırmak öğrenmeyi nasıl etkiler? (kendi sorun)</summary><ul><li><strong>Az gelirse:</strong> ağ ilişkiyi kuramaz → <strong>underfit</strong>, iki hata da yüksek.</li><li><strong>Çok gelirse:</strong> örnekleri ezberler → <strong>overfit</strong>; eğitim uzar, daha çok veri ister.</li><li><strong>Hücre</strong> eklemek aynı düzeyde daha çok doğru çizer. <strong>Katman</strong> eklemek öncekilerin bulduğunu birleştirip daha soyut özellik kurar; ama gradyan geriye giderken küçülebilir.</li></ul><p>Doğrusu denemeyle bulunur: doğrulama hatası düşüyorsa artır, yükselmeye başladıysa dur.</p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 4–5, 17–19</div><h2>3. Üç katman (input / hidden / output layer)</h2><div class=\"rd-yaz\" data-ad=\"üç katman\"><div class=\"rd-table\"><table><thead><tr><th>Katman</th><th>Görevi</th><th>Hücre sayısı</th></tr></thead><tbody><tr><td><strong>Girdi</strong></td><td>bilgiyi olduğu gibi iletir, <strong>işlem yok</strong></td><td>girdi sayısı kadar</td></tr><tr><td><strong>Ara (gizli)</strong></td><td>asıl işleme; bir ya da daha çok</td><td>serbest, denemeyle</td></tr><tr><td><strong>Çıktı</strong></td><td>sonucu üretir</td><td>beklenen çıktı kadar</td></tr></tbody></table></div></div><ul><li>Bütün hücreler bir sonraki katmanın hepsine bağlı.</li><li>Girdi katmanı dışındaki her hücrenin bir <strong>eşiği (bias)</strong> vardır; girdisi hep 1 olan bir ağırlık gibidir.</li><li>Katman artınca güç de işlem süresi de artar.</li><li>Öğrenme <strong>denetimlidir</strong> (öğretmenli).</li></ul><details><summary>Neden? Hücre ya da katman artırmak öğrenmeyi nasıl etkiler? (kendi sorun)</summary><ul><li><strong>Az gelirse:</strong> ağ ilişkiyi kuramaz → <strong>underfit</strong>, iki hata da yüksek.</li><li><strong>Çok gelirse:</strong> örnekleri ezberler → <strong>overfit</strong>; eğitim uzar, daha çok veri ister.</li><li><strong>Hücre</strong> eklemek aynı düzeyde daha çok doğru çizer. <strong>Katman</strong> eklemek öncekilerin bulduğunu birleştirip daha soyut özellik kurar; ama gradyan geriye giderken küçülebilir.</li></ul><p>Doğrusu denemeyle bulunur: doğrulama hatası düşüyorsa artır, yükselmeye başladıysa dur.</p></details></section>"
   },
   {
    "toc": [
@@ -36,16 +36,16 @@
      "4. YSA'nın özellikleri"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 6–7</div><h2>4. YSA'nın özellikleri</h2><ul><li>Hedef ayrık, sürekli ya da karışık olabilir.</li><li>Verideki <strong>gürültüye dayanıklı</strong>.</li><li><strong>Eğitim uzun, kullanım hızlı.</strong></li><li>Öğrenilen ağırlıkları yorumlamak zor.</li><li>Bazı ağırlıklar kaybolsa da çalışır.</li></ul></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 6–7</div><h2>4. YSA'nın özellikleri</h2><div class=\"rd-sonra\" data-ad=\"YSA’nın özellikleri\"><ul><li>Hedef ayrık, sürekli ya da karışık olabilir.</li><li>Verideki <strong>gürültüye dayanıklı</strong>.</li><li><strong>Eğitim uzun, kullanım hızlı.</strong></li><li>Öğrenilen ağırlıkları yorumlamak zor.</li><li>Bazı ağırlıklar kaybolsa da çalışır.</li></ul></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "5. Hata fonksiyonları"
+     "5. Hata fonksiyonları (error functions)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 8–9</div><h2>5. Hata fonksiyonları</h2><div class=\"rd-table\"><table><thead><tr><th>Ad</th><th>Formül</th></tr></thead><tbody><tr><td>MAE, ortalama mutlak hata</td><td>(1/n) Σ |d − y|</td></tr><tr><td>MSE, ortalama kare hata</td><td>(1/n) Σ (d − y)²</td></tr><tr><td>SSE, toplam kare hata</td><td>Σ (d − y)²</td></tr></tbody></table></div><p><strong>Hata yüzeyi:</strong> ağırlıklara göre hata bir arazidir. Çukurlar <strong>yerel minimum</strong>, en derini <strong>global minimum</strong>. Eğitim, bu arazide aşağı inmektir.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 8–9</div><h2>5. Hata fonksiyonları (error functions)</h2><div class=\"rd-yaz\" data-ad=\"hata fonksiyonları\"><div class=\"rd-table\"><table><thead><tr><th>Ad</th><th>Formül</th></tr></thead><tbody><tr><td>MAE, ortalama mutlak hata</td><td>(1/n) Σ |d − y|</td></tr><tr><td>MSE, ortalama kare hata</td><td>(1/n) Σ (d − y)²</td></tr><tr><td>SSE, toplam kare hata</td><td>Σ (d − y)²</td></tr></tbody></table></div></div><p><strong>Hata yüzeyi:</strong> ağırlıklara göre hata bir arazidir. Çukurlar <strong>yerel minimum</strong>, en derini <strong>global minimum</strong>. Eğitim, bu arazide aşağı inmektir.</p></section>"
   },
   {
    "toc": [
@@ -54,16 +54,16 @@
      "6. Epoch ve iterasyon"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 10</div><h2>6. Epoch ve iterasyon</h2><ul><li><strong>Epoch:</strong> eğitim setindeki <strong>bütün</strong> örneklerin bir kez işlenmesi.</li><li><strong>İterasyon:</strong> ağırlığın bir kez güncellendiği adım (kitap: bir örneğin sunulması).</li></ul><p>XOR'da 4 örnek var, örnek başına güncelleme: 1 epoch = <strong>4 iterasyon</strong>.</p><p>Az epoch → hata düşmez. Çok epoch → ezber.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 10</div><h2>6. Epoch ve iterasyon</h2><div class=\"rd-yaz\" data-ad=\"epoch ve iterasyon\"><ul><li><strong>Epoch:</strong> eğitim setindeki <strong>bütün</strong> örneklerin bir kez işlenmesi.</li><li><strong>İterasyon:</strong> ağırlığın bir kez güncellendiği adım (kitap: bir örneğin sunulması).</li></ul><p>XOR'da 4 örnek var, örnek başına güncelleme: 1 epoch = <strong>4 iterasyon</strong>.</p></div><p>Az epoch → hata düşmez. Çok epoch → ezber.</p></section>"
   },
   {
    "toc": [
     [
      2,
-     "7. Öğrenme oranı (P4 s.11–12, 59–60; P2 s.111)"
+     "7. Öğrenme oranı (learning rate) (P4 s.11–12, 59–60; P2 s.111)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>7. Öğrenme oranı (P4 s.11–12, 59–60; P2 s.111)</h2><div class=\"rd-table\"><table><thead><tr><th>Küçük η</th><th>Uygun η</th><th>Büyük η</th></tr></thead><tbody><tr><td>küçük adım, <strong>çok yavaş</strong></td><td>kısa sürede iner</td><td>minimumun <strong>üstünden atlar</strong>, salınır, hata artabilir</td></tr></tbody></table></div><p>Benzetme: karanlıkta tepeden inmek. Minik adımla sabahı bulursun, dev adımla vadinin karşısına sıçrarsın.</p><p>P2'deki grafik: η = 0,025 yavaş ama düzgün, 0,25 en iyi, <strong>2,5 kararsız</strong>.</p></section>"
+   "html": "<section class=\"rd-u\"><h2>7. Öğrenme oranı (learning rate) (P4 s.11–12, 59–60; P2 s.111)</h2><div class=\"rd-yaz\" data-ad=\"öğrenme oranı küçük, büyük\"><div class=\"rd-table\"><table><thead><tr><th>Küçük η</th><th>Uygun η</th><th>Büyük η</th></tr></thead><tbody><tr><td>küçük adım, <strong>çok yavaş</strong></td><td>kısa sürede iner</td><td>minimumun <strong>üstünden atlar</strong>, salınır, hata artabilir</td></tr></tbody></table></div></div><p>Benzetme: karanlıkta tepeden inmek. Minik adımla sabahı bulursun, dev adımla vadinin karşısına sıçrarsın.</p><p>P2'deki grafik: η = 0,025 yavaş ama düzgün, 0,25 en iyi, <strong>2,5 kararsız</strong>.</p></section>"
   },
   {
    "toc": [
@@ -72,16 +72,16 @@
      "8. Momentum"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 13–14, 27</div><h2>8. Momentum</h2><pre><code>Δw(t) = −η · ∂E/∂w + α · Δw(t−1)</code></pre><p>Önceki adımın bir kısmını (α) yeni adıma ekler. Yokuş aşağı yuvarlanan <strong>topun hızı</strong> gibi:</p><ul><li>Küçük çukurları (yerel minimum) <strong>atlayabilir</strong>.</li><li>Aynı yönde giderken <strong>hızlanır</strong>, zikzakta <strong>yumuşar</strong>.</li><li>Önerilen α: <strong>0,6–0,8</strong>.</li></ul><p>Küçük α çukurdan kurtulamaz, çok büyük α hedefi aşar.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 13–14, 27</div><h2>8. Momentum</h2><div class=\"rd-yaz\" data-ad=\"momentum\"><pre><code>Δw(t) = −η · ∂E/∂w + α · Δw(t−1)</code></pre><p>Önceki adımın bir kısmını (α) yeni adıma ekler. Yokuş aşağı yuvarlanan <strong>topun hızı</strong> gibi:</p><ul><li>Küçük çukurları (yerel minimum) <strong>atlayabilir</strong>.</li><li>Aynı yönde giderken <strong>hızlanır</strong>, zikzakta <strong>yumuşar</strong>.</li><li>Önerilen α: <strong>0,6–0,8</strong>.</li></ul></div><p>Küçük α çukurdan kurtulamaz, çok büyük α hedefi aşar.</p></section>"
   },
   {
    "toc": [
     [
      2,
-     "9. Durdurma ölçütleri"
+     "9. Durdurma ölçütleri (stopping criteria)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 15, 30, 118–119</div><h2>9. Durdurma ölçütleri</h2><ol><li><strong>Süre</strong> doldu.</li><li>Belirlenen <strong>epoch</strong> sayısına ulaşıldı.</li><li><strong>Hata</strong> istenen değerin altına indi.</li><li>İki epoch arasındaki hata <strong>değişimi</strong> çok küçüldü.</li></ol><p>Kabul edilebilir hata işe bağlıdır: insan hayatında %5 bile çok, başka işte %15–20 olabilir.</p><blockquote><p>Az iterasyon hatayı düşürmez, çok iterasyon <strong>overfitting</strong> yapar. En iyisi, doğrulama hatası yükselmeye başladığında durmak.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 15, 30, 118–119</div><h2>9. Durdurma ölçütleri (stopping criteria)</h2><ol><li><strong>Süre</strong> doldu.</li><li>Belirlenen <strong>epoch</strong> sayısına ulaşıldı.</li><li><strong>Hata</strong> istenen değerin altına indi.</li><li>İki epoch arasındaki hata <strong>değişimi</strong> çok küçüldü.</li></ol><p>Kabul edilebilir hata işe bağlıdır: insan hayatında %5 bile çok, başka işte %15–20 olabilir.</p><blockquote><p>Az iterasyon hatayı düşürmez, çok iterasyon <strong>overfitting</strong> yapar. En iyisi, doğrulama hatası yükselmeye başladığında durmak.</p></blockquote></section>"
   },
   {
    "toc": [
@@ -90,16 +90,16 @@
      "10. Örnekleri sunma ve güncelleme zamanı"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 16, 109–111</div><h2>10. Örnekleri sunma ve güncelleme zamanı</h2><div class=\"rd-table\"><table><thead><tr><th>Sunuş</th><th>Nasıl</th><th>Şans eşit mi?</th></tr></thead><tbody><tr><td><strong>Sıralı</strong></td><td>1, 2, 3 … başa dön</td><td>evet</td></tr><tr><td><strong>Rastgele, geri koyarak</strong></td><td>aynı örnek art arda gelebilir</td><td>hayır</td></tr><tr><td><strong>Rastgele, geri koymadan</strong></td><td>hepsi bitince yeniden karıştır</td><td>evet</td></tr></tbody></table></div><div class=\"rd-table\"><table><thead><tr><th>Ağırlık ne zaman değişir?</th><th></th></tr></thead><tbody><tr><td><strong>Her örnekte</strong> (pattern)</td><td>en sık; hemen düzeltir</td></tr><tr><td><strong>Grup sonunda</strong> (mini-batch)</td><td>5–10 örneğin hatası toplanır</td></tr><tr><td><strong>Epoch sonunda</strong> (batch)</td><td>bütün set bitince; örnek azsa önerilmez</td></tr></tbody></table></div><p>(P4 s.10 \"eğitim batch modda yapılır\" der; bu üç seçenekten biridir.)</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 16, 109–111</div><h2>10. Örnekleri sunma ve güncelleme zamanı</h2><div class=\"rd-sonra\" data-ad=\"örnekleri sunma ve güncelleme zamanı\"><div class=\"rd-table\"><table><thead><tr><th>Sunuş</th><th>Nasıl</th><th>Şans eşit mi?</th></tr></thead><tbody><tr><td><strong>Sıralı</strong></td><td>1, 2, 3 … başa dön</td><td>evet</td></tr><tr><td><strong>Rastgele, geri koyarak</strong></td><td>aynı örnek art arda gelebilir</td><td>hayır</td></tr><tr><td><strong>Rastgele, geri koymadan</strong></td><td>hepsi bitince yeniden karıştır</td><td>evet</td></tr></tbody></table></div><div class=\"rd-table\"><table><thead><tr><th>Ağırlık ne zaman değişir?</th><th></th></tr></thead><tbody><tr><td><strong>Her örnekte</strong> (pattern)</td><td>en sık; hemen düzeltir</td></tr><tr><td><strong>Grup sonunda</strong> (mini-batch)</td><td>5–10 örneğin hatası toplanır</td></tr><tr><td><strong>Epoch sonunda</strong> (batch)</td><td>bütün set bitince; örnek azsa önerilmez</td></tr></tbody></table></div><p>(P4 s.10 \"eğitim batch modda yapılır\" der; bu üç seçenekten biridir.)</p></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "11. Mimariler"
+     "11. Mimariler (architectures)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 103–109; 4_cokkatmanlialgilayicilar.pdf · slayt 25</div><h2>11. Mimariler</h2><div class=\"rd-table\"><table><thead><tr><th>Mimari</th><th>Özellik</th></tr></thead><tbody><tr><td><strong>Tam bağlı</strong></td><td>her düğüm her düğüme</td></tr><tr><td><strong>Katmanlı</strong></td><td>ileriden geriye bağ yok, aynı katmanda ve atlamalı bağ olabilir</td></tr><tr><td><strong>Katmanlı ileri beslemeli</strong></td><td>yalnız i → i+1; <strong>en yaygını</strong></td></tr><tr><td><strong>Geri beslemeli / tekrarlayan (RNN)</strong></td><td>en az bir <strong>geri besleme döngüsü</strong>; geçmişi hatırlar, dizi verisinde (metin, ses) işe yarar</td></tr></tbody></table></div><p>\"10–4–2\" → 10 girdi, 4 gizli, 2 çıktı.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 103–109; 4_cokkatmanlialgilayicilar.pdf · slayt 25</div><h2>11. Mimariler (architectures)</h2><div class=\"rd-sonra\" data-ad=\"mimariler tablosu\"><div class=\"rd-table\"><table><thead><tr><th>Mimari</th><th>Özellik</th></tr></thead><tbody><tr><td><strong>Tam bağlı</strong></td><td>her düğüm her düğüme</td></tr><tr><td><strong>Katmanlı</strong></td><td>ileriden geriye bağ yok, aynı katmanda ve atlamalı bağ olabilir</td></tr><tr><td><strong>Katmanlı ileri beslemeli</strong></td><td>yalnız i → i+1; <strong>en yaygını</strong></td></tr><tr><td><strong>Geri beslemeli / tekrarlayan (RNN)</strong></td><td>en az bir <strong>geri besleme döngüsü</strong>; geçmişi hatırlar, dizi verisinde (metin, ses) işe yarar</td></tr></tbody></table></div><p>\"10–4–2\" → 10 girdi, 4 gizli, 2 çıktı.</p></div></section>"
   },
   {
    "toc": [
@@ -117,7 +117,7 @@
      "13. Kendini yokla"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>13. Kendini yokla</h2><details><summary>1. 1000 örnek, 50'lik gruplar, 20 epoch. Kaç güncelleme?</summary><p>1000 / 50 = 20 grup; 20 × 20 = <strong>400</strong>.</p></details><details><summary>2. Hata grafiği testere gibi inip çıkıyor. İlk neyi değiştirirsin?</summary><p>Öğrenme oranını <strong>küçültürüm</strong>.</p></details><details><summary>3. Bütün başlangıç ağırlıkları 0 (ya da eşit) olursa ne olur?</summary><p>Aynı katmandaki hücreler aynı değeri ve aynı gradyanı alır, hep <strong>birbirinin kopyası</strong> kalırlar. Simetriyi kırmak için rastgele başlanır.</p></details><details><summary>4. Girdi katmanında neden aktivasyon yok?</summary><p>Görevi yalnız iletmektir; işleme ara katmanda başlar.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>13. Kendini yokla</h2><div class=\"rd-coz\" data-ad=\"kaç güncelleme?\"><details><summary>1. 1000 örnek, 50'lik gruplar, 20 epoch. Kaç güncelleme?</summary><p>1000 / 50 = 20 grup; 20 × 20 = <strong>400</strong>.</p></details></div><details><summary>2. Hata grafiği testere gibi inip çıkıyor. İlk neyi değiştirirsin?</summary><p>Öğrenme oranını <strong>küçültürüm</strong>.</p></details><details><summary>3. Bütün başlangıç ağırlıkları 0 (ya da eşit) olursa ne olur?</summary><p>Aynı katmandaki hücreler aynı değeri ve aynı gradyanı alır, hep <strong>birbirinin kopyası</strong> kalırlar. Simetriyi kırmak için rastgele başlanır.</p></details><details><summary>4. Girdi katmanında neden aktivasyon yok?</summary><p>Görevi yalnız iletmektir; işleme ara katmanda başlar.</p></details></section>"
   }
  ]
 }

@@ -9,7 +9,7 @@
      "1. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>7 PARÇALI GÖSTERGE</p><ul><li>TÜR<ul><li>ORTAK KATOT <span class=\"rd-note\">· ortak uç GND, segment 1 ile yanar</span></li><li>ORTAK ANOT <span class=\"rd-note\">· ortak uç +5V, segment 0 ile yanar</span></li></ul></li><li>SÜRME<ul><li>DOĞRUDAN <span class=\"rd-note\">· 7 bacak, kod tablosu</span></li><li>SÜRÜCÜ IC <span class=\"rd-note\">· 4 bacak (BCD): 4511, 74LS47</span></li></ul></li><li>ÇOK HANE<ul><li>MULTIPLEXING <span class=\"rd-note\">· segmentler ortak, haneler sırayla</span></li></ul></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"7 parçalı gösterge haritası\"><div class=\"rd-tree\"><p>7 PARÇALI GÖSTERGE</p><ul><li>TÜR<ul><li>ORTAK KATOT (common cathode) <span class=\"rd-note\">· ortak uç GND, segment 1 ile yanar</span></li><li>ORTAK ANOT (common anode) <span class=\"rd-note\">· ortak uç +5V, segment 0 ile yanar</span></li></ul></li><li>SÜRME<ul><li>DOĞRUDAN <span class=\"rd-note\">· 7 bacak, kod tablosu</span></li><li>SÜRÜCÜ IC (driver) <span class=\"rd-note\">· 4 bacak (BCD): 4511, 74LS47</span></li></ul></li><li>ÇOK HANE<ul><li>MULTIPLEXING <span class=\"rd-note\">· segmentler ortak, haneler sırayla</span></li></ul></li></ul></div></div></section>"
   },
   {
    "toc": [
@@ -27,16 +27,16 @@
      "3. Doğrudan sürme: 0'dan 9'a"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 7 (11 Kasım, 7 segment) · slayt 4–5; Deney 8 föyü · slayt 2</div><h2>3. Doğrudan sürme: 0'dan 9'a</h2><p>Slayt her rakamı ayrı yazar, <strong>dizi</strong> ile kısalır:</p><pre><code>char kod[10] = {0x3F,0x06,0x5B,0x4F,0x66,0x6D,0x7D,0x07,0x7F,0x6F};\nchar i;\nvoid main() {\n  ADCON1 = 0x06;            // A portu dijital\n  TRISA = 0; TRISD = 0;\n  PORTA = 0x01;             // 1. haneyi seç\n  while(1)\n    for (i = 0; i &lt; 10; i++) { PORTD = kod[i]; Delay_ms(1000); }\n}</code></pre><blockquote><p><strong>Satır silme:</strong> <code>ADCON1 = 0x06</code> silinirse A portu <strong>analog</strong> kalır: bacaktan <strong>okuma</strong> hep 0 döner. Buton okunmaz, <code>PORTA.F1 = 1</code> gibi tek bit yazmalar da (oku–değiştir–yaz) öbür haneleri bozar.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 7 (11 Kasım, 7 segment) · slayt 4–5; Deney 8 föyü · slayt 2</div><h2>3. Doğrudan sürme: 0'dan 9'a</h2><p>Slayt her rakamı ayrı yazar, <strong>dizi</strong> ile kısalır:</p><div class=\"rd-yaz\" data-ad=\"0’dan 9’a sayma kodu\"><pre><code>char kod[10] = {0x3F,0x06,0x5B,0x4F,0x66,0x6D,0x7D,0x07,0x7F,0x6F};\nchar i;\nvoid main() {\n  ADCON1 = 0x06;            // A portu dijital\n  TRISA = 0; TRISD = 0;\n  PORTA = 0x01;             // 1. haneyi seç\n  while(1)\n    for (i = 0; i &lt; 10; i++) { PORTD = kod[i]; Delay_ms(1000); }\n}</code></pre></div><blockquote><p><strong>Satır silme:</strong> <code>ADCON1 = 0x06</code> silinirse A portu <strong>analog</strong> kalır: bacaktan <strong>okuma</strong> hep 0 döner. Buton okunmaz, <code>PORTA.F1 = 1</code> gibi tek bit yazmalar da (oku–değiştir–yaz) öbür haneleri bozar.</p></blockquote></section>"
   },
   {
    "toc": [
     [
      2,
-     "4. Sürücü entegreler"
+     "4. Sürücü entegreler (driver ICs)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 7 (11 Kasım, 7 segment) · slayt 7–9</div><h2>4. Sürücü entegreler</h2><p>4 bit BCD girer, 7 segment çıkar. Bacak tasarrufu sağlar, kod tablosu gerekmez: <code>PORTB = 5;</code> yeter.</p><div class=\"rd-table\"><table><thead><tr><th>Entegre</th><th>Gösterge</th></tr></thead><tbody><tr><td><strong>4511</strong>, 74LS48 / 74x248</td><td>ortak <strong>katot</strong></td></tr><tr><td><strong>74LS47</strong></td><td>ortak <strong>anot</strong> (çıkışı 0'da etkin)</td></tr></tbody></table></div></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 7 (11 Kasım, 7 segment) · slayt 7–9</div><h2>4. Sürücü entegreler (driver ICs)</h2><div class=\"rd-sonra\" data-ad=\"sürücü entegreler\"><p>4 bit BCD girer, 7 segment çıkar. Bacak tasarrufu sağlar, kod tablosu gerekmez: <code>PORTB = 5;</code> yeter.</p><div class=\"rd-table\"><table><thead><tr><th>Entegre</th><th>Gösterge</th></tr></thead><tbody><tr><td><strong>4511</strong>, 74LS48 / 74x248</td><td>ortak <strong>katot</strong></td></tr><tr><td><strong>74LS47</strong></td><td>ortak <strong>anot</strong> (çıkışı 0'da etkin)</td></tr></tbody></table></div></div></section>"
   },
   {
    "toc": [
@@ -45,7 +45,7 @@
      "5. 0–99 sayıcı, iki sürücü (H7b s.10–11, U25)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>5. 0–99 sayıcı, iki sürücü (H7b s.10–11, U25)</h2><p>RB7–RB4 onlar, RB3–RB0 birler: iki BCD rakamı tek porta <strong>paketlenir</strong>.</p><pre><code>onlar  = sayac / 10;\nbirler = sayac % 10;\nPORTB  = onlar * 16 + birler;     // 47 → 0100 0111 = 47h</code></pre><p><code>× 16</code>, 4 bit sola kaydırmakla aynıdır. Slayt toplamak yerine <code>^</code> kullanır; bitler çakışmadığı için sonuç aynıdır.</p><p>Butonlar: RD1 (slaytta RD7) artırır, RD0 azaltır. 99'dan sonra 0, 0'dan önce 99.</p></section>"
+   "html": "<section class=\"rd-u\"><h2>5. 0–99 sayıcı, iki sürücü (H7b s.10–11, U25)</h2><div class=\"rd-yaz\" data-ad=\"iki haneyi tek porta koyma\"><p>RB7–RB4 onlar, RB3–RB0 birler: iki BCD rakamı tek porta <strong>paketlenir</strong>.</p><pre><code>onlar  = sayac / 10;\nbirler = sayac % 10;\nPORTB  = onlar * 16 + birler;     // 47 → 0100 0111 = 47h</code></pre></div><p><code>× 16</code>, 4 bit sola kaydırmakla aynıdır. Slayt toplamak yerine <code>^</code> kullanır; bitler çakışmadığı için sonuç aynıdır.</p><p>Butonlar: RD1 (slaytta RD7) artırır, RD0 azaltır. 99'dan sonra 0, 0'dan önce 99.</p></section>"
   },
   {
    "toc": [
@@ -54,7 +54,7 @@
      "6. Multiplexing"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 7 (11 Kasım, 7 segment) · slayt 12–13; Deney 8 föyü · slayt 1</div><h2>6. Multiplexing</h2><p><strong>Sorun:</strong> 4 hane × 7 segment = 28 bacak. <strong>Çözüm:</strong> segmentler ortak, haneler <strong>sırayla</strong> yanar. Göz hızlı geçişi (~50 Hz üstü) sürekli görür.</p><div class=\"rd-tree\"><p>HER HANE İÇİN</p><ul><li>1 bütün haneleri kapat <span class=\"rd-note\">· (gölge olmasın)</span></li><li>2 o hanenin kodunu yaz</li><li>3 yalnız o haneyi aç</li><li>4 1–5 ms bekle → sonraki hane</li></ul></div><p><strong>Hane nasıl açılır?</strong></p><ul><li>Ortak katot, doğrudan bağlı: seçilen haneye <strong>0</strong> (slayt: <code>PORTC = 0b11101111</code>).</li><li>Deney kitinde arada transistör var: seçilen haneye <strong>1</strong> (<code>PORTA = 0x01</code>).</li></ul></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Hafta 7 (11 Kasım, 7 segment) · slayt 12–13; Deney 8 föyü · slayt 1</div><h2>6. Multiplexing</h2><div class=\"rd-yaz\" data-ad=\"multiplexing adımları\"><p><strong>Sorun:</strong> 4 hane × 7 segment = 28 bacak. <strong>Çözüm:</strong> segmentler ortak, haneler <strong>sırayla</strong> yanar. Göz hızlı geçişi (~50 Hz üstü) sürekli görür.</p><div class=\"rd-tree\"><p>HER HANE İÇİN</p><ul><li>1 bütün haneleri kapat <span class=\"rd-note\">· (gölge olmasın)</span></li><li>2 o hanenin kodunu yaz</li><li>3 yalnız o haneyi aç</li><li>4 1–5 ms bekle → sonraki hane</li></ul></div></div><p><strong>Hane nasıl açılır?</strong></p><ul><li>Ortak katot, doğrudan bağlı: seçilen haneye <strong>0</strong> (slayt: <code>PORTC = 0b11101111</code>).</li><li>Deney kitinde arada transistör var: seçilen haneye <strong>1</strong> (<code>PORTA = 0x01</code>).</li></ul></section>"
   },
   {
    "toc": [
@@ -63,7 +63,7 @@
      "7. 0–9999 sayıcı (H7b s.14–15, U26)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>7. 0–9999 sayıcı (H7b s.14–15, U26)</h2><pre><code>void goster() {\n  binler = sayac / 1000;\n  yuzler = (sayac % 1000) / 100;\n  onlar  = (sayac % 100) / 10;\n  birler = sayac % 10;\n  PORTC = 0b11101111; PORTB = birler; Delay_ms(1);\n  PORTC = 0b11011111; PORTB = onlar;  Delay_ms(1);\n  PORTC = 0b10111111; PORTB = yuzler; Delay_ms(1);\n  PORTC = 0b01111111; PORTB = binler; Delay_ms(1);\n}</code></pre><p>Slayttaki sıra budur. Gölgesiz sürümde her satırın başına <code>PORTC = 0xFF;</code> (hepsi kapalı) eklenir, hane <strong>en son</strong> açılır.</p><p><strong>Kenar yakalama:</strong> buton basılı kalınca hızla saymasın diye önceki durum tutulur.</p><pre><code>if (PORTD.F1 == 1 &amp;&amp; pd1 == 0) {   // 0'dan 1'e geçiş\n  pd1 = 1;\n  sayac++; if (sayac &gt; 9999) sayac = 0;\n} else if (PORTD.F1 == 0) pd1 = 0; // bırakıldı</code></pre><blockquote><p><strong>Neden <code>Delay_ms(500)</code> değil?</strong> Uzun gecikmede tarama durur, gösterge <strong>titrer</strong>. Kenar yakalama beklemeden çalışır.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><h2>7. 0–9999 sayıcı (H7b s.14–15, U26)</h2><div class=\"rd-sonra\" data-ad=\"0–9999 sayıcı\"><pre><code>void goster() {\n  binler = sayac / 1000;\n  yuzler = (sayac % 1000) / 100;\n  onlar  = (sayac % 100) / 10;\n  birler = sayac % 10;\n  PORTC = 0b11101111; PORTB = birler; Delay_ms(1);\n  PORTC = 0b11011111; PORTB = onlar;  Delay_ms(1);\n  PORTC = 0b10111111; PORTB = yuzler; Delay_ms(1);\n  PORTC = 0b01111111; PORTB = binler; Delay_ms(1);\n}</code></pre><p>Slayttaki sıra budur. Gölgesiz sürümde her satırın başına <code>PORTC = 0xFF;</code> (hepsi kapalı) eklenir, hane <strong>en son</strong> açılır.</p><p><strong>Kenar yakalama:</strong> buton basılı kalınca hızla saymasın diye önceki durum tutulur.</p><pre><code>if (PORTD.F1 == 1 &amp;&amp; pd1 == 0) {   // 0'dan 1'e geçiş\n  pd1 = 1;\n  sayac++; if (sayac &gt; 9999) sayac = 0;\n} else if (PORTD.F1 == 0) pd1 = 0; // bırakıldı</code></pre><blockquote><p><strong>Neden <code>Delay_ms(500)</code> değil?</strong> Uzun gecikmede tarama durur, gösterge <strong>titrer</strong>. Kenar yakalama beklemeden çalışır.</p></blockquote></div></section>"
   },
   {
    "toc": [
@@ -81,7 +81,7 @@
      "9. Deney 8 B"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>9. Deney 8 B</h2><details><summary>5. adım: RA0 iki artırsın (9'da kalsın), RA1 üç azaltsın (0'da kalsın)</summary><pre><code>if (PORTA.F0) {\n  Delay_ms(20);\n  if (s + 2 &gt; 9) s = 9; else s = s + 2;\n  while (PORTA.F0);\n}\nif (PORTA.F1) {\n  Delay_ms(20);\n  if (s &lt; 3) s = 0; else s = s - 3;   // char eksiye inemez, önce sına\n  while (PORTA.F1);\n}</code></pre><p>RA0 ve RA1 giriş olduğu için hane seçimi başka bacaktan yapılmalı (ör. RA2).</p></details><details><summary>6. adım: 0–60 kronometre</summary><p>A grubunun 0–99 koduyla aynı, yalnız son satır: <code>if (++s &gt; 60) s = 0;</code></p></details><details><summary>Dört hanede aynı anda 1234 göstermek için adımlar?</summary><p>Bütün haneleri kapat → 1'in kodunu yaz, 1. haneyi aç, ~5 ms → kapat → 2'nin kodu, 2. hane → 3 → 4 → başa dön. Tur 20 ms'yi geçmesin (50 Hz).</p></details><details><summary>Butonda Delay_ms(20) neden var?</summary><p>Mekanik sıçrama birkaç ms sürer. 20 ms beklemek, tek basışın birden çok sayılmasını önler.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>9. Deney 8 B</h2><details><summary>5. adım: RA0 iki artırsın (9'da kalsın), RA1 üç azaltsın (0'da kalsın)</summary><pre><code>if (PORTA.F0) {\n  Delay_ms(20);\n  if (s + 2 &gt; 9) s = 9; else s = s + 2;\n  while (PORTA.F0);\n}\nif (PORTA.F1) {\n  Delay_ms(20);\n  if (s &lt; 3) s = 0; else s = s - 3;   // char eksiye inemez, önce sına\n  while (PORTA.F1);\n}</code></pre><p>RA0 ve RA1 giriş olduğu için hane seçimi başka bacaktan yapılmalı (ör. RA2).</p></details><details><summary>6. adım: 0–60 kronometre</summary><p>A grubunun 0–99 koduyla aynı, yalnız son satır: <code>if (++s &gt; 60) s = 0;</code></p></details><div class=\"rd-coz\" data-ad=\"dört hanede 1234 (föy sorusu)\"><details><summary>Dört hanede aynı anda 1234 göstermek için adımlar?</summary><p>Bütün haneleri kapat → 1'in kodunu yaz, 1. haneyi aç, ~5 ms → kapat → 2'nin kodu, 2. hane → 3 → 4 → başa dön. Tur 20 ms'yi geçmesin (50 Hz).</p></details></div><details><summary>Butonda Delay_ms(20) neden var?</summary><p>Mekanik sıçrama birkaç ms sürer. 20 ms beklemek, tek basışın birden çok sayılmasını önler.</p></details></section>"
   },
   {
    "toc": [

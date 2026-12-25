@@ -9,7 +9,7 @@
      "1. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>BİR ÖRNEK İÇİN İKİ GEÇİŞ</p><ul><li>İLERİ <span class=\"rd-note\">· girdi → ara → çıktı</span><ul><li>NET = Σ ağırlık · girdi + eşik</li><li>Ç = 1 / (1 + e<sup>−NET</sup>)</li></ul></li><li>HATA <span class=\"rd-note\">· E = B − Ç · TH = ½ Σ E²</span></li><li>GERİ <span class=\"rd-note\">· çıktı → ara → girdi</span><ul><li>ÇIKTI δ <span class=\"rd-note\">· = Ç(1−Ç) · E</span></li><li>ARA δ <span class=\"rd-note\">· = Ç(1−Ç) · Σ (sonraki δ · bağ)</span></li><li>DEĞİŞİM <span class=\"rd-note\">· Δw = λ · δ · girdi + α · Δw(önceki)</span></li></ul></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"geri yayılım haritası\"><div class=\"rd-tree\"><p>BİR ÖRNEK İÇİN İKİ GEÇİŞ</p><ul><li>İLERİ (forward) <span class=\"rd-note\">· girdi → ara → çıktı</span><ul><li>NET = Σ ağırlık · girdi + eşik</li><li>Ç = 1 / (1 + e<sup>−NET</sup>)</li></ul></li><li>HATA (error) <span class=\"rd-note\">· E = B − Ç · TH = ½ Σ E²</span></li><li>GERİ (backward) <span class=\"rd-note\">· çıktı → ara → girdi</span><ul><li>ÇIKTI δ <span class=\"rd-note\">· = Ç(1−Ç) · E</span></li><li>ARA δ <span class=\"rd-note\">· = Ç(1−Ç) · Σ (sonraki δ · bağ)</span></li><li>DEĞİŞİM <span class=\"rd-note\">· Δw = λ · δ · girdi + α · Δw(önceki)</span></li></ul></li></ul></div></div></section>"
   },
   {
    "toc": [
@@ -27,16 +27,16 @@
      "3. Simge sözlüğü"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>3. Simge sözlüğü</h2><p>Hoca iki kaynak kullanıyor, harfler farklı:</p><div class=\"rd-table\"><table><thead><tr><th>Anlam</th><th>Türkçe kitap (P4 s.51–67)</th><th>İngilizce kaynak (P4 s.26–50)</th></tr></thead><tbody><tr><td>Öğrenme katsayısı</td><td>λ</td><td>η</td></tr><tr><td>Momentum</td><td>α</td><td>α</td></tr><tr><td>Çıktı</td><td>Ç</td><td>y, o</td></tr><tr><td>Beklenen</td><td>B</td><td>d, t, z</td></tr><tr><td>Ağırlık</td><td>A</td><td>w</td></tr><tr><td>Eşik (bias)</td><td>β</td><td>b</td></tr><tr><td>Toplam hata</td><td>TH</td><td>E</td></tr></tbody></table></div></section>"
+   "html": "<section class=\"rd-u\"><h2>3. Simge sözlüğü</h2><div class=\"rd-sonra\" data-ad=\"iki kaynağın simgeleri\"><p>Hoca iki kaynak kullanıyor, harfler farklı:</p><div class=\"rd-table\"><table><thead><tr><th>Anlam</th><th>Türkçe kitap (P4 s.51–67)</th><th>İngilizce kaynak (P4 s.26–50)</th></tr></thead><tbody><tr><td>Öğrenme katsayısı</td><td>λ</td><td>η</td></tr><tr><td>Momentum</td><td>α</td><td>α</td></tr><tr><td>Çıktı</td><td>Ç</td><td>y, o</td></tr><tr><td>Beklenen</td><td>B</td><td>d, t, z</td></tr><tr><td>Ağırlık</td><td>A</td><td>w</td></tr><tr><td>Eşik (bias)</td><td>β</td><td>b</td></tr><tr><td>Toplam hata</td><td>TH</td><td>E</td></tr></tbody></table></div></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "4. İleri hesaplama"
+     "4. İleri hesaplama (forward pass)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 52–53</div><h2>4. İleri hesaplama</h2><ol><li>Girdi katmanı: Ç = G, işlem yok.</li><li>Ara hücre j: <strong>NETⱼ = Σ Aₖⱼ·Gₖ + βⱼ</strong></li><li><strong>Çⱼ = 1/(1 + e<sup>−NETⱼ</sup>)</strong></li><li>Çıktı hücresinde aynısı; girdileri ara çıktılarıdır.</li></ol><p>Sigmoid şart değildir ama fonksiyonun <strong>türevi alınabilmelidir</strong>.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 52–53</div><h2>4. İleri hesaplama (forward pass)</h2><ol><li>Girdi katmanı: Ç = G, işlem yok.</li><li>Ara hücre j: <strong>NETⱼ = Σ Aₖⱼ·Gₖ + βⱼ</strong></li><li><strong>Çⱼ = 1/(1 + e<sup>−NETⱼ</sup>)</strong></li><li>Çıktı hücresinde aynısı; girdileri ara çıktılarıdır.</li></ol><p>Sigmoid şart değildir ama fonksiyonun <strong>türevi alınabilmelidir</strong>.</p></section>"
   },
   {
    "toc": [
@@ -51,10 +51,10 @@
    "toc": [
     [
      2,
-     "6. Geri hesaplama: üç formül"
+     "6. Geri hesaplama: üç formül (backward pass)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 63–67, 29</div><h2>6. Geri hesaplama: üç formül</h2><p><strong>Çıktı hücresi</strong></p><pre><code>δ = Ç · (1 − Ç) · E</code></pre><p><strong>Ara hücre</strong></p><pre><code>δj = Çj · (1 − Çj) · Σ (δm · Ajm)</code></pre><p><strong>Değişim, bütün ağırlıklar için tek kural</strong></p><pre><code>Δw(t) = λ · δ · (o bağdan gelen girdi) + α · Δw(t−1)\nw(t)  = w(t−1) + Δw(t)</code></pre><p>Eşikte gelen girdi <strong>1</strong>'dir: Δβ = λ·δ + α·Δβ(t−1).</p><blockquote><p><strong>Kısa yol:</strong> Δw = λ × (bağın <strong>ucundaki</strong> hücrenin δ'sı) × (bağın <strong>başındaki</strong> hücrenin çıktısı).</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 63–67, 29</div><h2>6. Geri hesaplama: üç formül (backward pass)</h2><div class=\"rd-yaz\" data-ad=\"üç formül\"><p><strong>Çıktı hücresi</strong></p><pre><code>δ = Ç · (1 − Ç) · E</code></pre><p><strong>Ara hücre</strong></p><pre><code>δj = Çj · (1 − Çj) · Σ (δm · Ajm)</code></pre><p><strong>Değişim, bütün ağırlıklar için tek kural</strong></p><pre><code>Δw(t) = λ · δ · (o bağdan gelen girdi) + α · Δw(t−1)\nw(t)  = w(t−1) + Δw(t)</code></pre><p>Eşikte gelen girdi <strong>1</strong>'dir: Δβ = λ·δ + α·Δβ(t−1).</p><blockquote><p><strong>Kısa yol:</strong> Δw = λ × (bağın <strong>ucundaki</strong> hücrenin δ'sı) × (bağın <strong>başındaki</strong> hücrenin çıktısı).</p></blockquote></div></section>"
   },
   {
    "toc": [
@@ -63,7 +63,7 @@
      "7. Formül nereden geliyor?"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 26</div><h2>7. Formül nereden geliyor?</h2><p>Zincir kuralı:</p><pre><code>∂E/∂w = ∂E/∂y · ∂y/∂net · ∂net/∂w\n      =  −e   · y(1−y) ·   x\nΔw    = −η · ∂E/∂w = η · e · y(1−y) · x</code></pre><ul><li>∂E/∂y = −(d − y) = −e</li><li>∂y/∂net = y(1 − y), sigmoidin türevi</li><li>∂net/∂w = x</li></ul><details><summary>Sigmoidin türevi neden y(1 − y)?</summary><p>y = (1 + e<sup>−x</sup>)<sup>−1</sup>. Türev = e<sup>−x</sup>/(1 + e<sup>−x</sup>)² = [1/(1 + e<sup>−x</sup>)] · [e<sup>−x</sup>/(1 + e<sup>−x</sup>)] = y · (1 − y).</p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 26</div><h2>7. Formül nereden geliyor?</h2><div class=\"rd-sonra\" data-ad=\"formül nereden geliyor?\"><p>Zincir kuralı:</p><pre><code>∂E/∂w = ∂E/∂y · ∂y/∂net · ∂net/∂w\n      =  −e   · y(1−y) ·   x\nΔw    = −η · ∂E/∂w = η · e · y(1−y) · x</code></pre><ul><li>∂E/∂y = −(d − y) = −e</li><li>∂y/∂net = y(1 − y), sigmoidin türevi</li><li>∂net/∂w = x</li></ul></div><details><summary>Sigmoidin türevi neden y(1 − y)?</summary><p>y = (1 + e<sup>−x</sup>)<sup>−1</sup>. Türev = e<sup>−x</sup>/(1 + e<sup>−x</sup>)² = [1/(1 + e<sup>−x</sup>)] · [e<sup>−x</sup>/(1 + e<sup>−x</sup>)] = y · (1 − y).</p></details></section>"
   },
   {
    "toc": [
@@ -72,7 +72,7 @@
      "8. Resimli anlatım: 2–3–2–1 ağı"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 31–50</div><h2>8. Resimli anlatım: 2–3–2–1 ağı</h2><p>Slaytlardaki uzun animasyonun özeti:</p><ol><li><strong>İleri:</strong> y₁, y₂, y₃ → y₄, y₅ → y.</li><li><strong>Hata:</strong> δ = z − y (z beklenen).</li><li><strong>Geri taşı:</strong> δ₄ = w₄₆δ, δ₅ = w₅₆δ; sonra δ₁ = w₁₄δ₄ + w₁₅δ₅, δ₂ ve δ₃ aynı.</li><li><strong>Güncelle:</strong> w' = w + η · δ · <strong>f'(net)</strong> · girdi.</li></ol><blockquote><p><strong>Dikkat:</strong> Bu slaytlarda türev δ'nın <strong>içinde değil</strong>, güncellemede ayrıca çarpılıyor. Kitapta ise δ'nın içinde. İkisi aynı işlemi iki biçimde yazar gibi görünür; ama hatayı daha geriye taşırken kitabın biçimi (türevli δ) zincir kuralına tam uyar. <strong>Hesap sorusunda kitabın formülünü kullan.</strong></p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 31–50</div><h2>8. Resimli anlatım: 2–3–2–1 ağı</h2><p>Slaytlardaki uzun animasyonun özeti:</p><div class=\"rd-sonra\" data-ad=\"resimli anlatımın özeti\"><ol><li><strong>İleri:</strong> y₁, y₂, y₃ → y₄, y₅ → y.</li><li><strong>Hata:</strong> δ = z − y (z beklenen).</li><li><strong>Geri taşı:</strong> δ₄ = w₄₆δ, δ₅ = w₅₆δ; sonra δ₁ = w₁₄δ₄ + w₁₅δ₅, δ₂ ve δ₃ aynı.</li><li><strong>Güncelle:</strong> w' = w + η · δ · <strong>f'(net)</strong> · girdi.</li></ol><blockquote><p><strong>Dikkat:</strong> Bu slaytlarda türev δ'nın <strong>içinde değil</strong>, güncellemede ayrıca çarpılıyor. Kitapta ise δ'nın içinde. İkisi aynı işlemi iki biçimde yazar gibi görünür; ama hatayı daha geriye taşırken kitabın biçimi (türevli δ) zincir kuralına tam uyar. <strong>Hesap sorusunda kitabın formülünü kullan.</strong></p></blockquote></div></section>"
   },
   {
    "toc": [
@@ -81,7 +81,7 @@
      "9. Elle örnek: 2–2–1"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>9. Elle örnek: 2–2–1</h2><p>G = (1, 0), B = 1, λ = 0,5, momentum yok.</p><p>Girdi→ara: G₁'den (0,5; −0,5), G₂'den (0,3; 0,8). Ara eşik (0,1; −0,2). Ara→çıktı (0,4; −0,6). Çıktı eşiği 0,2.</p><p><strong>İleri</strong></p><ul><li>NET₁ = 0,5 + 0,1 = 0,6 → Ç₁ = <strong>0,6457</strong></li><li>NET₂ = −0,5 − 0,2 = −0,7 → Ç₂ = <strong>0,3318</strong></li><li>NET = 0,6457·0,4 + 0,3318·(−0,6) + 0,2 = 0,2592 → Ç = <strong>0,5644</strong></li><li>E = 1 − 0,5644 = <strong>0,4356</strong></li></ul><p><strong>Geri</strong></p><ul><li>δ = 0,5644·0,4356·0,4356 = <strong>0,1071</strong></li><li>δ₁ = 0,6457·0,3543·0,4·0,1071 = <strong>0,0098</strong></li><li>δ₂ = 0,3318·0,6682·(−0,6)·0,1071 = <strong>−0,0142</strong></li></ul><p><strong>Yeni ağırlıklar</strong></p><div class=\"rd-table\"><table><thead><tr><th>Bağ</th><th>Hesap</th><th>Yeni</th></tr></thead><tbody><tr><td>ara₁ → çıktı</td><td>0,4 + 0,5·0,1071·0,6457</td><td><strong>0,4346</strong></td></tr><tr><td>ara₂ → çıktı</td><td>−0,6 + 0,5·0,1071·0,3318</td><td><strong>−0,5822</strong></td></tr><tr><td>çıktı eşiği</td><td>0,2 + 0,5·0,1071</td><td><strong>0,2535</strong></td></tr><tr><td>G₁ → ara₁</td><td>0,5 + 0,5·0,0098·1</td><td><strong>0,5049</strong></td></tr><tr><td>G₁ → ara₂</td><td>−0,5 + 0,5·(−0,0142)·1</td><td><strong>−0,5071</strong></td></tr><tr><td>G₂ → ikisi</td><td>girdi 0</td><td>değişmez</td></tr><tr><td>ara eşikleri</td><td></td><td><strong>0,1049 ; −0,2071</strong></td></tr></tbody></table></div><p><strong>Sağlama:</strong> aynı girdiyle yeni çıktı <strong>0,5851</strong>. 0,5644'ten 1'e doğru gitti ✓</p></section>"
+   "html": "<section class=\"rd-u\"><h2>9. Elle örnek: 2–2–1</h2><div class=\"rd-yaz\" data-ad=\"elle örnek: 2–2–1 ağı\"><p>G = (1, 0), B = 1, λ = 0,5, momentum yok.</p><p>Girdi→ara: G₁'den (0,5; −0,5), G₂'den (0,3; 0,8). Ara eşik (0,1; −0,2). Ara→çıktı (0,4; −0,6). Çıktı eşiği 0,2.</p><p><strong>İleri</strong></p><ul><li>NET₁ = 0,5 + 0,1 = 0,6 → Ç₁ = <strong>0,6457</strong></li><li>NET₂ = −0,5 − 0,2 = −0,7 → Ç₂ = <strong>0,3318</strong></li><li>NET = 0,6457·0,4 + 0,3318·(−0,6) + 0,2 = 0,2592 → Ç = <strong>0,5644</strong></li><li>E = 1 − 0,5644 = <strong>0,4356</strong></li></ul><p><strong>Geri</strong></p><ul><li>δ = 0,5644·0,4356·0,4356 = <strong>0,1071</strong></li><li>δ₁ = 0,6457·0,3543·0,4·0,1071 = <strong>0,0098</strong></li><li>δ₂ = 0,3318·0,6682·(−0,6)·0,1071 = <strong>−0,0142</strong></li></ul><p><strong>Yeni ağırlıklar</strong></p><div class=\"rd-table\"><table><thead><tr><th>Bağ</th><th>Hesap</th><th>Yeni</th></tr></thead><tbody><tr><td>ara₁ → çıktı</td><td>0,4 + 0,5·0,1071·0,6457</td><td><strong>0,4346</strong></td></tr><tr><td>ara₂ → çıktı</td><td>−0,6 + 0,5·0,1071·0,3318</td><td><strong>−0,5822</strong></td></tr><tr><td>çıktı eşiği</td><td>0,2 + 0,5·0,1071</td><td><strong>0,2535</strong></td></tr><tr><td>G₁ → ara₁</td><td>0,5 + 0,5·0,0098·1</td><td><strong>0,5049</strong></td></tr><tr><td>G₁ → ara₂</td><td>−0,5 + 0,5·(−0,0142)·1</td><td><strong>−0,5071</strong></td></tr><tr><td>G₂ → ikisi</td><td>girdi 0</td><td>değişmez</td></tr><tr><td>ara eşikleri</td><td></td><td><strong>0,1049 ; −0,2071</strong></td></tr></tbody></table></div></div><p><strong>Sağlama:</strong> aynı girdiyle yeni çıktı <strong>0,5851</strong>. 0,5644'ten 1'e doğru gitti ✓</p></section>"
   },
   {
    "toc": [
@@ -90,7 +90,7 @@
      "10. Algoritma ve akış"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 28–30</div><h2>10. Algoritma ve akış</h2><div class=\"rd-tree\"><p>DURMA KOŞULU SAĞLANDI MI? → evet: bitir</p><ul><li>hayır: her örnek için<ul><li>ileri geçiş: çıktı</li><li>hata = hedef − çıktı</li><li>geri geçiş: katman katman ağırlık ve eşik güncelle</li></ul></li></ul></div><p>Döngü binlerce kez dönebilir.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 28–30</div><h2>10. Algoritma ve akış</h2><div class=\"rd-sonra\" data-ad=\"algoritmanın akışı\"><div class=\"rd-tree\"><p>DURMA KOŞULU SAĞLANDI MI? → evet: bitir</p><ul><li>hayır: her örnek için<ul><li>ileri geçiş: çıktı</li><li>hata = hedef − çıktı</li><li>geri geçiş: katman katman ağırlık ve eşik güncelle</li></ul></li></ul></div></div><p>Döngü binlerce kez dönebilir.</p></section>"
   },
   {
    "toc": [
@@ -108,7 +108,7 @@
      "12. Kendini yokla"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>12. Kendini yokla</h2><details><summary>1. Ç = 0,8, B = 1. δ?</summary><p>E = 0,2. δ = 0,8·0,2·0,2 = <strong>0,032</strong>.</p></details><details><summary>2. δ = 0,032, λ = 0,5, gelen girdi 0,6, önceki değişim 0,01, α = 0,8. Δw?</summary><p>0,5·0,032·0,6 + 0,8·0,01 = 0,0096 + 0,008 = <strong>0,0176</strong>.</p></details><details><summary>3. Ara hücre Ç = 0,5, çıktıya bağı 2, çıktı δ = 0,032. Ara δ?</summary><p>0,5·0,5·2·0,032 = <strong>0,016</strong>.</p></details><details><summary>4. Katman çok olunca ilk katmanlar neden yavaş öğrenir?</summary><p>Her katmanda δ, en çok 0,25 olan Ç(1 − Ç) ile çarpılır. Çarpıldıkça küçülür: <strong>gradyan kaybolması</strong>.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>12. Kendini yokla</h2><div class=\"rd-coz\" data-ad=\"çıktı hücresinin δ’sı\"><details><summary>1. Ç = 0,8, B = 1. δ?</summary><p>E = 0,2. δ = 0,8·0,2·0,2 = <strong>0,032</strong>.</p></details></div><details><summary>2. δ = 0,032, λ = 0,5, gelen girdi 0,6, önceki değişim 0,01, α = 0,8. Δw?</summary><p>0,5·0,032·0,6 + 0,8·0,01 = 0,0096 + 0,008 = <strong>0,0176</strong>.</p></details><details><summary>3. Ara hücre Ç = 0,5, çıktıya bağı 2, çıktı δ = 0,032. Ara δ?</summary><p>0,5·0,5·2·0,032 = <strong>0,016</strong>.</p></details><details><summary>4. Katman çok olunca ilk katmanlar neden yavaş öğrenir?</summary><p>Her katmanda δ, en çok 0,25 olan Ç(1 − Ç) ile çarpılır. Çarpıldıkça küçülür: <strong>gradyan kaybolması</strong>.</p></details></section>"
   }
  ]
 }

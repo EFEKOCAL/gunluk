@@ -9,7 +9,7 @@
      "1. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>BAŞARIYI NE BELİRLER?</p><ul><li>VERİ<ul><li>örnek seçimi <span class=\"rd-note\">· problem uzayını temsil et</span></li><li>sayısal gösterim <span class=\"rd-note\">· ağ yalnız sayı anlar</span></li><li>ölçekleme <span class=\"rd-note\">· 0–1 arası</span></li></ul></li><li>AYAR<ul><li>başlangıç ağırlığı <span class=\"rd-note\">· −0,1 … 0,1</span></li><li>öğrenme katsayısı <span class=\"rd-note\">· 0,2–0,4</span></li><li>momentum <span class=\"rd-note\">· 0,6–0,8</span></li></ul></li><li>YAPI<ul><li>ara katman, hücre sayısı</li><li>büyütme / budama</li></ul></li><li>ÖLÇME<ul><li>P = D / T × 100 <span class=\"rd-note\">· TEST setinde</span></li><li>ezber mi öğrenme mi?</li></ul></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"başarı haritası\"><div class=\"rd-tree\"><p>BAŞARIYI NE BELİRLER?</p><ul><li>VERİ<ul><li>örnek seçimi <span class=\"rd-note\">· problem uzayını temsil et</span></li><li>sayısal gösterim <span class=\"rd-note\">· ağ yalnız sayı anlar</span></li><li>ölçekleme (scaling) <span class=\"rd-note\">· 0–1 arası</span></li></ul></li><li>AYAR<ul><li>başlangıç ağırlığı (initial weight) <span class=\"rd-note\">· −0,1 … 0,1</span></li><li>öğrenme katsayısı (learning rate) <span class=\"rd-note\">· 0,2–0,4</span></li><li>momentum <span class=\"rd-note\">· 0,6–0,8</span></li></ul></li><li>YAPI<ul><li>ara katman, hücre sayısı</li><li>büyütme / budama (pruning)</li></ul></li><li>ÖLÇME<ul><li>P = D / T × 100 <span class=\"rd-note\">· TEST setinde</span></li><li>ezber mi öğrenme mi?</li></ul></li></ul></div></div></section>"
   },
   {
    "toc": [
@@ -18,7 +18,7 @@
      "2. Hata uzayı ve çözümler"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 70–73</div><h2>2. Hata uzayı ve çözümler</h2><p>Amaç, hatayı en aza indiren ağırlık vektörü <strong>W\\</strong>*. Pratikte her zaman bulunmaz.</p><ul><li><strong>Yerel çözüm:</strong> en iyisi değil ama hata kabul edilebilir (ε) düzeyin altındaysa <strong>işe yarar</strong>.</li><li>YSA \"en iyi\" değil \"<strong>kabul edilebilir</strong>\" çözüm üretir; ürettiğinin en iyi olup olmadığı bilinmez.</li></ul><p><strong>En iyi neden bulunamaz?</strong> Örnekler uzayı tam temsil etmiyor · parametre yanlış · başlangıç kötü · topoloji yetersiz.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 70–73</div><h2>2. Hata uzayı ve çözümler</h2><p>Amaç, hatayı en aza indiren ağırlık vektörü <strong>W\\</strong>*. Pratikte her zaman bulunmaz.</p><div class=\"rd-sonra\" data-ad=\"yerel ve genel çözüm\"><ul><li><strong>Yerel çözüm:</strong> en iyisi değil ama hata kabul edilebilir (ε) düzeyin altındaysa <strong>işe yarar</strong>.</li><li>YSA \"en iyi\" değil \"<strong>kabul edilebilir</strong>\" çözüm üretir; ürettiğinin en iyi olup olmadığı bilinmez.</li></ul><p><strong>En iyi neden bulunamaz?</strong> Örnekler uzayı tam temsil etmiyor · parametre yanlış · başlangıç kötü · topoloji yetersiz.</p></div></section>"
   },
   {
    "toc": [
@@ -36,16 +36,16 @@
      "4. Performans"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 87</div><h2>4. Performans</h2><pre><code>P = D / T × 100     D: testte doğru sayısı,  T: test örneği sayısı</code></pre><p><strong>Test setiyle</strong> ölçülür. Eğitim setindeki başarı ağın öğrendiğini <strong>kanıtlamaz</strong>.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 87</div><h2>4. Performans</h2><div class=\"rd-yaz\" data-ad=\"başarı ölçüsü\"><pre><code>P = D / T × 100     D: testte doğru sayısı,  T: test örneği sayısı</code></pre><p><strong>Test setiyle</strong> ölçülür. Eğitim setindeki başarı ağın öğrendiğini <strong>kanıtlamaz</strong>.</p></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "5. Öğrenmek yerine ezberlemek"
+     "5. Öğrenmek yerine ezberlemek (overfitting)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 88</div><h2>5. Öğrenmek yerine ezberlemek</h2><p>Eğitimde %100, testte %10–20 → ağ <strong>ezberlemiştir</strong> (overfit).</p><blockquote><p>Kitabın cümlesi: çok iyi ezberleyen ağ yerine, kabul edilebilir hatayla <strong>öğrenen</strong> ağ daha iyidir.</p></blockquote><p><strong>Çareler:</strong> daha çok ve dengeli örnek, daha küçük ağ, erken durdurma.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 88</div><h2>5. Öğrenmek yerine ezberlemek (overfitting)</h2><p>Eğitimde %100, testte %10–20 → ağ <strong>ezberlemiştir</strong> (overfit).</p><blockquote><p>Kitabın cümlesi: çok iyi ezberleyen ağ yerine, kabul edilebilir hatayla <strong>öğrenen</strong> ağ daha iyidir.</p></blockquote><p><strong>Çareler:</strong> daha çok ve dengeli örnek, daha küçük ağ, erken durdurma.</p></section>"
   },
   {
    "toc": [
@@ -63,7 +63,7 @@
      "7. Girdilerin sayısal gösterimi"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 96–103</div><h2>7. Girdilerin sayısal gösterimi</h2><p>Ağ yalnız <strong>sayı</strong> ile çalışır. Aynı veri birkaç biçimde gösterilebilir, seçim başarıyı etkiler.</p><p><strong>Resim (256×256):</strong></p><div class=\"rd-table\"><table><thead><tr><th>Yol</th><th>Girdi sayısı</th><th>Artı, eksi</th></tr></thead><tbody><tr><td>her piksel</td><td><strong>65.536</strong></td><td>ayrıntı tam, çok yavaş</td></tr><tr><td>gri ton sıklığı</td><td>257 (kitap 0–256 der; 8 bitte 0–255, yani 256)</td><td>hızlı, konum bilgisi gider</td></tr><tr><td>10 gruba bölünmüş sıklık</td><td><strong>10</strong></td><td>çok hızlı, ayrıntı kaybolur</td></tr></tbody></table></div><p><strong>Sözel değer:</strong> \"Tam / Yarım\" → 1 / 0 ya da 1 / 2.</p><p><strong>Zaman serisi (dolar kuru):</strong></p><ul><li>A) Her ay bir örnek: 30 girdi, yılda yalnız <strong>12</strong> örnek; günlük etki öğrenilmez.</li><li>B) <strong>Kayan pencere:</strong> 10 günlük girdi → 11. gün. Bir gün kaydır, yeni örnek. 30 günden yaklaşık 20 örnek çıkar (kitap 21 pencere sayar).</li></ul></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 96–103</div><h2>7. Girdilerin sayısal gösterimi</h2><p>Ağ yalnız <strong>sayı</strong> ile çalışır. Aynı veri birkaç biçimde gösterilebilir, seçim başarıyı etkiler.</p><div class=\"rd-sonra\" data-ad=\"sayısal gösterim örnekleri\"><p><strong>Resim (256×256):</strong></p><div class=\"rd-table\"><table><thead><tr><th>Yol</th><th>Girdi sayısı</th><th>Artı, eksi</th></tr></thead><tbody><tr><td>her piksel</td><td><strong>65.536</strong></td><td>ayrıntı tam, çok yavaş</td></tr><tr><td>gri ton sıklığı</td><td>257 (kitap 0–256 der; 8 bitte 0–255, yani 256)</td><td>hızlı, konum bilgisi gider</td></tr><tr><td>10 gruba bölünmüş sıklık</td><td><strong>10</strong></td><td>çok hızlı, ayrıntı kaybolur</td></tr></tbody></table></div><p><strong>Sözel değer:</strong> \"Tam / Yarım\" → 1 / 0 ya da 1 / 2.</p><p><strong>Zaman serisi (dolar kuru):</strong></p><ul><li>A) Her ay bir örnek: 30 girdi, yılda yalnız <strong>12</strong> örnek; günlük etki öğrenilmez.</li><li>B) <strong>Kayan pencere:</strong> 10 günlük girdi → 11. gün. Bir gün kaydır, yeni örnek. 30 günden yaklaşık 20 örnek çıkar (kitap 21 pencere sayar).</li></ul></div></section>"
   },
   {
    "toc": [
@@ -81,25 +81,25 @@
      "9. Başlangıç, öğrenme ve momentum değerleri"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 106–108</div><h2>9. Başlangıç, öğrenme ve momentum değerleri</h2><div class=\"rd-table\"><table><thead><tr><th>Ayar</th><th>Öneri</th><th>Büyükse</th><th>Küçükse</th></tr></thead><tbody><tr><td><strong>Başlangıç ağırlığı</strong></td><td>−0,1 … 0,1 rastgele</td><td>yerel çözümler arasında dolaşır</td><td>geç öğrenir</td></tr><tr><td><strong>λ</strong></td><td>0,2–0,4 (bazen 0,6)</td><td>salınır</td><td>yavaş</td></tr><tr><td><strong>α</strong></td><td>0,6–0,8</td><td>çözümü aşar</td><td>yerel çözümden çıkamaz</td></tr></tbody></table></div><p>(P4 s.106 \"−1,0 ile 0,1\" yazar; piston örneğinin tablosu −0,1 ile 0,1'dir.)</p><p>Şekil 5.11'in dersi: <strong>başlangıç noktası</strong> sonucu belirler. A'dan başlayan yerel çukura, B'den başlayan en iyi çözüme iner.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 106–108</div><h2>9. Başlangıç, öğrenme ve momentum değerleri</h2><div class=\"rd-yaz\" data-ad=\"başlangıç, öğrenme, momentum değerleri\"><div class=\"rd-table\"><table><thead><tr><th>Ayar</th><th>Öneri</th><th>Büyükse</th><th>Küçükse</th></tr></thead><tbody><tr><td><strong>Başlangıç ağırlığı</strong></td><td>−0,1 … 0,1 rastgele</td><td>yerel çözümler arasında dolaşır</td><td>geç öğrenir</td></tr><tr><td><strong>λ</strong></td><td>0,2–0,4 (bazen 0,6)</td><td>salınır</td><td>yavaş</td></tr><tr><td><strong>α</strong></td><td>0,6–0,8</td><td>çözümü aşar</td><td>yerel çözümden çıkamaz</td></tr></tbody></table></div></div><p>(P4 s.106 \"−1,0 ile 0,1\" yazar; piston örneğinin tablosu −0,1 ile 0,1'dir.)</p><p>Şekil 5.11'in dersi: <strong>başlangıç noktası</strong> sonucu belirler. A'dan başlayan yerel çukura, B'den başlayan en iyi çözüme iner.</p></section>"
   },
   {
    "toc": [
     [
      2,
-     "10. Ölçekleme"
+     "10. Ölçekleme (scaling)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 112–117</div><h2>10. Ölçekleme</h2><p><strong>Neden?</strong> Farklı birimleri aynı ölçeğe indirir, aşırı değerlerin etkisini azaltır, sigmoidin doymasını önler.</p><pre><code>min–max   x' = (x − min) / (max − min)       0–1 arası\ngeri dön  x  = x' · (max − min) + min\nnormalize x' = x / |X|                        vektör boyuna böl</code></pre><p><strong>Çıktı neden ölçeklenir?</strong> Sigmoid <strong>0–1 dışına çıkamaz</strong>. 8 üretmesi istenirse önce küçültülür, sonra geri büyütülür.</p><p><strong>2×3 örneği:</strong> girdiler /10 → 0,2 ve 0,3. Ağ <strong>0,0598</strong> üretir. ×100 → <strong>5,98</strong>.</p><blockquote><p><strong>Tabloda düzeltme:</strong> P4 s.116'daki ölçekli çıktılar 0,004, 0,008 … yazılmış. 0,2 × 0,2 = <strong>0,04</strong> olmalı; geri dönüş ×100 olduğu için 4/100 = 0,04 tutar.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 112–117</div><h2>10. Ölçekleme (scaling)</h2><p><strong>Neden?</strong> Farklı birimleri aynı ölçeğe indirir, aşırı değerlerin etkisini azaltır, sigmoidin doymasını önler.</p><div class=\"rd-yaz\" data-ad=\"ölçekleme ve geri dönüş\"><pre><code>min–max   x' = (x − min) / (max − min)       0–1 arası\ngeri dön  x  = x' · (max − min) + min\nnormalize x' = x / |X|                        vektör boyuna böl</code></pre><p><strong>Çıktı neden ölçeklenir?</strong> Sigmoid <strong>0–1 dışına çıkamaz</strong>. 8 üretmesi istenirse önce küçültülür, sonra geri büyütülür.</p><p><strong>2×3 örneği:</strong> girdiler /10 → 0,2 ve 0,3. Ağ <strong>0,0598</strong> üretir. ×100 → <strong>5,98</strong>.</p></div><blockquote><p><strong>Tabloda düzeltme:</strong> P4 s.116'daki ölçekli çıktılar 0,004, 0,008 … yazılmış. 0,2 × 0,2 = <strong>0,04</strong> olmalı; geri dönüş ×100 olduğu için 4/100 = 0,04 tutar.</p></blockquote></section>"
   },
   {
    "toc": [
     [
      2,
-     "11. Ara katman ve hücre sayısı"
+     "11. Ara katman ve hücre sayısı (hidden layer)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 120–122</div><h2>11. Ara katman ve hücre sayısı</h2><p>Hazır formül <strong>yok</strong>, deneme yanılma.</p><div class=\"rd-table\"><table><thead><tr><th><strong>Büyütme</strong></th><th><strong>Budama</strong></th></tr></thead><tbody><tr><td>küçük ağla başla</td><td>büyük ağla başla (ör. 50 hücre)</td></tr><tr><td>hata düşmeyince hücre ekle</td><td>öğreniyorsa bir hücre çıkar</td></tr><tr><td>öğrenince dur</td><td>öğrenemediği noktada bir önceki sayı doğru</td></tr></tbody></table></div><p>Büyütmede her hücre eklenişinde hata önce <strong>sıçrar</strong>, sonra daha aşağı iner.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 120–122</div><h2>11. Ara katman ve hücre sayısı (hidden layer)</h2><p>Hazır formül <strong>yok</strong>, deneme yanılma.</p><div class=\"rd-yaz\" data-ad=\"büyütme ve budama\"><div class=\"rd-table\"><table><thead><tr><th><strong>Büyütme</strong></th><th><strong>Budama</strong></th></tr></thead><tbody><tr><td>küçük ağla başla</td><td>büyük ağla başla (ör. 50 hücre)</td></tr><tr><td>hata düşmeyince hücre ekle</td><td>öğreniyorsa bir hücre çıkar</td></tr><tr><td>öğrenince dur</td><td>öğrenemediği noktada bir önceki sayı doğru</td></tr></tbody></table></div></div><p>Büyütmede her hücre eklenişinde hata önce <strong>sıçrar</strong>, sonra daha aşağı iner.</p></section>"
   },
   {
    "toc": [
@@ -108,7 +108,7 @@
      "12. Kendini yokla"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>12. Kendini yokla</h2><details><summary>1. Testte 80 örnekten 68'i doğru. P?</summary><p>68/80 × 100 = <strong>%85</strong>.</p></details><details><summary>2. Sıcaklık 10–50 °C arası. 30 °C'yi ölçekle. Ağ 0,75 verdi, kaç derece?</summary><p>(30 − 10)/40 = <strong>0,5</strong>. 0,75 × 40 + 10 = <strong>40 °C</strong>.</p></details><details><summary>3. Eğitim %99, test %55. Ne yaparsın?</summary><p>Ezber var: ara hücreleri azalt, daha çok ve dengeli örnek ekle, erken durdur.</p></details><details><summary>4. 20 günlük kur verisi, 5 günlük pencere, ertesi günü tahmin. Kaç örnek?</summary><p>20 − 5 = <strong>15</strong>.</p></details><details><summary>5. Ölçekleme değerlerini (min, max) test verisinden mi eğitim verisinden mi alırsın?</summary><p><strong>Eğitim</strong> verisinden. Testten alırsan ona dair bilgi sızdırmış olursun.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>12. Kendini yokla</h2><details><summary>1. Testte 80 örnekten 68'i doğru. P?</summary><p>68/80 × 100 = <strong>%85</strong>.</p></details><div class=\"rd-coz\" data-ad=\"ölçekle ve geri çevir\"><details><summary>2. Sıcaklık 10–50 °C arası. 30 °C'yi ölçekle. Ağ 0,75 verdi, kaç derece?</summary><p>(30 − 10)/40 = <strong>0,5</strong>. 0,75 × 40 + 10 = <strong>40 °C</strong>.</p></details></div><details><summary>3. Eğitim %99, test %55. Ne yaparsın?</summary><p>Ezber var: ara hücreleri azalt, daha çok ve dengeli örnek ekle, erken durdur.</p></details><details><summary>4. 20 günlük kur verisi, 5 günlük pencere, ertesi günü tahmin. Kaç örnek?</summary><p>20 − 5 = <strong>15</strong>.</p></details><details><summary>5. Ölçekleme değerlerini (min, max) test verisinden mi eğitim verisinden mi alırsın?</summary><p><strong>Eğitim</strong> verisinden. Testten alırsan ona dair bilgi sızdırmış olursun.</p></details></section>"
   }
  ]
 }

@@ -9,7 +9,7 @@
      "1. Defter haritası"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-tree\"><p>TEK HÜCRE <span class=\"rd-note\">· beş parça</span></p><ul><li>1 GİRDİLER <span class=\"rd-note\">· x1, x2, ...</span></li><li>2 AĞIRLIKLAR <span class=\"rd-note\">· w1, w2, ... · önem ve yön</span></li><li>3 TOPLAMA <span class=\"rd-note\">· NET = Σ w·x + b</span></li><li>4 AKTİVASYON <span class=\"rd-note\">· Ç = f(NET)</span></li><li>5 ÇIKTI <span class=\"rd-note\">· tek değer, çok yere gidebilir</span></li></ul></div></section>"
+   "html": "<section class=\"rd-u\"><h2>1. Defter haritası</h2><div class=\"rd-yaz\" data-ad=\"tek hücre haritası\"><div class=\"rd-tree\"><p>TEK HÜCRE <span class=\"rd-note\">· beş parça</span></p><ul><li>1 GİRDİLER (inputs) <span class=\"rd-note\">· x1, x2, ...</span></li><li>2 AĞIRLIKLAR (weights) <span class=\"rd-note\">· w1, w2, ... · önem ve yön</span></li><li>3 TOPLAMA <span class=\"rd-note\">· NET = Σ w·x + b</span></li><li>4 AKTİVASYON (activation) <span class=\"rd-note\">· Ç = f(NET)</span></li><li>5 ÇIKTI (output) <span class=\"rd-note\">· tek değer, çok yere gidebilir</span></li></ul></div></div></section>"
   },
   {
    "toc": [
@@ -18,7 +18,7 @@
      "2. Beş parça"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 76–81</div><h2>2. Beş parça</h2><ul><li><strong>Girdi:</strong> dış dünyadan, başka hücreden ya da kendisinden gelir.</li><li><strong>Ağırlık:</strong> girdinin etkisi. Artı güçlendirir, eksi bastırır, sıfır etkisiz.</li><li><strong>Toplama fonksiyonu:</strong> genelde <strong>ağırlıklı toplam</strong>. Başkaları da var.</li><li><strong>Aktivasyon fonksiyonu:</strong> NET'i çıktıya çevirir.</li><li><strong>Çıktı:</strong> hücrenin <strong>bir</strong> çıktısı vardır; şekilde çok ok görünse de hepsi aynı değerdir.</li></ul><div class=\"rd-table\"><table><thead><tr><th>Toplama türü</th><th>Formül</th></tr></thead><tbody><tr><td>Ağırlıklı toplam</td><td>Σ GᵢAᵢ</td></tr><tr><td>Çarpım</td><td>Π GᵢAᵢ</td></tr><tr><td>Maksimum / minimum</td><td>en büyük / en küçük GᵢAᵢ</td></tr><tr><td>Çoğunluk</td><td>Σ işaret(GᵢAᵢ)</td></tr><tr><td>Kümülatif</td><td>NET(eski) + Σ GᵢAᵢ</td></tr></tbody></table></div></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 76–81</div><h2>2. Beş parça</h2><ul><li><strong>Girdi:</strong> dış dünyadan, başka hücreden ya da kendisinden gelir.</li><li><strong>Ağırlık:</strong> girdinin etkisi. Artı güçlendirir, eksi bastırır, sıfır etkisiz.</li><li><strong>Toplama fonksiyonu:</strong> genelde <strong>ağırlıklı toplam</strong>. Başkaları da var.</li><li><strong>Aktivasyon fonksiyonu:</strong> NET'i çıktıya çevirir.</li><li><strong>Çıktı:</strong> hücrenin <strong>bir</strong> çıktısı vardır; şekilde çok ok görünse de hepsi aynı değerdir.</li></ul><div class=\"rd-sonra\" data-ad=\"toplama türleri\"><div class=\"rd-table\"><table><thead><tr><th>Toplama türü</th><th>Formül</th></tr></thead><tbody><tr><td>Ağırlıklı toplam</td><td>Σ GᵢAᵢ</td></tr><tr><td>Çarpım</td><td>Π GᵢAᵢ</td></tr><tr><td>Maksimum / minimum</td><td>en büyük / en küçük GᵢAᵢ</td></tr><tr><td>Çoğunluk</td><td>Σ işaret(GᵢAᵢ)</td></tr><tr><td>Kümülatif</td><td>NET(eski) + Σ GᵢAᵢ</td></tr></tbody></table></div></div></section>"
   },
   {
    "toc": [
@@ -27,16 +27,16 @@
      "3. Hocanın örneği"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 92</div><h2>3. Hocanın örneği</h2><p>Girdiler 0,5 · 0,6 · 0,2 · 0,7; ağırlıklar −0,2 · 0,6 · 0,2 · −0,1; sigmoid.</p><ol><li>NET = 0,5·(−0,2) + 0,6·0,6 + 0,2·0,2 + 0,7·(−0,1)</li><li>NET = −0,1 + 0,36 + 0,04 − 0,07 = <strong>0,23</strong></li><li>Ç = 1/(1 + e<sup>−0,23</sup>) = <strong>0,56</strong></li></ol></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 92</div><h2>3. Hocanın örneği</h2><div class=\"rd-yaz\" data-ad=\"hücre hesabı (hocanın örneği)\"><p>Girdiler 0,5 · 0,6 · 0,2 · 0,7; ağırlıklar −0,2 · 0,6 · 0,2 · −0,1; sigmoid.</p><ol><li>NET = 0,5·(−0,2) + 0,6·0,6 + 0,2·0,2 + 0,7·(−0,1)</li><li>NET = −0,1 + 0,36 + 0,04 − 0,07 = <strong>0,23</strong></li><li>Ç = 1/(1 + e<sup>−0,23</sup>) = <strong>0,56</strong></li></ol></div></section>"
   },
   {
    "toc": [
     [
      2,
-     "4. Ağırlık ve bias ne yapar?"
+     "4. Ağırlık ve bias ne yapar? (weight, bias)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 83–87</div><h2>4. Ağırlık ve bias ne yapar?</h2><p>Hocanın derste sorduğu grafik: <strong>output = weight · input + bias</strong></p><div class=\"rd-tree\"><p>DOĞRU <span class=\"rd-note\">· y = w·x + b</span></p><ul><li>w <span class=\"rd-note\">· EĞİM · büyürse dikleşir, eksiyse ters döner</span></li><li>b <span class=\"rd-note\">· KAYDIRMA · artarsa yukarı, azalırsa aşağı kayar</span></li></ul></div><div class=\"rd-table\"><table><thead><tr><th>w</th><th>b</th><th>Doğru</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>45°, başlangıçtan geçer</td></tr><tr><td>2</td><td>0</td><td>daha dik</td></tr><tr><td>−0,7</td><td>0</td><td>aşağı iner</td></tr><tr><td>1</td><td>2</td><td>aynı eğim, 2 yukarıda</td></tr><tr><td>1</td><td>−0,7</td><td>aynı eğim, 0,7 aşağıda</td></tr></tbody></table></div><details><summary>Neden bias gerekir?</summary><p>Bias yoksa doğru hep <strong>başlangıç noktasından</strong> geçer; yalnız döndürebilirsin, kaydıramazsın. Ayrıca bütün girdiler 0 ise NET de 0 olur, hücre bir şey söyleyemez. Bias, girdisi hep 1 olan bir ağırlık gibi <strong>öğrenilir</strong>.</p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 83–87</div><h2>4. Ağırlık ve bias ne yapar? (weight, bias)</h2><div class=\"rd-yaz\" data-ad=\"ağırlık ve bias ne yapar?\"><p>Hocanın derste sorduğu grafik: <strong>output = weight · input + bias</strong></p><div class=\"rd-tree\"><p>DOĞRU <span class=\"rd-note\">· y = w·x + b</span></p><ul><li>w <span class=\"rd-note\">· EĞİM (slope) · büyürse dikleşir, eksiyse ters döner</span></li><li>b <span class=\"rd-note\">· KAYDIRMA · artarsa yukarı, azalırsa aşağı kayar</span></li></ul></div></div><div class=\"rd-table\"><table><thead><tr><th>w</th><th>b</th><th>Doğru</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>45°, başlangıçtan geçer</td></tr><tr><td>2</td><td>0</td><td>daha dik</td></tr><tr><td>−0,7</td><td>0</td><td>aşağı iner</td></tr><tr><td>1</td><td>2</td><td>aynı eğim, 2 yukarıda</td></tr><tr><td>1</td><td>−0,7</td><td>aynı eğim, 0,7 aşağıda</td></tr></tbody></table></div><details><summary>Neden bias gerekir?</summary><p>Bias yoksa doğru hep <strong>başlangıç noktasından</strong> geçer; yalnız döndürebilirsin, kaydıramazsın. Ayrıca bütün girdiler 0 ise NET de 0 olur, hücre bir şey söyleyemez. Bias, girdisi hep 1 olan bir ağırlık gibi <strong>öğrenilir</strong>.</p></details></section>"
   },
   {
    "toc": [
@@ -51,10 +51,10 @@
    "toc": [
     [
      2,
-     "6. Üç temel fonksiyon"
+     "6. Üç temel fonksiyon (activation functions)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 21–22; 2_YSA_Giris.pptx · slayt 82</div><h2>6. Üç temel fonksiyon</h2><div class=\"rd-table\"><table><thead><tr><th></th><th>Formül</th><th>Aralık</th><th>Türev</th></tr></thead><tbody><tr><td><strong>Sigmoid</strong></td><td>1/(1 + e<sup>−x</sup>)</td><td>0 … 1</td><td><strong>y(1 − y)</strong></td></tr><tr><td><strong>Tanh</strong></td><td>(e<sup>x</sup> − e<sup>−x</sup>)/(e<sup>x</sup> + e<sup>−x</sup>)</td><td>−1 … 1</td><td>1 − y²</td></tr><tr><td><strong>Adım</strong> (step)</td><td>x ≥ 0 → 1, yoksa 0 (ya da −1)</td><td>iki değer</td><td>0, sıçrama noktasında <strong>yok</strong></td></tr></tbody></table></div><ul><li>Sigmoid çok kullanılır: türevi kendi çıktısından kolayca bulunur, eğitim hızlanır.</li><li>Geri yayılım <strong>türev ister</strong>. Adım fonksiyonu bu yüzden ÇKA'da kullanılamaz.</li><li>Sigmoidde <code>a</code> çarpanı (1/(1 + e<sup>−ax</sup>)) büyüdükçe eğri adıma yaklaşır.</li></ul><p><strong>Ezber değerler:</strong> σ(0) = 0,5 · σ(2) = 0,88 · σ(5) = 0,993 · σ(−x) = 1 − σ(x).</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 21–22; 2_YSA_Giris.pptx · slayt 82</div><h2>6. Üç temel fonksiyon (activation functions)</h2><div class=\"rd-yaz\" data-ad=\"üç temel fonksiyon ve değerleri\"><div class=\"rd-table\"><table><thead><tr><th></th><th>Formül</th><th>Aralık</th><th>Türev</th></tr></thead><tbody><tr><td><strong>Sigmoid</strong></td><td>1/(1 + e<sup>−x</sup>)</td><td>0 … 1</td><td><strong>y(1 − y)</strong></td></tr><tr><td><strong>Tanh</strong></td><td>(e<sup>x</sup> − e<sup>−x</sup>)/(e<sup>x</sup> + e<sup>−x</sup>)</td><td>−1 … 1</td><td>1 − y²</td></tr><tr><td><strong>Adım</strong> (step)</td><td>x ≥ 0 → 1, yoksa 0 (ya da −1)</td><td>iki değer</td><td>0, sıçrama noktasında <strong>yok</strong></td></tr></tbody></table></div><ul><li>Sigmoid çok kullanılır: türevi kendi çıktısından kolayca bulunur, eğitim hızlanır.</li><li>Geri yayılım <strong>türev ister</strong>. Adım fonksiyonu bu yüzden ÇKA'da kullanılamaz.</li><li>Sigmoidde <code>a</code> çarpanı (1/(1 + e<sup>−ax</sup>)) büyüdükçe eğri adıma yaklaşır.</li></ul><p><strong>Ezber değerler:</strong> σ(0) = 0,5 · σ(2) = 0,88 · σ(5) = 0,993 · σ(−x) = 1 − σ(x).</p></div></section>"
   },
   {
    "toc": [
@@ -63,16 +63,16 @@
      "7. Fonksiyon listesi"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 23; 2_YSA_Giris.pptx · slayt 77, 88–89</div><h2>7. Fonksiyon listesi</h2><p>Hoca listeden sorumlu olduğunu söylemiş. Adını, formülünü, şeklini eşleştir.</p><div class=\"rd-table\"><table><thead><tr><th>Ad</th><th>Formül</th></tr></thead><tbody><tr><td>Birim (lineer)</td><td>f(x) = x</td></tr><tr><td>Sigmoid (lojistik)</td><td>1/(1 + e<sup>−x</sup>)</td></tr><tr><td>Hiperbolik tanjant</td><td>(e<sup>x</sup> − e<sup>−x</sup>)/(e<sup>x</sup> + e<sup>−x</sup>)</td></tr><tr><td>İşaret (signum)</td><td>+1, x &gt; 0; 0, x = 0; −1, x &lt; 0</td></tr><tr><td>Adım (step)</td><td>0, x &lt; 0; 1, x ≥ 0</td></tr><tr><td>Rampa (eşik değer)</td><td>−1, x, +1 (arada doğrusal)</td></tr><tr><td>Üstel</td><td>e<sup>−x</sup></td></tr><tr><td><strong>Softmax</strong></td><td>e<sup>xᵢ</sup> / Σ e<sup>xⱼ</sup>, çıktılar toplamı 1</td></tr><tr><td>Birim toplam</td><td>xᵢ / Σ xⱼ</td></tr><tr><td>Karekök</td><td>√x</td></tr><tr><td>Sinüs</td><td>sin(x)</td></tr><tr><td>Gauss</td><td>çan eğrisi, μ ve σ</td></tr></tbody></table></div><p><strong>Softmax</strong> çok sınıflı çıktıda kullanılır: çıktılar olasılık gibi okunur.</p><blockquote><p><strong>Slaytlarda düzeltme:</strong> P4 s.23'teki lojistik formül paydada \"1 − e\" yazıyor, doğrusu <strong>1 + e</strong>. P2 s.77'deki tanh formülünün payı ile paydası <strong>ters</strong>. P4 s.22'de tanh paydasındaki üs <strong>−2net</strong> olmalı.</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">4_cokkatmanlialgilayicilar.pdf · slayt 23; 2_YSA_Giris.pptx · slayt 77, 88–89</div><h2>7. Fonksiyon listesi</h2><p>Hoca listeden sorumlu olduğunu söylemiş. Adını, formülünü, şeklini eşleştir.</p><div class=\"rd-yaz\" data-ad=\"fonksiyon listesi (hoca sorumlu tuttu)\"><div class=\"rd-table\"><table><thead><tr><th>Ad</th><th>Formül</th></tr></thead><tbody><tr><td>Birim (lineer)</td><td>f(x) = x</td></tr><tr><td>Sigmoid (lojistik)</td><td>1/(1 + e<sup>−x</sup>)</td></tr><tr><td>Hiperbolik tanjant</td><td>(e<sup>x</sup> − e<sup>−x</sup>)/(e<sup>x</sup> + e<sup>−x</sup>)</td></tr><tr><td>İşaret (signum)</td><td>+1, x &gt; 0; 0, x = 0; −1, x &lt; 0</td></tr><tr><td>Adım (step)</td><td>0, x &lt; 0; 1, x ≥ 0</td></tr><tr><td>Rampa (eşik değer)</td><td>−1, x, +1 (arada doğrusal)</td></tr><tr><td>Üstel</td><td>e<sup>−x</sup></td></tr><tr><td><strong>Softmax</strong></td><td>e<sup>xᵢ</sup> / Σ e<sup>xⱼ</sup>, çıktılar toplamı 1</td></tr><tr><td>Birim toplam</td><td>xᵢ / Σ xⱼ</td></tr><tr><td>Karekök</td><td>√x</td></tr><tr><td>Sinüs</td><td>sin(x)</td></tr><tr><td>Gauss</td><td>çan eğrisi, μ ve σ</td></tr></tbody></table></div></div><p><strong>Softmax</strong> çok sınıflı çıktıda kullanılır: çıktılar olasılık gibi okunur.</p><blockquote><p><strong>Slaytlarda düzeltme:</strong> P4 s.23'teki lojistik formül paydada \"1 − e\" yazıyor, doğrusu <strong>1 + e</strong>. P2 s.77'deki tanh formülünün payı ile paydası <strong>ters</strong>. P4 s.22'de tanh paydasındaki üs <strong>−2net</strong> olmalı.</p></blockquote></section>"
   },
   {
    "toc": [
     [
      2,
-     "8. Doygunluk"
+     "8. Doygunluk (saturation)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ÇKA ile XOR Problemi.pptx · slayt 43</div><h2>8. Doygunluk</h2><div class=\"rd-table\"><table><thead><tr><th>NET</th><th>Ç</th><th>Ç(1 − Ç)</th></tr></thead><tbody><tr><td>0</td><td>0,5</td><td><strong>0,25</strong> (en büyük)</td></tr><tr><td>2</td><td>0,88</td><td>0,105</td></tr><tr><td>5</td><td>0,993</td><td>0,0066</td></tr><tr><td>10</td><td>0,99995</td><td>0,000045</td></tr></tbody></table></div><p>NET çok büyür ya da küçülürse sigmoid düzleşir, türev <strong>sıfıra</strong> yaklaşır, öğrenme <strong>durur</strong>. Bu yüzden başlangıç ağırlıkları küçük seçilir, girdiler ölçeklenir.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">ÇKA ile XOR Problemi.pptx · slayt 43</div><h2>8. Doygunluk (saturation)</h2><div class=\"rd-table\"><table><thead><tr><th>NET</th><th>Ç</th><th>Ç(1 − Ç)</th></tr></thead><tbody><tr><td>0</td><td>0,5</td><td><strong>0,25</strong> (en büyük)</td></tr><tr><td>2</td><td>0,88</td><td>0,105</td></tr><tr><td>5</td><td>0,993</td><td>0,0066</td></tr><tr><td>10</td><td>0,99995</td><td>0,000045</td></tr></tbody></table></div><p>NET çok büyür ya da küçülürse sigmoid düzleşir, türev <strong>sıfıra</strong> yaklaşır, öğrenme <strong>durur</strong>. Bu yüzden başlangıç ağırlıkları küçük seçilir, girdiler ölçeklenir.</p></section>"
   },
   {
    "toc": [
@@ -81,7 +81,7 @@
      "9. Kendini yokla"
     ]
    ],
-   "html": "<section class=\"rd-u\"><h2>9. Kendini yokla</h2><details><summary>1. x = (1, 2), w = (0,5; −0,3), b = 0,1. Adım ve sigmoid çıktısı?</summary><p>NET = 0,5 − 0,6 + 0,1 = <strong>0</strong>. Adım (≥ 0): <strong>1</strong>. Sigmoid: <strong>0,5</strong>.</p></details><details><summary>2. σ(x) = 0,8 ise bu noktada türev?</summary><p>0,8 × 0,2 = <strong>0,16</strong>.</p></details><details><summary>3. 10–16–16–16–2 ağında kaç parametre var? (P2 s.80)</summary><p>Ağırlık: 10·16 + 16·16 + 16·16 + 16·2 = <strong>704</strong>. Bias: 16 + 16 + 16 + 2 = <strong>50</strong>. Toplam <strong>754</strong>.</p></details><details><summary>4. Sigmoid yerine tanh ne kazandırabilir?</summary><p>Çıktı −1…1, ortalaması 0'a yakın olur; sonraki katmana dengeli girdi gider, öğrenme çoğu zaman hızlanır.</p></details></section>"
+   "html": "<section class=\"rd-u\"><h2>9. Kendini yokla</h2><div class=\"rd-coz\" data-ad=\"adım ve sigmoid çıktısı\"><details><summary>1. x = (1, 2), w = (0,5; −0,3), b = 0,1. Adım ve sigmoid çıktısı?</summary><p>NET = 0,5 − 0,6 + 0,1 = <strong>0</strong>. Adım (≥ 0): <strong>1</strong>. Sigmoid: <strong>0,5</strong>.</p></details></div><details><summary>2. σ(x) = 0,8 ise bu noktada türev?</summary><p>0,8 × 0,2 = <strong>0,16</strong>.</p></details><details><summary>3. 10–16–16–16–2 ağında kaç parametre var? (P2 s.80)</summary><p>Ağırlık: 10·16 + 16·16 + 16·16 + 16·2 = <strong>704</strong>. Bias: 16 + 16 + 16 + 2 = <strong>50</strong>. Toplam <strong>754</strong>.</p></details><details><summary>4. Sigmoid yerine tanh ne kazandırabilir?</summary><p>Çıktı −1…1, ortalaması 0'a yakın olur; sonraki katmana dengeli girdi gider, öğrenme çoğu zaman hızlanır.</p></details></section>"
   }
  ]
 }
