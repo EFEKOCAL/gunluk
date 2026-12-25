@@ -161,7 +161,8 @@ def blocks(lines, tight=False):
                     parts.setdefault(x.split('.')[0], []).append(x.replace('R.', ''))
                 src = ' · '.join(f'{PDF[k]} · slayt {", ".join(v)}' for k, v in parts.items())
                 out.append(f'<div class="rd-src">{src}</div>')
-            out.append(f'<h{level}>{inline(SLIDES.sub("", m[2]))}</h{level}>')
+            hoca = ' class="rd-hoca"' if m[2].startswith('Hocanın sorusu') and 'sorumluluk dışı' not in m[2] else ''  # "Sınavda çıkabilir" işareti (gorunum.css)
+            out.append(f'<h{level}{hoca}>{inline(SLIDES.sub("", m[2]))}</h{level}>')
             i += 1
         elif line.startswith('>'):
             j = i

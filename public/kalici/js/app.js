@@ -683,6 +683,7 @@
     const tk = TEKRAR.counts(c);
     const texts = await Promise.all(readings.map((r) => loadMap(c.id + '/okuma/' + r)));
     const yolVar = texts.some(L.yol.var), yaz = yolVar && L.yol.yaz(c.id);
+    const hoca = (r) => { const n = r.pages.reduce((t, p) => t + p.html.split('class="rd-hoca"').length - 1, 0); return n ? ` · <b>${n} hoca sorusu</b>` : ''; };
     const yolDugme = (deger, ad, not) => `<button type="button" class="course" data-yol="${deger}" aria-pressed="${yaz === (deger === 'yaz')}">
       <span class="c-t">${ad}</span><span class="small muted">${not}</span></button>`;
     app.innerHTML = `
@@ -709,7 +710,7 @@
         return `<li><a class="course" href="#/${c.id}/okuma/${readings[i]}/${at || 1}">
           <span><span class="chip">Anlatım</span></span>
           <span class="c-t">${esc(r.title)}</span>
-          <span class="small muted">${esc(r.name.replace(/^Bölüm \d+: /, ''))} · ${at ? `<b>kaldığın yer: sayfa ${at} / ${r.pages.length}</b>` : r.pages.length + ' sayfa'}${yaz && L.yol.var(r) ? ` · ${L.yol.kutu(r) ? L.yol.kutu(r) + ' kutu yazılacak' : 'vakit kalırsa'}` : ''}</span></a></li>`;
+          <span class="small muted">${esc(r.name.replace(/^Bölüm \d+: /, ''))} · ${at ? `<b>kaldığın yer: sayfa ${at} / ${r.pages.length}</b>` : r.pages.length + ' sayfa'}${yaz && L.yol.var(r) ? ` · ${L.yol.kutu(r) ? L.yol.kutu(r) + ' kutu yazılacak' : 'vakit kalırsa'}` : ''}${hoca(r)}</span></a></li>`;
       }).join('')}</ul>` : ''}
       ${maps.length ? `<ul class="courses">${maps.map((m, i) => {
         const k = keys[i];

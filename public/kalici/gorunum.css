@@ -69,6 +69,10 @@ a.rd-d:not([href]) { cursor: default; }
   .reading .rd-kod pre { padding-top: 30px; }
 }
 
+/* Hocanın ödev ve test soruları */
+.rd-hoca::after { content: "Sınavda çıkabilir"; display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 10px; font: 500 12px/1.6 system-ui, sans-serif;
+  letter-spacing: 0; vertical-align: middle; white-space: nowrap; color: var(--warn); background: var(--warn-soft); }
+
 /* Çalışma seçeneği (ders sayfası) */
 .rd-yol { margin-bottom: 20px; }
 .rd-yol .course[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
