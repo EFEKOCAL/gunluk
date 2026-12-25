@@ -12,13 +12,15 @@
   const PREF = 'okuma.gorunum';   // { kip: 'genis'|'tek', zoom: null (sığdır) | sayı }
   const YER = 'kaynak.yer';       // { hash, capa }: uygulama yeniden açılınca dönülen yer
   const ADIM = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
-  const BLOKLAR = '.rd-u > :not(.rd-slayt-not)';
+  const YOL = 'okuma.yol';        // { '<ders>': 'yaz' }; kayıt yoksa "Tüm kaynaklar"
+  const BLOKLAR = '.rd-u > :not(.rd-slayt-not, .rd-yaz, .rd-sonra, .rd-coz), :is(.rd-yaz, .rd-sonra, .rd-coz) > *';
   const KOD_EN_AZ = 9;            // sığdırırken ekrandaki en küçük kod yazısı (px)
 
   const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const IKON_GENIS = svg('<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16"/>');
   const IKON_TEK = svg('<rect x="5" y="4" width="14" height="16" rx="3"/>');
   const IKON_TAM = svg('<path d="M9 4H4v5M4 4l6 6M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6M15 20h5v-5M20 20l-6-6"/>');
+  const IKON_KALEM = svg('<path d="M4 20l1-4L16.5 4.5a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L8 19zM14.5 6.5l3 3"/>');
   const BUYUTEC = '<circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5M7.5 10h5';
   const kodDugme = (yon, ad, d) => `<button type="button" data-kod="${yon}" title="${ad}" aria-label="${ad}">${svg(d)}</button>`;
   const KOD_DUGMELER = kodDugme(-1, 'Kodu küçült', BUYUTEC + '"/>') + kodDugme(1, 'Kodu büyüt', BUYUTEC + 'M10 7.5v5"/>');
@@ -27,6 +29,16 @@
   const genisEkran = () => window.innerWidth >= 1000;
   /** Adresteki arama aralığı / uN parçası saklanmaz. */
   const temiz = (h) => h.replace(/^(#\/[^/]+\/okuma\/[^/]+\/[^/]+)\/.*$/, '$1');
+
+  /* "Yaz ve geç" yolu: .rd-yaz deftere yazılacak kutu, .rd-sonra kapalı duran ayrıntı,
+     .rd-coz yalnız deftere bakarak çözülecek soru, kalanı okunup geçilir. */
+  const yollar = () => { try { return JSON.parse(localStorage.getItem(YOL)) || {}; } catch (e) { return {}; } };
+  L.yol = {
+    var: (r) => r.pages.some((p) => /class="rd-(yaz|sonra)"/.test(p.html)),
+    kutu: (r) => r.pages.reduce((n, p) => n + p.html.split('class="rd-yaz"').length - 1, 0),
+    yaz: (ders) => yollar()[ders] === 'yaz',
+    sec(ders, yaz) { try { localStorage.setItem(YOL, JSON.stringify({ ...yollar(), [ders]: yaz ? 'yaz' : 'tum' })); } catch (e) { /* yok say */ } },
+  };
 
   /** core: { app, esc, ara, okundu(yol, sayfa) } */
   L.gorunum = function (core) {
@@ -92,7 +104,8 @@
     function capayaGit(c) {
       const a = c && kart(c.sayfa);
       if (!a) return false;
-      const el = (c.i || c.f) && a.querySelectorAll(BLOKLAR)[c.i];
+      // Blok bu yolda gizliyse (kapalı ayrıntı) ondan sonraki ilk görünen blok.
+      const el = (c.i || c.f) && [...a.querySelectorAll(BLOKLAR)].slice(c.i).find((x) => x.getClientRects().length);
       if (!el) { sayfaBasi(c.sayfa); return true; }
       const b = el.getBoundingClientRect();
       window.scrollTo(0, window.scrollY + b.top + c.f * b.height - d.bar.offsetHeight);
@@ -109,7 +122,7 @@
     }
 
     /* ---------- kod blokları ---------- */
-    /** pre'leri düğmeli sarmalayıcıya alır. Metin düğümü eklenmez: ara.js'in konumları değişmez. */
+    /** pre'leri düğmeli sarmalayıcıya alır, .rd-sonra'ya aç/kapa düğmesi koyar. Metin düğümü eklenmez: ara.js'in konumları değişmez. */
     function sar(article) {
       article.querySelectorAll('pre').forEach((pre) => {
         const w = document.createElement('div');
@@ -117,6 +130,10 @@
         w.innerHTML = KOD_DUGMELER;
         pre.replaceWith(w);
         w.appendChild(pre);
+      });
+      article.querySelectorAll('.rd-sonra').forEach((x) => {
+        const ad = x.dataset.ad;
+        x.insertAdjacentHTML('afterbegin', `<button type="button" data-sonra data-ad="${esc(ad)}" aria-label="Vakit kalırsa: ${esc(ad)}" aria-expanded="false"></button>`);
       });
     }
     const kodAnahtari = (pre) => {
@@ -244,7 +261,7 @@
           ${i < total ? `<a class="btn primary" data-forward href="${href(i + 1)}">Sonraki →</a>` : '<span></span>'}
         </nav>`;
       app.innerHTML = `
-        <div class="reading ${kip}">
+        <div class="reading ${kip}${L.yol.var(r) && L.yol.yaz(c.id) ? ' yaz' : ''}">
         <div class="rd-bar${acik ? ' acik' : ''}">
           <a class="back rd-d" href="#/${c.id}" aria-label="← ${esc(c.title)}">← <span class="rd-ders">${esc(c.title)}</span></a>
           <details class="rd-toc"><summary>İçindekiler</summary><div class="rd-toc-p"><ul>${toc}</ul></div></details>
@@ -257,6 +274,7 @@
           </div>
           ${dugme(`data-aa aria-expanded="${acik}"`, 'Görünüm ayarları', 'Aa')}
           <div class="rd-arac">
+            ${L.yol.var(r) ? `<div>${dugme(`data-yol aria-pressed="${L.yol.yaz(c.id)}"`, 'Yaz ve geç: yazılacaklar kutuda', IKON_KALEM)}</div>` : ''}
             <div>${dugme('data-zoom="-1"', 'Uzaklaştır (Ctrl −)', '−')}${dugme('data-yuzde', 'Sığdır (Ctrl 0)', '')}${dugme('data-zoom="1"', 'Yakınlaştır (Ctrl +)', '+')}</div>
             <div>${dugme('data-kip="genis"', 'Genişliğe sığdır, sayfalar art arda', IKON_GENIS)}${dugme('data-kip="tek"', 'Tek sayfa, ekrana sığdır', IKON_TEK)}${document.fullscreenEnabled ? dugme('data-tam', 'Tam ekran (F)', IKON_TAM) : ''}</div>
           </div>
@@ -294,7 +312,16 @@
         }
         const b = e.target.closest('button');
         if (!b) return;
-        if (b.dataset.kod) {
+        if (b.hasAttribute('data-sonra')) {
+          const s = b.parentElement;
+          b.setAttribute('aria-expanded', String(s.classList.toggle('acik')));
+          kodSigdir([...s.querySelectorAll('.rd-kod pre')], d.etkin, true);
+          bosluk();
+        } else if (b.hasAttribute('data-yol')) {
+          tazele();
+          L.yol.sec(c.id, !L.yol.yaz(c.id));
+          kur(null, d.capa);
+        } else if (b.dataset.kod) {
           tazele();
           const pre = b.parentElement.querySelector('pre'), k = kodAnahtari(pre);
           kodlar.set(k, sinirla((kodlar.get(k) || 1) * (b.dataset.kod > 0 ? 1.15 : 1 / 1.15), 0.5, 3));

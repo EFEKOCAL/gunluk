@@ -556,6 +556,8 @@
       const ilk = article.querySelector('mark.hit');
       if (!ilk) return;
       for (let d = ilk.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+      const s = ilk.closest('.rd-sonra:not(.acik)');   // "Yaz ve geç" yolunda kapalı duran ayrıntı
+      if (s) { s.classList.add('acik'); s.querySelector('[data-sonra]').setAttribute('aria-expanded', 'true'); }
       kaydir(ilk, 'center');
     }
 

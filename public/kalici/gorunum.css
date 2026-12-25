@@ -68,3 +68,28 @@ a.rd-d:not([href]) { cursor: default; }
   .rd-kod button[data-kod="-1"] { right: 32px; }
   .reading .rd-kod pre { padding-top: 30px; }
 }
+
+/* Çalışma seçeneği (ders sayfası) */
+.rd-yol { margin-bottom: 20px; }
+.rd-yol .course[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+
+/* "Yaz ve geç": kutu deftere yazılır, düz metin okunur, .rd-sonra kapalı durur. "Tüm kaynaklar"da ikisi de görünmez. */
+.rd-yaz, .rd-sonra, .rd-coz { display: contents; }
+.rd-sonra > [data-sonra] { display: none; }
+.rd-u > :is(.rd-yaz, .rd-sonra, .rd-coz):last-child > :last-child { margin-bottom: 0; }
+.reading.yaz :is(.rd-yaz, .rd-sonra, .rd-coz) { display: block; clear: both; margin: 0 0 16px; }
+.reading.yaz :is(.rd-yaz, .rd-sonra, .rd-coz) > :last-child { margin-bottom: 0; }
+.reading.yaz .rd-yaz { padding: 10px 14px 14px; border: 2px solid var(--accent); border-radius: 10px; }
+.reading.yaz .rd-yaz::before { content: "Deftere yaz: " attr(data-ad); display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.reading.yaz .rd-yaz .rd-tree { padding: 0; border: 0; background: none; }
+.reading.yaz .rd-sonra > [data-sonra] { display: block; width: 100%; min-height: 40px; padding: 7px 12px; font: inherit; font-size: 14px; text-align: left;
+  color: var(--muted); background: none; border: 1px dashed var(--line); border-radius: 10px; cursor: pointer; }
+.reading.yaz .rd-sonra > [data-sonra]::before { content: "+ Vakit kalırsa: " attr(data-ad); }
+.reading.yaz .rd-sonra.acik > [data-sonra]::before { content: "− Vakit kalırsa: " attr(data-ad); }
+.reading.yaz .rd-sonra > [data-sonra]:hover { color: var(--ink); background: var(--accent-soft); }
+.reading.yaz .rd-sonra:not(.acik) > :not([data-sonra]) { display: none; }
+.reading.yaz .rd-sonra.acik > [data-sonra] { margin-bottom: 12px; }
+.reading.yaz .rd-coz { padding: 10px 14px 14px; border-radius: 10px; background: var(--warn-soft); }
+.reading.yaz .rd-coz::before { content: "Defterinle çöz: " attr(data-ad); display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--warn); }
+.reading.yaz .rd-coz::after { content: "Sayfalara dönme, yalnız defterine bak. Takılırsan eksik olanı deftere ekle, sonra cevaba bak."; display: block; margin-top: 10px; font-size: 14px; color: var(--muted); }
+.reading.iki :is(.rd-yaz, .rd-coz) { break-inside: avoid; }

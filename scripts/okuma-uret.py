@@ -14,6 +14,12 @@ COURSE = sys.argv[2] if len(sys.argv) > 2 else 'isletim-sistemleri'
 OUT = Path(__file__).resolve().parent.parent / 'public/kalici/content' / COURSE / 'okuma'
 PDF = {str(n): f'ch{n:02}_TR.pdf' for n in range(1, 11)} | {'7': 'ch07.pdf', '11': 'ch11.pdf', 'R': 'RAID_Ch11_TR.pdf'}  # 12–14: kaynağı tek PDF olmayan bölümler
 SAME = '<!-- ayni-sayfa -->'  # üst satırında bu olan başlık yeni sayfa açmaz
+# "Yaz ve geç" işaretleri: <!-- yaz: ad --> … <!-- /yaz --> deftere yazılacak kutu, <!-- sonra: ad --> … <!-- /sonra --> vakit kalırsa,
+# <!-- coz: ad --> … <!-- /coz --> yalnız deftere bakarak çözülecek soru (bölüm başına bir tane; cevabı kapalı <details>'te kalır).
+# Bir başlığın gövdesi içinde kalırlar (başlığı kapsamazlar); "Tüm kaynaklar" görünümünde görünmezler.
+KATMAN = re.compile(r'^<!-- (yaz|sonra|coz): (.+) -->$')
+# Aslı veritabanında duran kişisel sayfalar: açık dosyadaki nötr hâllerinin üstüne yazılmaz. Dosya yoksa üretim durur.
+OZEL = json.loads((Path(__file__).resolve().parent.parent / '.private/ozel-icerik.json').read_text(encoding='utf-8'))
 # Bölümleri PDF'lerle bire bir olmayan dersler: başlık sonunda kaynak kısaltması yazar, (K s.3–6)
 KAYNAK = {
     'algoritma-analizi': {
@@ -82,7 +88,7 @@ def cells(row):
 
 
 def starts_block(line):
-    return bool(ITEM.match(line)) or line.startswith(('```', '>', '|', '#', '<details', '</details', '<summary')) or line == '---'
+    return bool(ITEM.match(line)) or line.startswith(('```', '>', '|', '#', '<!--', '<details', '</details', '<summary')) or line == '---'
 
 
 def node(text):
@@ -135,6 +141,10 @@ def blocks(lines, tight=False):
                 j += 1
             code = html.escape('\n'.join(lines[i + 1:j]), quote=False)
             out.append(tree(lines[i + 1:j]) if line == '```harita' else f'<pre><code>{code}</code></pre>')
+            i = j + 1
+        elif m := KATMAN.match(line):
+            j = lines.index(f'<!-- /{m[1]} -->', i)
+            out.append(f'<div class="rd-{m[1]}" data-ad="{html.escape(m[2])}">{blocks(lines[i + 1:j])}</div>')
             i = j + 1
         elif line == '---':
             out.append('<hr>')
@@ -236,7 +246,14 @@ def build(path, ch):
         pages[-1]['toc'] += [[int(n), t] for n, t in re.findall(r'<h([23])>(.*?)</h', content)]
         pages[-1]['html'] += f'<section class="rd-u">{content}</section>'
     data = {'title': f'Bölüm {ch} ({PDF[str(ch)]})' if COURSE == 'isletim-sistemleri' and str(ch) in PDF else f'Bölüm {ch}', 'name': lines[0][2:], 'pages': pages}
-    (OUT / f'ch{ch:02}.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
+    hedef = OUT / f'ch{ch:02}.json'
+    if hedef.exists():
+        eski = json.loads(hedef.read_text(encoding='utf-8'))['pages']
+        for yol, *_ in OZEL.get(f'{COURSE}/okuma/ch{ch:02}', []):
+            k = yol[1]
+            assert pages[k]['toc'] == eski[k]['toc'], f'{path.name}: kişisel sayfanın yeri değişmiş (sayfa {k + 1})'
+            pages[k] = eski[k]
+    hedef.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     return data
 
 

@@ -682,6 +682,9 @@
     const readings = c.readings || [];
     const tk = TEKRAR.counts(c);
     const texts = await Promise.all(readings.map((r) => loadMap(c.id + '/okuma/' + r)));
+    const yolVar = texts.some(L.yol.var), yaz = yolVar && L.yol.yaz(c.id);
+    const yolDugme = (deger, ad, not) => `<button type="button" class="course" data-yol="${deger}" aria-pressed="${yaz === (deger === 'yaz')}">
+      <span class="c-t">${ad}</span><span class="small muted">${not}</span></button>`;
     app.innerHTML = `
       <div class="narrow">
       <header class="top">
@@ -689,8 +692,8 @@
         <h1>${esc(c.title)}</h1>
       </header>
       ${texts.length ? ARA.kutu() : ''}<div data-gerisi>
-      ${c.tekrar ? `<p class="tip small"><b>İki yol var.</b> <b>Defterle:</b> anlatımı oku, haritayı deftere çiz, örneği kapatıp çöz.
-        <b>Tekrar yolu:</b> yazmadan kısa oku, hemen soruları cevapla, kartlar aralıklarla geri gelsin. En iyisi önce birincisi, ertesi günden başlayarak ikincisi.</p>
+      ${c.tekrar ? `${yolVar ? `<p class="tip small"><b>Önce</b> aşağıdaki iki seçenekten biriyle anlatımları geç. <b>Ertesi günden başlayarak</b> Tekrar yolu'nda soruları cevapla.</p>` : `<p class="tip small"><b>İki yol var.</b> <b>Defterle:</b> anlatımı oku, haritayı deftere çiz, örneği kapatıp çöz.
+        <b>Tekrar yolu:</b> yazmadan kısa oku, hemen soruları cevapla, kartlar aralıklarla geri gelsin. En iyisi önce birincisi, ertesi günden başlayarak ikincisi.</p>`}
       <h2>Tekrar yolu</h2>
       <ul class="courses readings"><li><a class="course" href="#/${c.id}/tekrar">
         <span><span class="chip">Oku ve cevapla</span></span><span class="c-t">Kısa oku, soru cevapla</span>
@@ -698,12 +701,15 @@
       ${texts.length ? '<h2>Anlatımlar</h2>' : ''}` : maps.length || !texts.length ? `<p class="tip small"><b>Önerilen sıra:</b> Önce kaynaktan çalış ve kitabı kapatıp hatırladıklarını deftere yaz.
         Sonra haritayı aç: site, yazdıklarını hatırlatarak ve aralıklı tekrarla kalıcı yapar.</p>` : `<p class="tip small"><b>Önerilen sıra:</b> Bölümün başındaki haritayı deftere çiz, anlatımı oku,
         çözümlü örneği kapatıp kendin yap, sonra pratiği çöz. Ertesi gün haritayı bakmadan yeniden çiz.</p>`}
+      ${yolVar ? `<div class="courses rd-yol" role="group" aria-label="Çalışma seçeneği">
+        ${yolDugme('tum', 'Tüm kaynaklar', 'Her şey açık, ayrıntılarıyla oku')}
+        ${yolDugme('yaz', 'Yaz ve geç', 'Kutuları deftere yaz, gerisini okuyup geç. Tekrarda sayfalara değil defterine dönersin')}</div>` : ''}
       ${texts.length ? `<ul class="courses readings">${texts.map((r, i) => {
         const at = Math.min(lastRead()[c.id + '/' + readings[i]] || 0, r.pages.length);
         return `<li><a class="course" href="#/${c.id}/okuma/${readings[i]}/${at || 1}">
           <span><span class="chip">Anlatım</span></span>
           <span class="c-t">${esc(r.title)}</span>
-          <span class="small muted">${esc(r.name.replace(/^Bölüm \d+: /, ''))} · ${at ? `<b>kaldığın yer: sayfa ${at} / ${r.pages.length}</b>` : r.pages.length + ' sayfa'}</span></a></li>`;
+          <span class="small muted">${esc(r.name.replace(/^Bölüm \d+: /, ''))} · ${at ? `<b>kaldığın yer: sayfa ${at} / ${r.pages.length}</b>` : r.pages.length + ' sayfa'}${yaz && L.yol.var(r) ? ` · ${L.yol.kutu(r) ? L.yol.kutu(r) + ' kutu yazılacak' : 'vakit kalırsa'}` : ''}</span></a></li>`;
       }).join('')}</ul>` : ''}
       ${maps.length ? `<ul class="courses">${maps.map((m, i) => {
         const k = keys[i];
@@ -713,6 +719,13 @@
           <span class="c-t">${esc(m.title)}</span>
           <span class="small muted">${n.open}/${m.nodes.length} kavram açık${n.due ? ` · <b>${n.due} tekrar bekliyor</b>` : ''}</span></a></li>`;
       }).join('')}</ul>` : texts.length ? '' : '<p class="muted">Bu dersin içeriği hazırlanıyor.</p>'}</div></div>`;
+    app.querySelectorAll('[data-yol]').forEach((b) => {
+      b.onclick = async () => {
+        L.yol.sec(c.id, b.dataset.yol === 'yaz');
+        await renderCourse(c);
+        app.querySelector(`[data-yol="${b.dataset.yol}"]`).focus({ preventScroll: true });
+      };
+    });
     if (texts.length) ARA.bagla(c, readings, texts, app.querySelector('[data-gerisi]'));
   }
 
