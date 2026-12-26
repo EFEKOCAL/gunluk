@@ -23,6 +23,7 @@ const MyFoods = lazy(() => import('./pages/food/MyFoods'))
 const Hedefler = lazy(() => import('./pages/Hedefler'))
 const Hafta = lazy(() => import('./pages/Hafta'))
 const Spor = lazy(() => import('./pages/Spor'))
+const GymDefteri = lazy(() => import('./pages/GymDefteri'))
 const Calisma = lazy(() => import('./pages/Calisma'))
 const Odak = lazy(() => import('./pages/study/Odak'))
 const BookDetail = lazy(() => import('./pages/study/BookDetail'))
@@ -47,7 +48,7 @@ function baslik(pathname: string, search: string): { ad: string; geri?: string }
   if (pathname.startsWith('/calisma/kitap/')) return { ad: 'Kitaplar', geri: '/calisma?sekme=kitaplar' }
   if (pathname.startsWith('/calisma/')) return { ad: 'Çalışma', geri: '/calisma' }
   return ({
-    '/vucut': { ad: 'Vücut' }, '/yemek': { ad: 'Yemek' }, '/spor': { ad: 'Spor' }, '/calisma': { ad: 'Çalışma' },
+    '/vucut': { ad: 'Vücut' }, '/yemek': { ad: 'Yemek' }, '/spor': { ad: 'Spor' }, '/spor/gym': { ad: 'Gym defteri', geri: '/spor' }, '/calisma': { ad: 'Çalışma' },
     '/yemek/besinler': { ad: 'Yemek', geri: '/yemek' }, '/hafta': { ad: 'Haftalık özet', geri: '/' }, '/hedefler': { ad: 'Hedefler', geri: '/' },
     '/profil': { ad: 'Profil' }, '/profil/nasil-calisiyor': { ad: 'Profil', geri: '/profil' },
   } as Record<string, { ad: string; geri?: string }>)[pathname] ?? { ad: 'Günlük' }
@@ -122,6 +123,7 @@ export default function App() {
             <Route path="/yemek" element={<FoodPage />} />
             <Route path="/yemek/besinler" element={<MyFoods />} />
             <Route path="/spor" element={<Spor />} />
+            <Route path="/spor/gym" element={<GymDefteri />} />
             <Route path="/calisma" element={<Calisma />} />
             <Route path="/calisma/kalici" element={<Navigate to="/calisma?sekme=kaynaklar" replace />} />
             <Route path="/calisma/odak" element={<Odak />} />

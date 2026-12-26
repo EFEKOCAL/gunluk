@@ -181,9 +181,10 @@ export default function BookDetail() {
   }
 
   return (
-    <>
+    <div className="genis">
       {error && <p className="error">{error}</p>}
-
+      <div className="sutunlar kitap-izgara">
+      <div>
       <section className="card">
         {editing ? (
           <BookForm book={book} onDone={(deleted) => { qc.invalidateQueries({ queryKey: AUTO_KEY }); if (deleted) navigate(BACK); else { setEditing(false); load() } }} onCancel={() => setEditing(false)} />
@@ -230,6 +231,7 @@ export default function BookDetail() {
         </div>
       </section>
 
+      </div>
       <section className="card">
         <h2>Notlar ve alıntılar</h2>
         <ul className="list">
@@ -266,6 +268,7 @@ export default function BookDetail() {
           {history.length === 0 && <li className="muted">Okuma kaydı yok.</li>}
         </ul>
       </section>
-    </>
+      </div>
+    </div>
   )
 }

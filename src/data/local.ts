@@ -44,7 +44,7 @@ export function useGuest(): boolean {
 export const LOCAL_TABLES = [
   'profiles', 'weights', 'measurements', 'day_flags', 'foods', 'meal_entries',
   'meal_templates', 'meal_template_items', 'books', 'reading_logs', 'book_notes',
-  'reminders', 'habits', 'habit_logs', 'water_logs', 'sleep_logs', 'course_plans', 'day_checkins',
+  'reminders', 'habits', 'habit_logs', 'water_logs', 'sleep_logs', 'course_plans', 'day_checkins', 'gym_workouts',
 ] as const
 
 // Depo: misafir verisi ya da giriş yapmış kullanıcının çevrimdışı aynası (offline.ts). user = yeni satırların user_id'si.
@@ -117,6 +117,7 @@ export const SPEC: Record<string, Spec> = {
   sleep_logs: { def: own, pk: ['id'], unique: [['user_id', 'date']] },
   course_plans: { def: own, pk: ['id'], unique: [['user_id', 'course_key']] },
   day_checkins: { def: (u) => ({ ...own(u), soreness: null, sharp: false }), pk: ['id'], unique: [['user_id', 'date']] },
+  gym_workouts: { def: (u) => ({ ...own(u), started_at: new Date().toISOString(), exercises: [] }), pk: ['id'] },
 }
 
 // Silme sırasında ON DELETE CASCADE / SET NULL karşılığı.

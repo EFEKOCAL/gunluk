@@ -14,6 +14,8 @@ import TodayCard from '../components/TodayCard'
 import UpcomingSide from '../components/UpcomingSide'
 import EksikKayit from '../components/EksikKayit'
 import SleepCard from '../components/SleepCard'
+import { YediGunOzeti } from '../components/YediGun'
+import { useGenis } from '../genis'
 import { useSelectedDate } from '../selectedDate'
 import { mealLabel } from './food/foodData'
 import { fmtKm, sportLabel } from '../strava'
@@ -57,6 +59,7 @@ export default function Day() {
   const stravaQ = useStravaStatus()
   const waterQ = useWater(date)
   const guest = useGuest()
+  const genis = useGenis()
 
   const profile = profileQ.data ?? null
   const stravaConnected = stravaQ.data ? stravaQ.data.connected : null // fonksiyon yoksa yalnızca etkinlikleri göster
@@ -101,23 +104,22 @@ export default function Day() {
     <Link to={`/vucut?sekme=olculer&tarih=${date}`} className="card nasil-link"><span>{measureTitle}<small className="muted">ölçüleri gir</small></span><Ikon ad="ileri" boy={18} /></Link>
   )
 
-  return (
+  const bugun = date === today
+  const aksam = bugun && aksamMi()
+  const uyku = <SleepCard key={'uyku' + date} date={date} isToday={bugun} />
+  const dinlenme = bugun && <DinlenmeCard key={'dinlenme' + today} today={today} />
+  const plan = (
     <>
-      <DateBar />
-      {dayQ.isError && <p className="error">{'Yüklenemedi: ' + msg(dayQ.error)}</p>}
-      <div className="duzen">
-        <div>
-          {date === today && <PusulaCard key={today} today={today} />}
-          {date === today && aksamMi() && <><DinlenmeCard key={'aksam' + today} today={today} /><SleepCard key={'uyku' + today} date={today} isToday /></>}
-          <div className="card birlesik">
-            {date === today && <OneriCard today={today} />}
-            <TodayCard key={date} />
-          </div>
-          {ready && date === today && intakeQ.data && <EksikKayit days={intakeQ.data} today={today} />}
-          {olcuGunu}
-        </div>
-
-        <div>
+      <div className="card birlesik">
+        {bugun && <OneriCard today={today} />}
+        <TodayCard key={date} />
+      </div>
+      {ready && bugun && intakeQ.data && <EksikKayit days={intakeQ.data} today={today} />}
+      {olcuGunu}
+    </>
+  )
+  const ozet = (
+    <>
           <section className="karolar" aria-label="Günün özeti">
             <Karo
               onClick={() => setEditing(!editing)}
@@ -151,10 +153,9 @@ export default function Day() {
               <WeightForm key={`${date}-${weight?.id ?? 'yeni'}`} inline date={date} initialKg={weight?.kg} initialNote={weight?.note} onSaved={() => setEditing(false)} />
             </section>
           )}
-
-          {!(date === today && aksamMi()) && <SleepCard key={'uyku' + date} date={date} isToday={date === today} />}
-          {date === today && !aksamMi() && <DinlenmeCard key={'dinlenme' + today} today={today} />}
-
+    </>
+  )
+  const kayitlar = (
           <section className="card" aria-label="Günün kayıtları">
             <div className="bolum">
               <div className="kart-bas"><h2>Yemek</h2><Link to={meals.length ? '/yemek' : '/yemek?ekle=1'}>{meals.length ? 'Düzenle' : 'Yemek ekle'}</Link></div>
@@ -259,11 +260,43 @@ export default function Day() {
         )}
             </div>
           </section>
+  )
+  const haftalik = <Link to="/hafta" className="card nasil-link"><span>Haftalık özet<small className="muted">kilo, yemek, spor, çalışma ve uyku yan yana</small></span><Ikon ad="ileri" boy={18} /></Link>
 
-          <UpcomingSide />
-          <Link to="/hafta" className="card nasil-link"><span>Haftalık özet<small className="muted">kilo, yemek, spor, çalışma ve uyku yan yana</small></span><Ikon ad="ileri" boy={18} /></Link>
+  return (
+    <div className="genis">
+      <DateBar />
+      {dayQ.isError && <p className="error">{'Yüklenemedi: ' + msg(dayQ.error)}</p>}
+      {genis ? (
+        // ne yapacağım | bugün ne oldu | dinlenme ve son günler
+        <div className="sutunlar gun-izgara">
+          <div>
+            {bugun && <PusulaCard key={today} today={today} />}
+            {plan}
+            <UpcomingSide />
+          </div>
+          <div>{ozet}{kayitlar}</div>
+          <div>
+            {aksam ? <>{dinlenme}{uyku}</> : <>{uyku}{dinlenme}</>}
+            <YediGunOzeti intake={intakeQ.data ?? []} kcalToday={totalKcal} />
+          </div>
         </div>
-      </div>
-    </>
+      ) : (
+        <div className="duzen">
+          <div>
+            {bugun && <PusulaCard key={today} today={today} />}
+            {aksam && <>{dinlenme}{uyku}</>}
+            {plan}
+          </div>
+          <div>
+            {ozet}
+            {!aksam && <>{uyku}{dinlenme}</>}
+            {kayitlar}
+            <UpcomingSide />
+            {haftalik}
+          </div>
+        </div>
+      )}
+    </div>
   )
 }

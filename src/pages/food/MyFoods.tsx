@@ -40,11 +40,11 @@ export default function MyFoods() {
   const formKey = open && open !== 'yeni' ? open.id : 'yeni'
 
   return (
-    <>
+    <div className="genis">
       {error && <p className="error">{error}</p>}
 
       {open ? (
-        <section className="card">
+        <section className="card tek">
           <h2>{open === 'yeni' ? 'Yeni besin' : open.user_id ? 'Besini düzenle' : 'Kopyala ve düzenle'}</h2>
           <FoodForm
             key={formKey}
@@ -54,7 +54,7 @@ export default function MyFoods() {
           />
         </section>
       ) : (
-        <>
+        <div className="sutunlar iki">
           <section className="card">
             <div className="meal-head">
               <h2>Besinlerim</h2>
@@ -98,8 +98,8 @@ export default function MyFoods() {
               {q.trim() && approxMatches.length === 0 && <li className="muted">Sonuç yok.</li>}
             </ul>
           </section>
-        </>
+        </div>
       )}
-    </>
+    </div>
   )
 }

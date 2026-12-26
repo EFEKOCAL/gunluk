@@ -60,6 +60,22 @@ Bir ekranı eskiten şey rengi değil, her şeyin aynı ağırlıkta durmasıdı
 - İki farklı ölçek aynı grafiğe konmaz. Yedi günlük küçük çubuk için `.hafta-cubuk`.
 - Çubuk (`Progress`) yalnızca hedefi olan ölçüde kullanılır.
 
+## Geniş ekran (1200 px üstü)
+
+Kartlar enine uzatılmaz; birlikte okunması gereken veriler yan yana gelir. Eşik `src/genis.ts` ve `styles.css`'te aynıdır, altında telefon düzeni sürer.
+
+- Sütun sırası bir soruyu izler: karar → dayanağı → ham kayıt. Spor › Bugün: ne koşayım, neden bu mesafe, son günlerde ne yaptım.
+- Dış yük (süre, km) ile iç yük (nabız) aynı hafta ekseninde alt alta durur; kaydı olmayan hafta boş kalır, atlanmaz.
+- Haritada tendon ve kemik, kas ve kalpten ayrı gruptadır: uyum hızları farklıdır.
+- Aktivite listesi geniş ekranda tablodur; aynı ölçü hep aynı sütunda, sayılar sağa dayalı.
+- Metin satırı en çok 70 karakter.
+- Gün: ne yapacağım | bugün ne oldu | dinlenme ve son 7 gün. Uyku, ders, spor ve yemek aynı günün satırında durur; ayrı ayrı grafiklerde ilişki görülmez (Li, Dey, Forlizzi 2010).
+- Yemek: bugünün toplamı | öğünler | son 7 gün. Diyetisyen tek öğüne değil haftaya bakar (Chung ve ark. 2024). Öğün başlığında protein de yazar: dağılım toplam kadar önemlidir (Schoenfeld ve Aragon 2018).
+- Çalışma: şimdi | sınavlar | araçlar. Yalnızca veri gösteren panel eyleme dönüşmez; asıl düğme hep ilk sütundadır (Nadine ve ark. 2026).
+- Ders durumu: liste | seçili ders | plan. Telefonda ayrıntı satırın altında açılır.
+- Tablo: `src/components/YediGun.tsx`. Kaydı olmayan gün "–", yeşil yalnızca hedef tutunca; tutmayan gün işaretlenmez.
+- Kalıp: kök `.genis`, içinde `.sutunlar` ve sayfanın kendi ızgarası. "Nasıl çalışıyor" okuma metnidir, dar kalır.
+
 ## Gezinme
 
 - Üst çubuk sayfanın adını yazar. Alt sayfada ad, bir üst sayfaya dönen bağlantıdır (`src/App.tsx`, `baslik`). Sayfa içine ayrıca "← Geri" konmaz.

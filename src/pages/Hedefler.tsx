@@ -96,8 +96,8 @@ export default function Hedefler() {
   const loadErr = habitsQ.error ?? logsQ.error ?? autoQ.error
 
   return (
-    <>
-      <section className="card">
+    <div className="genis hedef-izgara">
+      <section className="card h-form">
         <h2>{editing ? 'Hedefi düzenle' : 'Yeni hedef'}</h2>
         {habits.length > 3 && <p className="muted"><small>Aynı anda en fazla 2–3 yeni alışkanlık önerilir.</small></p>}
 
@@ -205,7 +205,7 @@ export default function Hedefler() {
         </form>
       </section>
 
-      <section className="card">
+      <section className="card h-liste">
         <h2>Mevcut hedefler</h2>
         {loading ? (
           <p className="muted">Yükleniyor…</p>
@@ -252,9 +252,9 @@ export default function Hedefler() {
         )}
       </section>
 
-      <p className="muted"><small>
+      <p className="muted h-dayanak"><small>
         Bilimsel dayanak: Yeni bir alışkanlığın otomatikleşmesi ortalama 66 gün sürüyor (18–254 gün; Lally ve ark., 2010) ve tek bir günü kaçırmak bu süreci bozmuyor. ‘X’ten sonra Y’yi yapacağım’ biçiminde, zaten yaptığın bir işe bağlanan planlar hedefe ulaşmayı belirgin artırıyor (Gollwitzer ve Sheeran, 2006). Küçük başlayıp düzenli gittikçe kademeli artırmak (kademeli görev; Michie ve ark., 2013) en sürdürülebilir yol; artışı uygulama önerir, sen onaylarsın. İlerlemeyi izlemek tek başına başarıyı artırıyor (Harkin ve ark., 2016); bu yüzden seri sayacı yerine son 14 günün tutarlılığı gösteriliyor.
       </small></p>
-    </>
+    </div>
   )
 }

@@ -8,6 +8,8 @@ import { useHabits, useKneePain } from '../data/habits'
 import { useAllActivities, useReading, useStudyPlan } from '../data/plan'
 import { scheduledOn, targetAt } from '../habits'
 import { HIT, READ_RULE, ramp } from '../plan'
+import { useGym } from '../data/gym'
+import { gymlaBirlestir } from '../gym'
 import { defaultFreq, fmtKmRange, nextWorkout, returnPlan, runMinutes } from '../sport'
 import { activityDate } from '../strava'
 
@@ -75,11 +77,12 @@ function Spor({ today }: { today: string }) {
   const q = useAllActivities()
   const pain = useKneePain(today)
   const { run } = usePusula(today)
+  const gym = useGym().data // defter yüklenemezse öneri onsuz verilir
   const err = q.error ?? pain.error
   if (err || !q.data || !pain.data) return <Wait name="Spor" error={err} />
-  const acts = q.data
+  const acts = gymlaBirlestir(q.data, gym ?? [])
   const mine = acts.filter((a) => activityDate(a) === today)
-  if (mine.length) return <Row to="/spor" name="Spor" goal={fmtMin(mine.reduce((s, a) => s + (a.moving_time_s ?? 0), 0) / 60)} sub="Bugünkü spor yapıldı" done />
+  if (mine.length) return <Row to="/spor" name="Spor" goal={mine.some((a) => a.moving_time_s) ? fmtMin(mine.reduce((s, a) => s + (a.moving_time_s ?? 0), 0) / 60) : 'Gym'} sub="Bugünkü spor yapıldı" done />
   if (pain.data.active.length) return <Row to="/spor" name="Spor" goal="Koşu yok" sub="Aktif diz ağrısı notun var; geçtiyse notu tikle" />
   if (run === 'stop') return <Row to="/spor" name="Spor" goal="Koşu yok" sub="Bugün keskin ya da eklemde ağrı işaretledin; sürerse hekime ya da fizyoterapiste danış." />
   if (run === 'rest') return <Row to="/spor" name="Spor" goal="Bugün dinlen" sub="Kas yorgunluğu çok ağır; koşu yerine dinlenme ya da hafif yürüyüş." />

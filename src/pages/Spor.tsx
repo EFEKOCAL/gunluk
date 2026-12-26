@@ -15,8 +15,13 @@ import {
 import { TAG_HINTS, trainingTags, zoneBounds } from '../sport'
 import { clearStravaReturn, useStravaReturn } from '../stravaReturn'
 import { useGuest } from '../data/local'
-import { IntensityChart, KosuTrendi, LoadCard, NextWorkoutCard, ReadinessCard, RunCards, WeekCard, WhoCard, useKosuDurumu } from '../components/SporKartlari'
+import { IntensityChart, KosuAlismaKarti, KosuTrendi, LoadCard, NextWorkoutCard, ReadinessCard, RunCards, WeekCard, WhoCard, useKosuDurumu } from '../components/SporKartlari'
+import GymKarti from '../components/GymKarti'
+import { useGym } from '../data/gym'
+import { gymlaBirlestir } from '../gym'
 import VucutHaritasi from '../components/VucutHaritasi'
+import { AktiviteTablosu, SonAktiviteler } from '../components/AktiviteTablosu'
+import { genisMi, useGenis } from '../genis'
 
 const WHO_KEY = 'spor_dso_goster'
 
@@ -82,12 +87,15 @@ export default function Spor() {
   const [sel, setSel] = useState('all')
   const [range, setRange] = useState<RangeKey>('3A')
   const [shown, setShown] = useState(30)
-  const [nabizGor, setNabizGor] = useState<'toplam' | 'hafta'>('toplam')
+  const [nabizGor, setNabizGor] = useState<'toplam' | 'hafta'>(() => (genisMi() ? 'hafta' : 'toplam')) // geniş ekranda yanındaki haftalık süreyle aynı eksende okunur
+  const genis = useGenis()
   const [who, setWho] = useState(() => localStorage.getItem(WHO_KEY) === '1') // DSÖ kartı varsayılan kapalı
 
   const [params, setParams] = useSearchParams()
   const sekme = SEKMELER.find(([x]) => x === params.get('sekme'))?.[0] ?? 'bugun'
-  const kosu = useKosuDurumu(acts)
+  const gym = useGym().data
+  const gymli = useMemo(() => gymlaBirlestir(acts, gym ?? []), [acts, gym]) // harita, kuvvet günleri ve koşu önerisi için; sayılar ve listeler acts'ten
+  const kosu = useKosuDurumu(gymli)
   const donus = kosu.plan != null
 
   const reqId = useRef(0) // yalnızca en son yükleme isteğinin yanıtı yazılır
@@ -266,12 +274,54 @@ export default function Spor() {
             <p className="error">VITE_STRAVA_CLIENT_ID tanımlı değil.</p>
           )}
         </section>
+        <GymKarti acts={acts} />
       </>
     )
   }
 
+  const liste = (
+      <section className="card">
+        <h2>Aktiviteler</h2>
+        <details style={{ marginBottom: '.5rem' }}>
+          <summary>Etiketler ne anlatıyor?</summary>
+          <ul className="muted" style={{ fontSize: '.85rem', margin: '.25rem 0', paddingLeft: '1.1rem' }}>
+            {TAG_HINTS.map(([l, h]) => <li key={l}><strong>{l}</strong>: {h}</li>)}
+          </ul>
+          <p className="muted" style={{ fontSize: '.85rem', margin: 0 }}>
+            Noktalar o bölgede geçen sürenin payıdır (● %10+, ●● %30+, ●●● %60+); faydayı değil, zamanın nereye harcandığını gösterir. "tahmini": bölge verisi yok, ortalama nabızdan. Nabzı olmayan aktivitelerde yalnızca mesafe, yokuş ve türden çıkan etiketler görünür. Elektrikli bisiklette motor desteği yüzünden "Aerobik taban" verilmez.
+          </p>
+        </details>
+        {genis && rows.length > 0 ? <AktiviteTablosu rows={rows.slice(0, shown)} bounds={bounds} /> : <ul className="aktiviteler">
+          {rows.slice(0, shown).map((a, i) => {
+            const t = trainingTags(a, bounds)
+            const gun = activityDate(a)
+            const km = (a.distance_m ?? 0) > 0
+            const sure = a.moving_time_s ? fmtDuration(a.moving_time_s) : ''
+            return (
+              <li key={a.id}>
+                {(i === 0 || activityDate(rows[i - 1]) !== gun) && <h3>{formatDate(gun)}</h3>}
+                <div className="satir">
+                  <span>{a.name ?? sportLabel(a.sport_type)}</span>
+                  <strong>{km ? fmtKm(a.distance_m!) : sure}</strong>
+                </div>
+                <small className="muted">{[sportLabel(a.sport_type), km ? sure : '', rate(a), a.calories ? `${fmt(a.calories, 0)} kcal` : ''].filter(Boolean).join(' · ')}</small>
+                {t.tags.length > 0 && (
+                  <small style={{ color: 'var(--accent)' }}>
+                    {t.tags.map((x) => x.dots ? `${x.label} ${'●'.repeat(x.dots)}` : x.label).join(' · ')}
+                    {t.estimated && <span className="muted"> (tahmini)</span>}
+                  </small>
+                )}
+              </li>
+            )
+          })}
+          {rows.length === 0 && <li className="muted">Aktivite yok.</li>}
+        </ul>}
+        {rows.length > shown && <button onClick={() => setShown(shown + 30)}>Daha fazla</button>}
+      </section>
+  )
+
   return (
-    <div className="spor">
+    <div className="spor genis">
       {retBox}
       {!status.connected ? (
         <section className="card">
@@ -283,7 +333,10 @@ export default function Spor() {
           )}
           {error && <p className="error">{error}</p>}
         </section>
-      ) : (
+      ) : null}
+
+      <div className="spor-bas">
+      {status.connected && (
       <div className="esitle">
         <span className="muted">Strava · {status.last_sync ? new Date(status.last_sync).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'henüz eşitlenmedi'}</span>
         <button className="small" disabled={busy} onClick={sync}>{busy ? 'Eşitleniyor…' : 'Eşitle'}</button>
@@ -295,18 +348,30 @@ export default function Spor() {
       <div className="sekmeler" role="tablist" aria-label="Spor bölümleri">
         {SEKMELER.map(([id, ad]) => <button key={id} type="button" role="tab" aria-selected={sekme === id} onClick={() => setParams(id === 'bugun' ? {} : { sekme: id }, { replace: true })}>{ad}</button>)}
       </div>
+      </div>
 
-      {sekme === 'bugun' && <><NextWorkoutCard acts={acts} k={kosu} /><WeekCard acts={acts} k={kosu} /></>}
-      {sekme === 'harita' && <VucutHaritasi acts={acts} />}
-      {sekme === 'gelisim' && <KosuTrendi acts={acts} k={kosu} />}
-
+      {sekme === 'bugun' && (
+        <div className="spor-bugun">
+          <NextWorkoutCard acts={acts} k={kosu} />
+          {genis && <KosuTrendi acts={acts} k={kosu} />}
+          <div><WeekCard acts={gymli} k={kosu} /><GymKarti acts={acts} />{genis && <SonAktiviteler acts={acts} />}</div>
+        </div>
+      )}
+      {sekme === 'harita' && <VucutHaritasi acts={gymli} />}
       {sekme === 'gelisim' && <>
-        <RunCards acts={acts} k={kosu} />
-        {!donus && <ReadinessCard acts={acts} agri={kosu.pain || kosu.run === 'stop'} />}
+        <div className="spor-kosu">
+          <KosuTrendi acts={acts} k={kosu} ayri={genis} />
+          <div>
+            {genis && <KosuAlismaKarti acts={acts} k={kosu} />}
+            <RunCards acts={acts} k={kosu} />
+            {!donus && <ReadinessCard acts={acts} agri={kosu.pain || kosu.run === 'stop'} />}
+          </div>
+        </div>
         <h2 className="arabaslik">Bütün sporlar</h2>
       </>}
 
       {(sekme === 'gelisim' || sekme === 'gecmis') && <>
+        <div className="suzgec">
         <div className="ranges kay">
           <button className={sel === 'all' ? 'active' : ''} onClick={() => { setSel('all'); setShown(30) }}>Tümü</button>
           {types.map((t) => (
@@ -318,17 +383,19 @@ export default function Spor() {
             <button key={r.key} className={r.key === range ? 'active' : ''} onClick={() => { setRange(r.key); setShown(30) }}>{r.label}</button>
           ))}
         </div>
+        </div>
 
+        <div className={sekme === 'gelisim' ? 'spor-yuk' : 'spor-gecmis'}>
         {rows.length === 0 ? (
           <section className="card"><p className="muted center">Bu aralıkta aktivite yok.</p></section>
         ) : (
           <>
-            {sekme === 'gelisim' && <>
+            {sekme === 'gelisim' && <div>
             <section className="card">
             <h2>Haftalık {hasDist ? 'mesafe (km)' : 'süre (saat)'}</h2>
             <div className="chart">
               <ResponsiveContainer width="100%" height={220}>
-                <BarChart data={weekly} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
+                <BarChart data={weekly} syncId={genis ? 'hafta' : undefined} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
                   <CartesianGrid vertical={false} stroke="var(--border)" />
                   <XAxis dataKey="w" tickFormatter={fmtW} minTickGap={28} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} />
                   <YAxis tickFormatter={(v: number) => `${fmt(v, 0)} ${unitY}`} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} width={56} />
@@ -354,7 +421,7 @@ export default function Spor() {
             </section>
 
             {(zoneData.total > 0 || zonePending > 0) && (
-              <section className="card">
+              <section className="card nabiz">
                 <h2>Nabız</h2>
                 {zoneData.total > 0 && (
                   <div className="sekmeler kucuk" role="group" aria-label="Nabız gösterimi">
@@ -362,7 +429,7 @@ export default function Spor() {
                     <button type="button" aria-pressed={nabizGor === 'hafta'} onClick={() => setNabizGor('hafta')}>Haftalar</button>
                   </div>
                 )}
-                {nabizGor === 'hafta' && <IntensityChart rows={rows} fmtW={fmtW} />}
+                {nabizGor === 'hafta' && <IntensityChart rows={rows} fmtW={fmtW} haftalar={genis ? weekly.map((x) => x.w) : undefined} />}
                 {zoneData.total > 0 && nabizGor === 'toplam' && (
                   <>
                     <div>
@@ -434,9 +501,9 @@ export default function Spor() {
               </section>
             )}
 
-            </>}
+            </div>}
 
-            {sekme === 'gecmis' && <section className="card"><dl className="olculer" style={{ margin: 0 }}>
+            {sekme === 'gecmis' && <section className="card ozet"><dl className="olculer" style={{ margin: 0 }}>
               {hasDist && <div><dt>Mesafe</dt><dd className="sure">{fmtKm(totalDist)}</dd></div>}
               <div><dt>Süre</dt><dd className="sure">{fmtDuration(totalTime)}</dd></div>
               <div><dt>Aktivite</dt><dd className="sure">{rows.length.toLocaleString('tr-TR')}</dd></div>
@@ -448,10 +515,12 @@ export default function Spor() {
             </dl></section>}
           </>
         )}
+        {sekme === 'gelisim' && <LoadCard acts={acts} start={start} donus={donus} />}
+        {sekme === 'gecmis' && liste}
+        </div>
       </>}
 
       {sekme === 'gelisim' && <>
-        <LoadCard acts={acts} start={start} donus={donus} />
         {who && <WhoCard acts={acts} />}
         <label className="muted" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '.5rem', minHeight: 44, fontSize: '.85rem' }}>
           <input
@@ -463,50 +532,11 @@ export default function Spor() {
         </label>
       </>}
 
-      {sekme === 'gecmis' && <><section className="card">
-        <h2>Aktiviteler</h2>
-        <details style={{ marginBottom: '.5rem' }}>
-          <summary>Etiketler ne anlatıyor?</summary>
-          <ul className="muted" style={{ fontSize: '.85rem', margin: '.25rem 0', paddingLeft: '1.1rem' }}>
-            {TAG_HINTS.map(([l, h]) => <li key={l}><strong>{l}</strong>: {h}</li>)}
-          </ul>
-          <p className="muted" style={{ fontSize: '.85rem', margin: 0 }}>
-            Noktalar o bölgede geçen sürenin payıdır (● %10+, ●● %30+, ●●● %60+); faydayı değil, zamanın nereye harcandığını gösterir. "tahmini": bölge verisi yok, ortalama nabızdan. Nabzı olmayan aktivitelerde yalnızca mesafe, yokuş ve türden çıkan etiketler görünür. Elektrikli bisiklette motor desteği yüzünden "Aerobik taban" verilmez.
-          </p>
-        </details>
-        <ul className="aktiviteler">
-          {rows.slice(0, shown).map((a, i) => {
-            const t = trainingTags(a, bounds)
-            const gun = activityDate(a)
-            const km = (a.distance_m ?? 0) > 0
-            const sure = a.moving_time_s ? fmtDuration(a.moving_time_s) : ''
-            return (
-              <li key={a.id}>
-                {(i === 0 || activityDate(rows[i - 1]) !== gun) && <h3>{formatDate(gun)}</h3>}
-                <div className="satir">
-                  <span>{a.name ?? sportLabel(a.sport_type)}</span>
-                  <strong>{km ? fmtKm(a.distance_m!) : sure}</strong>
-                </div>
-                <small className="muted">{[sportLabel(a.sport_type), km ? sure : '', rate(a), a.calories ? `${fmt(a.calories, 0)} kcal` : ''].filter(Boolean).join(' · ')}</small>
-                {t.tags.length > 0 && (
-                  <small style={{ color: 'var(--accent)' }}>
-                    {t.tags.map((x) => x.dots ? `${x.label} ${'●'.repeat(x.dots)}` : x.label).join(' · ')}
-                    {t.estimated && <span className="muted"> (tahmini)</span>}
-                  </small>
-                )}
-              </li>
-            )
-          })}
-          {rows.length === 0 && <li className="muted">Aktivite yok.</li>}
-        </ul>
-        {rows.length > shown && <button onClick={() => setShown(shown + 30)}>Daha fazla</button>}
-      </section>
-
-      {status.connected && (
+      {sekme === 'gecmis' && status.connected && (
         <p className="center">
           <button className="small danger" disabled={busy} onClick={disconnect}>Bağlantıyı kes</button>
         </p>
-      )}</>}
+      )}
     </div>
   )
 }

@@ -84,7 +84,7 @@ export default function Hafta() {
   const none = <span className="muted">—</span>
 
   return (
-    <>
+    <div className="genis">
       <div className="datebar">
         <div className="datebar-mid" style={{ cursor: 'auto' }}>
           <span>{formatDate(ws).replace(/ \d{4}$/, '')} – {formatDate(we)}</span>
@@ -98,7 +98,7 @@ export default function Hafta() {
       {!ready && !error ? <p className="muted">Yükleniyor…</p> : null}
 
       {ready && (
-        <>
+        <div className="sutunlar hafta-izgara">
           <Section title="Kilo" empty={w.count === 0}>
             <Line label="Haftalık ortalama" value={w.avg != null ? `${fmt(w.avg)} kg` : none} extra={diff(w.avg, wp.avg, 1, 'kg')} />
             <Line label="Tartı" value={`${w.count}`} />
@@ -144,8 +144,8 @@ export default function Hafta() {
               <Line key={x.habit.id} label={x.habit.title} value={`${x.done} / ${x.planned} gün`} />
             ))}
           </Section>
-        </>
+        </div>
       )}
-    </>
+    </div>
   )
 }

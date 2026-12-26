@@ -4,9 +4,11 @@ import { addDays, formatDate, todayStr, weekStart } from '../../date'
 import { fmtNum, parseNum, toInput } from '../../format'
 import { buildMemory, curve, examPlan, lostTime, type CourseMemory, type LostTime } from '../../studyMemory'
 import { useCoursePlans, useDeleteCoursePlan, useSaveCoursePlan, type CoursePlan } from '../../data/coursePlans'
-import { useAllSessions } from '../../data/plan'
 import Ipucu from '../../components/Ipucu'
 import DersPlani from './DersPlani'
+import { focusCourses, useAllSessions } from '../../data/plan'
+import { courseRows, nextCourse } from '../../plan'
+import { useGenis } from '../../genis'
 
 const pct = (r: number) => Math.round(r * 100)
 const shortDate = (s: string) => formatDate(s).replace(/\s?\d{4}$/, '')
@@ -56,16 +58,15 @@ function PlanForm({ m, plan, today }: { m: CourseMemory; plan: CoursePlan | unde
   )
 }
 
-function CourseCard({ m, plan, today, open, onToggle }: { m: CourseMemory; plan: CoursePlan | undefined; today: string; open: boolean; onToggle: () => void }) {
-  const exam = plan?.exam_date && plan.exam_date > today ? plan.exam_date : null
-  const ep = exam ? examPlan(m, exam, today) : null
-  const pts = useMemo(() => (open ? curve(m, today) : []), [open, m, today])
-  const doneH = m.totalNetMin / 60
-  const left = plan?.target_hours != null ? Math.max(0, plan.target_hours - doneH) : null
+const sinavi = (m: CourseMemory, plan: CoursePlan | undefined, today: string) =>
+  plan?.exam_date && plan.exam_date > today ? examPlan(m, plan.exam_date, today) : null
 
+// Listedeki satır. inline: ayrıntı satırın altında açılır (telefon); değilse yandaki kartta görünür (geniş ekran).
+function CourseCard({ m, plan, today, open, inline, onToggle }: { m: CourseMemory; plan: CoursePlan | undefined; today: string; open: boolean; inline: boolean; onToggle: () => void }) {
+  const ep = sinavi(m, plan, today)
   return (
-    <li className="ders">
-      <button type="button" className="linkrow" onClick={onToggle} aria-expanded={open}>
+    <li className={`ders${open && !inline ? ' secili' : ''}`}>
+      <button type="button" className="linkrow" onClick={onToggle} aria-expanded={inline ? open : undefined} aria-pressed={inline ? undefined : open}>
         <span>
           {m.name}
           <small className="alt">{m.label} · {m.overdue || m.next === today ? 'tekrar günü geldi' : `sonraki tekrar ${shortDate(m.next)}`}</small>
@@ -75,8 +76,17 @@ function CourseCard({ m, plan, today, open, onToggle }: { m: CourseMemory; plan:
           {ep && <small className="alt">sınava {ep.daysLeft} gün</small>}
         </span>
       </button>
+      {open && inline && <CourseDetail m={m} plan={plan} today={today} />}
+    </li>
+  )
+}
 
-      {open && (
+function CourseDetail({ m, plan, today }: { m: CourseMemory; plan: CoursePlan | undefined; today: string }) {
+  const ep = sinavi(m, plan, today)
+  const pts = useMemo(() => curve(m, today), [m, today])
+  const doneH = m.totalNetMin / 60
+  const left = plan?.target_hours != null ? Math.max(0, plan.target_hours - doneH) : null
+  return (
         <div className="ders-ic">
           <dl className="stats">
             <div><dt>Son çalışma</dt><dd>{m.daysSince === 0 ? 'bugün' : `${m.daysSince} gün önce`}</dd></div>
@@ -116,8 +126,6 @@ function CourseCard({ m, plan, today, open, onToggle }: { m: CourseMemory; plan:
             </p>
           )}
         </div>
-      )}
-    </li>
   )
 }
 
@@ -125,6 +133,7 @@ export default function Durum() {
   const today = todayStr()
   const q = useAllSessions()
   const plansQ = useCoursePlans()
+  const genis = useGenis()
   const [openKey, setOpenKey] = useState<string | null>(null)
   const sessions = q.data ?? []
   const memory = useMemo(() => buildMemory(sessions, today), [sessions, today])
@@ -137,26 +146,30 @@ export default function Durum() {
   const plan = plansQ.data && <DersPlani sessions={sessions} plans={plansQ.data} today={today} />
   if (sessions.length === 0) return <>{plan}<section className="card"><p className="muted" style={{ margin: 0 }}>Henüz ders oturumu yok. Çalışma girişinden bir odak bloğu başlat.</p></section></>
 
-  return (
+  // Geniş ekranda bir ders hep açık durur: seçilen, yoksa planın sıradaki dersi.
+  const siradaki = plansQ.data && nextCourse(courseRows(sessions, new Map([...plansQ.data].map(([k, v]) => [k, v.exam_date])), focusCourses(), today))?.key
+  const secili = memory.find((m) => m.key === openKey) ?? memory.find((m) => m.key === siradaki) ?? memory[0]
+  const hata = plansQ.error && <p className="error" role="alert">{msg(plansQ.error)}</p>
+  const dersler = (
     <>
-      {plan}
-      {plansQ.error && <p className="error" role="alert">{msg(plansQ.error)}</p>}
       {memory.length > 0 && (
         <section className="card">
           <h2>Dersler</h2>
-          <p className="aciklama" style={{ marginTop: '-.25rem' }}>Yüzde: bugün sorulsa ne kadarını hatırlarsın (tahmin). Ayrıntı ve sınav tarihi için derse dokun.</p>
+          <p className="aciklama" style={{ marginTop: '-.25rem' }}>Yüzde: bugün sorulsa ne kadarını hatırlarsın (tahmin). {genis ? 'Ayrıntı için ders seç.' : 'Ayrıntı ve sınav tarihi için derse dokun.'}</p>
           <ul className="list">
             {memory.map((m) => (
               <CourseCard
                 key={m.key} m={m} plan={plansQ.data?.get(m.key)} today={today}
-                open={openKey === m.key} onToggle={() => setOpenKey(openKey === m.key ? null : m.key)}
+                inline={!genis} open={genis ? secili?.key === m.key : openKey === m.key} onToggle={() => setOpenKey(!genis && openKey === m.key ? null : m.key)}
               />
             ))}
           </ul>
         </section>
       )}
       {memory.length === 0 && <section className="card"><p className="muted" style={{ margin: 0 }}>Henüz tekrar sayılacak gün yok: bir derste günde en az 10 net dakika çalışınca hafıza tahmini başlar.</p></section>}
-
+    </>
+  )
+  const kayip = (
       <section className="card">
         <h2>Kaybedilen süre</h2>
         <LostLine t={wk.all} label="Bu hafta" />
@@ -168,7 +181,8 @@ export default function Durum() {
         )}
         <p className="muted" style={{ margin: '.5rem 0 0' }}><small>Dağılmak insani; asıl kazanç, fark edip geri dönmek.</small></p>
       </section>
-
+  )
+  const nasil = (
       <details className="card">
         <summary>Bu nasıl hesaplanıyor?</summary>
         <p className="muted" style={{ marginBottom: 0 }}>
@@ -178,6 +192,24 @@ export default function Durum() {
           Bir oturum dersin yalnızca bir kısmını tekrar ettiği için kazanç kavram düzeyindekinin yarısı sayılır ve tekrar aralığı en fazla 14 gündür.
         </p>
       </details>
-    </>
+  )
+
+  if (!genis) return <>{plan}{hata}{dersler}{kayip}{nasil}</>
+  return (
+    <div className="genis">
+      {hata}
+      <div className="sutunlar durum-izgara">
+        <div>{dersler}</div>
+        <div>
+          {secili && !plansQ.isPending && (
+            <section className="card">
+              <h2>{secili.name}</h2>
+              <CourseDetail key={secili.key} m={secili} plan={plansQ.data?.get(secili.key)} today={today} />
+            </section>
+          )}
+        </div>
+        <div>{plan}{kayip}{nasil}</div>
+      </div>
+    </div>
   )
 }

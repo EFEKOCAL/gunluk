@@ -158,9 +158,9 @@ export default function Kitaplar() {
   }
 
   return (
-    <>
+    <div className="genis">
       {error && <p className="error">{error}</p>}
-      <div className="ranges">
+      <div className="ranges kitap-sekme">
         {SUBTABS.map((t) => (
           <button key={t.key} className={t.key === alt.key ? 'active' : ''} onClick={() => setParams(t.key ? { sekme: 'kitaplar', alt: t.key } : { sekme: 'kitaplar' })}>
             {t.label}
@@ -169,7 +169,7 @@ export default function Kitaplar() {
       </div>
 
       {adding && (
-        <section className="card">
+        <section className="card tek">
           <BookForm defaultStatus={alt.status === 'birakildi' ? 'okunuyor' : (alt.status as BookStatus)} onDone={formDone} onCancel={() => setAdding(false)} />
         </section>
       )}
@@ -177,7 +177,8 @@ export default function Kitaplar() {
       {alt.key === '' && (
         <>
           <DateBar />
-
+          <div className="sutunlar iki">
+          <div>
           {inTab.length === 0 && <section className="card"><p className="muted">Şu an okunan kitap yok.</p></section>}
           {inTab.map((b) =>
             editingId === b.id ? (
@@ -187,6 +188,8 @@ export default function Kitaplar() {
             ),
           )}
 
+          </div>
+          <div>
           {logs.length > 0 && (
             <section className="card">
               <h2>Haftalık okunan sayfa</h2>
@@ -211,12 +214,14 @@ export default function Kitaplar() {
               </div>
             </section>
           )}
+          </div>
+          </div>
         </>
       )}
 
       {(alt.key === 'okunacak' || alt.key === 'birakilan') && (
         <section className="card">
-          <ul className="list">
+          <ul className="list kitap-liste">
             {inTab.map(listItem)}
             {inTab.length === 0 && <li className="muted">{alt.key === 'okunacak' ? 'Okunacak kitap yok.' : 'Bırakılan kitap yok.'}</li>}
           </ul>
@@ -229,6 +234,7 @@ export default function Kitaplar() {
             <p className="muted">Henüz biten kitap yok.</p>
           ) : (
             <>
+              <div className="arsiv-suz">
               <div className="ranges wrap">
                 <button className={year === 'all' ? 'active' : ''} onClick={() => setYear('all')}>Tümü · {done.length} kitap</button>
                 {years.map(([y, n]) => (
@@ -242,6 +248,7 @@ export default function Kitaplar() {
                   <option value="baslik">Başlık</option>
                 </select>
               </label>
+              </div>
               <div className="shelf">
                 {shelf.map((b) => (
                   <Link key={b.id} to={`/calisma/kitap/${b.id}`} className="shelfitem" title={b.title} aria-label={b.title}>
@@ -257,8 +264,8 @@ export default function Kitaplar() {
           )}
         </section>
       )}
-      {!adding && <button onClick={() => { setAdding(true); setEditingId(null); window.scrollTo({ top: 0 }) }}>+ Kitap ekle</button>}
-    </>
+      {!adding && <button className="kitap-ekle" onClick={() => { setAdding(true); setEditingId(null); window.scrollTo({ top: 0 }) }}>+ Kitap ekle</button>}
+    </div>
   )
 }
 

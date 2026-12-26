@@ -206,6 +206,7 @@ export default function MeasureTab() {
 
   return (
     <>
+      <div className="i-ana">
       {last && (
         <section className="card">
           <h2>Hesaplanan değerler</h2>
@@ -269,7 +270,9 @@ export default function MeasureTab() {
           </div>
         )}
       </section>
+      </div>
 
+      <div className="i-orta">
       <details className="card">
         <summary>Nasıl ölçülür?</summary>
         <ul>
@@ -326,8 +329,9 @@ export default function MeasureTab() {
           </fieldset>
         </form>
       </section>
+      </div>
 
-      <section className="card">
+      <section className="card i-kayit">
         <h2>Kayıtlar</h2>
         <ul className="list">
           {[...rows].reverse().map((m) => (

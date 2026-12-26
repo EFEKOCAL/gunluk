@@ -13,10 +13,10 @@ import type { Bolge } from '../vucutHaritasi'
 
 export type Bakis = { aci: number; bolge: Bolge | null; n: number } // n: aynı bakış yeniden istenince de çalışsın
 type Props = {
-  renkler: Record<Bolge, string> // CSS değişken adı
+  renkler: Record<Bolge, string>[] // gövde başına bölge → CSS değişken adı (1 ya da 2 gövde; sayı değişirse bileşen yeniden kurulur)
   secili: Bolge | null
   bakis: Bakis
-  etiket: string // seçili bölgenin adı ve durumu
+  etiketler: string[] // gövde başına seçili bölgenin adı ve durumu
   onSec: (b: Bolge) => void
   onHata: () => void
 }
@@ -24,6 +24,7 @@ type Props = {
 const NOTR = '--govde-3b'
 const BOY = 1.71
 const FOV = 24
+const ARA = 0.43 // iki gövde yan yanayken ortadan uzaklıkları
 
 // Kas malzemesi: lif yönünde ince kabartma, uçlarda tendona açılan ton, seçilince kenar ışığı; seçim varken öbür bölgeler geri çekilir.
 function kasMalzemesi() {
@@ -76,7 +77,7 @@ function golge() {
 
 export default function Vucut3B(props: Props) {
   const kutu = useRef<HTMLDivElement>(null)
-  const yazi = useRef<HTMLDivElement>(null)
+  const yazilar = useRef<(HTMLDivElement | null)[]>([])
   const son = useRef(props)
   son.current = props
   const api = useRef<{ boya: () => void; bak: () => void } | null>(null)
@@ -106,15 +107,20 @@ export default function Vucut3B(props: Props) {
     ana.position.set(1.6, 2.8, 2.2)
     const kenar = new DirectionalLight(0xc4d8ea, 2.2)
     kenar.position.set(-2.4, 1.2, -1.6)
-    sahne.add(ana, kenar, golge())
-    const govde = new Group()
-    sahne.add(govde)
-
-    const parca = new Map<string, Mesh<never, MeshPhysicalMaterial>>()
+    sahne.add(ana, kenar)
+    const adet = son.current.renkler.length
+    const govdeler = son.current.renkler.map((_, i) => {
+      const x = adet > 1 ? (i ? ARA : -ARA) : 0
+      const grup = new Group()
+      const g = golge()
+      grup.position.x = g.position.x = x
+      sahne.add(grup, g)
+      return { x, grup, parca: new Map<string, Mesh<never, MeshPhysicalMaterial>>(), hedefRenk: new Map<string, Color>() }
+    })
     const merkez = new Map<string, Vector3>()
-    const hedefRenk = new Map<string, Color>()
     // Bakış: gövdenin açısı, kameranın baktığı yükseklik ve uzaklığı; hedefe yumuşakça yaklaşır.
-    const tam = () => (BOY * 1.08) / 2 / Math.tan((FOV / 2) * (Math.PI / 180))
+    const TAN = Math.tan((FOV / 2) * (Math.PI / 180))
+    const tam = () => Math.max((BOY * 1.08) / 2, adet > 1 ? (ARA + 0.36) / kamera.aspect : 0) / TAN
     const simdi = { aci: -0.35, y: BOY / 2, uzak: tam() }
     const hedef = { ...simdi }
     const hareketAz = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -128,43 +134,42 @@ export default function Vucut3B(props: Props) {
         const f = hedef[a] - simdi[a]
         if (Math.abs(f) > 0.0005) { simdi[a] += f * k; suruyor = true } else simdi[a] = hedef[a]
       }
-      parca.forEach((m, id) => {
+      const { secili } = son.current
+      for (const { parca, hedefRenk } of govdeler) parca.forEach((m, id) => {
         const r = hedefRenk.get(id)
         if (r && !m.material.color.equals(r)) {
           m.material.color.lerp(r, k)
           if (Math.abs(m.material.color.r - r.r) + Math.abs(m.material.color.g - r.g) + Math.abs(m.material.color.b - r.b) < 0.004) m.material.color.copy(r)
           suruyor = true
         }
-        const { secili } = son.current
         for (const [u, h] of [[m.material.userData.uSec, id === secili ? 1 : 0], [m.material.userData.uGeri, secili && parca.has(secili) && id !== secili ? 1 : 0]] as [{ value: number }, number][]) {
           if (Math.abs(h - u.value) > 0.01) { u.value += (h - u.value) * k; suruyor = true } else u.value = h
         }
       })
-      govde.rotation.y = simdi.aci
+      for (const { grup } of govdeler) grup.rotation.y = simdi.aci
       kamera.position.set(0, simdi.y, simdi.uzak)
       kamera.lookAt(0, simdi.y, 0)
       gl.render(sahne, kamera)
-      // Etiket: seçili bölgenin yanında durur, çizgisi bölgeye değer.
-      const yz = yazi.current
-      const yer = son.current.secili && merkez.get(son.current.secili)
-      if (yz) {
+      // Etiket: seçili bölgenin yanında durur, çizgisi bölgeye değer. İki gövdede dışa doğru açılır.
+      const yer = secili && merkez.get(secili)
+      yazilar.current.forEach((yz, i) => {
+        if (!yz || !govdeler[i]) return
         yz.style.opacity = yer ? '1' : '0'
-        if (yer) {
-          const v = yer.clone().applyAxisAngle(new Vector3(0, 1, 0), simdi.aci).project(kamera)
-          yz.classList.toggle('sola', v.x > 0.2) // sağda yer yoksa sola açılır
-          yz.style.transform = `translate(${((v.x + 1) / 2) * el.clientWidth}px, ${((1 - v.y) / 2) * el.clientHeight}px)`
-        }
-      }
+        if (!yer) return
+        const p = yer.clone()
+        if (adet > 1 && i === 0) p.x = -p.x
+        const v = p.applyAxisAngle(new Vector3(0, 1, 0), simdi.aci).add(new Vector3(govdeler[i].x, 0, 0)).project(kamera)
+        yz.classList.toggle('sola', adet > 1 ? v.x < 0 : v.x > 0.2) // sağda yer yoksa sola açılır
+        yz.style.transform = `translate(${((v.x + 1) / 2) * el.clientWidth}px, ${((1 - v.y) / 2) * el.clientHeight}px)`
+      })
       if (suruyor) ciz()
     }
 
     const oku = (ad: string) => getComputedStyle(document.documentElement).getPropertyValue(ad).trim() || '#888'
     const boya = () => {
-      const { renkler } = son.current
-      parca.forEach((m, id) => {
-        const ad = renkler[id as Bolge]
-        hedefRenk.set(id, new Color(oku(ad ?? NOTR)))
-      })
+      govdeler.forEach(({ parca, hedefRenk }, i) => parca.forEach((_, id) => {
+        hedefRenk.set(id, new Color(oku(son.current.renkler[i]?.[id as Bolge] ?? NOTR)))
+      }))
       ciz()
     }
     const bak = () => {
@@ -172,8 +177,8 @@ export default function Vucut3B(props: Props) {
       // En kısa yoldan dön.
       hedef.aci = simdi.aci + Math.atan2(Math.sin(aci - simdi.aci), Math.cos(aci - simdi.aci))
       const m = bolge && merkez.get(bolge)
-      hedef.uzak = m ? tam() * 0.62 : tam()
-      const pay = hedef.uzak * Math.tan((FOV / 2) * (Math.PI / 180))
+      hedef.uzak = m ? tam() * (adet > 1 ? 0.8 : 0.62) : tam()
+      const pay = hedef.uzak * TAN
       hedef.y = m ? Math.min(BOY + 0.03 - pay, Math.max(pay - 0.03, m.y)) : BOY / 2
       ciz()
     }
@@ -185,7 +190,7 @@ export default function Vucut3B(props: Props) {
       gl.setSize(w, h)
       kamera.aspect = w / h
       kamera.updateProjectionMatrix()
-      ciz()
+      bak()
     })
     boyut.observe(el)
 
@@ -203,8 +208,8 @@ export default function Vucut3B(props: Props) {
         const r = c.getBoundingClientRect()
         const isin = new Raycaster()
         isin.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), kamera)
-        const id = isin.intersectObjects([...parca.values()])[0]?.object.name
-        if (id && id in son.current.renkler) son.current.onSec(id as Bolge)
+        const id = isin.intersectObjects(govdeler.flatMap((g) => [...g.parca.values()]))[0]?.object.name
+        if (id && id in son.current.renkler[0]) son.current.onSec(id as Bolge)
       }
       bas = null
     }
@@ -218,24 +223,27 @@ export default function Vucut3B(props: Props) {
 
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(modelUrl).then((g) => {
       if (bitti) return
-      const ekle = (m: Mesh, id: string) => {
-        m.name = id
-        const g = m.geometry
-        const mal = kasMalzemesi()
-        mal.color.set(oku(son.current.renkler[id as Bolge] ?? NOTR))
-        if (g.hasAttribute('uv1')) { g.setAttribute('lif', g.getAttribute('uv')); g.setAttribute('uc', g.getAttribute('uv1')) } else mal.vertexColors = false
-        m.material = mal
-        parca.set(id, m as never)
-      }
       g.scene.updateMatrixWorld(true)
-      const meshler: Mesh[] = []
-      g.scene.traverse((o) => { if ((o as Mesh).isMesh) meshler.push(o as Mesh) })
-      for (const m of meshler) ekle(m, m.name || m.parent!.name)
-      govde.add(g.scene)
-      // Etiket ve odak noktası: bölgenin sol (ekranda sağ) yarısının dış yanı.
-      parca.forEach((m, id) => {
-        const b = new Box3().setFromObject(m)
-        merkez.set(id, b.getCenter(new Vector3()).setX(b.max.x * 0.72))
+      govdeler.forEach(({ grup, parca }, i) => {
+        const kok = i ? g.scene.clone() : g.scene // biçimler ortak, malzemeler ayrı
+        const meshler: Mesh[] = []
+        kok.traverse((o) => { if ((o as Mesh).isMesh) meshler.push(o as Mesh) })
+        for (const m of meshler) {
+          const id = m.name || m.parent!.name
+          const geo = m.geometry
+          const mal = kasMalzemesi()
+          mal.color.set(oku(son.current.renkler[i][id as Bolge] ?? NOTR))
+          if (geo.hasAttribute('uv1')) { geo.setAttribute('lif', geo.getAttribute('uv')); geo.setAttribute('uc', geo.getAttribute('uv1')) } else mal.vertexColors = false
+          m.name = id
+          m.material = mal
+          parca.set(id, m as never)
+          // Etiket ve odak noktası: bölgenin sol (ekranda sağ) yarısının dış yanı; gövdenin kendi ekseninde.
+          if (!i) {
+            const b = new Box3().setFromObject(m)
+            merkez.set(id, b.getCenter(new Vector3()).setX(b.max.x * 0.72))
+          }
+        }
+        grup.add(kok)
       })
       el.dataset.hazir = '1'
       boya()
@@ -247,7 +255,7 @@ export default function Vucut3B(props: Props) {
       cancelAnimationFrame(kare)
       boyut.disconnect()
       c.removeEventListener('webglcontextlost', koptu)
-      parca.forEach((m) => { (m as Mesh).geometry.dispose(); m.material.dispose() })
+      for (const { parca } of govdeler) parca.forEach((m) => { (m as Mesh).geometry.dispose(); m.material.dispose() })
       ortam.dispose()
       gl.dispose()
       gl.forceContextLoss()
@@ -262,7 +270,7 @@ export default function Vucut3B(props: Props) {
 
   return (
     <div ref={kutu} className="govde3b" role="img" aria-label="Döndürülebilir vücut modeli. Bölgelerin durumu aşağıdaki Tüm bölgeler listesinde yazıyor.">
-      <div ref={yazi} className="etiket3b"><span>{props.etiket}</span></div>
+      {props.etiketler.map((e, i) => <div key={i} ref={(x) => { yazilar.current[i] = x }} className="etiket3b"><span>{e}</span></div>)}
     </div>
   )
 }

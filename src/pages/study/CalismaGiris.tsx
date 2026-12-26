@@ -6,6 +6,7 @@ import Ikon, { type IkonAd } from '../../components/Ikon'
 import { useCoursePlans } from '../../data/coursePlans'
 import { activeBlock, focusCourses, nextBlock, useAllSessions, useReading, useStudyPlan } from '../../data/plan'
 import { courseRows, studyTotals } from '../../plan'
+import { useGenis } from '../../genis'
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 const GUN = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz']
@@ -28,6 +29,7 @@ export default function CalismaGiris() {
   const plans = useCoursePlans().data
   const kitap = useReading().data?.current
   const suren = activeBlock()
+  const genis = useGenis()
 
   const blok = s && nextBlock(s)
   const totals = studyTotals(sessions)
@@ -36,12 +38,10 @@ export default function CalismaGiris() {
   const enCok = Math.max(60, ...hafta.map((g) => g.min))
   const toplam = hafta.reduce((t, g) => t + g.min, 0)
   const sinavlar = plans
-    ? courseRows(sessions, new Map([...plans].map(([k, v]) => [k, v.exam_date])), focusCourses(), today).filter((c) => c.daysLeft != null && c.daysLeft >= 0).slice(0, 4)
+    ? courseRows(sessions, new Map([...plans].map(([k, v]) => [k, v.exam_date])), focusCourses(), today).filter((c) => c.daysLeft != null && c.daysLeft >= 0).slice(0, genis ? 10 : 4)
     : []
 
-  return (
-    <div className="duzen">
-      <div>
+  const simdi = (
         <section className="card one-cikan">
           <p className="ust-etiket">{suren != null ? 'Blok sürüyor' : 'Şimdi'}</p>
           {suren != null ? (
@@ -76,12 +76,14 @@ export default function CalismaGiris() {
             </div>
           )}
         </section>
-
+  )
+  const kaynaklar = (
         <nav className="karolar" aria-label="Kaynaklar">
           <Link to="/calisma?sekme=kaynaklar"><Ikon ad="calisma" /><b>Ders kaynakları</b><small>anlatımlar, haritalar, tekrar kartları</small></Link>
           <Link to="/calisma?sekme=kitaplar"><Ikon ad="kitap" /><b>Kitaplar</b><small>{kitap ? `okuyorsun: ${kitap.title}` : 'okuma kaydı ve arşiv'}</small></Link>
         </nav>
-
+  )
+  const buHafta = (
         <section className="card">
           <div className="kart-bas"><h2>Bu hafta</h2><span className="deger">{fmtMin(toplam)}</span></div>
           <ol className="hafta-cubuk">
@@ -95,23 +97,22 @@ export default function CalismaGiris() {
           </ol>
           <p className="aciklama">Günlük net çalışma (dk): dağıldığın süre çıkarılmış hâli</p>
         </section>
-      </div>
-
-      <div>
-        {sinavlar.length > 0 && (
+  )
+  const sinavKarti = sinavlar.length > 0 && (
           <section className="card">
-            <div className="kart-bas"><h2>Sınavlar</h2><Link to="/calisma?sekme=durum">Ders durumu</Link></div>
+            <div className="kart-bas"><h2>Dersler</h2><h2>Sınav tarihi</h2></div>
             <ul className="list">
               {sinavlar.map((c) => (
                 <li key={c.key}>
                   <span>{c.name}<small className="alt">son 3 haftada {fmtMin(c.recentMin)} çalıştın</small></span>
-                  <span className="deger">{c.daysLeft === 0 ? 'bugün' : `${c.daysLeft} gün`}</span>
+                  <span className="deger">{c.daysLeft === 0 ? 'bugün' : `${c.daysLeft} gün`} <small className="muted">({parseDate(c.exam!).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })})</small></span>
                 </li>
               ))}
             </ul>
           </section>
-        )}
-
+        )
+  const araclar = (
+    <>
         <section className="card satirlar">
           <h2>Takip</h2>
           <Arac to="/calisma?sekme=durum" ikon="durum" ad="Ders durumu" alt="ders planı, final tarihleri, hatırlama tahmini" />
@@ -124,7 +125,24 @@ export default function CalismaGiris() {
           <Arac to="/calisma/odak?ekran=rehber" ikon="rehber" ad="Rehber" alt="odak, telefon ve uyku üzerine kısa yazılar" />
           <Arac to="/calisma/odak?ekran=pano" ikon="pano" ad="Odak panosu" alt="haftalık değerlendirme, yoklama ve yedek" />
         </section>
-      </div>
+    </>
+  )
+
+  return (
+    <div className="genis">
+      {genis ? (
+        // şimdi ne yapacağım | neden o ders | araçlar
+        <div className="sutunlar calisma-izgara">
+          <div>{simdi}{buHafta}</div>
+          <div>{sinavKarti}{kaynaklar}</div>
+          <div>{araclar}</div>
+        </div>
+      ) : (
+        <div className="duzen">
+          <div>{simdi}{kaynaklar}{buHafta}</div>
+          <div>{sinavKarti}{araclar}</div>
+        </div>
+      )}
     </div>
   )
 }

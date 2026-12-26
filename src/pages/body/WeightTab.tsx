@@ -11,6 +11,7 @@ import { WEIGHTS_KEY, useAllWeights } from '../../data/weights'
 import WeightForm from '../../WeightForm'
 import Ipucu from '../../components/Ipucu'
 import { useSelectedDate } from '../../selectedDate'
+import { genisMi, useGenis } from '../../genis'
 
 const RANGES = [
   { key: '1A', label: '1A' },
@@ -44,7 +45,8 @@ export default function WeightTab() {
   const weightsQ = useAllWeights() // tüm geçmiş, eskiden yeniye
   const profileQ = useProfile()
   const { date: selected } = useSelectedDate()
-  const [range, setRange] = useState<RangeKey>('all')
+  const [range, setRange] = useState<RangeKey>(() => (genisMi() ? '3A' : 'all')) // geniş ekranda yakın dönem ayrıntısı öne çıkar
+  const genis = useGenis()
   const [actionError, setActionError] = useState('')
   const [showAllRows, setShowAllRows] = useState(false)
   const [showAllWeeks, setShowAllWeeks] = useState(false)
@@ -217,7 +219,7 @@ export default function WeightTab() {
 
   return (
     <>
-      <section className="card">
+      <section className="card i-ana">
         {lastRaw && lastTrend && (
           <>
             <p className="ust-etiket">Ana kilo</p>
@@ -243,7 +245,7 @@ export default function WeightTab() {
             {goal != null && !yAxis.goalInView && lastTrend && (
               <span className="chart-note">Hedef {goal.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} kg {lastTrend.trend > goal ? '↓' : '↑'}</span>
             )}
-            <ResponsiveContainer width="100%" height={260}>
+            <ResponsiveContainer width="100%" height={genis ? 340 : 260}>
               <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -4 }}>
                 <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis
@@ -328,7 +330,7 @@ export default function WeightTab() {
         {profileReady && goal == null && <p style={{ marginTop: '1rem' }}><Link to="/profil">Hedef kilo belirle</Link></p>}
       </section>
 
-      <section className="card">
+      <section className="card i-giris">
         <h2>Kilo gir</h2>
         {!weightsQ.isPending && <WeightForm key={selected} inline date={selected} initialKg={selectedRow?.kg} initialNote={selectedRow?.note} />}
         <details>
@@ -337,7 +339,7 @@ export default function WeightTab() {
         </details>
       </section>
 
-      <section className="card">
+      <section className="card i-orta">
         <h2>{bucketWeeks === 1 ? 'Haftalık' : '2 haftalık'} ortalamalar</h2>
         <div className="ranges">
           {([1, 2] as const).map((k) => (
@@ -408,7 +410,7 @@ export default function WeightTab() {
         {weeks.length > WEEKS_SHOWN && !showAllWeeks && <button className="small" onClick={() => setShowAllWeeks(true)}>Tümünü göster</button>}
       </section>
 
-      <section className="card">
+      <section className="card i-kayit">
         <h2>Kayıtlar</h2>
         <ul className="list">
           {[...rows].reverse().slice(0, showAllRows ? undefined : ROWS_SHOWN).map((r) => (

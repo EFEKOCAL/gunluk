@@ -42,7 +42,7 @@ const DATED: { table: string; col: string; cols?: string; iso?: boolean; order?:
   { table: 'study_sessions', col: 'started_at', iso: true },
   { table: 'activities', col: 'start_date_local', cols: ACTIVITY_COLS },
 ]
-const WHOLE: { table: string; order: string }[] = [
+const WHOLE: { table: string; order: string; optional?: boolean }[] = [
   { table: 'profiles', order: 'user_id' },
   { table: 'foods', order: 'id' },
   { table: 'meal_templates', order: 'id' },
@@ -52,6 +52,7 @@ const WHOLE: { table: string; order: string }[] = [
   { table: 'reminders', order: 'id' },
   { table: 'habits', order: 'id' },
   { table: 'course_plans', order: 'id' },
+  { table: 'gym_workouts', order: 'id', optional: true }, // salonda çekmeyebilir: "geçen sefer" için geçmişin tamamı
 ]
 
 // ---------------------------------------------------------------------------
@@ -263,6 +264,9 @@ function scheduleMirror(ms = 4000) {
   mirrorTimer = setTimeout(() => { mirrorTimer = null; void refreshMirror() }, ms)
 }
 
+// İsteğe bağlı tablo canlıda henüz yoksa boş sayılır; bütün ayna bırakılmaz.
+const yokMu = (e: unknown) => ['PGRST205', '42P01'].includes((e as { code?: string }).code ?? '')
+
 // Başarılı olursa true. Bekleyen çevrimdışı kayıt varken ayna ezilmez (o kayıtlar aynada görünmeye devam etmeli).
 async function refreshMirror(retried = false): Promise<boolean> {
   const u = user
@@ -276,14 +280,12 @@ async function refreshMirror(retried = false): Promise<boolean> {
       const r = await fetchAllPages<Row>(() =>
         real.from(d.table).select(d.cols ?? '*').gte(d.col, lo).order(d.order ?? 'id', { ascending: true }),
       )
-      // İsteğe bağlı tablo henüz yoksa boş sayılır; bütün ayna bırakılmaz.
-      const code = (r.error as { code?: string } | null)?.code
-      if (r.error && !(d.optional && (code === 'PGRST205' || code === '42P01'))) throw r.error
+      if (r.error && !(d.optional && yokMu(r.error))) throw r.error
       out[d.table] = r.data
     }),
     ...WHOLE.map(async (w) => {
       const r = await fetchAllPages<Row>(() => real.from(w.table).select('*').order(w.order, { ascending: true }))
-      if (r.error) throw r.error
+      if (r.error && !(w.optional && yokMu(r.error))) throw r.error
       out[w.table] = r.data
     }),
     (async () => {
@@ -446,7 +448,7 @@ const TABLE_TR: Record<string, string> = {
   weights: 'Kilo', measurements: 'Ölçü', day_flags: 'Gün işareti', foods: 'Besin', meal_entries: 'Yemek',
   meal_templates: 'Şablon', meal_template_items: 'Şablon kalemi', books: 'Kitap', reading_logs: 'Okuma',
   book_notes: 'Kitap notu', reminders: 'Hatırlatma', habits: 'Hedef', habit_logs: 'Hedef kaydı',
-  water_logs: 'Su', sleep_logs: 'Uyku', course_plans: 'Ders planı', day_checkins: 'Kas yorgunluğu', profiles: 'Profil',
+  water_logs: 'Su', sleep_logs: 'Uyku', course_plans: 'Ders planı', day_checkins: 'Kas yorgunluğu', gym_workouts: 'Gym defteri', profiles: 'Profil',
 }
 const OP_TR: Record<string, string> = { insert: 'ekleme', update: 'düzenleme', upsert: 'kayıt', delete: 'silme' }
 export function describe(it: Item): string {

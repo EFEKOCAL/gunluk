@@ -1,11 +1,14 @@
-// Vücut haritası kartı: bölgeler soğuktan sıcağa, ne kadar düzenli çalıştıklarına göre boyanır. Hesap: src/vucutHaritasi.ts
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useKneePain } from '../data/habits'
-import { todayStr } from '../date'
+// Vücut haritası kartı: "Şu an" (son 7 günün işi) ve "Gelişim" (düzenli haftaların getirdiği aşama). Hesap: src/vucutHaritasi.ts
+// Geniş ekranda iki gövde yan yana, telefonda düğmeyle tek gövde.
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { useHabitLogs, useHabits, useKneePain } from '../data/habits'
+import { addDays, todayStr } from '../date'
+import { useGenis } from '../genis'
 import { activityDate, sportLabel, type Activity } from '../strava'
 import {
-  SEANSLAR, SEVIYE_ACIKLAMA, SEVIYE_AD, bolgesizSeanslar, kosuyaAlismayan, kuvvetMi, nabizsizSayisi, sonKatkilar, seansTahmini, tanimsizTurler, vucutHaritasi,
-  type Bolge, type BolgeDurumu, type Seans, type SeansSecimi, type Seviye,
+  ASAMA_AD, ASAMA_KISA, SEANSLAR, SEVIYE_AD, bolgesizSeanslar, kosuyaAlismayan, kuvvetMi, nabizsizSayisi, nitelikler, sonKatkilar, seansTahmini, tanimsizTurler, vucutHaritasi,
+  type Bolge, type BolgeDurumu, type Ilerleme, type Seans, type SeansSecimi, type Seviye,
 } from '../vucutHaritasi'
 
 // Yüklenemezse (çevrimdışı ilk açılış) aşağıdaki düz figür kalır.
@@ -16,7 +19,7 @@ function Yuklenemedi({ onHata }: { onHata: () => void }) {
 }
 
 const SECIM_KEY = 'spor_kuvvet_bolge' // data/cihazKaydi.ts listesinde: hesaba göre ayrılır
-type Gorunum = 'birikim' | 'hafta'
+type Gorunum = 'gelisim' | 'simdi'
 
 export function secimOku(): SeansSecimi {
   try {
@@ -60,12 +63,12 @@ const GELISEN: Record<Bolge, { ne: string; isit: string }> = {
   arkabacak: { ne: 'Bacağı geriye çeker, hızlanınca daha çok çalışır.', isit: 'Koşu; kuvvet için ağırlıkla öne eğilme (deadlift türleri).' },
   kalca: { ne: 'Gövdeyi dengede tutar, yokuşta iter.', isit: 'Yokuş ve bisiklet; kuvvet için squat, kalça köprüsü.' },
   karin: { ne: 'Koşarken gövdenin sallanmasını azaltır.', isit: 'Haftada 2 kısa karın çalışması.' },
-  bel: { ne: 'Gövdeyi dik tutar.', isit: 'Bacak ya da çekiş antrenmanı.' },
+  bel: { ne: 'Gövdeyi dik tutar.', isit: 'Bacak ya da karın antrenmanı.' },
   sirt: { ne: 'Çekme hareketlerini yapar, duruşu destekler.', isit: 'Çekiş antrenmanı, yüzme ya da kürek.' },
   gogus: { ne: 'İtme hareketlerini yapar.', isit: 'Şınav ya da göğüs presi.' },
   omuz: { ne: 'Kolu kaldırır ve taşır.', isit: 'Omuz presi ya da yüzme.' },
   kol: { ne: 'Çekme ve itmede sırtla göğse yardım eder.', isit: 'İtiş ve çekiş antrenmanları.' },
-  asil: { ne: 'Baldırı topuğa bağlar. Koşunun en çok yüklediği tendon; kalınlaşmaktan çok sertleşerek uyum sağlar.', isit: 'Düzenli koşu, azar azar artan yokuş; ağır topuk kaldırma.' },
+  asil: { ne: 'Baldırı topuğa bağlar. Koşuda her adımın yükünü taşır; kalınlaşmaktan çok sertleşerek uyum sağlar.', isit: 'Düzenli, azar azar artan koşu.' },
   diztendon: { ne: 'Diz kapağını kaval kemiğine bağlar. Koşunun onu geliştirdiğine dair kanıt zayıf; ağır bacak kuvvetininki daha sağlam.', isit: 'Haftada 1–2 bacak kuvveti.' },
   kaval: { ne: 'Yere her basışın yükünü taşıyan kemik. Haftalar değil aylar içinde uyum sağlar.', isit: 'Düzenli, azar azar artan koşu.' },
 }
@@ -84,27 +87,38 @@ export default function VucutHaritasi({ acts }: { acts: Activity[] }) {
 }
 
 export function Harita({ acts, bugun, dizAgrisi }: { acts: Activity[]; bugun: string; dizAgrisi: boolean }) {
-  const [gorunum, setGorunum] = useState<Gorunum>('birikim')
+  const [gorunum, setGorunum] = useState<Gorunum>('gelisim')
   const [secili, setSecili] = useState<Bolge | null>(null)
   const [secim, setSecim] = useState(secimOku)
   const [duz, setDuz] = useState(false) // 3B açılamadı: düz figür
   const hata = useCallback(() => setDuz(true), [])
   const [yuz, setYuz] = useState(ONDEN)
   const kart = useRef<HTMLElement>(null)
+  const genis = useGenis()
   const [bakis, setBakis] = useState({ aci: ONDEN, bolge: null as Bolge | null, n: 0 })
   const durum = useMemo(() => vucutHaritasi(acts, secim, bugun), [acts, secim, bugun])
-  const kayitli = durum.filter((d) => d.seviye !== 'yok')
-  if (!kayitli.length) return null
+  const nitelik = useMemo(() => nitelikler(acts, bugun), [acts, bugun])
+  if (durum.every((d) => d.asama === 'yok')) return null
 
-  const sev = (d: BolgeDurumu) => (gorunum === 'birikim' ? d.seviye : d.haftaSeviye)
-  const deger = (d: BolgeDurumu) => (gorunum === 'birikim' ? d.puan : d.hafta)
-  const sirali = [...kayitli].sort((a, b) => deger(b) - deger(a))
+  const ikili = genis && !duz // iki gövde yan yana
+  const gorunumler: Gorunum[] = ikili ? ['simdi', 'gelisim'] : [gorunum]
+  const sevG = (d: BolgeDurumu, g: Gorunum) => (g === 'gelisim' ? d.asama : d.simdiSeviye)
+  const adG = (s: Seviye, g: Gorunum, kisa = false) => (g === 'gelisim' ? (kisa ? ASAMA_KISA : ASAMA_AD) : SEVIYE_AD)[s]
+  const sev = (d: BolgeDurumu) => sevG(d, gorunum)
+  const sirali = durum.filter((d) => d.asama !== 'yok').sort((a, b) => (ikili || gorunum === 'gelisim' ? b.duzenli - a.duzenli || b.simdi - a.simdi : b.simdi - a.simdi))
   const bul = (id: Bolge) => durum.find((d) => d.id === id)!
   const acik = secili && bul(secili)
   const agrili = (id: Bolge) => dizAgrisi && id === 'diztendon'
-  const geride = gorunum === 'birikim' ? kosuyaAlismayan(durum) : null
+  const geride = kosuyaAlismayan(durum)
   const tanimsiz = tanimsizTurler(acts, bugun)
-  const kaydiYok = durum.filter((d) => d.seviye === 'yok')
+  const kaydiYok = durum.filter((d) => d.asama === 'yok')
+
+  // Geniş ekranda iki grup: kas ve kalp haftalarda, tendon ve kemik aylarda uyum sağlar; aradaki fark yan yana görülsün.
+  const hepsi = [...sirali, ...kaydiYok]
+  const yavas = (d: BolgeDurumu) => ['asil', 'diztendon', 'kaval'].includes(d.id)
+  const bolgeGruplari: [string, string, BolgeDurumu[]][] = genis
+    ? [['Tendon ve kemik', 'Aylar içinde uyum sağlar; koşu mesafeni bunlar sınırlar.', hepsi.filter(yavas)], ['Kalp ve kaslar', 'Haftalar içinde uyum sağlar.', hepsi.filter((d) => !yavas(d))]]
+    : [['Tüm bölgeler', '', hepsi]]
 
   function sec(a: Activity, s: Seans | null) {
     const yeni = { ...secim }
@@ -117,7 +131,10 @@ export function Harita({ acts, bugun, dizAgrisi }: { acts: Activity[]; bugun: st
   const bak = (aci: number, bolge: Bolge | null) => setBakis((b) => ({ aci, bolge, n: b.n + 1 }))
   const git = (id: Bolge) => { setYuz(ARKADA.includes(id) ? ARKADAN : ONDEN); setSecili(id); bak(ARKADA.includes(id) ? ARKADAN : ONDEN, id === 'kalp' ? null : id) }
   const butun = (aci: number) => { setYuz(aci); setSecili(null); bak(aci, null) }
-  const renkler = Object.fromEntries(durum.map((d) => [d.id, agrili(d.id) ? '--danger' : sev(d) === 'yok' ? '--govde-3b' : `--isi-${sev(d)}`])) as Record<Bolge, string>
+  const renkler = gorunumler.map((g) => Object.fromEntries(durum.map((d) => {
+    const s = sevG(d, g)
+    return [d.id, agrili(d.id) ? '--danger' : s === 'yok' ? '--govde-3b' : `--isi-${s}`]
+  })) as Record<Bolge, string>)
 
   const sekil = ([id, d]: Sekil) => (
     <path
@@ -145,24 +162,31 @@ export function Harita({ acts, bugun, dizAgrisi }: { acts: Activity[]; bugun: st
 
   return (
     <section className="card harita" ref={kart}>
+      <div className="h-model">
       <h2>Vücut haritası</h2>
-      <div className="sekmeler kucuk" role="group" aria-label="Haritanın gösterdiği dönem">
-        <button type="button" aria-pressed={gorunum === 'birikim'} onClick={() => setGorunum('birikim')}>Birikmiş düzen</button>
-        <button type="button" aria-pressed={gorunum === 'hafta'} onClick={() => setGorunum('hafta')}>Son 7 gün</button>
-      </div>
+      {ikili ? (
+        <div className="ikibaslik">
+          {gorunumler.map((g) => <p key={g}><strong>{g === 'simdi' ? 'Şu an' : 'Gelişim'}</strong>{acik ? `${acik.ad}: ${agrili(acik.id) ? 'ağrı' : adG(sevG(acik, g), g, true)}` : g === 'simdi' ? 'son 7 günde çalışan' : 'haftalar ve aylar içinde yerleşen'}</p>)}
+        </div>
+      ) : (
+        <div className="sekmeler kucuk" role="group" aria-label="Haritanın gösterdiği">
+          <button type="button" aria-pressed={gorunum === 'simdi'} onClick={() => setGorunum('simdi')}>Şu an</button>
+          <button type="button" aria-pressed={gorunum === 'gelisim'} onClick={() => setGorunum('gelisim')}>Gelişim</button>
+        </div>
+      )}
 
       {duz ? <div className="figurler">{figur(ON, 'Ön', true)}{figur(ARKA, 'Arka', false)}</div> : (
-        <div className="sahne">
+        <div className={'sahne' + (ikili ? ' ikili' : '')}>
           <Suspense fallback={<div className="govde3b" />}>
-            <Vucut3B renkler={renkler} secili={secili} bakis={bakis} etiket={acik ? `${acik.ad} · ${agrili(acik.id) ? 'ağrı' : SEVIYE_AD[sev(acik)]}` : ''} onSec={git} onHata={hata} />
+            <Vucut3B key={gorunumler.length} renkler={renkler} secili={secili} bakis={bakis} etiketler={gorunumler.map((g) => (acik ? `${acik.ad} · ${agrili(acik.id) ? 'ağrı' : adG(sevG(acik, g), g, true)}` : ''))} onSec={git} onHata={hata} />
           </Suspense>
         </div>
       )}
 
       <div className="haritaalt">
-        {bul('kalp').seviye !== 'yok' && (
+        {bul('kalp').asama !== 'yok' && (
           <button type="button" className="kalpcip" aria-pressed={secili === 'kalp'} onClick={() => git('kalp')}>
-            <svg viewBox="90 89 32 20" aria-hidden="true"><path d={KALP} fill={renk(sev(bul('kalp')))} /></svg>Kalp<small className="muted">{SEVIYE_AD[sev(bul('kalp'))]}</small>
+            <svg viewBox="90 89 32 20" aria-hidden="true"><path d={KALP} fill={renk(sevG(bul('kalp'), gorunumler.at(-1)!))} /></svg>Kalp<small className="muted">{gorunumler.map((g) => adG(sevG(bul('kalp'), g), g, true)).join(' · ')}</small>
           </button>
         )}
         {!duz && (
@@ -172,103 +196,143 @@ export function Harita({ acts, bugun, dizAgrisi }: { acts: Activity[]; bugun: st
           </div>
         )}
       </div>
-
-      {acik ? <Ayrinti d={acik} seviye={sev(acik)} gorunum={gorunum} agrili={agrili(acik.id)} nabizsiz={acik.id === 'kalp' ? nabizsizSayisi(acts, bugun) : 0} bolgesiz={bolgesizSeanslar(acts, secim, bugun).length > 0} />
-        : <p className="bolge">{geride ? `Kalbin düzenli çalışıyor, ama ${geride} koşuya henüz alışık değil. Mesafeyi nefesine göre değil, plana göre artır.` : 'Durumunu görmek için bir bölgeye dokun. Sürükleyince model döner.'}</p>}
-
-      <div className="legend wrap">
-        {(['soguk', 'serin', 'ilik', 'sicak'] as const).map((s) => <span key={s}><i className="kare" style={{ background: `var(--isi-${s})` }} />{SEVIYE_AD[s]}</span>)}
-        {kaydiYok.length > 0 && <span><i className={'kare ' + (duz ? 'yok' : 'yok3b')} />Kayıt yok</span>}
       </div>
+
+      <div className="h-durum">
+      {acik ? <Ayrinti d={acik} agrili={agrili(acik.id)} nabizsiz={acik.id === 'kalp' ? nabizsizSayisi(acts, bugun) : 0} bolgesiz={bolgesizSeanslar(acts, secim, bugun).length > 0} />
+        : <p className="bolge">{geride ? `Kalbin gelişiyor, ama ${geride} koşuya henüz alışık değil. Mesafeyi nefesine göre değil, plana göre artır.` : 'Durumunu görmek için bir bölgeye dokun. Sürükleyince model döner.'}</p>}
+
+      {gorunumler.map((g) => (
+        <div key={g} className="legend wrap">
+          {ikili && <b>{g === 'simdi' ? 'Şu an' : 'Gelişim'}</b>}
+          {(['soguk', 'serin', 'ilik', 'sicak'] as const).map((s) => <span key={s}><i className="kare" style={{ background: `var(--isi-${s})` }} />{adG(s, g, true)}</span>)}
+        </div>
+      ))}
       <p className="muted" style={{ margin: 0, fontSize: '.8rem' }}>
-        {gorunum === 'birikim'
-          ? 'Son aylarda ne kadar düzenli çalıştığı. Kas gücünün ölçümü değil, antrenman kaydından tahmin.'
+        {gorunumler.includes('gelisim')
+          ? 'Gelişim, değişimin araştırmalarda görüldüğü süre kadar düzenli çalışıp çalışmadığını gösterir. Vücudunun ölçümü değildir.'
           : 'Yalnızca son 7 günde aldığı iş. Yorgunluk ya da sakatlık göstergesi değil.'}
       </p>
+      <Nitelikler n={nitelik} bugun={bugun} />
 
       {tanimsiz.length > 0 && <p className="muted" style={{ margin: '.5rem 0 0', fontSize: '.8rem' }}>{tanimsiz.map(sportLabel).join(', ')}: hangi kasları çalıştırdığı burada tanımlı değil, nabız varsa yalnızca kalbe yansıyor.</p>}
+      </div>
 
-      <details>
-        <summary>Tüm bölgeler</summary>
+      <div className="h-bolge">
+      {bolgeGruplari.map(([baslik, not, liste]) => <Bolum key={baslik} acik={genis} baslik={baslik}>
+        {not && <p className="aciklama">{not}{ikili && baslik === 'Tendon ve kemik' && ' Soldaki kare şu an, sağdaki gelişim.'}</p>}
         <ul className="bolgeler">
-          {[...sirali, ...kaydiYok].map((d) => (
+          {liste.map((d) => (
             <li key={d.id}>
-              <button type="button" aria-pressed={d.id === secili} onClick={() => { git(d.id); kart.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }}>
-                <i className={'kare' + (d.seviye === 'yok' ? (duz ? ' yok' : ' yok3b') : '')} style={d.seviye === 'yok' ? undefined : { background: renk(sev(d)) }} />
-                {d.ad}<small className="muted">{agrili(d.id) ? 'ağrı notun var' : SEVIYE_AD[sev(d)]}</small>
+              <button type="button" aria-pressed={d.id === secili} onClick={() => { git(d.id); if (!genis) kart.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }}>
+                {gorunumler.map((g) => <i key={g} className={'kare' + (d.asama === 'yok' ? (duz ? ' yok' : ' yok3b') : '')} style={d.asama === 'yok' ? undefined : { background: renk(sevG(d, g)) }} />)}
+                {d.ad}<small className="muted">{agrili(d.id) ? 'ağrı notun var' : adG(sevG(d, gorunumler.at(-1)!), gorunumler.at(-1)!, true)}</small>
               </button>
             </li>
           ))}
         </ul>
-      </details>
+      </Bolum>)}
+      </div>
 
-      <Katkilar acts={acts} secim={secim} />
+      <div className="h-neden">
+      <Katkilar acts={acts} secim={secim} genis={genis} />
       <Seanslar acts={acts} secim={secim} bugun={bugun} sec={sec} />
 
       <details>
         <summary>Bu nasıl hesaplanıyor?</summary>
         <p className="muted" style={{ fontSize: '.85rem' }}>
-          Her bölge kendi haftalık hedefiyle karşılaştırılır: kas ve kalpte 150 dakika orta tempo ya da 2 kuvvet seansı, tendon ve kemikte 20 km koşu.
-          Nabız yalnızca kası ve kalbi etkiler; tendon ve kemik mesafeye ve tırmanışa bakar. Dik rotada kalça, ön bacak ve baldır daha çok pay alır. Tendon ve kemik daha yavaş ısınır; tendon, 10 günden uzun arada hızlı soğur.
-          Hangi sporun hangi bölgeyi ne kadar çalıştırdığı uygulamanın varsayımıdır.
+          <strong>Gelişim:</strong> Düzenli hafta, bölgeyi en az 2 gün ve günde en az 20 dakika çalıştırdığın haftadır; yalnızca yardımcı olarak çalışan bölge son aşamaya çıkmaz.
+          Kas ve kalp 4 düzenli haftada "değişim olası", 12 haftada "yerleşiyor" olur; tendon ve kemik 12 ve 26 haftada. Eksik geçen her hafta kas ve kalpte 2, tendon ve kemikte 3 hafta geri götürür; uzun süredir düzenliysen iki haftalık ara aşamanı düşürmez.
+          Tendon ve kemiği koşu geliştirir; diz tendonunu ayrıca bacak kuvveti, Aşil'i ayrıca gym defterindeki topuk kaldırma.
+        </p>
+        <p className="muted" style={{ fontSize: '.85rem' }}>
+          <strong>Şu an:</strong> Son 7 günün işi haftalık hedefe bölünür: kas ve kalpte 150 dakika orta tempo ya da 10 set (gym defteri yoksa 2 kuvvet seansı), tendon ve kemikte 20 km koşu.
         </p>
         <p className="muted" style={{ fontSize: '.75rem' }}>
           3B model: <a href="https://www.z-anatomy.com" target="_blank" rel="noreferrer">Z-Anatomy</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>);
           temeli BodyParts3D © DBCLS (CC BY 4.0). <a href="https://github.com/kalpokasaugustinas/muscle-map" target="_blank" rel="noreferrer">Muscle Map</a>'in sadeleştirdiği sürümden küçültüldü ve bölgelere ayrıldı; uyarlanan model aynı lisansla paylaşılır. Baş ve diz tendonu temsilidir.
         </p>
       </details>
+      </div>
     </section>
   )
 }
 
-function Ayrinti({ d, seviye, gorunum, agrili, nabizsiz, bolgesiz }: { d: BolgeDurumu; seviye: Seviye; gorunum: Gorunum; agrili: boolean; nabizsiz: number; bolgesiz: boolean }) {
+// Telefonda katlanır, geniş ekranda hep açık bölüm.
+function Bolum({ acik, baslik, children }: { acik: boolean; baslik: string; children: ReactNode }) {
+  if (acik) return <div className="h-acik"><h3>{baslik}</h3>{children}</div>
+  return <details><summary>{baslik}</summary>{children}</details>
+}
+
+const ASAMA_CUMLE: Record<Exclude<Seviye, 'yok'>, string> = {
+  soguk: 'Düzenli çalışma başlamadı ya da uzun arada sıfırlandı.',
+  serin: 'Düzen birikiyor; araştırmalarda değişimin görüldüğü süreye henüz gelmedin.',
+  ilik: 'Araştırmalarda değişimin görüldüğü süreyi geçtin.',
+  sicak: 'Uzun süredir düzenli; kazandığın yerleşiyor.',
+}
+
+function Ayrinti({ d, agrili, nabizsiz, bolgesiz }: { d: BolgeDurumu; agrili: boolean; nabizsiz: number; bolgesiz: boolean }) {
   const kas = d.tur === 'kas'
-  const cumle =
-    agrili ? 'Diz ağrısı notun var. Ağrının tam yeri bilinmediği için dizin önü işaretlendi.'
-    : seviye === 'yok' ? 'Son aylarda bu bölgeyi çalıştıran bir kayıt yok. Zayıf olduğu anlamına gelmez.'
-    : gorunum === 'hafta' ? (d.hafta < 0.02 ? 'Son 7 günde çalışmadı.' : seviye === 'soguk' ? 'Son 7 günde çok az çalıştı.' : 'Son 7 günde çalıştı.')
-    : `${SEVIYE_ACIKLAMA[seviye][0].toLocaleUpperCase('tr-TR')}${SEVIYE_ACIKLAMA[seviye].slice(1)}. ${d.yon === 'sabit' ? '4 hafta öncesiyle aynı.' : `4 hafta öncesine göre ${d.yon === 'artıyor' ? 'arttı' : 'azaldı'}.`}`
-  const kuvvetEksik = kas && gorunum === 'birikim' && d.dayaniklilik >= 0.45 && d.kuvvet < 0.2
+  const kuvvetEksik = kas && (d.asama === 'ilik' || d.asama === 'sicak') && !d.kuvvetGun
   return (
     <div className="bolge" aria-live="polite">
-      <p style={{ margin: 0 }}>
-        <strong>{d.ad}</strong> · {agrili ? <span style={{ color: 'var(--danger)' }}>ağrı</span> : SEVIYE_AD[seviye]}
-      </p>
-      <p style={{ margin: 0 }}>{cumle}{kuvvetEksik && (bolgesiz ? ' Kuvvet kaydı görünmüyor; aşağıda bölgesi seçilmemiş ağırlık seansların var.' : ' Dayanıklılığı iyi, kuvvet çalışması eksik.')}</p>
+      <p style={{ margin: 0 }}><strong>{d.ad}</strong> · {agrili ? <span style={{ color: 'var(--danger)' }}>ağrı</span> : ASAMA_AD[d.asama]}</p>
+      {agrili ? <p style={{ margin: 0 }}>Diz ağrısı notun var. Ağrının tam yeri bilinmediği için dizin önü işaretlendi.</p>
+        : d.asama === 'yok' ? <p style={{ margin: 0 }}>Son 6 ayda bu bölgeyi çalıştıran bir kayıt yok. Zayıf olduğu anlamına gelmez.</p>
+        : (
+          <>
+            <p style={{ margin: 0 }}>
+              {ASAMA_CUMLE[d.asama]} Son 7 gün: {SEVIYE_AD[d.simdiSeviye].toLocaleLowerCase('tr-TR')}.
+              {d.zorlandi && ' Son iki günde tükenişe yakın çalıştı (ortalama RPE 9+); toparlanması 48 saate uzayabilir.'}
+              {kuvvetEksik && (bolgesiz ? ' Kuvvet kaydı görünmüyor; aşağıda bölgesi seçilmemiş ağırlık seansların var.' : ' Son 4 haftada kuvvet çalışması yok.')}
+            </p>
+            <Cizgi i={{ ...d, hafta: d.duzenli }} />
+          </>
+        )}
       {!agrili && <details key={d.id}>
         <summary>Ayrıntı</summary>
         <div>
           <p>{GELISEN[d.id].ne}</p>
+          {d.asama !== 'yok' && <p>Son 4 haftada {d.hareketGun} gün {d.tur === 'tendon' || d.tur === 'kemik' ? 'koşuyla' : 'hareketle'}{kas || d.id === 'diztendon' ? `, ${d.kuvvetGun} gün kuvvetle` : ''} çalıştı.</p>}
           {nabizsiz > 0 && <p>Son 6 haftada {nabizsiz.toLocaleString('tr-TR')} aktivitenin nabzı yok; onlar süresinden ve aynı türdeki nabızlı aktivitelerinden tahmin edildi.</p>}
-          {d.seviye !== 'yok' && (kas || d.id === 'diztendon' || d.id === 'asil') && (
-            <>
-              <Cubuk ad={kas ? 'Dayanıklılık' : 'Koşudan'} aciklama={kas ? 'koşu gibi uzun süren işten' : d.id === 'asil' ? 'mesafe ve tırmanış' : 'mesafe'} v={d.dayaniklilik} />
-              <Cubuk ad="Kuvvet" aciklama="ağırlık seanslarından" v={d.kuvvet} />
-            </>
-          )}
-          {kas && d.dayaniklilik > 0.02 && (
+          {kas && d.hareketGun > 0 && (
             <p>
-              <strong>Kas tipi:</strong>{' '}
-              {(d.yuksekPay ?? 0) >= 0.4
-                ? 'Yüksek nabızlı çalışman çok; yavaş liflerin yanında hızlı lifler de devreye giriyor.'
-                : 'Çoğunlukla yavaş (dayanıklılık) lifleri çalışıyor.'}
-              {d.kuvvet > 0.02 && ' Kuvvet seansları hızlı lifleri de çalıştırıyor.'}
+              <strong>Kas tipi:</strong> Kolay tempo çoğunlukla yavaş (dayanıklılık) lifleri, yüksek tempo ve ağırlık hızlı lifleri de çalıştırır.
               <small className="muted">Antrenman lif tipini pek değiştirmez; var olan lifi daha dayanıklı ya da daha kalın yapar.</small>
             </p>
           )}
-          {seviye !== 'sicak' && <p><strong>Isıtmak için:</strong> {GELISEN[d.id].isit}</p>}
+          {d.asama !== 'sicak' && <p><strong>Geliştirmek için:</strong> {GELISEN[d.id].isit}</p>}
         </div>
       </details>}
     </div>
   )
 }
 
-function Cubuk({ ad, aciklama, v }: { ad: string; aciklama: string; v: number }) {
-  const pct = Math.min(100, Math.round(v * 100))
+// Düzenli haftaların ilerleyişi: çentik, değişimin görülebildiği süre; çizginin sonu yerleşme.
+function Cizgi({ i }: { i: Pick<Ilerleme, 'hafta' | 'toplam' | 'esik'> }) {
+  const [a, b] = i.esik
+  const yazi = i.hafta >= b ? `${b} düzenli haftayı tamamladın` : `${i.hafta} düzenli hafta · ${i.hafta < a ? `değişim için ${a}` : `yerleşme için ${b}`}`
   return (
-    <div className="cubuk">
-      <span>{ad} <small className="muted">{aciklama}</small></span>
-      <span className="ray" role="img" aria-label={`${ad}: haftalık hedefin yüzde ${pct} kadarı`}><i style={{ width: `${pct}%` }} /></span>
+    <div className="ilerleme">
+      <span className="ray" aria-hidden="true"><i style={{ width: `${Math.min(100, (i.hafta / b) * 100)}%` }} /><b style={{ left: `${(a / b) * 100}%` }} /></span>
+      <small className="muted">{yazi} · son 1 yılın {i.toplam} haftası düzenli</small>
+    </div>
+  )
+}
+
+// Bütün vücuda ait üç nitelik; bir kasa boyanmaz. Esneklik Strava'da görünmez, adı esneklik/yoga olan hedefin kayıtlarından gelir.
+function Nitelikler({ n, bugun }: { n: { dayaniklilik: Ilerleme; hiz: Ilerleme }; bugun: string }) {
+  const hedefler = useHabits().data
+  const kayitlar = useHabitLogs(addDays(bugun, -6), bugun).data
+  const esneme = hedefler?.filter((h) => /esne|yoga|mobil/.test(h.title.toLocaleLowerCase('tr-TR'))) ?? []
+  const gun = new Set(kayitlar?.filter((k) => k.value > 0 && esneme.some((h) => h.id === k.habit_id)).map((k) => k.date)).size
+  return (
+    <div className="nitelikler">
+      <div><p><strong>Dayanıklılık</strong><span>{ASAMA_KISA[n.dayaniklilik.asama]}</span></p><Cizgi i={n.dayaniklilik} /></div>
+      <div><p><strong>Hız</strong><span>{ASAMA_KISA[n.hiz.asama]}</span></p>
+        {n.hiz.hafta > 0 ? <Cizgi i={n.hiz} /> : <small className="muted">Haftada 2 gün, en az 10'ar dakika yüksek nabız (Z4–Z5) düzeni yok. Acelesi de yok: önce düzenli koşu.</small>}</div>
+      <div><p><strong>Esneklik</strong>{esneme.length > 0 && <span>bu hafta {gun} gün</span>}</p>
+        <small className="muted">{esneme.length > 0 ? 'Kas başına haftada toplam 10 dakika yeterli; fazlası ek yarar göstermedi.' : <>Strava'da görünmüyor. <Link to="/hedefler">Hedefler</Link>'e adında "esneklik" ya da "yoga" geçen bir hedef eklersen burada sayılır.</>}</small></div>
     </div>
   )
 }
@@ -303,11 +367,10 @@ function Seanslar({ acts, secim, bugun, sec }: { acts: Activity[]; secim: SeansS
 }
 
 // Hangi aktivite nereyi çalıştırdı: son 8 aktivite.
-function Katkilar({ acts, secim }: { acts: Activity[]; secim: SeansSecimi }) {
-  const son = useMemo(() => sonKatkilar(acts, secim, 8), [acts, secim])
+function Katkilar({ acts, secim, genis }: { acts: Activity[]; secim: SeansSecimi; genis: boolean }) {
+  const son = useMemo(() => sonKatkilar(acts, secim, genis ? 4 : 8), [acts, secim, genis])
   return (
-    <details>
-      <summary>Son aktivitelerin nereyi çalıştırdı?</summary>
+    <Bolum acik={genis} baslik="Son aktivitelerin nereyi çalıştırdı?">
       <ul className="katkilar">
         {son.map(({ a, nabizli, bolgeler }) => (
           <li key={a.id}>
@@ -317,6 +380,6 @@ function Katkilar({ acts, secim }: { acts: Activity[]; secim: SeansSecimi }) {
           </li>
         ))}
       </ul>
-    </details>
+    </Bolum>
   )
 }

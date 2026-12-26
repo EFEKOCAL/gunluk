@@ -482,7 +482,8 @@ export type ReturnPlan = {
   held: boolean // ağrı notu yeni kapandı: artış yok
   gapDays: number
   runs28: number
-  sert: boolean // koşu dışı sert gün: ilk tarih en erken yarın
+  sert: boolean // koşu dışı sert gün ya da bugün bacak: ilk tarih en erken yarın
+  bacak: ReturnType<typeof bacakGunu>
 }
 
 // Dönüş 4–5 km ile başlar, her koşuda yaklaşık yarım km artar (kullanıcı tercihi; kanıtlanmış eşik değildir).
@@ -538,7 +539,8 @@ export function returnPlan(acts: Activity[], freq: number, painClearedOn: string
   const fit = (d: string) => ((perWeek.get(weekStart(d)) ?? 0) >= f ? addDays(weekStart(d), 7) : d)
   const { habitKm, ego } = habitTrend(runs, today, freq, painClearedOn)
   const earliest = addDays(rec.lastDate, ego ? 3 : 2)
-  const sert = sertGun(acts)
+  const bacak = bacakGunu(acts)
+  const sert = sertGun(acts) || bacak?.gun === 'bugun'
   const enErken = sert ? addDays(today, 1) : today
   let date = fit(earliest > enErken ? earliest : enErken)
   const dates = runs.map(activityDate) // planlanan koşular da eklenir: tavan ilerleyen haftalarda açılır
@@ -558,7 +560,7 @@ export function returnPlan(acts: Activity[], freq: number, painClearedOn: string
     habit = Math.max(habit, km)
     km = cap(growKm(habit, start.targetKm))
   }
-  return { steps, left, targetKm: start.targetKm, baseKnown: start.baseKnown, started: !!active, walkRun: !active && start.walkRun, ego, held, gapDays: rec.gapDays, runs28: rec.runs28, sert }
+  return { steps, left, targetKm: start.targetKm, baseKnown: start.baseKnown, started: !!active, walkRun: !active && start.walkRun, ego, held, gapDays: rec.gapDays, runs28: rec.runs28, sert, bacak }
 }
 
 // ---- 9) Sıradaki antrenman ----
@@ -570,6 +572,21 @@ export function sertGun(acts: Activity[]): boolean {
     .reduce((s, a) => s + (a.hr_zones ?? []).slice(3, 5).reduce((x, z) => x + z.time, 0), 0)
   return sn >= 600
 }
+
+// Gym defterinde ana hareket olarak bacak: bugün mü, dün mü; zor = tükenişe yakın (RPE 9+). Ağır bacak seansından sonra koşu 24 saat,
+// bazı ölçülerde 48 saat etkileniyor (Doma 2015, 2019); tükenişe giden setler toparlanmayı 48 saate uzatıyor (Pareja-Blanco 2020).
+export function bacakGunu(acts: Activity[]): { gun: 'bugun' | 'dun'; zor: boolean } | null {
+  const today = todayStr()
+  let en: { gun: 'bugun' | 'dun'; zor: boolean } | null = null
+  for (const a of acts) {
+    const d = a.gym ? daysBetween(activityDate(a), today) : 9
+    if (d < 0 || d > 1) continue
+    const y = ['onbacak', 'kalca', 'arkabacak', 'baldir'].map((b) => a.gym![b]).filter((x) => x?.w === 1)
+    if (y.length && (!en || d === 0)) en = { gun: d ? 'dun' : 'bugun', zor: y.some((x) => x!.zor) }
+  }
+  return en
+}
+export const RAHAT_TRAINER = 'Hareket etmek istersen 20–30 dk çok rahat trainer (Z1) ya da yürüyüş.'
 
 export type NextWorkout = { title: string; detail: string; why: string; tur?: 'dinlen' | 'kademeli' } // tur yoksa haftalık plandan
 export const FREQ_NOTE: Record<number, string> = {
@@ -602,12 +619,16 @@ function zoneRange(bounds: Zones | null, from: number, to = from): string {
 export function nextWorkout(acts: Activity[], freq: number, run: 'normal' | 'easy' | 'easyOrRest' = 'normal', painClearedOn: string | null = null): NextWorkout | null {
   const o = temelOneri(acts, freq, painClearedOn)
   if (!o) return null
+  const bacak = bacakGunu(acts)
+  if (bacak?.gun === 'bugun' && o.w.tur !== 'dinlen') return { title: 'Bugün koşu yok, yarın koş', detail: RAHAT_TRAINER, why: 'Bugün bacak çalıştın; ağır bacak seansından sonraki 24 saatte koşu zorlaşıyor.', tur: 'dinlen' }
   const why = o.sertKosu ? 'Son 48 saatte sert koşu yaptın; sert günün ardından kolay gün gelir.'
     : sertGun(acts) ? 'Son 48 saatte başka bir sporda yüksek nabza çıktın; sert günün ardından kolay gün gelir.'
+    : bacak?.zor ? `Dün bacağı tükenişe yakın çalıştın; toparlanma 48 saate uzayabilir. ${RAHAT_TRAINER}`
+    : bacak ? 'Dün bacak çalıştın: tempo değil, kolay koşu.'
     : run === 'easyOrRest' ? 'Kas yorgunluğu ağır: bugün zorlamadan.'
     : run === 'easy' ? 'Kas yorgunluğu orta: sert antrenman bugüne konmaz.' : null
   if (!why || o.w.tur === 'dinlen') return o.w
-  const title = run === 'easy' && !o.sertKosu && !sertGun(acts) ? 'Kolay koşu' : 'Kolay koşu ya da dinlenme'
+  const title = !o.sertKosu && !sertGun(acts) && (bacak ? !bacak.zor : run === 'easy') ? 'Kolay koşu' : 'Kolay koşu ya da dinlenme'
   return o.w.tur === 'kademeli' ? { ...o.w, title, why } : { ...o.kolay, title, why }
 }
 

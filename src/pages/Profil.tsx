@@ -165,7 +165,7 @@ export default function Profil() {
     return `~${fmt(kg, 1)} kg/hafta · günde ~${kcal} kcal ${mode === 'al' ? 'fazla' : 'açık'} · hedefe ~${weeks} hafta (${when})`
   }
   return (
-    <>
+    <div className="genis profil-izgara">
       {guestCard}
       <section className="card">
         <h2>Görünüm</h2>
@@ -326,6 +326,6 @@ export default function Profil() {
           </button>
         </p>
       )}
-    </>
+    </div>
   )
 }

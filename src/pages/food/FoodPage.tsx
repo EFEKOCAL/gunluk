@@ -16,6 +16,8 @@ import { FOODS_KEY, USAGE_KEY, useFoodUsage, useFoods } from '../../data/foods'
 import { DAY_KEY } from '../../data/day'
 import { TEMPLATES_KEY, useTemplates, type MealTemplate } from '../../data/templates'
 import WaterCard from '../../components/WaterCard'
+import { YediGunYemek } from '../../components/YediGun'
+import { useGenis } from '../../genis'
 import Ikon from '../../components/Ikon'
 import AddPanel from './AddPanel'
 import TemplateNameForm from './TemplateNameForm'
@@ -24,6 +26,17 @@ import { ENTRY_COLS, MAX_MEAL, mealLabel, rowToEntry, type LastAmount, unitName 
 const k0 = (n: number) => fmt(n, 0)
 const sum = (rows: MealEntry[], key: 'kcal' | 'protein' | 'carb' | 'fat') => rows.reduce((s, r) => s + r[key], 0)
 const round2 = (n: number) => Math.round(n * 100) / 100
+
+// Kalem satırının alt yazısı: miktar ve besin değerleri. Elle girilen kalemde karbonhidrat ve yağ sorulmaz; 0 ise bilinmiyor demektir, yazılmaz.
+function entryDetail(en: MealEntry) {
+  const known = en.amount != null || en.carb > 0 || en.fat > 0
+  return [
+    en.amount != null && `${fmtAmount(en.amount)} ${unitName(en.unit_label)}`,
+    known && `Karb ${k0(en.carb)} g`,
+    `Protein ${k0(en.protein)} g`,
+    known && `Yağ ${k0(en.fat)} g`,
+  ].filter((x) => x !== false).map((x) => x.replace(/ /g, '\u00a0')).join(' · ') // değer ile birimi satır sonunda ayrılmasın
+}
 
 const BREAK_HIDE_KEY = 'molaOnerisiGizli' // "Şimdi değil": bu tarihe kadar gizli
 
@@ -35,6 +48,7 @@ const NO_LAST = new Map<string, LastAmount>()
 export default function FoodPage() {
   const qc = useQueryClient()
   const { date } = useSelectedDate()
+  const genis = useGenis()
   const [params, setParams] = useSearchParams()
   const [entries, setEntries] = useState<MealEntry[]>([])
   const [yesterday, setYesterday] = useState<MealEntry[]>([])
@@ -192,14 +206,10 @@ export default function FoodPage() {
   const addingNew = adding != null && !entries.some((e) => e.meal === adding)
   const nextNum = nums.length ? nums[nums.length - 1] + 1 : 1
 
-  return (
-    <>
-      <DateBar />
-      {error && <p className="error">{error}</p>}
-      {foodsError && <p className="error">{foodsError}</p>}
+  const eksik = new Set((intakeQ.data ?? []).filter((d) => d.incomplete).map((d) => d.date))
+  if (flagQ.data) eksik.add(date)
 
-      <div className="duzen">
-      <div>
+  const toplam = (
       <section className="card">
         <h2>Kalori</h2>
         {dataError ? (
@@ -245,7 +255,9 @@ export default function FoodPage() {
           </>
         )}
       </section>
-
+  )
+  const ogunler = (
+    <>
       {ready && nums.map((n) => {
         const rows = entries.filter((e) => e.meal === n)
         const yRows = yesterday.filter((r) => r.meal === n)
@@ -253,7 +265,7 @@ export default function FoodPage() {
           <section className="card" key={n}>
             <div className="meal-head">
               <h2>{mealLabel(n)}</h2>
-              <span className="deger">{k0(sum(rows, 'kcal'))} <small className="muted">kcal</small></span>
+              <span className="deger">{k0(sum(rows, 'kcal'))} <small className="muted">kcal{genis && rows.length > 0 && ` · ${k0(sum(rows, 'protein'))} g protein`}</small></span>
             </div>
             {savingMeal === n && rows.length > 0 && (
               <TemplateNameForm
@@ -273,7 +285,7 @@ export default function FoodPage() {
                       <button className="linkrow" aria-label={`${en.name} düzenle`} onClick={() => setEditingId(en.id)}>
                         <span>
                           {en.name}
-                          {en.amount != null && <small className="alt">{fmtAmount(en.amount)} {unitName(en.unit_label)}</small>}
+                          <small className="alt">{entryDetail(en)}</small>
                         </span>
                         <span className="muted">{en.approx && '~'}{k0(en.kcal)}</span>
                       </button>
@@ -323,10 +335,11 @@ export default function FoodPage() {
           )}
         </div>
       )}
-
-      </div>
-      <div>
-      {profileReady && <WaterCard date={date} kg={ana ?? wQ.data?.[wQ.data.length - 1]?.kg ?? null} heightCm={profile?.height_cm ?? null} sex={profile?.sex ?? null} />}
+    </>
+  )
+  const su = profileReady && <WaterCard date={date} kg={ana ?? wQ.data?.[wQ.data.length - 1]?.kg ?? null} heightCm={profile?.height_cm ?? null} sex={profile?.sex ?? null} />
+  const mola = (
+    <>
       {profileReady && onBreak && (
         <p className="muted">
           Diyet molası: {parseDate(breakUntil!).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} dahil koruma kalorisi{' '}
@@ -342,10 +355,33 @@ export default function FoodPage() {
           </div>
         </section>
       )}
-      <Link to="/yemek/besinler" className="card nasil-link"><span>Besinlerim<small className="muted">kendi eklediğin besinler ve porsiyonlar</small></span><Ikon ad="ileri" boy={18} /></Link>
-      </div>
-      </div>
     </>
+  )
+  const besinler = <Link to="/yemek/besinler" className="card nasil-link"><span>Besinlerim<small className="muted">kendi eklediğin besinler ve porsiyonlar</small></span><Ikon ad="ileri" boy={18} /></Link>
+
+  return (
+    <div className="genis">
+      <DateBar />
+      {error && <p className="error">{error}</p>}
+      {foodsError && <p className="error">{foodsError}</p>}
+      {genis ? (
+        // bugün ne kadar kaldı | hangi öğünden geldi | haftanın geneli
+        <div className="sutunlar yemek-izgara">
+          <div>{toplam}{su}</div>
+          <div>{ogunler}</div>
+          <div>
+            {mola}
+            <YediGunYemek secili={{ kcal, protein, fiber: fiber.total }} eksik={eksik} proteinT={t.protein} fiberT={fiberT} />
+            {besinler}
+          </div>
+        </div>
+      ) : (
+        <div className="duzen">
+          <div>{toplam}{ogunler}</div>
+          <div>{su}{mola}{besinler}</div>
+        </div>
+      )}
+    </div>
   )
 }
 

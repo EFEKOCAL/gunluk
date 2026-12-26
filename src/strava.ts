@@ -13,6 +13,7 @@ export type Activity = {
   calories: number | null
   elevation_gain_m: number | null
   hr_zones: { min: number; max: number; time: number }[] | null // null: alınmadı; []: veri yok
+  gym?: Record<string, { w: number; set: number; zor: boolean }> // yalnızca gymlaBirlestir ekler: gym defterindeki bölgeler (src/gym.ts GymYuk)
 }
 
 export const ACTIVITY_COLUMNS = 'id,name,sport_type,start_date_local,distance_m,moving_time_s,avg_speed,avg_hr,calories,elevation_gain_m,hr_zones'

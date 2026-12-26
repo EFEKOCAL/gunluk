@@ -135,6 +135,7 @@ export async function transferGuestData(): Promise<TransferResult> {
     // reminders: doğrudan eklenir, id yenilenir
     await insertRows('reminders', readLocal('reminders').map((r) => ({ ...strip(r), id: crypto.randomUUID() })), true)
 
+    await insertRows('gym_workouts', readLocal('gym_workouts').map((r) => ({ ...strip(r), id: crypto.randomUUID() })))
     // water_logs: doğrudan eklenir, id yenilenir
     await insertRows('water_logs', readLocal('water_logs').map((r) => ({ ...strip(r), id: crypto.randomUUID() })), true)
 

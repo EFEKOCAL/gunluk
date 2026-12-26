@@ -10,7 +10,7 @@ import { activityDate, type Activity } from '../strava'
 import type { ReturnPlan } from '../sport'
 import { kosuyaAlismayan, kuvvetGunleri, nabizsizSayisi, vucutHaritasi } from '../vucutHaritasi'
 import { secimOku } from './VucutHaritasi'
-import { ALL_RUN_TYPES, FORM_HINT, FREQ_NOTE, defaultFreq, fmtClock, fmtKmRange, formLabel, goalReadiness, intensityWeekly, loadSeries, nabizEksik, nextWorkout, runLimit, runMinutes, runPredictions, runRecency, returnPlan, runTrend, runTrendSeries, whoWeek } from '../sport'
+import { ALL_RUN_TYPES, FORM_HINT, RAHAT_TRAINER, FREQ_NOTE, defaultFreq, fmtClock, fmtKmRange, formLabel, goalReadiness, intensityWeekly, loadSeries, nabizEksik, nextWorkout, runLimit, runMinutes, runPredictions, runRecency, returnPlan, runTrend, runTrendSeries, whoWeek } from '../sport'
 
 const note = { margin: '.5rem 0 0', fontSize: '.8rem' } as const
 
@@ -85,14 +85,16 @@ export function LoadCard({ acts, start, donus }: { acts: Activity[]; start: stri
 // Yoğunluk dağılımı: düşük (Z1–Z2), orta/eşik (Z3), yüksek (Z4–Z5). rows: seçili aralık/türdeki aktiviteler.
 const INT_COLORS = { low: 'var(--zone-2)', mid: 'var(--zone-3)', high: 'var(--zone-4)' }
 
-export function IntensityChart({ rows, fmtW }: { rows: Activity[]; fmtW: (w: string) => string }) {
+// haftalar: verilirse eksen bu haftaları çizer (nabızsız hafta boş kalır); üstündeki hacim grafiğiyle sütunlar hizalanır.
+export function IntensityChart({ rows, fmtW, haftalar }: { rows: Activity[]; fmtW: (w: string) => string; haftalar?: string[] }) {
   const weeks = useMemo(() => intensityWeekly(rows), [rows])
   if (!weeks.length) return null
   const sum = weeks.reduce((s, x) => ({ low: s.low + x.low, mid: s.mid + x.mid, high: s.high + x.high }), { low: 0, mid: 0, high: 0 })
   const total = sum.low + sum.mid + sum.high
   if (total <= 0) return null
   const pct = { low: (sum.low / total) * 100, mid: (sum.mid / total) * 100, high: (sum.high / total) * 100 }
-  const data = weeks.map((x) => {
+  const cizilen = haftalar ? haftalar.map((w) => weeks.find((x) => x.w === w) ?? { w, low: 0, mid: 0, high: 0 }) : weeks
+  const data = cizilen.map((x) => {
     const t = x.low + x.mid + x.high || 1
     return { w: x.w, low: (x.low / t) * 100, mid: (x.mid / t) * 100, high: (x.high / t) * 100 }
   })
@@ -110,10 +112,10 @@ export function IntensityChart({ rows, fmtW }: { rows: Activity[]; fmtW: (w: str
       ) : (
         <div className="chart">
           <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
+            <BarChart data={data} syncId={haftalar && 'hafta'} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
               <CartesianGrid vertical={false} stroke="var(--border)" />
               <XAxis dataKey="w" tickFormatter={fmtW} minTickGap={28} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} />
-              <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={(v: number) => `%${v}`} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} width={44} />
+              <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={(v: number) => `%${v}`} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} width={haftalar ? 56 : 44} />
               <Tooltip
                 cursor={{ fill: 'var(--accent-soft)' }}
                 content={({ active, payload }) => {
@@ -121,7 +123,7 @@ export function IntensityChart({ rows, fmtW }: { rows: Activity[]; fmtW: (w: str
                   if (!active || !p) return null
                   return (
                     <Ipucu baslik={`${formatDate(p.w)} haftası`}>
-                      <div>Düşük %{fmt(p.low, 0)} · Eşik %{fmt(p.mid, 0)} · Yüksek %{fmt(p.high, 0)}</div>
+                      <div>{p.low + p.mid + p.high > 0 ? `Düşük %${fmt(p.low, 0)} · Eşik %${fmt(p.mid, 0)} · Yüksek %${fmt(p.high, 0)}` : 'Nabız kaydı yok'}</div>
                     </Ipucu>
                   )
                 }}
@@ -353,6 +355,8 @@ function ReturnPlanView({ plan, freq, minutes, children }: { plan: ReturnPlan; f
           ? 'Diz ağrısı notunu yeni kapattın; bu koşuda mesafe artmıyor.'
           : plan.ego != null
             ? 'Son koşun önerinin çok üstündeydi: bir gün fazla dinlen, sıradaki kısa.'
+          : plan.bacak?.gun === 'bugun' ? `Bugün bacak çalıştın; koşu en erken yarın. ${RAHAT_TRAINER}`
+          : plan.bacak?.zor ? `Dün bacağı tükenişe yakın çalıştın; ağır gelirse bir gün daha bekle. ${RAHAT_TRAINER}`
           : plan.sert ? 'Son 48 saatte başka bir sporda yüksek nabza çıktın; koşu en erken yarın.'
           : plan.walkRun ? 'Uzun aradan sonra yürüyüş araları vermen normal.'
           : plan.started
@@ -501,6 +505,12 @@ export function WeekCard({ acts, k }: { acts: Activity[]; k: KosuDurumu }) {
   )
 }
 
-export function KosuTrendi({ acts, k }: { acts: Activity[]; k: KosuDurumu }) {
-  return <RunTrendChart acts={acts} freq={k.freq} clearedOn={k.clearedOn}><RunTrendNote acts={acts} freq={k.freq} clearedOn={k.clearedOn} /></RunTrendChart>
+// ayri: açıklama grafiğin altında değil, kendi kartında (geniş ekranda grafiğin yanına düşer).
+export function KosuTrendi({ acts, k, ayri = false }: { acts: Activity[]; k: KosuDurumu; ayri?: boolean }) {
+  const not = <RunTrendNote acts={acts} freq={k.freq} clearedOn={k.clearedOn} />
+  return <RunTrendChart acts={acts} freq={k.freq} clearedOn={k.clearedOn}>{ayri ? null : not}</RunTrendChart>
+}
+export function KosuAlismaKarti({ acts, k }: { acts: Activity[]; k: KosuDurumu }) {
+  const var_ = useMemo(() => runTrend(acts, k.freq, k.clearedOn) != null, [acts, k.freq, k.clearedOn])
+  return var_ ? <section className="card trend-not"><RunTrendNote acts={acts} freq={k.freq} clearedOn={k.clearedOn} /></section> : null
 }

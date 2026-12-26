@@ -9,12 +9,12 @@ export default function Vucut() {
   const measures = params.get('sekme') === 'olculer'
 
   return (
-    <>
-      <div className="ranges">
+    <div className="vucut genis">
+      <div className="ranges vucut-sekme">
         <button className={!measures ? 'active' : ''} onClick={() => setParams({})}>Kilo</button>
         <button className={measures ? 'active' : ''} onClick={() => setParams({ sekme: 'olculer' })}>Ölçüler</button>
       </div>
-      {measures ? <MeasureTab /> : <WeightTab />}
-    </>
+      <div className={measures ? 'olcu-izgara' : 'kilo-izgara'}>{measures ? <MeasureTab /> : <WeightTab />}</div>
+    </div>
   )
 }
