@@ -11,7 +11,8 @@ import { PROFILE_KEY, useProfile } from '../data/profile'
 import { useWeightWindow } from '../data/weights'
 import { useIntake } from '../data/intake'
 import { getTema, setTema, type Tema } from '../theme'
-import { clearLocalData, exportLocal, hasLocalData, importLocal, useGuest } from '../data/local'
+import { clearLocalData, exportLocal, hasLocalData, importLocal, useGuest, useOrnek } from '../data/local'
+import { ornegeGec } from '../data/ornek'
 import Ikon from '../components/Ikon'
 import Login from './Login'
 
@@ -22,6 +23,7 @@ export default function Profil() {
   const [tema, setTemaState] = useState<Tema>(getTema)
   const qc = useQueryClient()
   const guest = useGuest()
+  const ornek = useOrnek()
   const [girisAcik, setGirisAcik] = useState(false)
   const [yedekErr, setYedekErr] = useState('')
   const today = todayStr()
@@ -121,7 +123,13 @@ export default function Profil() {
     }
   }
 
-  const guestCard = guest && (
+  const guestCard = ornek ? (
+    <section className="card">
+      <h2>Örnek veriler</h2>
+      <p>Gördüğün kayıtlar uydurma; uygulama doluyken nasıl göründüğünü anlatır. Ekleyip değiştirebilirsin, her gün baştan kurulur. Kendi kaydına geçince boş bir sayfayla başlarsın, veriler yalnızca bu tarayıcıda durur.</p>
+      <button className="primary" onClick={() => ornegeGec(false)}>Kendi kaydıma başla</button>
+    </section>
+  ) : guest && (
     <section className="card">
       <p style={{ marginTop: 0 }}>Misafir modundasın. Verilerin yalnızca bu cihazda (tarayıcında) tutulur, sunucuya gönderilmez. Tarayıcı verilerini silersen ya da başka cihaza geçersen verilerin gelmez; yedek almak için dışa aktar.</p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.5rem' }}>
@@ -130,6 +138,7 @@ export default function Profil() {
           Yedekten içe aktar
           <input type="file" accept="application/json,.json" hidden onChange={(e) => { yedekYukle(e.target.files?.[0]); e.target.value = '' }} />
         </label>
+        <button className="linkbtn" onClick={() => ornegeGec(true)}>Örnek verileri göster</button>
       </div>
       {yedekErr && <p className="error">{yedekErr}</p>}
     </section>
@@ -312,7 +321,7 @@ export default function Profil() {
       ) : (
         <p className="center"><button className="linkbtn" onClick={() => setGirisAcik(true)}>Site sahibi girişi</button></p>
       )}
-      {guest && (
+      {guest && !ornek && (
         <p className="center" style={{ marginTop: '2rem' }}>
           <button
             className="linkbtn danger"

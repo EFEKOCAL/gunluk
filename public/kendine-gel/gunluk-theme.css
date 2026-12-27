@@ -28,3 +28,5 @@
 [data-gomulu] .card .stats div { background: var(--bg); }
 [data-gomulu] .btn.alert { background: var(--surface); border-color: transparent; color: var(--alert); }
 [data-gomulu] .btn { min-height: 44px; border-radius: 12px; }
+/* Giriş yapmamış kullanıcı: yalnızca blok ve geçmiş (app.js yalnizBlok). */
+[data-yalniz-blok] :is(a[href="#/"]:not(.brand), a[href^="#/acil"], a[href^="#/program"], a[href^="#/hazirlik"], a[href^="#/rehber"]) { display: none; }

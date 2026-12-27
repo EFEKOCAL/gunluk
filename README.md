@@ -1,10 +1,16 @@
 # Günlük
 
-Kişisel günlük takip uygulaması (PWA). Şimdilik kilo takibi var. Supabase e-posta/şifre girişi kullanır
+Kişisel günlük takip uygulaması (PWA): kilo ve ölçü, yemek, su, uyku, spor, ders blokları, okuma ve günlük hedefler.
+
+## Dene
+
+https://efekocal.github.io/gunluk/ adresini aç; "Misafir modunda örnek verilerle başlat"ı seç; giriş gerekmez. Örnekler uydurmadır, "Kendi kaydıma başla" ile boş sayfaya geçilir. Misafirin kayıtları yalnızca kendi tarayıcısında durur.
+
+Strava bağlantısı ve ders kaynakları yalnızca site sahibinin hesabında çalışır; misafirde Çalışma bölümü odak bloğu ve geçmişinden oluşur.
 
 ## Yerelde çalıştırma
 
-
+`.env.example` dosyasını `.env.local` adıyla kopyalayıp doldur, sonra `npm install` ve `npm run dev`.
 
 ## Yayın
 

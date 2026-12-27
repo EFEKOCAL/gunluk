@@ -1,14 +1,16 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { configured, supabase } from './supabase'
 import Day from './pages/Day'
 import { handleStravaReturn } from './stravaReturn'
 import ErrorBoundary from './components/ErrorBoundary'
 import GuestTransfer from './components/GuestTransfer'
-import { setGuest, useGuest } from './data/local'
+import { setGuest, useGuest, useOrnek } from './data/local'
 import { clearMirror, setOfflineUser, storedSession } from './data/offline'
-import { kimligeGec } from './data/cihazKaydi'
+import { kimlikKur } from './data/ornek'
+import Karsilama from './pages/Karsilama'
+import OrnekBandi from './components/OrnekBandi'
 import OfflineBar from './components/OfflineBar'
 import KaynakFrame from './pages/study/KaynakFrame'
 import Ikon from './components/Ikon'
@@ -26,14 +28,18 @@ const Spor = lazy(() => import('./pages/Spor'))
 const GymDefteri = lazy(() => import('./pages/GymDefteri'))
 const Calisma = lazy(() => import('./pages/Calisma'))
 const Odak = lazy(() => import('./pages/study/Odak'))
-const BookDetail = lazy(() => import('./pages/study/BookDetail'))
+const BookDetail = lazy(() => import('./pages/okuma/BookDetail'))
+const Okuma = lazy(() => import('./pages/okuma/Okuma'))
+
+// Okuma eskiden Çalışma'nın altındaydı: eski bağlantılar yeni yerine gider.
+const EskiKitap = () => <Navigate to={`/okuma/kitap/${useParams().id}`} replace />
 
 // Alt gezinmedeki "Çalışma" son açık Çalışma adresine döner (uygulama yeniden açılınca da).
 const CALISMA_YERI = 'gunluk.calismaYeri'
 function sonCalisma() {
   try {
     const v = localStorage.getItem(CALISMA_YERI)
-    if (v?.startsWith('/calisma')) return v
+    if (v?.startsWith('/calisma') && !/kitap/.test(v)) return v // kitaplar artık /okuma'da
   } catch { /* depolama kapalı */ }
   return '/calisma'
 }
@@ -43,12 +49,11 @@ function sonCalisma() {
 function baslik(pathname: string, search: string): { ad: string; geri?: string } {
   const sekme = new URLSearchParams(search).get('sekme')
   if (pathname === '/calisma' && sekme === 'durum') return { ad: 'Ders durumu', geri: '/calisma' }
-  if (pathname === '/calisma' && sekme === 'kitaplar') return { ad: 'Kitaplar', geri: '/calisma' }
   if (pathname === '/calisma' && sekme) return { ad: 'Çalışma', geri: '/calisma' }
-  if (pathname.startsWith('/calisma/kitap/')) return { ad: 'Kitaplar', geri: '/calisma?sekme=kitaplar' }
+  if (pathname.startsWith('/okuma/')) return { ad: 'Okuma', geri: '/okuma' }
   if (pathname.startsWith('/calisma/')) return { ad: 'Çalışma', geri: '/calisma' }
   return ({
-    '/vucut': { ad: 'Vücut' }, '/yemek': { ad: 'Yemek' }, '/spor': { ad: 'Spor' }, '/spor/gym': { ad: 'Gym defteri', geri: '/spor' }, '/calisma': { ad: 'Çalışma' },
+    '/vucut': { ad: 'Vücut' }, '/yemek': { ad: 'Yemek' }, '/spor': { ad: 'Spor' }, '/spor/gym': { ad: 'Gym defteri', geri: '/spor?sekme=bugun' }, '/calisma': { ad: 'Çalışma' }, '/okuma': { ad: 'Okuma' },
     '/yemek/besinler': { ad: 'Yemek', geri: '/yemek' }, '/hafta': { ad: 'Haftalık özet', geri: '/' }, '/hedefler': { ad: 'Hedefler', geri: '/' },
     '/profil': { ad: 'Profil' }, '/profil/nasil-calisiyor': { ad: 'Profil', geri: '/profil' },
   } as Record<string, { ad: string; geri?: string }>)[pathname] ?? { ad: 'Günlük' }
@@ -58,12 +63,14 @@ export default function App() {
   // Saklı oturum varsa beklemeden açılır (çevrimdışıyken auth kütüphanesi yenilemeyi ~20 sn dener).
   const [session, setSession] = useState<Session | null | undefined>(() => {
     const s = storedSession()
-    kimligeGec(s?.user.id ?? null) // iframe'ler açılmadan önce: misafir, çıkış yapan hesabın kayıtlarını görmesin
+    kimlikKur(s?.user.id ?? null) // iframe'ler açılmadan önce: misafir, çıkış yapan hesabın kayıtlarını görmesin
     return s ?? undefined
   })
+  const [karsila, setKarsila] = useState(false) // giriş yok ve misafir seçimi yapılmamış
   const navigate = useNavigate()
   const loggedIn = Boolean(session)
   const guest = useGuest()
+  const ornek = useOrnek()
   const { pathname, search } = useLocation()
   const ust = baslik(pathname, search)
   const calismada = pathname === '/calisma' || pathname.startsWith('/calisma/')
@@ -90,8 +97,9 @@ export default function App() {
       const eff = s ?? (e === 'SIGNED_OUT' ? null : storedSession())
       if (e === 'SIGNED_OUT' && last) clearMirror(last) // çıkışta cihazdaki kopya silinir (gönderilmemiş kayıtlar kalır)
       last = eff?.user.id ?? null
-      kimligeGec(last)
-      setGuest(!eff) // oturum yoksa misafir modu; mod değişince önbellek temizlenir (veri cihazda kalır, giriş sonrası aktarma sorulur)
+      const mod = kimlikKur(last)
+      setKarsila(mod === 'karsilama')
+      setGuest(!eff, mod === 'ornek') // oturum yoksa misafir modu; mod değişince önbellek temizlenir (veri cihazda kalır, giriş sonrası aktarma sorulur)
       setOfflineUser(last)
       setSession(eff)
     })
@@ -102,6 +110,7 @@ export default function App() {
     return <p className="center error">Supabase ayarları eksik: VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY tanımlanmalı.</p>
   }
   if (session === undefined) return <p className="center muted">Yükleniyor…</p>
+  if (karsila && !loggedIn) return <Karsilama />
 
   return (
     <div className="app">
@@ -109,12 +118,13 @@ export default function App() {
         {ust.geri ? <Link to={ust.geri} className="ust-geri"><Ikon ad="geri" /><strong>{ust.ad}</strong></Link> : <strong>{ust.ad}</strong>}
         <span>
           {pathname === '/calisma/odak' && <a href={KENDINE_GEL_URL} target="_blank" rel="noopener noreferrer" aria-label="Odak'ı yeni sekmede aç" title="Yeni sekmede aç"><Ikon ad="disari" /></a>}
-          {guest && <NavLink to="/profil" className="guest-chip">Misafir</NavLink>}
+          {guest && <NavLink to="/profil" className="guest-chip">{ornek ? 'Örnek' : 'Misafir'}</NavLink>}
           <NavLink to="/profil" aria-label="Profil" title="Profil"><Ikon ad="profil" /></NavLink>
         </span>
       </header>
       <main>
         {loggedIn && !guest && <OfflineBar />}
+        {guest && <OrnekBandi yol={pathname} />}
         <ErrorBoundary>
         <Suspense fallback={<p className="muted center">Yükleniyor…</p>}>
           <Routes>
@@ -127,7 +137,9 @@ export default function App() {
             <Route path="/calisma" element={<Calisma />} />
             <Route path="/calisma/kalici" element={<Navigate to="/calisma?sekme=kaynaklar" replace />} />
             <Route path="/calisma/odak" element={<Odak />} />
-            <Route path="/calisma/kitap/:id" element={<BookDetail />} />
+            <Route path="/calisma/kitap/:id" element={<EskiKitap />} />
+            <Route path="/okuma" element={<Okuma />} />
+            <Route path="/okuma/kitap/:id" element={<BookDetail />} />
             <Route path="/hafta" element={<Hafta />} />
             <Route path="/hedefler" element={<Hedefler />} />
             <Route path="/profil" element={<Profil />} />
@@ -145,6 +157,7 @@ export default function App() {
         <NavLink to="/spor"><Ikon ad="spor" />Spor</NavLink>
         {/* NavLink değil: hedef bir alt adresken de /calisma altındaki her sayfada seçili görünsün. Çalışma'dayken dokununca girişe döner. */}
         <Link to={calismada ? '/calisma' : sonCalisma()} className={calismada ? 'active' : undefined} aria-current={calismada ? 'page' : undefined}><Ikon ad="calisma" />Çalışma</Link>
+        <NavLink to="/okuma"><Ikon ad="kitap" />Okuma</NavLink>
       </nav>
       {loggedIn && <GuestTransfer />}
     </div>

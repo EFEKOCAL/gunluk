@@ -21,6 +21,7 @@ import { useGenis } from '../../genis'
 import Ikon from '../../components/Ikon'
 import AddPanel from './AddPanel'
 import TemplateNameForm from './TemplateNameForm'
+import { useOgunSirala } from './ogunSirala'
 import { ENTRY_COLS, MAX_MEAL, mealLabel, rowToEntry, type LastAmount, unitName } from './foodData'
 
 const k0 = (n: number) => fmt(n, 0)
@@ -206,6 +207,30 @@ export default function FoodPage() {
   const addingNew = adding != null && !entries.some((e) => e.meal === adding)
   const nextNum = nums.length ? nums[nums.length - 1] + 1 : 1
 
+  // Öğünü basılı tutup sürükleme: kartlar yeni sıraya girer, numaralar (1., 2., 3.…) yerinde kalır.
+  const [siralaniyor, setSiralaniyor] = useState(false)
+  async function siraDegistir(from: number, to: number) {
+    const sira = [...nums]
+    sira.splice(to, 0, ...sira.splice(from, 1))
+    const yeni = new Map(sira.map((eski, i) => [eski, nums[i]]))
+    const onceki = entries
+    const sonraki = entries.map((r) => ({ ...r, meal: yeni.get(r.meal) ?? r.meal }))
+    reqId.current++ // yoldaki eski yükleme yeni sırayı ezmesin
+    setEntries(sonraki)
+    setError('')
+    setSiralaniyor(true)
+    // Tek istek: ya hepsi yazılır ya hiçbiri; iki öğünün kalemleri birbirine karışmaz.
+    const { error } = await supabase.from('meal_entries').upsert(sonraki.filter((r, i) => r.meal !== onceki[i].meal), { onConflict: 'id' })
+    setSiralaniyor(false)
+    if (error) {
+      if (dateRef.current === date) { setEntries(onceki); setError('Sıra kaydedilemedi: ' + error.message) }
+      return
+    }
+    afterWrite()
+  }
+  const siralanir = ready && nums.length > 1 && adding == null && editingId == null && savingMeal == null && !siralaniyor
+  const surukle = useOgunSirala(siralanir, `${date}:${nums.join()}`, siraDegistir)
+
   const eksik = new Set((intakeQ.data ?? []).filter((d) => d.incomplete).map((d) => d.date))
   if (flagQ.data) eksik.add(date)
 
@@ -262,8 +287,8 @@ export default function FoodPage() {
         const rows = entries.filter((e) => e.meal === n)
         const yRows = yesterday.filter((r) => r.meal === n)
         return (
-          <section className="card" key={n}>
-            <div className="meal-head">
+          <section className={siralanir ? 'card siralanir' : 'card'} key={n} data-ogun={n} onPointerDown={surukle}>
+            <div className="meal-head" title={siralanir ? 'Sırasını değiştirmek için basılı tutup sürükle' : undefined}>
               <h2>{mealLabel(n)}</h2>
               <span className="deger">{k0(sum(rows, 'kcal'))} <small className="muted">kcal{genis && rows.length > 0 && ` · ${k0(sum(rows, 'protein'))} g protein`}</small></span>
             </div>

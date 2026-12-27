@@ -10,6 +10,7 @@ import { scheduledOn, targetAt } from '../habits'
 import { HIT, READ_RULE, ramp } from '../plan'
 import { useGym } from '../data/gym'
 import { gymlaBirlestir } from '../gym'
+import { useGuest } from '../data/local'
 import { defaultFreq, fmtKmRange, nextWorkout, returnPlan, runMinutes } from '../sport'
 import { activityDate } from '../strava'
 
@@ -49,11 +50,11 @@ function Ders({ today }: { today: string }) {
   )
 }
 
-function Kitap({ today }: { today: string }) {
+function Okuma({ today }: { today: string }) {
   const q = useReading()
   const habits = useHabits()
   const err = q.error ?? habits.error
-  if (err || !q.data || !habits.data) return <Wait name="Kitap" error={err} />
+  if (err || !q.data || !habits.data) return <Wait name="Okuma" error={err} />
   // Elle kurulmuş okuma hedefi varsa o geçerli: aynı sayfada iki farklı sayı olmasın.
   const own = habits.data.filter((h) => h.source === 'reading')
   const habit = own.find((h) => scheduledOn(h, today))
@@ -66,8 +67,8 @@ function Kitap({ today }: { today: string }) {
     habit ? 'Hedefler\'deki hedefin' : p.next > p.goal && (done ? `yarın ${p.next} sayfa` : `tutarsa yarın ${p.next} sayfa`),
   ].filter(Boolean).join(' · ')
   return (
-    <Row to="/calisma?sekme=kitaplar" name="Kitap" goal={p.done > 0 ? `${fmtNum(p.done)} / ${fmtNum(goal)} sayfa` : `${fmtNum(goal)} sayfa`} sub={sub} done={done}>
-      <Progress thin kind="floor" value={p.done} target={goal} label="Kitap" />
+    <Row to="/okuma" name="Okuma" goal={p.done > 0 ? `${fmtNum(p.done)} / ${fmtNum(goal)} sayfa` : `${fmtNum(goal)} sayfa`} sub={sub} done={done}>
+      <Progress thin kind="floor" value={p.done} target={goal} label="Okuma" />
     </Row>
   )
 }
@@ -82,10 +83,10 @@ function Spor({ today }: { today: string }) {
   if (err || !q.data || !pain.data) return <Wait name="Spor" error={err} />
   const acts = gymlaBirlestir(q.data, gym ?? [])
   const mine = acts.filter((a) => activityDate(a) === today)
-  if (mine.length) return <Row to="/spor" name="Spor" goal={mine.some((a) => a.moving_time_s) ? fmtMin(mine.reduce((s, a) => s + (a.moving_time_s ?? 0), 0) / 60) : 'Gym'} sub="Bugünkü spor yapıldı" done />
-  if (pain.data.active.length) return <Row to="/spor" name="Spor" goal="Koşu yok" sub="Aktif diz ağrısı notun var; geçtiyse notu tikle" />
-  if (run === 'stop') return <Row to="/spor" name="Spor" goal="Koşu yok" sub="Bugün keskin ya da eklemde ağrı işaretledin; sürerse hekime ya da fizyoterapiste danış." />
-  if (run === 'rest') return <Row to="/spor" name="Spor" goal="Bugün dinlen" sub="Kas yorgunluğu çok ağır; koşu yerine dinlenme ya da hafif yürüyüş." />
+  if (mine.length) return <Row to="/spor?sekme=bugun" name="Spor" goal={mine.some((a) => a.moving_time_s) ? fmtMin(mine.reduce((s, a) => s + (a.moving_time_s ?? 0), 0) / 60) : 'Gym'} sub="Bugünkü spor yapıldı" done />
+  if (pain.data.active.length) return <Row to="/spor?sekme=bugun" name="Spor" goal="Koşu yok" sub="Aktif diz ağrısı notun var; geçtiyse notu tikle" />
+  if (run === 'stop') return <Row to="/spor?sekme=bugun" name="Spor" goal="Koşu yok" sub="Bugün keskin ya da eklemde ağrı işaretledin; sürerse hekime ya da fizyoterapiste danış." />
+  if (run === 'rest') return <Row to="/spor?sekme=bugun" name="Spor" goal="Bugün dinlen" sub="Kas yorgunluğu çok ağır; koşu yerine dinlenme ya da hafif yürüyüş." />
   const saved = Number(localStorage.getItem('spor_haftalik_kosu')) // SporKartlari FREQ_KEY
   const freq = saved >= 1 && saved <= 4 ? saved : defaultFreq(acts)
   const plan = returnPlan(acts, freq, pain.data.clearedOn)
@@ -93,22 +94,23 @@ function Spor({ today }: { today: string }) {
     const s = plan.steps[0]
     const km = fmtKmRange(s.fromKm, s.km)
     const min = runMinutes(acts, s.fromKm, s.km)
-    if (s.date !== today) return <Row to="/spor" name="Spor" goal="Dinlen" sub={`Sıradaki koşu ${shortDate(s.date)} · ${km}`} />
+    if (s.date !== today) return <Row to="/spor?sekme=bugun" name="Spor" goal="Dinlen" sub={`Sıradaki koşu ${shortDate(s.date)} · ${km}`} />
     const rest = run === 'easyOrRest' ? ' · istersen dinlen' : ''
-    return <Row to="/spor" name="Spor" goal={`${km} koşu`} sub={(min ? `${min} · ` : '') + (plan.walkRun ? 'Kolay tempo, gerekirse yürüyüş arası · dönüş planı' : 'Kolay tempo · dönüş planı') + rest} />
+    return <Row to="/spor?sekme=bugun" name="Spor" goal={`${km} koşu`} sub={(min ? `${min} · ` : '') + (plan.walkRun ? 'Kolay tempo, gerekirse yürüyüş arası · dönüş planı' : 'Kolay tempo · dönüş planı') + rest} />
   }
   const w = nextWorkout(acts, freq, run, pain.data.clearedOn)
-  return w ? <Row to="/spor" name="Spor" goal={w.title} sub={w.detail} /> : <Row to="/spor" name="Spor" goal="20 dk yürüyüş" sub="Koşu kaydı gelince öneri geçmişine göre hesaplanır" />
+  return w ? <Row to="/spor?sekme=bugun" name="Spor" goal={w.title} sub={w.detail} /> : <Row to="/spor?sekme=bugun" name="Spor" goal="20 dk yürüyüş" sub="Koşu kaydı gelince öneri geçmişine göre hesaplanır" />
 }
 
-// Gün sayfasının başı: bugün için ders, kitap ve spor önerisi (yalnızca bugün seçiliyken gösterilir).
+// Gün sayfasının başı: bugün için ders, okuma ve spor önerisi (yalnızca bugün seçiliyken gösterilir).
 export default function OneriCard({ today }: { today: string }) {
+  const guest = useGuest()
   return (
     <section className="card compact">
-      <div className="kart-bas"><h2>Bugün için öneri</h2><Link to="/calisma?sekme=durum">Ders planı</Link></div>
+      <div className="kart-bas"><h2>Bugün için öneri</h2>{!guest && <Link to="/calisma?sekme=durum">Ders planı</Link>}</div>
       <div className="goals">
         <Ders today={today} />
-        <Kitap today={today} />
+        <Okuma today={today} />
         <Spor today={today} />
       </div>
       <p className="aciklama">Son günlerde yaptıklarına göre hesaplanır.</p>

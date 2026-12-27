@@ -5,8 +5,9 @@ const ANAHTARLAR = [
   'ozel.v1', 'kendinegel.v1', 'ogrenme.v2', 'ogrenme.v1', 'okuma.v1', 'kaynak.yer', 'gunluk.calismaYeri',
   'pusula_ipucu', 'pusula_engel', 'pusula_kalkis', 'pusula_yatis', 'spor_haftalik_kosu', 'spor_kuvvet_bolge', 'gym_taslak', 'gym_gecilen', 'eksik-kayit-kapali', 'molaOnerisiGizli',
 ]
-const SAHIP = 'gunluk.cihaz.sahip' // geçerli değerlerin kimliği: kullanıcı id'si ya da 'misafir'
+const SAHIP = 'gunluk.cihaz.sahip' // geçerli değerlerin kimliği: kullanıcı id'si, 'misafir' ya da 'ornek'
 const MISAFIR = 'misafir'
+export const ORNEK = 'ornek' // örnek verilerle gezen misafir: kayıtları kimseye geçmez, kimseyle birleşmez (ornek.ts)
 const yeri = (kim: string, k: string) => `gunluk.cihaz.${kim}.${k}`
 
 // Bu özellikten önceki kayıtlar kimin: eşitlenmişse o hesabın.
@@ -19,6 +20,8 @@ function eskiSahip(): string | null {
   }
   return null
 }
+
+export const sahip = () => localStorage.getItem(SAHIP)
 
 type Kayit = Record<string, unknown>
 type Dugum = { last?: number }
@@ -49,11 +52,12 @@ export function kimligeGec(uid: string | null) {
     const eski = localStorage.getItem(SAHIP) ?? eskiSahip() ?? yeni
     const donecek = ANAHTARLAR.filter((k) => localStorage.getItem(yeri(yeni, k)) !== null)
     // Misafirken biriken kayıtlar, bu cihazda ilk kez giriş yapan hesaba olduğu gibi geçer.
-    if (eski !== yeni && !(eski === MISAFIR && !donecek.length)) {
+    const hesaba = eski === MISAFIR && yeni !== ORNEK
+    if (eski !== yeni && !(hesaba && !donecek.length)) {
       for (const k of ANAHTARLAR) {
         const v = localStorage.getItem(k)
         if (v === null) continue
-        const hesapta = eski === MISAFIR && BIRLESTIR[k] ? localStorage.getItem(yeri(yeni, k)) : null
+        const hesapta = hesaba && BIRLESTIR[k] ? localStorage.getItem(yeri(yeni, k)) : null
         if (hesapta !== null) localStorage.setItem(yeri(yeni, k), JSON.stringify(BIRLESTIR[k](JSON.parse(hesapta), JSON.parse(v))))
         else localStorage.setItem(yeri(eski, k), v) // önce kopya, sonra silme: yer yetmezse kayıt yerinde kalır
         localStorage.removeItem(k)

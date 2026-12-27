@@ -20,27 +20,32 @@ const GUEST_USER = 'misafir'
 // ---------------------------------------------------------------------------
 
 let guest = false
+let ornek = false // misafir örnek verilerle mi geziyor (ornek.ts)
 const listeners = new Set<() => void>()
 
 export const isGuest = () => guest
 
 // Mod değişince önbellekteki veriler (öteki moda ait) atılır.
-export function setGuest(v: boolean) {
-  if (guest === v) return
+export function setGuest(v: boolean, o = false) {
+  if (guest === v && ornek === (v && o)) return
   guest = v
+  ornek = v && o
   queryClient.clear()
   listeners.forEach((l) => l())
 }
 
+const abone = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
+
 export function useGuest(): boolean {
-  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, isGuest)
+  return useSyncExternalStore(abone, isGuest)
 }
+export const useOrnek = () => useSyncExternalStore(abone, () => ornek)
 
 // ---------------------------------------------------------------------------
 // Depolama
 // ---------------------------------------------------------------------------
 
-// Aktarılan / silinen veri tabloları (activities ve study_sessions misafirde yazılmaz, hep boştur).
+// Aktarılan / silinen veri tabloları (activities misafirde yazılmaz; study_sessions Odak'ın cihazdaki kaydından okunur).
 export const LOCAL_TABLES = [
   'profiles', 'weights', 'measurements', 'day_flags', 'foods', 'meal_entries',
   'meal_templates', 'meal_template_items', 'books', 'reading_logs', 'book_notes',
@@ -50,6 +55,28 @@ export const LOCAL_TABLES = [
 // Depo: misafir verisi ya da giriş yapmış kullanıcının çevrimdışı aynası (offline.ts). user = yeni satırların user_id'si.
 export type Store = { prefix: string; user: string }
 export const GUEST_STORE: Store = { prefix: PREFIX, user: GUEST_USER }
+// Örnek veriler ayrı depoda durur: hasLocalData, yedek ve hesaba aktarma yalnızca GUEST_STORE'a baktığı için bunları hiç görmez.
+export const ORNEK_STORE: Store = { prefix: 'gunluk-ornek:', user: 'ornek' }
+const misafirDeposu = () => (ornek ? ORNEK_STORE : GUEST_STORE)
+
+// Misafirin çalışma oturumları: Odak'ın (public/kendine-gel) bu cihazdaki bitmiş blokları, study_sessions satırı olarak (odak-db.js deriveBlocks ile aynı).
+function odakBloklari(): Row[] {
+  try {
+    const list = JSON.parse(localStorage.getItem('kendinegel.v1') ?? 'null')?.entries
+    return (Array.isArray(list) ? list : []).filter((e: any) => e?.id && Number.isFinite(e.ts) && Number.isFinite(e.endTs) && e.endTs > 0).map((e: any) => {
+      const pay = typeof e.focusShare === 'number' ? e.focusShare : null
+      const ders = e.course === 'diger' ? `Diğer${e.courseOther ? `: ${e.courseOther}` : ''}` : e.course
+      return {
+        id: e.id, source: 'kendine_gel', course_id: e.course || null, course_title: ders || e.task || null, map: null,
+        started_at: new Date(e.ts).toISOString(), ended_at: new Date(e.endTs).toISOString(),
+        minutes: Math.round(e.actualMin || 0), net_minutes: pay == null ? null : Math.round((e.actualMin || 0) * pay), focus_share: pay,
+        distractions: (e.distr || []).length, task: e.task || null, answers: 0, correct: 0,
+      }
+    })
+  } catch {
+    return []
+  }
+}
 
 export function readLocal(table: string, store: Store = GUEST_STORE): Row[] {
   try {
@@ -297,7 +324,8 @@ class Query implements PromiseLike<Result> {
 
   private async read(): Promise<Row[]> {
     // Hazır besin listesi gerçek veritabanından (anon), kendi besinleri yerelden.
-    let rows = this.table === 'foods' ? [...(await this.globalFoods()), ...readLocal('foods', this.store)] : readLocal(this.table, this.store)
+    const misafir = this.store === GUEST_STORE || this.store === ORNEK_STORE
+    let rows = misafir && this.table === 'study_sessions' ? odakBloklari() : this.table === 'foods' ? [...(await this.globalFoods()), ...readLocal('foods', this.store)] : readLocal(this.table, this.store)
     rows = rows.filter((r) => this.tests.every((f) => f(r)))
     const sorts = this.sorts
     if (sorts.length) {
@@ -482,9 +510,9 @@ export function createLocalClient(real: SupabaseClient) {
   }
 
   return {
-    from: (table: string) => new Query(table, globalFoods, GUEST_STORE),
+    from: (table: string) => new Query(table, globalFoods, misafirDeposu()),
     rpc: async (fn: string, args: Row = {}): Promise<Result> => {
-      try { return done(rpcLocal(fn, args, GUEST_STORE)) } catch (e) { return fail(e) }
+      try { return done(rpcLocal(fn, args, misafirDeposu())) } catch (e) { return fail(e) }
     },
     functions: {
       invoke: async () => ({ data: null, error: { message: 'Bu özellik yalnızca site sahibinin hesabında kullanılabilir.' } }),

@@ -31,7 +31,11 @@ export function labelFor(r: number): MemoryLabel {
   return 'Büyük ölçüde unutulmuş olabilir'
 }
 
-export const courseKey = (s: Pick<Session, 'course_id' | 'course_title'>) => s.course_id ?? s.course_title ?? 'Adsız'
+// Ders kaynakları tekrarları course_id'ye kısa ad yazar ('isletim-sistemleri'), Odak blokları dersin adını: aynı ders ikiye bölünmesin
+// diye tekrarlarda ad kullanılır. Adı iki yerde farklı yazılan tek ders NYP'dir.
+const ODAK_ADI: Record<string, string> = { 'nyp-java': 'Nesne Yönelimli Programlama' }
+export const courseKey = (s: Pick<Session, 'source' | 'course_id' | 'course_title'>) =>
+  (isBlock(s) ? s.course_id : ODAK_ADI[s.course_id ?? ''] ?? s.course_title ?? s.course_id) ?? s.course_title ?? 'Adsız'
 
 type StudyDay = { date: string; ok: boolean }
 

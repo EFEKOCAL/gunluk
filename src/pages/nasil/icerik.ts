@@ -525,7 +525,7 @@ export const ALANLAR: Alan[] = [
   {
     id: 'calisma',
     ad: 'Çalışma',
-    ozet: 'hatırlama, tekrar, ders ve kitap hedefi',
+    ozet: 'hatırlama, tekrar, ders ve okuma hedefi',
     hesaplar: [
       {
         ad: 'Hatırlama tahmini',
@@ -568,10 +568,10 @@ export const ALANLAR: Alan[] = [
         kaynaklar: [],
       },
       {
-        ad: 'Günlük ders ve kitap hedefi',
+        ad: 'Günlük ders ve okuma hedefi',
         olcer: 'Bugün için ulaşılabilir hedef',
         durum: 'kural',
-        hesap: 'Ders hedefi sabittir: Odak\'taki günlük hedef, varsayılan 2 saat net çalışma. Kitap hedefi, %80\'i tutarsa ertesi gün 2 sayfa artar (en çok 40). 2 boş günden sonra, son 3 çalışma gününün ortancasının yarısıyla yeniden başlar. Kendi koyduğun hedeflerde artış ya da küçültme önerisi 14 güne bakar ve yalnızca sen onaylarsan uygulanır.',
+        hesap: 'Ders hedefi sabittir: Odak\'taki günlük hedef, varsayılan 2 saat net çalışma. Okuma hedefi, %80\'i tutarsa ertesi gün 2 sayfa artar (en çok 40). 2 boş günden sonra, son 3 çalışma gününün ortancasının yarısıyla yeniden başlar. Kendi koyduğun hedeflerde artış ya da küçültme önerisi 14 güne bakar ve yalnızca sen onaylarsan uygulanır.',
         dayanak: 'İlerlemeyi izlemek hedefe ulaşmayı artırıyor: 138 çalışmada etki 0,40 (Harkin 2016). Adım büyüklükleri uygulamanın.',
         hata: 'Uygulamanın kendi kuralı, bilimsel ölçüm değil.',
         literatur: 'Alışkanlık 21 günde oturmuyor: ortanca 59–66 gün, kişiden kişiye 4–335 gün (Singh 2024). Bu yüzden seri sayacı yok, boş gün cezalandırılmaz.',
@@ -639,7 +639,7 @@ export const VERI_NOTLARI: { ad: string; metin: string; kaynak?: Kaynak }[] = [
   },
   {
     ad: 'Misafir modu',
-    metin: 'Kayıtlar yalnızca bu cihazdaki tarayıcıda durur, sunucuya gitmez. Tarayıcı verisi silinirse kayıtlar da silinir; Profil\'den yedek alınabilir. Strava misafirde bağlanmaz.',
+    metin: 'Kayıtlar yalnızca bu cihazdaki tarayıcıda durur, sunucuya gitmez. Tarayıcı verisi silinirse kayıtlar da silinir; Profil\'den yedek alınabilir. Misafir örnek verilerle başlar: bunlar uydurmadır, ayrı bir yerde durur, hiçbir hesaba aktarılmaz ve her gün yenilenir; kendi kaydına üstteki çubuktan ya da Profil\'den geçilir. Misafirde Strava bağlanmaz, Çalışma\'da yalnızca odak bloğu ve geçmişi vardır.',
   },
   {
     ad: 'İnternet yokken',

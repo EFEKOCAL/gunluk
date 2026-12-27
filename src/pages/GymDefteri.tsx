@@ -104,7 +104,7 @@ function Defter({ ilk, hepsi }: { ilk: GymSeans; hepsi: GymSeans[] }) {
       degis(temiz)
       yaz()
     }
-    git('/spor')
+    git('/spor?sekme=bugun')
   }
 
   return (

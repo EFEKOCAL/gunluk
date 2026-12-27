@@ -11,7 +11,7 @@ export const HABITS_KEY = ['habits'] as const
 const LIST_KEY = [...HABITS_KEY, 'list'] as const
 const LOGS_KEY = [...HABITS_KEY, 'logs'] as const
 const REM_KEY = [...HABITS_KEY, 'reminders'] as const
-export const AUTO_KEY = [...HABITS_KEY, 'auto'] as const // okuma kayıtları değişince (Kitaplar sayfaları) yenilenir
+export const AUTO_KEY = [...HABITS_KEY, 'auto'] as const // okuma kayıtları değişince (Okuma sayfaları) yenilenir
 
 const AUTO_DAYS = 21 // otomatik kaynaklar için son ~3 hafta (öneri 14 günlük pencere kullanır)
 

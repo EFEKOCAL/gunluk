@@ -50,7 +50,7 @@ const Store = (() => {
     && (!e.feedback || ["evet", "kismen", "hayir"].includes(e.feedback.worked));
 
   return {
-    KEY,
+    KEY, signedIn,
     get: () => load(),
     // Başka sekmede yazılmış olabilecek veriyi ezmemek için her yazmadan önce yeniden okunur.
     // Değişen ya da yeni entry'lere `upd` (ms) yazılır: cihazlar arası birleştirmede en yeni kazanır.

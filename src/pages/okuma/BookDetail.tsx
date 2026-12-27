@@ -9,7 +9,7 @@ import { LOG_COLS, NOTE_COLS, STATUS_LABEL, statusPatch, toBook, withDeltas, typ
 import { BookForm, FinishPrompt, int } from './bookforms'
 import { Cover, HeartButton, StarInput } from './bookui'
 
-const BACK = '/calisma?sekme=kitaplar'
+const BACK = '/okuma'
 
 function ReviewBox({ initial, onSave }: { initial: string; onSave: (text: string) => Promise<void> }) {
   const [text, setText] = useState(initial)
@@ -175,7 +175,7 @@ export default function BookDetail() {
     return (
       <section className="card">
         <p className="muted">Kitap bulunamadı.</p>
-        <Link to={BACK}>← Kitaplar</Link>
+        <Link to={BACK}>← Okuma</Link>
       </section>
     )
   }

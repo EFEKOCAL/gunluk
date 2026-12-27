@@ -5,6 +5,7 @@ import { useKneePain } from '../data/habits'
 import { usePusula } from '../data/checkin'
 import { formatDate, parseDate, todayStr, weekStart } from '../date'
 import Ipucu from './Ipucu'
+import KosuTrendGrafik from './KosuTrendGrafik'
 import { fmt, fmtDuration } from '../format'
 import { activityDate, type Activity } from '../strava'
 import type { ReturnPlan } from '../sport'
@@ -279,12 +280,14 @@ export function ReadinessCard({ acts, agri }: { acts: Activity[]; agri: boolean 
 }
 
 // Koşu trendi (alışılmış mesafe) ve düzenli haftalarla açılan uzun koşu tavanı.
-function RunTrendNote({ acts, freq, clearedOn }: { acts: Activity[]; freq: number; clearedOn: string | null }) {
+// sayi: büyük sayı grafikte yazmıyorsa alışılmış mesafe burada yazılır.
+function RunTrendNote({ acts, freq, clearedOn, sayi = false }: { acts: Activity[]; freq: number; clearedOn: string | null; sayi?: boolean }) {
   const r = useMemo(() => runTrend(acts, freq, clearedOn), [acts, freq, clearedOn])
   if (!r) return null
   return (
     <div style={{ marginTop: '.75rem' }}>
-      <p style={{ margin: 0 }}><strong>Alıştığın mesafe: {fmt(r.habitKm, 1)} km</strong>{r.capKm != null && <span className="muted"> · tavan {r.capKm.toLocaleString('tr-TR')} km ({r.weeks} düzenli hafta)</span>}</p>
+      {sayi && <p style={{ margin: 0 }}><strong>Alıştığın mesafe: {fmt(r.habitKm, 1)} km</strong></p>}
+      {r.capKm != null && <p style={{ margin: 0 }}><strong>Tek koşuda tavan: {r.capKm.toLocaleString('tr-TR')} km</strong><span className="muted"> · {r.weeks} düzenli hafta</span></p>}
       {r.ego != null && <p style={{ margin: '.25rem 0 0' }}>Son koşun {fmt(r.ego, 1)} km. Nefesin yetmiş olabilir ama bacakların buna henüz alışmadı; trend çok az arttı.</p>}
       <p className="muted" style={{ margin: '.25rem 0 0', fontSize: '.8rem' }}>Ana kilo gibi bir trend: öneriye uyan koşularla artar, tek uzun koşuyla sıçramaz, düzenli koşmazsan düşer.</p>
       <details>
@@ -297,43 +300,21 @@ function RunTrendNote({ acts, freq, clearedOn }: { acts: Activity[]; freq: numbe
   )
 }
 
-// Kilo grafiği gibi: koşular nokta, alışılmış mesafe çizgi (son 90 gün).
-function RunTrendChart({ acts, freq, clearedOn, children }: { acts: Activity[]; freq: number; clearedOn: string | null; children: ReactNode }) {
+// Üstte büyük sayı ve alışılmış mesafe çizgisi, altında koşular (son 90 gün).
+function RunTrendChart({ acts, freq, clearedOn, not }: { acts: Activity[]; freq: number; clearedOn: string | null; not: boolean }) {
   const data = useMemo(() => runTrendSeries(acts, freq, clearedOn), [acts, freq, clearedOn])
-  if (data.filter((x) => x.km != null).length < 2) return <>{children && <section className="card"><h2>Koşu trendi</h2>{children}</section>}</>
-  const fmtD = (d: string) => parseDate(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+  const grafik = data.filter((x) => x.km != null).length >= 2
+  const simdi = data[data.length - 1]?.habit
+  const note_ = not && <RunTrendNote acts={acts} freq={freq} clearedOn={clearedOn} sayi={!grafik} />
+  if (!grafik) return note_ && <section className="card"><h2>Koşu trendi</h2>{note_}</section>
   return (
-    <section className="card">
+    <section className="card kosu-trendi">
       <h2>Koşu trendi</h2>
-      <div className="legend">
-        <span><i className="dot" style={{ background: 'var(--chart-avg)' }} />Alıştığın mesafe</span>
-        <span><i className="dot" />Koşuların</span>
-      </div>
-      <div className="chart">
-        <ResponsiveContainer width="100%" height={200}>
-          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
-            <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis dataKey="d" tickFormatter={fmtD} minTickGap={28} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} />
-            <YAxis domain={[0, 'auto']} tickFormatter={(v: number) => fmt(v, 0)} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} width={40} />
-            <Tooltip
-              content={({ active, payload }) => {
-                const p = payload?.[0]?.payload as (typeof data)[number] | undefined
-                if (!active || !p) return null
-                return (
-                  <Ipucu baslik={`${formatDate(p.d)}`}>
-                    {p.km != null && <div>Koşu {fmt(p.km, 1)} km</div>}
-                    {p.habit != null && <div>Alıştığın mesafe {fmt(p.habit, 1)} km</div>}
-                  </Ipucu>
-                )
-              }}
-            />
-            <Line dataKey="km" stroke="none" dot={{ r: 3, fill: 'var(--chart-daily)', stroke: 'none' }} isAnimationActive={false} />
-            <Line dataKey="habit" stroke="var(--chart-avg)" strokeWidth={2} dot={false} isAnimationActive={false} />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-      <p className="muted" style={note}>Son 90 gün, km. Kısa kolay koşular çizgiyi düşürmez; 2 haftadan uzun arada çizgi kesilir ve baştan başlar.</p>
-      {children}
+      {simdi != null
+        ? <p className="big">{fmt(simdi, 1)} <small>km · alıştığın mesafe</small></p>
+        : <p className="muted">Alıştığın mesafe, yeniden koşunca baştan hesaplanır.</p>}
+      <KosuTrendGrafik data={data} />
+      {note_}
     </section>
   )
 }
@@ -507,8 +488,7 @@ export function WeekCard({ acts, k }: { acts: Activity[]; k: KosuDurumu }) {
 
 // ayri: açıklama grafiğin altında değil, kendi kartında (geniş ekranda grafiğin yanına düşer).
 export function KosuTrendi({ acts, k, ayri = false }: { acts: Activity[]; k: KosuDurumu; ayri?: boolean }) {
-  const not = <RunTrendNote acts={acts} freq={k.freq} clearedOn={k.clearedOn} />
-  return <RunTrendChart acts={acts} freq={k.freq} clearedOn={k.clearedOn}>{ayri ? null : not}</RunTrendChart>
+  return <RunTrendChart acts={acts} freq={k.freq} clearedOn={k.clearedOn} not={!ayri} />
 }
 export function KosuAlismaKarti({ acts, k }: { acts: Activity[]; k: KosuDurumu }) {
   const var_ = useMemo(() => runTrend(acts, k.freq, k.clearedOn) != null, [acts, k.freq, k.clearedOn])

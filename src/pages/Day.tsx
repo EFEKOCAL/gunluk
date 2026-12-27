@@ -230,11 +230,8 @@ export default function Day() {
             <p className="error">{d.studyError}</p>
             {retry(dayQ.refetch)}
           </>
-        ) : studies.length === 0 && !review && readings.length === 0 ? (
-          <div className="emptyrow">
-            <Link to="/calisma">Odak bloğu başlat</Link>
-            <Link to="/calisma?sekme=kitaplar">Okuma kaydı</Link>
-          </div>
+        ) : studies.length === 0 && !review ? (
+          <Link to="/calisma">Odak bloğu başlat</Link>
         ) : (
           <ul className="list">
             {studies.map((s) => (
@@ -249,6 +246,23 @@ export default function Day() {
                 <span>Tekrar: {review.count} oturum{review.answers > 0 && ` · ${review.correct}/${review.answers} doğru`}</span>
               </li>
             )}
+          </ul>
+        )}
+            </div>
+
+            <div className="bolum">
+              <div className="kart-bas"><h2>Okuma</h2>{readings.length > 0 && <Link to="/okuma">Düzenle</Link>}</div>
+        {!ready ? (
+          loading
+        ) : d?.readingError ? (
+          <>
+            <p className="error">{d.readingError}</p>
+            {retry(dayQ.refetch)}
+          </>
+        ) : readings.length === 0 ? (
+          <Link to="/okuma">Okuma kaydı gir</Link>
+        ) : (
+          <ul className="list">
             {readings.map((r) => (
               <li key={r.id}>
                 <span>
@@ -261,7 +275,7 @@ export default function Day() {
             </div>
           </section>
   )
-  const haftalik = <Link to="/hafta" className="card nasil-link"><span>Haftalık özet<small className="muted">kilo, yemek, spor, çalışma ve uyku yan yana</small></span><Ikon ad="ileri" boy={18} /></Link>
+  const haftalik = <Link to="/hafta" className="card nasil-link"><span>Haftalık özet<small className="muted">kilo, yemek, spor, çalışma, okuma ve uyku yan yana</small></span><Ikon ad="ileri" boy={18} /></Link>
 
   return (
     <div className="genis">

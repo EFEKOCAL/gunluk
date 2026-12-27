@@ -3,6 +3,11 @@ const $app = document.getElementById("app");
 const $timerbar = document.getElementById("timerbar");
 const $notice = document.getElementById("notice");
 
+// Giriş yapmamış kullanıcı (Günlük'ün misafiri) yalnızca blok, süren blok ve geçmişi görür; öteki ekranların bağlantıları
+// gunluk-theme.css'te gizlenir.
+const yalnizBlok = !Store.signedIn();
+document.documentElement.toggleAttribute("data-yalniz-blok", yalnizBlok);
+
 // ---------- Yardımcılar ----------
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const byId = (arr, id) => arr.find(x => x.id === id);
@@ -227,7 +232,7 @@ function courseCard() {
   if (!list.length && !other?.all) return `<div id="courseCard" hidden></div>`;
   const tr = (name, r, goal, cls = "") => `<tr${cls}><td>${esc(name)}</td><td class="wk">${weekCell(r.wk, goal)}</td><td>${fmtHours(r.m)}</td><td><b>${fmtHours(r.all)}</b></td></tr>`;
   return `<section class="card work courses" id="courseCard">
-    <p class="muted small">Derslere göre çalışma süresi · haftalık hedef her ders için 1 saat (<a href="#/program">Ders programı</a>)</p>
+    <p class="muted small">Derslere göre çalışma süresi · haftalık hedef her ders için 1 saat${yalnizBlok ? "" : ` (<a href="#/program">Ders programı</a>)`}</p>
     <table class="tbl"><tr><th>Ders</th><th>Bu hafta</th><th>30 gün</th><th>Toplam</th></tr>
       ${list.map(c => tr(c, rows[c], courseGoal(c))).join("")}
       ${other?.all ? tr("Diğer", other, 0, ' class="other"') : ""}
@@ -386,11 +391,11 @@ function viewProgram() {
   };
   bindAttend(viewProgram);
 }
-// Başlangıç formundaki ders butonları. Seçim isteğe bağlı; "Diğer" seçilince metin kutusu açılır.
+// Başlangıç formundaki ders butonları. Blok derssiz başlamaz (bindStartForm uyarır); "Diğer" seçilince metin kutusu açılır.
 function courseChips(cur, curOther) {
   const cs = courses();
   if (cur && cur !== OTHER && !cs.includes(cur)) cur = null;
-  return `<fieldset class="coursepick"><legend>Ders <span class="muted">(isteğe bağlı)</span></legend>
+  return `<fieldset class="coursepick"><legend>Ders</legend>
     <div class="mins">${cs.map(c => `<label class="chip"><input type="radio" name="course" value="${esc(c)}" ${c === cur ? "checked" : ""}> ${esc(c)}</label>`).join("")}
       <label class="chip"><input type="radio" name="course" value="${OTHER}" ${cur === OTHER ? "checked" : ""}> Diğer</label></div>
     <input name="courseOther" maxlength="80" placeholder="Ne çalışacaksın? (isteğe bağlı)" value="${esc(curOther || "")}" ${cur === OTHER ? "" : "hidden"} aria-label="Diğer: ne çalışacaksın">
@@ -413,6 +418,7 @@ function bindCourseChips(form) {
   form.querySelector("#courseSave").onclick = () => {
     const list = [...new Set(form.querySelector("#courseEdit").value.split("\n").map(x => x.trim()).filter(Boolean))].slice(0, 20);
     Store.update(d => d.prefs.courses = list);
+    document.getElementById("courseErr").innerHTML = "";
     const cur = form.querySelector("[name=course]:checked")?.value;
     form.querySelector(".coursepick").outerHTML = courseChips(cur, other.value);
     bindCourseChips(form);
@@ -583,13 +589,13 @@ function startForm(opts) {
   const plans = (s.prefs.plans || []).slice(0, 5), dc = opts.course || defaultCourse();
   return `<form id="startForm" class="card">
     ${courseChips(dc.c, dc.o)}
-    <label>Başlangıç görevi <span class="muted">(somut ve küçük; ders seçtiysen boş bırakılabilir)</span>
+    <div id="courseErr" role="alert"></div>
+    <label>Başlangıç görevi <span class="muted">(isteğe bağlı; somut ve küçük)</span>
       <input name="task" maxlength="140" value="${esc(opts.task ?? defaultTask())}" placeholder="örn. 3. bölüm, ilk 2 sayfa"></label>
-    <p class="muted small" id="startErr" role="alert"></p>
     <label>En olası engel ve cevabın <span class="muted">(eğer–o zaman, isteğe bağlı)</span>
       <input name="plan" maxlength="140" list="planList" value="${esc(opts.plan ?? plans[0] ?? "")}" placeholder="örn. telefona uzanırsam → çantaya koyarım"></label>
     <datalist id="planList">${plans.map(p => `<option value="${esc(p)}">`).join("")}</datalist>
-    <div><div class="mins">${MINS.map(m => `<label class="chip"><input type="radio" name="min" value="${m}" ${m === sel ? "checked" : ""}> ${m} dk</label>`).join("")}<label class="chip"><input type="radio" name="min" value="sw"> Kronometre</label></div>
+    <div><div class="mins">${MINS.map(m => `<label class="chip"><input type="radio" name="min" value="${m}" ${m === sel ? "checked" : ""}> ${m} dk</label>`).join("")}<label class="chip"><input type="radio" name="min" value="sw" ${sel === "sw" ? "checked" : ""}> Kronometre</label></div>
       ${hint ? `<p class="muted small">${esc(hint.text)} (Kural tabanlı öneri.)</p>` : ""}</div>
     ${opts.extra || ""}
     <button class="btn big primary">${esc(opts.label)}</button>
@@ -598,32 +604,41 @@ function startForm(opts) {
 function bindStartForm(extra) {
   const form = document.getElementById("startForm");
   bindCourseChips(form);
+  const err = document.getElementById("courseErr");
+  form.addEventListener("change", e => { if (e.target.name === "course") err.innerHTML = ""; });
   form.onsubmit = e => {
     e.preventDefault();
     const f = new FormData(e.target);
+    if (!f.get("course")) {
+      const yok = !courses().length;
+      err.innerHTML = `<p class="note warn">${yok ? "Henüz dersin yok. Önce ders ekle." : "Önce bir ders seç."}</p>${yok ? `<button class="btn" type="button">Ders ekle</button>` : ""}`;
+      form.querySelector(".coursepick").scrollIntoView({ block: "start" });
+      const ekle = err.querySelector("button");
+      if (ekle) ekle.onclick = () => { form.querySelector(".coursepick details").open = true; form.querySelector("#courseEdit").focus(); };
+      return;
+    }
     const course = f.get("course") || null, courseOther = course === OTHER ? (f.get("courseOther") || "").trim() : "";
-    // Ders seçildiyse görev boş kalabilir; görev adı ders adı olur.
-    const task = f.get("task").trim() || (course ? courseLabel({ course, courseOther }) : "");
-    if (!task) { document.getElementById("startErr").textContent = "Bir ders seç ya da başlangıç görevini yaz."; form.querySelector("[name=task]").focus(); return; }
+    // Görev boş kalabilir; görev adı ders adı olur.
+    const task = f.get("task").trim() || courseLabel({ course, courseOther });
     unlockAudio();
     const mv = f.get("min"), sw = mv === "sw";
     startSession({ ...extra(), task, course, courseOther, plan: f.get("plan").trim(), min: sw ? null : (+mv || 20), sw });
     location.hash = "#/odak";
   };
 }
-// #/blok/{dk}/{ders}[/hatirla]: Günlük'ten gelen ön seçim. Listede olmayan ders "Diğer" + metin olur.
+// #/blok/{dk}/{ders}[/hatirla]: Günlük'ten gelen ön seçim (dk "sw" = kronometre). Listede olmayan ders "Diğer" + metin olur.
 function blokPreset(dk, ders) {
   let name = "";
   try { name = decodeURIComponent(ders || ""); } catch {}
   const course = !name ? null : courses().includes(name) ? { c: name, o: "" } : { c: OTHER, o: name.replace(/^Diğer(: )?/, "").slice(0, 80) };
-  return { min: MINS.includes(+dk) ? +dk : null, course };
+  return { min: dk === "sw" ? "sw" : MINS.includes(+dk) ? +dk : null, course };
 }
 function viewBlok(dk, ders, mode) {
   const recall = mode === "hatirla" && !defaultTask() ? { task: "İlk 5 dk: bakmadan hatırladıklarımı yaz" } : null;
   if (dk && Store.get().active) { location.replace("#/odak"); return; }
   $app.innerHTML = `
     <h2>Blok başlat</h2>
-    <p class="muted">Müdahale gerekmiyor; doğrudan zamanlayıcı. Odağın yerindeyken küçük, somut bir görevle başla. Belli bir süre koymadan çalışacaksan <b>Kronometre</b>'yi seç: sen durdurana kadar sayar.</p>
+    <p class="muted">${yalnizBlok ? "Dersini ve süreyi seç." : "Müdahale gerekmiyor; doğrudan zamanlayıcı. Odağın yerindeyken"} ${yalnizBlok ? "Küçük" : "küçük"}, somut bir görevle başla. Belli bir süre koymadan çalışacaksan <b>Kronometre</b>'yi seç: sen durdurana kadar sayar.</p>
     ${startForm({ label: "Zamanlayıcıyı başlat", ...blokPreset(dk, ders), ...recall })}`;
   const t = Store.get().tomorrow;
   bindStartForm(() => ({ level: 0, env: (t?.date === todayKey() && t.env) || Store.get().prefs.env, intv: null }));
@@ -930,7 +945,7 @@ function viewBitti() {
         <p>Bu bloğun ne kadarı gerçekten odaklıydı?</p>
         <div class="mins center">${FOCUS_OPTS.map(([v, l]) => `<button class="chip" data-fs="${v}">${l}</button>`).join("")}</div>
       </div>` : `<p class="muted small">Odak: ${focusLabel(last.focusShare)}</p>
-        ${last.focusShare <= 0.25 ? `<p class="note">Düşük odak bir veri, karakter kanıtı değil. Sıradaki blok 10 dk; hâlâ zor geliyorsa önce <a href="#/acil">Protokol</a>'den bir müdahale seç.</p>` : ""}`}
+        ${last.focusShare <= 0.25 ? `<p class="note">Düşük odak bir veri, karakter kanıtı değil. Sıradaki blok 10 dk${yalnizBlok ? "." : `; hâlâ zor geliyorsa önce <a href="#/acil">Protokol</a>'den bir müdahale seç.`}</p>` : ""}`}
       <label class="resume">Bu blokta ne yaptın? <span class="muted">(isteğe bağlı; Geçmiş'te planla yan yana görünür)</span>
         <span class="muted small">Plan: ${esc(last.task)}</span>
         <textarea id="doneText" rows="2" maxlength="280" placeholder="örn. 2 sayfa okudum, 3 sorudan 2'sini çözdüm">${esc(last.done || "")}</textarea></label>
@@ -968,6 +983,7 @@ function viewBitti() {
   if (b10) b10.onclick = () => { saveDone(); saveNext(); startBreak(10); viewBitti(); };
   const cont = min => {
     unlockAudio(); saveDone(); saveNext();
+    if (!last.course) { location.hash = "#/blok"; return; } // eski, derssiz blok: önce ders seçilsin
     startSession({ level: 0, env: last.env, intv: null, task: nt.value.trim() || last.task, plan: last.plan, min, sw: min == null, course: last.course, courseOther: last.courseOther });
     viewOdak();
   };
@@ -1092,9 +1108,9 @@ function weeksTable() {
   for (let i = 0; i < 8; i++) {
     const st = now - i * 7 * DAY, w = weekSummary(st);
     if (!w.blocks && !w.crises && i > 0) continue;
-    rows.push(`<tr><td>${new Date(st).toLocaleDateString("tr-TR", { day: "2-digit", month: "short" })}${i === 0 ? " (bu hafta)" : ""}</td><td>${fmtMin(w.net)}</td><td>${w.goalDays}/7</td><td>${w.blocks}</td><td>${w.crises}</td></tr>`);
+    rows.push(`<tr><td>${new Date(st).toLocaleDateString("tr-TR", { day: "2-digit", month: "short" })}${i === 0 ? " (bu hafta)" : ""}</td><td>${fmtMin(w.net)}</td><td>${w.goalDays}/7</td><td>${w.blocks}</td>${yalnizBlok ? "" : `<td>${w.crises}</td>`}</tr>`);
   }
-  return `<table class="tbl"><tr><th>Hafta</th><th>Net</th><th>Hedef günü</th><th>Blok</th><th>Kayma</th></tr>${rows.join("")}</table>`;
+  return `<table class="tbl"><tr><th>Hafta</th><th>Net</th><th>Hedef günü</th><th>Blok</th>${yalnizBlok ? "" : "<th>Kayma</th>"}</tr>${rows.join("")}</table>`;
 }
 function countList(map, labels) {
   const items = Object.entries(map).sort((a, b) => b[1] - a[1]);
@@ -1126,7 +1142,7 @@ function viewGecmis() {
       <div><b>${fmtMin(netMinutes(last30))}</b><span>30 gün net</span></div>
       <div><b>${fmtMin(Math.round(netMinutes(last7) / activeDays))}</b><span>çalışılan gün ort. (7g)</span></div>
       <div><b>${share == null ? "–" : `%${share}`}</b><span>odak oranı (7g)</span></div>
-      <div><b>${within(crises, 7).length}</b><span>kayma (7 gün)</span></div>
+      ${yalnizBlok ? "" : `<div><b>${within(crises, 7).length}</b><span>kayma (7 gün)</span></div>`}
     </div>
     <form id="goalForm" class="goal-form"><label>Günlük hedef (dk) <input type="number" name="goal" min="15" max="900" step="15" value="${goalMin()}"></label><button class="btn">Kaydet</button><span class="muted small" id="goalErr"></span></form>
     ${done.length ? `
@@ -1415,6 +1431,7 @@ function viewRehberList() {
 // ---------- Yönlendirici ----------
 function route() {
   const [, page, sub, sub2, sub3] = location.hash.split("/");
+  if (yalnizBlok && !["blok", "odak", "gecmis"].includes(page)) { location.replace(Store.get().active ? "#/odak" : "#/blok"); return; }
   if (guideCleanup) { guideCleanup(); guideCleanup = null; }
   document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === page));
   if (page !== "acil") resetFlow();

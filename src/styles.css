@@ -164,6 +164,11 @@ details[open] .form-inner, .form-inner { display: flex; flex-direction: column; 
 .stat-line { margin: .5rem 0 0; font-weight: 500; }
 .meal-head { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
 .meal-head h2 { margin-bottom: .5rem; }
+/* Öğün kartını basılı tutup sürükleme (pages/food/ogunSirala.ts) */
+.siralanir { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.siralanir .meal-head { cursor: grab; }
+.surukleniyor { position: relative; z-index: 5; box-shadow: 0 0 0 1px var(--accent), 0 12px 32px rgb(0 0 0 / .35); }
+.ogun-suruk, .ogun-suruk * { cursor: grabbing !important; }
 .linkrow { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-width: 0; text-align: left; font-weight: 400; background: none !important; padding: 0; border-radius: 8px; }
 .actions { display: flex; gap: .4rem; flex-shrink: 0; }
 .addpanel { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: .75rem; }
@@ -278,6 +283,21 @@ textarea { resize: vertical; }
 :is(.recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line) { display: none; }
 .recharts-cartesian-axis-tick-value { font-size: 12px; fill: var(--muted); }
 .recharts-surface:focus { outline: none; }
+/* Koşu trendi (KosuTrendGrafik): geniş ekranda kartın boyunu doldurur */
+.kosu-trendi { display: flex; flex-direction: column; }
+.kosu-trendi .big { margin: 0 0 .5rem; }
+.kosu-grafik { position: relative; flex: 1 0 280px; max-height: 460px; }
+.kosu-tuval { position: absolute; inset: 0; touch-action: pan-y; }
+.kosu-tuval svg { display: block; }
+.kosu-tuval text { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.kosu-tuval .deger-yazi { fill: var(--text); }
+.kosu-tuval .kilavuz { stroke: var(--border); }
+.kosu-tuval .imlec { stroke: var(--field); }
+.kosu-cizgi { fill: none; stroke: var(--chart-avg); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.kosu-nokta { fill: var(--chart-avg); stroke: var(--card); stroke-width: 2; }
+.kosu-cubuk { fill: var(--chart-daily); }
+.kosu-cubuk.secili { fill: var(--text); }
+.kosu-ipucu { position: absolute; top: 0; pointer-events: none; white-space: nowrap; }
 .ipucu-kutu { padding: .5rem .75rem; border-radius: 10px; background: var(--raised); color: var(--text); font-size: .85rem; line-height: 1.45; }
 .ipucu-kutu strong { display: block; font-weight: 500; color: var(--muted); }
 
@@ -643,3 +663,12 @@ button.goal { cursor: pointer; }
 .gym-gecmis + .gym-gecmis { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--border); }
 .gym .gym-gecmis h3 { margin: 0; }
 .gym-gecmis .kart-bas { margin-bottom: .25rem; }
+
+/* Misafir: örnek veriler ile kendi kaydı arasında geçiş çubuğu (OrnekBandi). */
+.ornek-bandi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .75rem; padding: .35rem .9rem; margin-bottom: .75rem; border-radius: var(--radius-s); background: var(--raised); color: var(--muted); font-size: .9rem; }
+.ornek-bandi button { min-height: 40px; }
+
+/* Giriş yapılmamış ilk açılış (Karsilama). */
+main.karsilama { display: flex; flex-direction: column; justify-content: center; gap: .75rem; max-width: 26rem; min-height: 100dvh; margin: 0 auto; padding: 1.5rem; }
+.karsilama h1, .karsilama > p { margin: 0; }
+.karsilama > button { min-height: 52px; }

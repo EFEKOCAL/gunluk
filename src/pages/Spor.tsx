@@ -25,7 +25,7 @@ import { genisMi, useGenis } from '../genis'
 
 const WHO_KEY = 'spor_dso_goster'
 
-const SEKMELER = [['bugun', 'Bugün'], ['harita', 'Harita'], ['gelisim', 'Gelişim'], ['gecmis', 'Geçmiş']] as const
+const SEKMELER = [['harita', 'Harita'], ['bugun', 'Bugün'], ['gelisim', 'Gelişim'], ['gecmis', 'Geçmiş']] as const
 
 const ZONE_NAMES = ['Z1 Toparlanma', 'Z2 Dayanıklılık', 'Z3 Tempo', 'Z4 Eşik', 'Z5 Anaerobik']
 
@@ -92,7 +92,7 @@ export default function Spor() {
   const [who, setWho] = useState(() => localStorage.getItem(WHO_KEY) === '1') // DSÖ kartı varsayılan kapalı
 
   const [params, setParams] = useSearchParams()
-  const sekme = SEKMELER.find(([x]) => x === params.get('sekme'))?.[0] ?? 'bugun'
+  const sekme = SEKMELER.find(([x]) => x === params.get('sekme'))?.[0] ?? 'harita' // Spor 3B vücut haritasıyla açılır
   const gym = useGym().data
   const gymli = useMemo(() => gymlaBirlestir(acts, gym ?? []), [acts, gym]) // harita, kuvvet günleri ve koşu önerisi için; sayılar ve listeler acts'ten
   const kosu = useKosuDurumu(gymli)
@@ -323,7 +323,7 @@ export default function Spor() {
   return (
     <div className="spor genis">
       {retBox}
-      {!status.connected ? (
+      {!status.connected && !guest ? (
         <section className="card">
           <p className="muted" style={{ marginTop: 0 }}>Strava bağlı değil; kayıtlı aktiviteler aşağıda. Yeniden bağlayınca yeni aktiviteler gelir.</p>
           {ret?.status === 'working' ? null : stravaClientId ? (
@@ -338,7 +338,7 @@ export default function Spor() {
       <div className="spor-bas">
       {status.connected && (
       <div className="esitle">
-        <span className="muted">Strava · {status.last_sync ? new Date(status.last_sync).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'henüz eşitlenmedi'}</span>
+        <span className="muted">Strava · {acts[0] ? `son aktivite ${new Date(acts[0].start_date_local).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}` : 'henüz aktivite yok'}<small className="alt">Yeni antrenmanlar kendiliğinden gelir.</small></span>
         <button className="small" disabled={busy} onClick={sync}>{busy ? 'Eşitleniyor…' : 'Eşitle'}</button>
         {info && <p className="ok">{info}</p>}
         {error && <p className="error">{error}</p>}
@@ -346,7 +346,7 @@ export default function Spor() {
       )}
 
       <div className="sekmeler" role="tablist" aria-label="Spor bölümleri">
-        {SEKMELER.map(([id, ad]) => <button key={id} type="button" role="tab" aria-selected={sekme === id} onClick={() => setParams(id === 'bugun' ? {} : { sekme: id }, { replace: true })}>{ad}</button>)}
+        {SEKMELER.map(([id, ad]) => <button key={id} type="button" role="tab" aria-selected={sekme === id} onClick={() => setParams(id === 'harita' ? {} : { sekme: id }, { replace: true })}>{ad}</button>)}
       </div>
       </div>
 

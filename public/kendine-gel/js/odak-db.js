@@ -169,6 +169,7 @@ function init() {
   /* Tek kuyruk: gönderme ve çekme aynı anda koşmaz. pull=true ise önce gönderir, sonra çeker. */
   async function run(pull) {
     if (!sb || !user) return;
+    if (localStorage.getItem('gunluk.cihaz.sahip') === 'ornek') return; // örnek veriler hesaba gönderilmez (src/data/ornek.ts)
     if (busy) { pending = { pull: Boolean(pending?.pull || pull) }; return; }
     const uid = user.id;
     if (isForeign()) { render(); return; }

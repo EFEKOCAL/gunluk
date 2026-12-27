@@ -123,11 +123,14 @@ export default function Hafta() {
             {s.ctl != null && <Line label="Kondisyon · yorgunluk · form" value={`${fmt(s.ctl, 0)} · ${fmt(s.atl ?? 0, 0)} · ${signed(s.form ?? 0, 0)}`} />}
           </Section>
 
-          <Section title="Çalışma" empty={st.blocks === 0 && st.pages === 0}>
+          <Section title="Çalışma" empty={st.blocks === 0}>
             <Line label="Net çalışma" value={fmtMin(st.netMin)} extra={diff(st.netMin, stp.netMin, 0, 'dk')} />
             <Line label="Kaybedilen" value={fmtMin(st.lostMin)} extra={diff(st.lostMin, stp.lostMin, 0, 'dk')} />
             <Line label="Blok" value={`${st.blocks}`} extra={diff(st.blocks, stp.blocks)} />
             <Line label="Farklı ders" value={`${st.courses}`} />
+          </Section>
+
+          <Section title="Okuma" empty={st.pages === 0}>
             <Line label="Okunan sayfa" value={st.pages.toLocaleString('tr-TR')} extra={diff(st.pages, stp.pages)} />
           </Section>
 

@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom'
-import { addDays, parseDate, todayStr, weekStart } from '../../date'
-import { fmtMin, fmtNum } from '../../format'
+import { parseDate, todayStr } from '../../date'
+import { fmtMin } from '../../format'
 import Progress from '../../Progress'
 import Ikon, { type IkonAd } from '../../components/Ikon'
 import { useCoursePlans } from '../../data/coursePlans'
-import { activeBlock, focusCourses, nextBlock, useAllSessions, useReading, useStudyPlan } from '../../data/plan'
-import { courseRows, studyTotals } from '../../plan'
+import { activeBlock, focusCourses, nextBlock, useAllSessions, useStudyPlan } from '../../data/plan'
+import { courseRows } from '../../plan'
+import HaftaKarti from './HaftaKarti'
 import { useGenis } from '../../genis'
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
-const GUN = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz']
 
 function Arac({ to, ikon, ad, alt }: { to: string; ikon: IkonAd; ad: string; alt: string }) {
   return (
@@ -27,16 +27,10 @@ export default function CalismaGiris() {
   const { data: s, error } = useStudyPlan(today)
   const sessions = useAllSessions().data ?? []
   const plans = useCoursePlans().data
-  const kitap = useReading().data?.current
   const suren = activeBlock()
   const genis = useGenis()
 
   const blok = s && nextBlock(s)
-  const totals = studyTotals(sessions)
-  const ws = weekStart(today)
-  const hafta = GUN.map((ad, i) => ({ ad, date: addDays(ws, i), min: totals.get(addDays(ws, i)) ?? 0 }))
-  const enCok = Math.max(60, ...hafta.map((g) => g.min))
-  const toplam = hafta.reduce((t, g) => t + g.min, 0)
   const sinavlar = plans
     ? courseRows(sessions, new Map([...plans].map(([k, v]) => [k, v.exam_date])), focusCourses(), today).filter((c) => c.daysLeft != null && c.daysLeft >= 0).slice(0, genis ? 10 : 4)
     : []
@@ -78,26 +72,11 @@ export default function CalismaGiris() {
         </section>
   )
   const kaynaklar = (
-        <nav className="karolar" aria-label="Kaynaklar">
-          <Link to="/calisma?sekme=kaynaklar"><Ikon ad="calisma" /><b>Ders kaynakları</b><small>anlatımlar, haritalar, tekrar kartları</small></Link>
-          <Link to="/calisma?sekme=kitaplar"><Ikon ad="kitap" /><b>Kitaplar</b><small>{kitap ? `okuyorsun: ${kitap.title}` : 'okuma kaydı ve arşiv'}</small></Link>
-        </nav>
-  )
-  const buHafta = (
-        <section className="card">
-          <div className="kart-bas"><h2>Bu hafta</h2><span className="deger">{fmtMin(toplam)}</span></div>
-          <ol className="hafta-cubuk">
-            {hafta.map((g) => (
-              <li key={g.date} className={g.date === today ? 'bugun' : undefined} aria-label={`${parseDate(g.date).toLocaleDateString('tr-TR', { weekday: 'long' })}: ${fmtMin(g.min)}`}>
-                <small>{g.min > 0 ? fmtNum(Math.round(g.min)) : ''}</small>
-                <i style={{ height: Math.round((g.min / enCok) * 84) }} />
-                <span>{g.ad}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="aciklama">Günlük net çalışma (dk): dağıldığın süre çıkarılmış hâli</p>
+        <section className="card satirlar">
+          <Arac to="/calisma?sekme=kaynaklar" ikon="calisma" ad="Ders kaynakları" alt="anlatımlar, haritalar, tekrar kartları" />
         </section>
   )
+  const buHafta = <HaftaKarti sessions={sessions} today={today} />
   const sinavKarti = sinavlar.length > 0 && (
           <section className="card">
             <div className="kart-bas"><h2>Dersler</h2><h2>Sınav tarihi</h2></div>

@@ -16,6 +16,7 @@ export type DayData = {
   review: { count: number; answers: number; correct: number } | null // Kalıcı tekrarları
   readings: { id: string; book_id: string; title: string; page_to: number; prev: number; pages: number }[]
   studyError: string
+  readingError: string
   hasMeasure: boolean // o gün ölçü girilmiş mi
   lastMeasure: string | null // bugüne dek en son ölçüm tarihi
   measureLoaded: boolean
@@ -72,7 +73,7 @@ export function useDayData(d: string, today: string) {
         const cur = byCourse.get(c) ?? { course: c, minutes: 0, blocks: 0 }
         byCourse.set(c, { course: c, minutes: cur.minutes + netOf(r), blocks: cur.blocks + 1 })
       })
-      const studyErr = ss.error?.message ?? rl.error?.message ?? prevError
+      const readErr = rl.error?.message ?? prevError
 
       return {
         meals: (me.data ?? []).map((r) => ({ meal: Number(r.meal), kcal: Number(r.kcal), protein: Number(r.protein), fiber: r.fiber == null ? null : Number(r.fiber) })),
@@ -87,7 +88,8 @@ export function useDayData(d: string, today: string) {
           const prev = prevMap.get(r.book_id) ?? Number(b?.start_page ?? 0)
           return { id: r.id, book_id: r.book_id, title: b?.title ?? 'Kitap', page_to: to, prev, pages: Math.max(0, to - prev) }
         }),
-        studyError: studyErr ? 'Çalışma yüklenemedi: ' + studyErr : '',
+        studyError: ss.error ? 'Çalışma yüklenemedi: ' + ss.error.message : '',
+        readingError: readErr ? 'Okuma yüklenemedi: ' + readErr : '',
         hasMeasure: Boolean(m.data),
         lastMeasure: lm.data?.date ?? null,
         measureLoaded: !m.error && !lm.error,

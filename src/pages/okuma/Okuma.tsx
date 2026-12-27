@@ -36,7 +36,7 @@ function paceOf(logs: LogDelta[], today: string): number | null {
   return pages / span
 }
 
-export default function Kitaplar() {
+export default function Okuma() {
   const [params, setParams] = useSearchParams()
   const alt = SUBTABS.find((t) => t.key === (params.get('alt') ?? '')) ?? SUBTABS[0]
   const [books, setBooks] = useState<Book[] | null>(null)
@@ -140,7 +140,7 @@ export default function Kitaplar() {
     const days = b.started_on && b.finished_on ? daysBetween(b.started_on, b.finished_on) : null
     return (
       <li key={b.id}>
-        <Link to={`/calisma/kitap/${b.id}`} className="booklink">
+        <Link to={`/okuma/kitap/${b.id}`} className="booklink">
           <Cover url={b.cover_url} title={b.title} size="sm" />
           <span>
             <strong>{b.title}</strong>{b.author && ` · ${b.author}`}
@@ -162,7 +162,7 @@ export default function Kitaplar() {
       {error && <p className="error">{error}</p>}
       <div className="ranges kitap-sekme">
         {SUBTABS.map((t) => (
-          <button key={t.key} className={t.key === alt.key ? 'active' : ''} onClick={() => setParams(t.key ? { sekme: 'kitaplar', alt: t.key } : { sekme: 'kitaplar' })}>
+          <button key={t.key} className={t.key === alt.key ? 'active' : ''} onClick={() => setParams(t.key ? { alt: t.key } : {})}>
             {t.label}
           </button>
         ))}
@@ -251,7 +251,7 @@ export default function Kitaplar() {
               </div>
               <div className="shelf">
                 {shelf.map((b) => (
-                  <Link key={b.id} to={`/calisma/kitap/${b.id}`} className="shelfitem" title={b.title} aria-label={b.title}>
+                  <Link key={b.id} to={`/okuma/kitap/${b.id}`} className="shelfitem" title={b.title} aria-label={b.title}>
                     <Cover url={b.cover_url} title={b.title} />
                     <span className="shelfmeta">
                       <Stars value={b.rating} />
@@ -313,7 +313,7 @@ function BookCard({ book, logs, date, onSaved, onEdit }: { book: Book; logs: Log
         <Cover url={book.cover_url} title={book.title} size="sm" />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="meal-head">
-            <h2 style={{ marginBottom: '.25rem' }}><Link to={`/calisma/kitap/${book.id}`} className="titlelink">{book.title}</Link></h2>
+            <h2 style={{ marginBottom: '.25rem' }}><Link to={`/okuma/kitap/${book.id}`} className="titlelink">{book.title}</Link></h2>
             <button className="small" onClick={onEdit}>Düzenle</button>
           </div>
           {book.author && <p className="muted" style={{ margin: 0 }}>{book.author}</p>}
