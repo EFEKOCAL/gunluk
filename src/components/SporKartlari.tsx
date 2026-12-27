@@ -1,4 +1,4 @@
-// Spor sayfası kartları: yük ve form, yoğunluk dağılımı, DSÖ, koşu tahmini ve sınırı.
+// Spor sayfası kartları: koşu trendi, sıradaki antrenman, bu hafta, yoğunluk dağılımı.
 import { useMemo, useState, type ReactNode } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useKneePain } from '../data/habits'
@@ -9,81 +9,11 @@ import KosuTrendGrafik from './KosuTrendGrafik'
 import { fmt, fmtDuration } from '../format'
 import { activityDate, type Activity } from '../strava'
 import type { ReturnPlan } from '../sport'
-import { kosuyaAlismayan, kuvvetGunleri, nabizsizSayisi, vucutHaritasi } from '../vucutHaritasi'
-import { secimOku } from './VucutHaritasi'
-import { ALL_RUN_TYPES, FORM_HINT, RAHAT_TRAINER, FREQ_NOTE, defaultFreq, fmtClock, fmtKmRange, formLabel, goalReadiness, intensityWeekly, loadSeries, nabizEksik, nextWorkout, runLimit, runMinutes, runPredictions, runRecency, returnPlan, runTrend, runTrendSeries, whoWeek } from '../sport'
+import { kosuyaAlismayan, kuvvetGunleri, kuvvetGunuMu, secimOku, vucutHaritasi } from '../vucutHaritasi'
+import { ALL_RUN_TYPES, EN_UZUN_KM, RAHAT_TRAINER, FREQ_NOTE, defaultFreq, fmtKmRange, intensityWeekly, kosuHaftalari, nextWorkout, returnPlan, runLimit, runMinutes, runTrend } from '../sport'
 
 const note = { margin: '.5rem 0 0', fontSize: '.8rem' } as const
 
-// Yük ve form: tüm aktiviteler üzerinden; grafik seçili aralıktadır.
-export function LoadCard({ acts, start, donus }: { acts: Activity[]; start: string | null; donus: boolean }) {
-  const { days } = useMemo(() => loadSeries(acts), [acts])
-  const nabizsiz = useMemo(() => nabizsizSayisi(acts, todayStr()), [acts])
-  if (!days.length) return null
-  const t = days[days.length - 1]
-  const yCtl = days.length > 1 ? days[days.length - 2].ctl : 0 // form dünkü değerlerden; oran için dünkü CTL
-  const eksik = nabizEksik(acts)
-  const label = eksik ? null : formLabel(t.form, yCtl)
-  const data = days.filter((x) => !start || x.d >= start)
-  const fmtD = (d: string) => parseDate(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
-  return (
-    <section className="card">
-      <h2>Genel yük</h2>
-      <p className="muted altbaslik">Bütün sporların kalbe bindirdiği yük</p>
-      <p className="buyuk">{label ?? <span className="muted">{eksik ? 'Yükün yönü belli değil' : 'Henüz yeterli veri yok'}</span>}</p>
-      {label && FORM_HINT[label] && <p className="muted" style={{ margin: 0, fontSize: '.85rem' }}>{FORM_HINT[label]}</p>}
-      {eksik && <p className="muted" style={{ margin: 0, fontSize: '.85rem' }}>Son haftalarda sürenin dörtte birinden fazlasında nabız kaydı yok; aşağıdaki sayılar olduğundan düşük.</p>}
-      {donus && <p style={{ margin: '.5rem 0 0', fontSize: '.9rem' }}>Koşuya dönüş dönemindesin: koşu mesafeni bu kart değil, dönüş planı belirler.</p>}
-      <dl className="olculer">
-        <div><dt>Kondisyon</dt><dd>{fmt(t.ctl, 0)}</dd><small>son 6 haftanın birikimi</small></div>
-        <div><dt>Yorgunluk</dt><dd>{fmt(t.atl, 0)}</dd><small>son 1 haftanın yükü</small></div>
-        <div><dt>Form</dt><dd>{fmt(t.form, 0)}</dd><small>kondisyon − yorgunluk</small></div>
-      </dl>
-      {data.length > 1 && (
-        <>
-          <div className="legend">
-            <span><i className="dot" style={{ background: 'var(--chart-avg)' }} />Kondisyon</span>
-            <span><i className="dot" />Yorgunluk</span>
-          </div>
-          <div className="chart">
-            <ResponsiveContainer width="100%" height={200}>
-              <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
-                <CartesianGrid vertical={false} stroke="var(--border)" />
-                <XAxis dataKey="d" tickFormatter={fmtD} minTickGap={28} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} />
-                <YAxis tickFormatter={(v: number) => fmt(v, 0)} stroke="var(--border)" tick={{ fill: 'var(--muted)' }} fontSize={12} width={40} />
-                <Tooltip
-                  content={({ active, payload }) => {
-                    const p = payload?.[0]?.payload as typeof t | undefined
-                    if (!active || !p) return null
-                    return (
-                      <Ipucu baslik={`${formatDate(p.d)}`}>
-                        <div>Kondisyon {fmt(p.ctl, 0)} · Yorgunluk {fmt(p.atl, 0)}</div>
-                        <div>Form {fmt(p.form, 0)}</div>
-                      </Ipucu>
-                    )
-                  }}
-                />
-                <Line dataKey="ctl" stroke="var(--chart-avg)" strokeWidth={2} dot={false} isAnimationActive={false} />
-                <Line dataKey="atl" stroke="var(--chart-daily)" strokeWidth={2} dot={false} isAnimationActive={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </>
-      )}
-      {nabizsiz > 0 && <p className="muted" style={note}>Son 6 haftada {nabizsiz.toLocaleString('tr-TR')} aktivitenin nabzı yok; hesaba girmediler.</p>}
-      <details>
-        <summary>Bu nasıl hesaplanıyor?</summary>
-        <p className="muted" style={{ fontSize: '.85rem' }}>
-          Yük = bölgedeki dakika × bölge numarası (Edwards TRIMP). Yorgunluk 7, kondisyon 42 günlük üstel ortalamadır; form = dünkü kondisyon − dünkü yorgunluk.
-          Banister modeli (1975) yük ile kondisyon/yorgunluk ilişkisini tanımlar; kişisel tahmin gücü sınırlıdır ve nabız bölgelerinin doğru ayarlanmasına bağlıdır.
-          Garmin benzer bir yaklaşımı EPOC tabanlı yükle kullanır. Bilgi amaçlıdır.
-        </p>
-      </details>
-    </section>
-  )
-}
-
-// Yoğunluk dağılımı: düşük (Z1–Z2), orta/eşik (Z3), yüksek (Z4–Z5). rows: seçili aralık/türdeki aktiviteler.
 const INT_COLORS = { low: 'var(--zone-2)', mid: 'var(--zone-3)', high: 'var(--zone-4)' }
 
 // haftalar: verilirse eksen bu haftaları çizer (nabızsız hafta boş kalır); üstündeki hacim grafiğiyle sütunlar hizalanır.
@@ -140,193 +70,45 @@ export function IntensityChart({ rows, fmtW, haftalar }: { rows: Activity[]; fmt
   )
 }
 
-export function WhoCard({ acts }: { acts: Activity[] }) {
-  const w = useMemo(() => whoWeek(acts), [acts])
-  const pct = Math.min(100, (w.minutes / 150) * 100)
-  return (
-    <section className="card">
-      <h2>DSÖ önerisi · bu hafta</h2>
-      <p className="muted" style={{ margin: '-.25rem 0 .5rem', fontSize: '.8rem' }}>Dünya Sağlık Örgütü'nün yetişkinler için haftalık hareket önerisi</p>
-      <p style={{ margin: 0 }}>
-        Orta yoğunluk eşdeğeri: {fmt(w.minutes, 0)} dk <span className="muted">/ hedef 150–300 dk</span>
-      </p>
-      <p className="muted" style={{ margin: 0, fontSize: '.8rem' }}>yüksek yoğunluklu dakikalar iki kat sayılır</p>
-      <div className="progress"><div className="fill" style={{ width: `${pct}%` }} /></div>
-      <p style={{ margin: 0 }}>
-        Kuvvet günü: {w.strengthDays} <span className="muted">/ hedef en az 2</span>
-      </p>
-      <p className="muted" style={note}>
-        DSÖ 2020: haftada 150–300 dk orta ya da 75–150 dk yüksek yoğunluk + en az 2 gün kas güçlendirme. Nabız bölgelerinden yaklaşık hesap.
-      </p>
-    </section>
-  )
-}
-
-export function RunCards({ acts, k }: { acts: Activity[]; k: KosuDurumu }) {
-  const dur = k.pain || k.run === 'stop' // ağrı varken süre tahmini hızlanmaya iter
-  const preds = useMemo(() => runPredictions(acts), [acts])
-  const shown = k.plan || dur ? [] : preds.filter((p) => p.s != null) // dönüşte yalnızca kolay koşulur: tahmin yanıltır, hızlanmaya iter
-  return (
-    <>
-      {shown.length > 0 && (
-        <section className="card">
-          <h2>Koşu tahmini</h2>
-          <dl className="olculer">
-            {shown.map((p) => <div key={p.label}><dt>{p.label}</dt><dd>{fmtClock(p.s!)}</dd></div>)}
-          </dl>
-          <p className="muted" style={note}>
-            Son 6 haftadaki ≥3 km koşulardan, antrenman koşularının ortalama temposundan hesaplanır; yarış eforu olmadığı için gerçek yarış süren daha iyi olabilir. Riegel (1981).
-          </p>
-        </section>
-      )}
-      <RunLoadCard acts={acts} k={k} />
-    </>
-  )
-}
-
-function RunLoadCard({ acts, k }: { acts: Activity[]; k: KosuDurumu }) {
-  const { painQ, clearedOn } = k
-  const donus = k.plan != null
+// Koşu trendi: büyük sayı haftalık hacim, altında hafta hafta km, hacim çizgisi ve koşu kutuları.
+export function KosuTrendi({ acts, k }: { acts: Activity[]; k: KosuDurumu }) {
+  const data = useMemo(() => kosuHaftalari(acts), [acts])
+  const r = useMemo(() => runTrend(acts, k.freq, k.clearedOn), [acts, k.freq, k.clearedOn])
   const lim = useMemo(() => runLimit(acts), [acts])
-  const rec = useMemo(() => runRecency(acts), [acts])
-  const pains = painQ.data?.active ?? []
-  const habitKm = useMemo(() => runTrend(acts, k.freq, clearedOn)?.habitKm ?? null, [acts, k.freq, clearedOn])
-  if (!rec) return null
-  // Dönüşte sınır, tahmin ve hazırlık geçerli değil: tek satır. Ağrı uyarısı yine de görünür.
-  if (donus && !pains.length && !painQ.error) {
-    return (
-      <section className="card">
-        <p style={{ margin: 0 }}>Koşu sınırı, süre tahmini ve hedefe hazırlık dönüş planı bitince açılır.</p>
-        <p className="muted" style={note}>Son koşu {formatDate(rec.lastDate)}, son 4 haftada {rec.runs28} koşu.{lim && ` Bu hafta ${fmt(lim.weekKm, 1)} km, son 4 tam hafta ortalaması ${fmt(lim.avgKm, 1)} km.`}</p>
-      </section>
-    )
-  }
-  return (
-    <section className="card">
-      <h2>Koşu yükü sınırı</h2>
-      {pains.length > 0 && (
-        <div role="alert" style={{ margin: '0 0 .75rem', paddingLeft: '.7rem', borderLeft: '3px solid var(--warn)' }}>
-          <strong style={{ color: 'var(--warn)' }}>Aktif diz ağrısı notun var</strong>
-          {pains.map((r) => <div key={r.id} style={{ fontSize: '.9rem' }}>“{r.text}” <span className="muted">· {formatDate(r.date)}</span></div>)}
-          <small className="muted">Ağrı sürerken buradaki hesap geçerli değil. Geçtiyse notu Gün sayfasında tikle, uyarı kalkar.</small>
-        </div>
-      )}
-      {painQ.error && <p className="error">Diz ağrısı notu kontrol edilemedi.</p>}
-      {donus || !lim ? (
-        <p style={{ margin: 0 }}>Koşuya dönüş dönemi: kısa ve kolay başla, 30 günlük sınır şu an geçerli bir referans değil.</p>
-      ) : habitKm != null && lim.longestKm > habitKm * 1.2 ? (
-        <p style={{ margin: 0 }}>Son 30 günün en uzun koşusu ({fmt(lim.longestKm, 1)} km) alıştığın mesafenin ({fmt(habitKm, 1)} km) çok üstünde; sınır olarak kullanma, Bugün sekmesindeki öneriye uy.</p>
-      ) : (
-        <>
-          <p style={{ margin: 0 }}><strong>{fmt(lim.limitKm, 1)} km</strong> üstünde risk artıyor, bu bir hedef değil.</p>
-          <p className="muted" style={note}>
-            Son 30 günün en uzun koşusu {fmt(lim.longestKm, 1)} km. Tek koşuda, son 30 günün en uzun koşusunu %10'dan fazla aşmak sakatlık riskini artırıyor (Frandsen ve ark. 2025, BJSM, 5200+ koşucu). Daha küçük artışlar da risk taşıyabilir.
-          </p>
-        </>
-      )}
-      <p style={{ margin: '.5rem 0 0', fontSize: '.9rem' }}>
-        Son koşu: {formatDate(rec.lastDate)} · {rec.gapDays <= 0 ? 'bugün' : `${rec.gapDays} gün önce`} · son 4 haftada {rec.runs28} koşu
-      </p>
-      {lim && (
-        <p style={{ margin: '.25rem 0 0', fontSize: '.9rem' }}>
-          Bu hafta {fmt(lim.weekKm, 1)} km · son 4 tam hafta ortalaması {fmt(lim.avgKm, 1)} km
-        </p>
-      )}
-    </section>
-  )
-}
-
-export function ReadinessCard({ acts, agri }: { acts: Activity[]; agri: boolean }) {
-  const r = useMemo(() => goalReadiness(acts), [acts])
-  if (!r) return null
-  const { m, goals } = r
-  if (agri) {
-    return (
-      <section className="card">
-        <h2>Hedefe hazırlık</h2>
-        <p style={{ margin: 0 }}>Ağrı sürerken hesaplanmaz. Geçince burada yeniden görünür.</p>
-      </section>
-    )
-  }
-  return (
-    <section className="card">
-      <h2>Hedefe hazırlık</h2>
-      <p className="muted" style={{ margin: '-.25rem 0 .5rem', fontSize: '.8rem' }}>Bu koşuları rahat bitirmeye ne kadar hazırsın</p>
-      {m.paused && (
-        <>
-          <p style={{ margin: '0 0 .25rem' }}><strong>Antrenmana hazır değilsin</strong> <span className="muted">· son koşu {m.gapDays} gün önce</span></p>
-          <p className="muted" style={{ margin: '0 0 .5rem', fontSize: '.8rem' }}>2 haftadan uzun aralardan sonra en uzun koşu sayılmaz ve süreler sıfırdan hesaplanır.</p>
-        </>
-      )}
-      <dl className="olculer">
-        <div><dt>Haftalık</dt><dd>{fmt(m.weeklyKm, 1)}<i>km</i></dd><small>son 2 ve 4 haftanın düşük olanı</small></div>
-        <div><dt>En uzun</dt><dd>{fmt(m.longestKm, 1)}<i>km</i></dd><small>son 6 hafta; uzun aradan öncesi sayılmaz</small></div>
-        <div><dt>Tırmanış</dt><dd>{fmt(m.weeklyVert, 0)}<i>m</i></dd><small>haftalık, patika için</small></div>
-      </dl>
-      <ul className="list">
-        {goals.map((g) => (
-          <li key={g.label}>
-            <strong>{g.label}: {g.weeks === 0 ? 'hazır' : `~${g.weeks} hafta`}</strong>
-            <div className="progress"><div className="fill" style={{ width: `${g.pct * 100}%` }} /></div>
-            {g.limiter && <small className="muted">sınırlayan: {g.limiter}</small>}
-          </li>
-        ))}
-      </ul>
-      <p className="muted" style={note}>
-        Rahat bitirmek için kaba antrenör kuralları (10 km: haftada 15 km, en uzun 8 km; yarı maraton: haftada 30 km, en uzun 16 km; trail ayrıca haftada 500 m tırmanış). Hazırlık en zayıf bileşendir, ortalama değil. Süre, haftalık km'yi en fazla %10 (en az 3 km), uzun koşuyu haftada 1,5 km, tırmanışı %15 (en az 50 m) artırarak tahmin edilir. Amatör varsayımıyla alt sınırdan hesaplanır. Tahmindir; ağrıyı ve sakatlığı ölçemez.
-      </p>
-    </section>
-  )
-}
-
-// Koşu trendi (alışılmış mesafe) ve düzenli haftalarla açılan uzun koşu tavanı.
-// sayi: büyük sayı grafikte yazmıyorsa alışılmış mesafe burada yazılır.
-function RunTrendNote({ acts, freq, clearedOn, sayi = false }: { acts: Activity[]; freq: number; clearedOn: string | null; sayi?: boolean }) {
-  const r = useMemo(() => runTrend(acts, freq, clearedOn), [acts, freq, clearedOn])
-  if (!r) return null
-  return (
-    <div style={{ marginTop: '.75rem' }}>
-      {sayi && <p style={{ margin: 0 }}><strong>Alıştığın mesafe: {fmt(r.habitKm, 1)} km</strong></p>}
-      {r.capKm != null && <p style={{ margin: 0 }}><strong>Tek koşuda tavan: {r.capKm.toLocaleString('tr-TR')} km</strong><span className="muted"> · {r.weeks} düzenli hafta</span></p>}
-      {r.ego != null && <p style={{ margin: '.25rem 0 0' }}>Son koşun {fmt(r.ego, 1)} km. Nefesin yetmiş olabilir ama bacakların buna henüz alışmadı; trend çok az arttı.</p>}
-      <p className="muted" style={{ margin: '.25rem 0 0', fontSize: '.8rem' }}>Ana kilo gibi bir trend: öneriye uyan koşularla artar, tek uzun koşuyla sıçramaz, düzenli koşmazsan düşer.</p>
-      <details>
-        <summary>Bu nasıl hesaplanıyor?</summary>
-        <p className="muted" style={{ fontSize: '.85rem' }}>
-          Önerilen sınırı %10'dan fazla aşan koşu, farkın yalnızca onda biri kadar sayılır; o mesafeyi son 4 haftada en az {freq <= 1 ? 4 : 6} kez ağrısız koştuysan trend yavaş yavaş oraya yükselir. 10 gün boyunca trendin %80'ine varan koşu yoksa trend her gün %2 düşer. Tavan düzenli haftalarla açılır (haftada en az {r.need} koşu): 3 haftada 10 km, 4 haftada 12 km, 5 haftada 15 km. 2 haftadan uzun ara ikisini de baştan başlatır. Bu sayılar varsayımdır, kanıtlanmış eşik değildir.
-        </p>
-      </details>
-    </div>
-  )
-}
-
-// Üstte büyük sayı ve alışılmış mesafe çizgisi, altında koşular (son 90 gün).
-function RunTrendChart({ acts, freq, clearedOn, not }: { acts: Activity[]; freq: number; clearedOn: string | null; not: boolean }) {
-  const data = useMemo(() => runTrendSeries(acts, freq, clearedOn), [acts, freq, clearedOn])
-  const grafik = data.filter((x) => x.km != null).length >= 2
-  const simdi = data[data.length - 1]?.habit
-  const note_ = not && <RunTrendNote acts={acts} freq={freq} clearedOn={clearedOn} sayi={!grafik} />
-  if (!grafik) return note_ && <section className="card"><h2>Koşu trendi</h2>{note_}</section>
+  if (!data.some((x) => x.gun)) return null
+  const son4 = data.slice(-4).reduce((t, x) => t + Math.min(3, x.gun), 0)
   return (
     <section className="card kosu-trendi">
       <h2>Koşu trendi</h2>
-      {simdi != null
-        ? <p className="big">{fmt(simdi, 1)} <small>km · alıştığın mesafe</small></p>
-        : <p className="muted">Alıştığın mesafe, yeniden koşunca baştan hesaplanır.</p>}
+      <p className="big">{fmt(data[data.length - 1].hacim, 1)} <small>km/hafta · son 4 hafta</small></p>
+      <p className="kosu-duzen"><strong>{son4} / 12 kutu dolu</strong> <span className="muted">· bu hafta ve önceki 3 hafta, haftada 3 koşu</span></p>
       <KosuTrendGrafik data={data} />
-      {note_}
+      <div className="legend wrap">
+        <span><i className="bar" />Hacim</span>
+        <span><i className="kare" />O haftanın km'si</span>
+        <span><i className="kare dolu" />Koştuğun gün</span>
+      </div>
+      <details>
+        <summary>Bu nasıl hesaplanıyor?</summary>
+        <p className="muted" style={{ fontSize: '.85rem' }}>
+          Hacim, son 28 günde koştuğun toplam km'nin dörtte biridir. Geriden gelir: eski bir uzun koşu 28 günü doldurup çıkınca, sen koşuyor olsan da düşebilir. Ne kadar koştuğunu gösterir, ne kadar koşman gerektiğini ya da güvende olduğunu değil.
+          {lim && !lim.paused && ` Son 30 günün en uzun koşusu ${fmt(lim.longestKm, 1)} km; tek koşuda bunun %10'undan fazla üstüne çıkanlarda sakatlık daha sık görülmüş (Frandsen 2025).`}
+          {r && ` Önerilen mesafe ayrı hesaplanır ve şu an en çok ${fmt(r.capKm, 0)} km olabilir (${r.weeks} düzenli hafta, haftada en az ${r.need} koşu). 3 düzenli haftada ${EN_UZUN_KM} km'ye açılır, orada durur. Bu sayılar varsayımdır, kanıtlanmış eşik değildir.`}
+        </p>
+      </details>
     </section>
   )
 }
 
 const gunAdi = (d: string) => (d === todayStr() ? 'Bugün' : parseDate(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }))
 
-function ReturnPlanView({ plan, freq, minutes, children }: { plan: ReturnPlan; freq: number; minutes: string | null; children: ReactNode }) {
+function ReturnPlanView({ plan, freq, kuvvet, minutes, children }: { plan: ReturnPlan; freq: number; kuvvet: boolean; minutes: string | null; children: ReactNode }) {
   const next = plan.steps[0]
   const isToday = next.date === todayStr()
   return (
     <>
-      <p className="ust">{isToday ? 'Bugün koş' : `Bugün dinlen · sıradaki ${gunAdi(next.date)}`}</p>
+      {kuvvet && <KuvvetGunu />}
+      <p className="ust">{kuvvet ? `Sıradaki koşu · ${gunAdi(next.date)}` : isToday ? 'Bugün koş' : `Bugün dinlen · sıradaki ${gunAdi(next.date)}`}</p>
       <p className="dev">{fmtKmRange(next.fromKm, next.km).replace(' km', '')}<i>km</i></p>
       <p style={{ margin: 0 }}>
         {minutes ? `${minutes[0].toUpperCase()}${minutes.slice(1)} · ` : ''}kolay tempo <span className="muted">(Z1–Z2, konuşabilecek kadar rahat)</span>
@@ -376,13 +158,16 @@ export function useKosuDurumu(acts: Activity[]) {
   const { run } = usePusula(todayStr())
   const plan = useMemo(() => returnPlan(acts, freq, clearedOn), [acts, freq, clearedOn])
   const w = useMemo(() => nextWorkout(acts, freq, run === 'easy' || run === 'easyOrRest' ? run : 'normal', clearedOn), [acts, freq, run, clearedOn])
-  return { freq, setFreq, painQ, clearedOn, run, plan, w, pain: (painQ.data?.active.length ?? 0) > 0 }
+  const pain = (painQ.data?.active.length ?? 0) > 0
+  const kosuGunu = plan ? plan.steps[0].date === todayStr() : w?.tur !== 'dinlen'
+  const kuvvet = !kosuGunu && !pain && !painQ.isPending && !painQ.error && (run === 'normal' || run === 'easy') && kuvvetGunuMu(acts, todayStr())
+  return { freq, setFreq, painQ, clearedOn, run, plan, w, pain, kuvvet }
 }
 export type KosuDurumu = ReturnType<typeof useKosuDurumu>
 
 // Sıradaki antrenman: sıralı kurallar, ilk tutan belirler; nedeni her zaman yazılır.
 export function NextWorkoutCard({ acts, k }: { acts: Activity[]; k: KosuDurumu }) {
-  const { freq, setFreq, painQ, clearedOn, run, plan, w, pain } = k
+  const { freq, setFreq, painQ, clearedOn, run, plan, w, pain, kuvvet } = k
   if (!w || painQ.isPending) return null
   return (
     <section className="card spor-ana">
@@ -406,11 +191,12 @@ export function NextWorkoutCard({ acts, k }: { acts: Activity[]; k: KosuDurumu }
         </>
       ) : plan ? (
         <>
-          <ReturnPlanView plan={plan} freq={freq} minutes={runMinutes(acts, plan.steps[0].fromKm, plan.steps[0].km)}><Alisma acts={acts} freq={freq} clearedOn={clearedOn} /></ReturnPlanView>
+          <ReturnPlanView plan={plan} freq={freq} kuvvet={kuvvet} minutes={runMinutes(acts, plan.steps[0].fromKm, plan.steps[0].km)}><Alisma acts={acts} freq={freq} clearedOn={clearedOn} /></ReturnPlanView>
           {run === 'easyOrRest' && <p className="muted" style={note}>Bugün istersen dinlen.</p>}
         </>
       ) : (
         <>
+          {kuvvet && <KuvvetGunu />}
           <p className="buyuk">{w.title}</p>
           <p style={{ margin: 0 }}>{w.detail}</p>
           <p className="muted" style={{ ...note, fontSize: '.85rem' }}>{w.why}</p>
@@ -418,7 +204,7 @@ export function NextWorkoutCard({ acts, k }: { acts: Activity[]; k: KosuDurumu }
           <details>
             <summary>Öneri nasıl seçiliyor?</summary>
             <p className="muted" style={{ fontSize: '.85rem' }}>
-              {FREQ_NOTE[freq]} Kurallar sırayla kontrol edilir, ilk tutan öneriyi belirler: dönüş planı → haftalık hedef doldu mu → önerinin çok üstünde koşu, yeni dönüş ya da 4'ten az düzenli hafta: kademeli kolay koşu → boş gün → haftalık plan. Sert gün (bütün sporlar) ve kas yorgunluğu öneriyi yalnızca hafifletir. Ağrın varsa öneriden bağımsız olarak koşma. Nabız aralıkları Strava'daki bölgelerinden.
+              {FREQ_NOTE[freq]} Önce dönüş planına, sonra haftalık koşu sayısına bakılır. Haftada bir koşu biraz daha uzun, kalanlar kısa ve kolaydır; koşular arasında boş gün kalır. Önerinin çok üstünde koşarsan sıradaki kısalır. Tempolu antrenman önerilmez. Sert gün ve kas yorgunluğu öneriyi yalnızca hafifletir. Ağrın varsa öneriden bağımsız olarak koşma. Nabız aralıkları Strava'daki bölgelerinden.
             </p>
           </details>
         </>
@@ -433,14 +219,13 @@ export function NextWorkoutCard({ acts, k }: { acts: Activity[]; k: KosuDurumu }
   )
 }
 
-// Koşuya alışma: tek satır mesafe trendi ve haritadan çıkan uyarı. Harita mesafeyi hiçbir zaman artırmaz.
+// Koşuya alışma uyarıları: çok uzun son koşu ve haritada geride kalan bölge. Harita mesafeyi hiçbir zaman artırmaz.
 function Alisma({ acts, freq, clearedOn }: { acts: Activity[]; freq: number; clearedOn: string | null }) {
   const r = useMemo(() => runTrend(acts, freq, clearedOn), [acts, freq, clearedOn])
   const geride = useMemo(() => kosuyaAlismayan(vucutHaritasi(acts, secimOku(), todayStr())), [acts])
-  if (!r && !geride) return null
+  if (r?.ego == null && !geride) return null
   return (
     <p className="alisma">
-      {r && <>Alıştığın mesafe <strong>{fmt(r.habitKm, 1)} km</strong>. </>}
       {r?.ego != null && `Son koşun ${fmt(r.ego, 1)} km'ydi; nefesin yetse de bacakların henüz alışmadı. `}
       {geride && `Kalbin düzenli çalışsa da ${geride} koşuya henüz alışık değil.`}
     </p>
@@ -453,6 +238,25 @@ const KUVVET: [string, string][] = [
   ['Yan yatıp bacak açma', 'dizi içe kaçırmayan yan kalça'],
   ['Ayakta topuk kaldırma', 'baldır ve Aşil tendonu'],
 ]
+
+const KuvvetListesi = () => (
+  <div>
+    <ul className="hareketler">{KUVVET.map(([ad, ne]) => <li key={ad}>{ad}<small className="muted">{ne}</small></li>)}</ul>
+    <p className="muted" style={{ margin: 0, fontSize: '.8rem' }}>
+      Her biri 2–3 tur, 8–12 tekrar; sonunda 2–3 tekrar daha yapabilecek gücün kalsın. Kolaylaşınca ağırlık ekle. Ağrı olursa bırak.
+      Kalça ve diz kuvveti diz kapağı çevresi ağrısının tedavisinde öneriliyor (Willy 2019). Koşu sakatlığını önlediği kesin değil; gözetimli programlarda sonuç daha iyi (Wu 2024).
+    </p>
+  </div>
+)
+
+// Koşusuz gün: dinlenme yerine bacak kuvveti. Salonda yapılan bacak günü de sayılır.
+const KuvvetGunu = () => (
+  <div className="kuvvet-gunu">
+    <p className="buyuk">Bugün bacak kuvveti</p>
+    <p style={{ margin: 0 }}>20 dakika yeter; salona gidiyorsan oradaki bacak günün de sayılır.</p>
+    <details><summary>Hareketler</summary><KuvvetListesi /></details>
+  </div>
+)
 
 // Bu hafta: koşu ve kuvvet günleri nokta nokta, toplam süre. Km hedefi bilerek yok.
 export function WeekCard({ acts, k }: { acts: Activity[]; k: KosuDurumu }) {
@@ -470,27 +274,9 @@ export function WeekCard({ acts, k }: { acts: Activity[]; k: KosuDurumu }) {
         <div><dt>Kuvvet</dt><dd>{kuvvet.gun}<i>/ 2</i></dd>{nokta(kuvvet.gun, 2)}</div>
         <div><dt>Toplam süre</dt><dd className="sure">{fmtDuration(hafta.reduce((s, a) => s + (a.moving_time_s ?? 0), 0))}</dd><small>{hafta.length} aktivite</small></div>
       </dl>
-      {kuvvet.bacak < 2 && !k.pain && (k.run === 'normal' || k.run === 'easy') && !k.painQ.isPending && !k.painQ.error && (
-        <details>
-          <summary>20 dakikalık bacak kuvveti</summary>
-          <div>
-            <ul className="hareketler">{KUVVET.map(([ad, ne]) => <li key={ad}>{ad}<small className="muted">{ne}</small></li>)}</ul>
-            <p className="muted" style={{ margin: 0, fontSize: '.8rem' }}>
-              Her biri 2–3 tur, 8–12 tekrar; sonunda 2–3 tekrar daha yapabilecek gücün kalsın. Sert koşudan önceki güne koyma, ağrı olursa bırak.
-              Kalça ve diz kuvveti diz kapağı çevresi ağrısının tedavisinde öneriliyor (Willy 2019); koşu sakatlığını önlediği kesin değil (Wu 2024).
-            </p>
-          </div>
-        </details>
+      {!k.kuvvet && kuvvet.bacak < 2 && !k.pain && (k.run === 'normal' || k.run === 'easy') && !k.painQ.isPending && !k.painQ.error && (
+        <details><summary>20 dakikalık bacak kuvveti</summary><KuvvetListesi /></details>
       )}
     </section>
   )
-}
-
-// ayri: açıklama grafiğin altında değil, kendi kartında (geniş ekranda grafiğin yanına düşer).
-export function KosuTrendi({ acts, k, ayri = false }: { acts: Activity[]; k: KosuDurumu; ayri?: boolean }) {
-  return <RunTrendChart acts={acts} freq={k.freq} clearedOn={k.clearedOn} not={!ayri} />
-}
-export function KosuAlismaKarti({ acts, k }: { acts: Activity[]; k: KosuDurumu }) {
-  const var_ = useMemo(() => runTrend(acts, k.freq, k.clearedOn) != null, [acts, k.freq, k.clearedOn])
-  return var_ ? <section className="card trend-not"><RunTrendNote acts={acts} freq={k.freq} clearedOn={k.clearedOn} /></section> : null
 }

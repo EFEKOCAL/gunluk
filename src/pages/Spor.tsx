@@ -15,15 +15,13 @@ import {
 import { TAG_HINTS, trainingTags, zoneBounds } from '../sport'
 import { clearStravaReturn, useStravaReturn } from '../stravaReturn'
 import { useGuest } from '../data/local'
-import { IntensityChart, KosuAlismaKarti, KosuTrendi, LoadCard, NextWorkoutCard, ReadinessCard, RunCards, WeekCard, WhoCard, useKosuDurumu } from '../components/SporKartlari'
+import { IntensityChart, KosuTrendi, NextWorkoutCard, WeekCard, useKosuDurumu } from '../components/SporKartlari'
 import GymKarti from '../components/GymKarti'
 import { useGym } from '../data/gym'
 import { gymlaBirlestir } from '../gym'
 import VucutHaritasi from '../components/VucutHaritasi'
 import { AktiviteTablosu, SonAktiviteler } from '../components/AktiviteTablosu'
 import { genisMi, useGenis } from '../genis'
-
-const WHO_KEY = 'spor_dso_goster'
 
 const SEKMELER = [['harita', 'Harita'], ['bugun', 'Bugün'], ['gelisim', 'Gelişim'], ['gecmis', 'Geçmiş']] as const
 
@@ -89,14 +87,12 @@ export default function Spor() {
   const [shown, setShown] = useState(30)
   const [nabizGor, setNabizGor] = useState<'toplam' | 'hafta'>(() => (genisMi() ? 'hafta' : 'toplam')) // geniş ekranda yanındaki haftalık süreyle aynı eksende okunur
   const genis = useGenis()
-  const [who, setWho] = useState(() => localStorage.getItem(WHO_KEY) === '1') // DSÖ kartı varsayılan kapalı
 
   const [params, setParams] = useSearchParams()
   const sekme = SEKMELER.find(([x]) => x === params.get('sekme'))?.[0] ?? 'harita' // Spor 3B vücut haritasıyla açılır
   const gym = useGym().data
   const gymli = useMemo(() => gymlaBirlestir(acts, gym ?? []), [acts, gym]) // harita, kuvvet günleri ve koşu önerisi için; sayılar ve listeler acts'ten
   const kosu = useKosuDurumu(gymli)
-  const donus = kosu.plan != null
 
   const reqId = useRef(0) // yalnızca en son yükleme isteğinin yanıtı yazılır
   const load = useCallback(async () => {
@@ -359,14 +355,7 @@ export default function Spor() {
       )}
       {sekme === 'harita' && <VucutHaritasi acts={gymli} />}
       {sekme === 'gelisim' && <>
-        <div className="spor-kosu">
-          <KosuTrendi acts={acts} k={kosu} ayri={genis} />
-          <div>
-            {genis && <KosuAlismaKarti acts={acts} k={kosu} />}
-            <RunCards acts={acts} k={kosu} />
-            {!donus && <ReadinessCard acts={acts} agri={kosu.pain || kosu.run === 'stop'} />}
-          </div>
-        </div>
+        <KosuTrendi acts={acts} k={kosu} />
         <h2 className="arabaslik">Bütün sporlar</h2>
       </>}
 
@@ -515,21 +504,8 @@ export default function Spor() {
             </dl></section>}
           </>
         )}
-        {sekme === 'gelisim' && <LoadCard acts={acts} start={start} donus={donus} />}
         {sekme === 'gecmis' && liste}
         </div>
-      </>}
-
-      {sekme === 'gelisim' && <>
-        {who && <WhoCard acts={acts} />}
-        <label className="muted" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '.5rem', minHeight: 44, fontSize: '.85rem' }}>
-          <input
-            type="checkbox"
-            checked={who}
-            onChange={(e) => { setWho(e.target.checked); localStorage.setItem(WHO_KEY, e.target.checked ? '1' : '0') }}
-          />
-          Dünya Sağlık Örgütü haftalık hedefini göster
-        </label>
       </>}
 
       {sekme === 'gecmis' && status.connected && (

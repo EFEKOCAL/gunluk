@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAllActivities } from '../data/plan'
 import GymOzet from '../components/GymOzet'
+import { useKneePain } from '../data/habits'
 import { useDeleteGym, useGym, useSaveGym } from '../data/gym'
 import { addDays, formatDate, todayStr } from '../date'
 import { fmtDuration } from '../format'
@@ -160,10 +161,12 @@ function Oncekiler({ hepsi }: { hepsi: GymSeans[] }) {
 function Program({ hepsi, ac }: { hepsi: GymSeans[]; ac: (x: Hareket[]) => void }) {
   const [gun, setGun] = useState(() => siradakiGun(hepsi))
   const plan = gunPlani(hepsi, gun)
-  const NEDEN = { ilk: 'ilk kez, kilonu yaz', arttı: 'arttı', aynı: 'aynı kilo', düştü: '3 kez takıldı, biraz düştü' }
+  const NEDEN = { ilk: 'ilk kez, kilonu yaz', arttı: 'arttı', aynı: 'aynı kilo', düştü: '3 kez takıldı, biraz düştü', ara: 'aradan sonra hafif başla' }
+  const agri = (useKneePain(todayStr()).data?.active.length ?? 0) > 0
   return (
     <section className="card">
       <div className="kart-bas"><h2>{PROGRAM.ad}</h2><button className="primary small" onClick={() => ac(gunHareketleri(hepsi, gun))}>{gun + 1}. günü aç</button></div>
+      {agri && <p style={{ color: 'var(--warn)', margin: '0 0 .5rem' }}>Diz ağrısı notun açık: bacak hareketlerini atla ya da ağrısız kiloda kal, artırma.</p>}
       <details>
       <summary>{plan.map(({ x }) => x.ad).join(', ')}</summary>
       <div>

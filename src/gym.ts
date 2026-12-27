@@ -1,4 +1,5 @@
 // Gym defteri (saf; React yok): hareket listesi, "geçen sefer" ve Strava aktivitesiyle eşleştirme.
+import { daysBetween, todayStr } from './date'
 import { activityDate, type Activity } from './strava'
 import { STRENGTH_TYPES } from './sport'
 import type { Bolge } from './vucutHaritasi'
@@ -183,7 +184,8 @@ export function siradakiGun(seanslar: GymSeans[]): number {
   return 0
 }
 
-export type KiloOnerisi = { kg: number | null; neden: 'ilk' | 'arttı' | 'aynı' | 'düştü' }
+export type KiloOnerisi = { kg: number | null; neden: 'ilk' | 'arttı' | 'aynı' | 'düştü' | 'ara' }
+const ARA_GUN = 28 // varsayım: bu kadar gün yapılmayan harekette kilo artmaz, düşürülerek başlanır
 // Setler farklı kilolarda olabilir. Bütün setleri hedef tekrarla kaldırdığın en yüksek kilo tamam sayılır; tek denemelik ağır set öneriyi yükseltmez.
 export function kiloOnerisi(seanslar: GymSeans[], x: ProgramHareketi): KiloOnerisi {
   const gecmis = yeniden(seanslar).map((g) => g.exercises.find((y) => y.ad === x.ad)).filter((y): y is Hareket => !!y && doluSetler(y).length > 0).map((y) => {
@@ -196,9 +198,12 @@ export function kiloOnerisi(seanslar: GymSeans[], x: ProgramHareketi): KiloOneri
   })
   if (!gecmis.length) return { kg: null, neden: 'ilk' }
   const { kg, tamam } = gecmis[0]
+  const sonGun = yeniden(seanslar).find((g) => g.exercises.some((y) => y.ad === x.ad && doluSetler(y).length > 0))!.date
+  const azalt = Math.round((kg * 0.875) / 2.5) * 2.5
+  if (daysBetween(sonGun, todayStr()) > ARA_GUN) return { kg: azalt || null, neden: 'ara' }
   if (tamam) return { kg: kg + x.artis, neden: 'arttı' }
   const takildi = kg > 0 && gecmis.length >= 3 && gecmis.slice(0, 3).every((y) => !y.tamam && y.kg === kg)
-  return takildi ? { kg: Math.round((kg * 0.875) / 2.5) * 2.5, neden: 'düştü' } : { kg: kg || null, neden: 'aynı' }
+  return takildi ? { kg: azalt, neden: 'düştü' } : { kg: kg || null, neden: 'aynı' }
 }
 
 // Günün hareketleri: geçen sefer yerine başka hareket yaptıysan (ör. barfiks yerine lat pulldown) o gelir, ikisini de yaptıysan ikisi de.

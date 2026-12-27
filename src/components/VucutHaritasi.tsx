@@ -9,6 +9,7 @@ import { activityDate, sportLabel, type Activity } from '../strava'
 import {
   ASAMA_AD, ASAMA_KISA, SEANSLAR, SEVIYE_AD, bolgesizSeanslar, kosuyaAlismayan, kuvvetMi, nabizsizSayisi, nitelikler, sonKatkilar, seansTahmini, tanimsizTurler, vucutHaritasi,
   type Bolge, type BolgeDurumu, type Ilerleme, type Seans, type SeansSecimi, type Seviye,
+  SECIM_KEY, secimOku,
 } from '../vucutHaritasi'
 
 // Yüklenemezse (çevrimdışı ilk açılış) aşağıdaki düz figür kalır.
@@ -18,17 +19,7 @@ function Yuklenemedi({ onHata }: { onHata: () => void }) {
   return <></>
 }
 
-const SECIM_KEY = 'spor_kuvvet_bolge' // data/cihazKaydi.ts listesinde: hesaba göre ayrılır
 type Gorunum = 'gelisim' | 'simdi'
-
-export function secimOku(): SeansSecimi {
-  try {
-    const v = JSON.parse(localStorage.getItem(SECIM_KEY) ?? '{}')
-    return v && typeof v === 'object' && !Array.isArray(v) ? v : {}
-  } catch {
-    return {}
-  }
-}
 
 // Sağ yarı çizilir, sol yarı aynasıdır (orta çizgi x = 100).
 const GOVDE = 'M100 50 L109 50 L110 64 C116 71 130 73 140 78 C150 83 154 94 155 108 C157 124 160 138 163 152 C167 170 171 186 174 204 C177 212 177 222 173 230 C170 233 167 231 166 224 C164 214 163 206 161 198 C154 180 148 164 145 148 C142 136 140 126 138 118 C136 134 133 146 131 158 C131 172 136 184 138 200 C141 224 138 250 134 274 C132 286 133 292 134 302 C137 322 133 346 127 370 C125 380 125 388 128 396 C130 402 124 405 116 405 C110 405 109 400 110 392 C111 372 108 350 107 330 C106 314 107 300 107 288 C106 262 103 236 101 214 L100 212 Z'

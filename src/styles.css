@@ -285,18 +285,23 @@ textarea { resize: vertical; }
 .recharts-surface:focus { outline: none; }
 /* Koşu trendi (KosuTrendGrafik): geniş ekranda kartın boyunu doldurur */
 .kosu-trendi { display: flex; flex-direction: column; }
-.kosu-trendi .big { margin: 0 0 .5rem; }
+.kosu-trendi .big { margin: 0; }
+.kosu-duzen { margin: 0 0 .75rem; font-size: .9rem; }
+.kuvvet-gunu { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.kuvvet-gunu details { margin-top: .6rem; }
 .kosu-grafik { position: relative; flex: 1 0 280px; max-height: 460px; }
 .kosu-tuval { position: absolute; inset: 0; touch-action: pan-y; }
 .kosu-tuval svg { display: block; }
 .kosu-tuval text { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
-.kosu-tuval .deger-yazi { fill: var(--text); }
 .kosu-tuval .kilavuz { stroke: var(--border); }
-.kosu-tuval .imlec { stroke: var(--field); }
 .kosu-cizgi { fill: none; stroke: var(--chart-avg); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .kosu-nokta { fill: var(--chart-avg); stroke: var(--card); stroke-width: 2; }
-.kosu-cubuk { fill: var(--chart-daily); }
-.kosu-cubuk.secili { fill: var(--text); }
+.kosu-cubuk { fill: var(--chart-daily); opacity: .55; }
+.kosu-cubuk.secili { opacity: 1; }
+.kosu-kutu { fill: var(--track); }
+.kosu-kutu.dolu { fill: var(--chart-avg); }
+.legend .kare { width: 10px; height: 10px; border-radius: 2.5px; background: var(--chart-daily); }
+.legend .kare.dolu { background: var(--chart-avg); }
 .kosu-ipucu { position: absolute; top: 0; pointer-events: none; white-space: nowrap; }
 .ipucu-kutu { padding: .5rem .75rem; border-radius: 10px; background: var(--raised); color: var(--text); font-size: .85rem; line-height: 1.45; }
 .ipucu-kutu strong { display: block; font-weight: 500; color: var(--muted); }
@@ -524,8 +529,8 @@ button.goal { cursor: pointer; }
   .spor-bas > * { margin: 0; }
   .spor-bas .sekmeler, .genis .vucut-sekme { width: 30rem; }
   .spor-bas .esitle { gap: .25rem 1rem; }
-  .spor-bugun, .spor-kosu, .spor-yuk, .spor-gecmis, .kilo-izgara, .olcu-izgara { display: grid; gap: .75rem; }
-  :is(.spor-bugun, .spor-kosu, .spor-yuk, .olcu-izgara) > div { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+  .spor-bugun, .spor-yuk, .spor-gecmis, .kilo-izgara, .olcu-izgara { display: grid; gap: .75rem; }
+  :is(.spor-bugun, .olcu-izgara) > div { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
   .genis .card { min-width: 0; }
 
   /* Bugün: ne yapayım | neden bu mesafe | son günlerde ne yaptım */
@@ -533,16 +538,13 @@ button.goal { cursor: pointer; }
   .spor-bugun > div > :last-child { flex: 1; }
 
   /* Gelişim: koşu kendi içinde; altında hacim ve nabız aynı hafta ekseninde alt alta, genel yük yanında */
-  .spor-kosu { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .spor .card > div > details { margin-top: .6rem; }
-  .trend-not > div { margin-top: 0 !important; }
-  .spor-kosu > div > :last-child { flex: 1; }
   .spor .arabaslik { margin: 1.25rem 0 .75rem; }
   .suzgec { display: flex; align-items: center; gap: 1rem; margin-bottom: .75rem; }
   .suzgec .ranges { margin: 0; }
   .suzgec .ranges.kay { flex: 1; min-width: 0; padding: 0 2rem 0 0; }
   .suzgec .ranges.donem { flex: none; width: 25rem; }
-  .spor-yuk { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+  .spor-yuk > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .nabiz { position: relative; }
   .nabiz > .sekmeler { position: absolute; top: .9rem; right: 1.25rem; width: 14rem; margin: 0; }
 

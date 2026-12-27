@@ -1,3 +1,4 @@
+import { kuvvetGunuMu } from '../vucutHaritasi'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { formatDate } from '../date'
@@ -90,15 +91,17 @@ function Spor({ today }: { today: string }) {
   const saved = Number(localStorage.getItem('spor_haftalik_kosu')) // SporKartlari FREQ_KEY
   const freq = saved >= 1 && saved <= 4 ? saved : defaultFreq(acts)
   const plan = returnPlan(acts, freq, pain.data.clearedOn)
+  const kuvvet = (run === 'normal' || run === 'easy') && kuvvetGunuMu(acts, today)
   if (plan) {
     const s = plan.steps[0]
     const km = fmtKmRange(s.fromKm, s.km)
     const min = runMinutes(acts, s.fromKm, s.km)
-    if (s.date !== today) return <Row to="/spor?sekme=bugun" name="Spor" goal="Dinlen" sub={`Sıradaki koşu ${shortDate(s.date)} · ${km}`} />
+    if (s.date !== today) return <Row to="/spor?sekme=bugun" name="Spor" goal={kuvvet ? '20 dk bacak kuvveti' : 'Dinlen'} sub={`Sıradaki koşu ${shortDate(s.date)} · ${km}`} />
     const rest = run === 'easyOrRest' ? ' · istersen dinlen' : ''
     return <Row to="/spor?sekme=bugun" name="Spor" goal={`${km} koşu`} sub={(min ? `${min} · ` : '') + (plan.walkRun ? 'Kolay tempo, gerekirse yürüyüş arası · dönüş planı' : 'Kolay tempo · dönüş planı') + rest} />
   }
   const w = nextWorkout(acts, freq, run, pain.data.clearedOn)
+  if (w?.tur === 'dinlen' && kuvvet) return <Row to="/spor?sekme=bugun" name="Spor" goal="20 dk bacak kuvveti" sub={w.detail} />
   return w ? <Row to="/spor?sekme=bugun" name="Spor" goal={w.title} sub={w.detail} /> : <Row to="/spor?sekme=bugun" name="Spor" goal="20 dk yürüyüş" sub="Koşu kaydı gelince öneri geçmişine göre hesaplanır" />
 }
 

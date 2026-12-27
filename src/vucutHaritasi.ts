@@ -1,8 +1,8 @@
 // Vücut haritası (saf; React yok). İki ayrı soru:
 // 1) Şu an: son 7 günde hangi bölge ne kadar iş yaptı. 2) Gelişim: o bölge, değişimin görülebildiği süre kadar düzenli çalıştı mı.
 // Ölçüm değil. Süreler ve kurallar değişirse pages/nasil/icerik.ts de değişmeli.
-import { addDays, daysBetween } from './date'
-import { ALL_RUN_TYPES, STRENGTH_TYPES, zoneBounds, zoneSecs } from './sport'
+import { addDays, daysBetween, weekStart } from './date'
+import { ALL_RUN_TYPES, STRENGTH_TYPES, bacakGunu, sertGun, zoneBounds, zoneSecs } from './sport'
 import { SPEED_TYPES, activityDate, type Activity } from './strava'
 
 export type Bolge =
@@ -83,7 +83,7 @@ export function tanimsizTurler(acts: Activity[], bugun: string): string[] {
 
 // Nabızsız aktivitenin dakika başına yoğunluğu: aynı türden nabızlı en az 5 aktiviten varsa onların ortancası, yoksa varsayılan.
 const aile = (t: string) => (t === 'EMountainBikeRide' ? 'EBikeRide' : t === 'TrailRun' || t === 'VirtualRun' ? 'Run' : t)
-const esdeger = (z: number[]) => (z[1] + z[2] + 2 * (z[3] + z[4])) / 60 // DSÖ kartıyla aynı sayım
+const esdeger = (z: number[]) => (z[1] + z[2] + 2 * (z[3] + z[4])) / 60 // yüksek yoğunluk iki kat (DSÖ 2020)
 export function kisiselYogunluk(acts: Activity[]): Map<string, number> {
   const m = new Map<string, number[]>()
   for (const a of acts) {
@@ -130,6 +130,15 @@ export function seansTahmini(ad: string | null): Seans | null {
 
 export const kuvvetMi = (a: Activity) => STRENGTH_TYPES.includes(a.sport_type) || a.sport_type === 'Workout' || a.sport_type === 'PhysicalTherapy'
 export type SeansSecimi = Record<string, Seans>
+export const SECIM_KEY = 'spor_kuvvet_bolge' // data/cihazKaydi.ts listesinde: hesaba göre ayrılır
+export function secimOku(): SeansSecimi {
+  try {
+    const v = JSON.parse(localStorage.getItem(SECIM_KEY) ?? '{}')
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {}
+  } catch {
+    return {}
+  }
+}
 const seansi = (a: Activity, secim: SeansSecimi): Seans | null => secim[a.id] ?? seansTahmini(a.name)
 
 // ---- Bir aktivitenin bölgelere katkısı (1 = bir haftalık hedefin tamamı) ----
@@ -328,4 +337,11 @@ export function kuvvetGunleri(acts: Activity[], secim: SeansSecimi, pazartesi: s
     if (s === 'bacak' || s === 'tum') bacak.add(activityDate(a))
   }
   return { gun: gun.size, bacak: bacak.size }
+}
+
+// Koşusuz gün bacak kuvvetine uygun mu: bu hafta 2 bacak günü dolmamış, bugün koşulmamış, dün ya da bugün bacak ve sert gün yok.
+export function kuvvetGunuMu(acts: Activity[], bugun: string): boolean {
+  if (acts.some((a) => activityDate(a) === bugun && ALL_RUN_TYPES.includes(a.sport_type))) return false
+  if (bacakGunu(acts) || sertGun(acts)) return false
+  return kuvvetGunleri(acts, secimOku(), weekStart(bugun)).bacak < 2
 }
