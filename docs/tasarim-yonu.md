@@ -80,7 +80,7 @@ Kartlar enine uzatılmaz; birlikte okunması gereken veriler yan yana gelir. Eş
 
 - Üst çubuk sayfanın adını yazar. Alt sayfada ad, bir üst sayfaya dönen bağlantıdır (`src/App.tsx`, `baslik`). Sayfa içine ayrıca "← Geri" konmaz.
 - Telefonda altta ikon ve ad; 900 px üstünde aynı gezinme üst çubuğun ortasına geçer.
-- Ders kaynakları ayrı sekmedir (Dersler, misafirde yok). Süren blok arkada yaşar; üst çubuktaki düğme (`BlokCipi`) her sayfadan bloğa, blok ekranından derse götürür. Kalan süre dakikayla yazılır, saniye saymaz.
+- Ders kaynakları ayrı sekmedir (Dersler, misafirde yok). Süren blok arkada yaşar; üst çubuktaki düğme (`BlokCipi`) bloğu mini pencerede açar, sayfadan çıkılmaz (`OdakFrame`, stili `gunluk-theme.css` `data-mini`). Kalan süre dakikayla yazılır, saniye saymaz.
 - Çalışma'nın girişi yereldir. Araçlar oradan tek tek açılır; gömülü Odak kendi menüsünü gizler (`data-gomulu`).
 - İkonlar `src/components/Ikon.tsx`: 24'lük ızgara, tek çizgi kalınlığı.
 

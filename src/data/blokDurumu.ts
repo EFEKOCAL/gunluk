@@ -65,6 +65,15 @@ function abone(f: () => void) {
     if (!dinleyenler.size) clearInterval(zaman)
   }
 }
+// Mini pencere: açıkken blok ekranının adresi (hash), kapalıyken null.
+let mini: string | null = null
+const miniDinleyen = new Set<() => void>()
+export function miniAyarla(hash: string | null) {
+  mini = hash
+  miniDinleyen.forEach((f) => f())
+}
+export const useMini = () => useSyncExternalStore((f) => { miniDinleyen.add(f); return () => { miniDinleyen.delete(f) } }, () => mini)
+
 export const useBlokDurumu = () => useSyncExternalStore(abone, () => durum)
 
 // Odak'ın kendi "sesi kapat" kanalı (kendine-gel app.js, alarmChan).

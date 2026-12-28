@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useFrameTheme } from '../../theme'
 import { KENDINE_GEL_URL } from '../../study'
-import { odakPenceresiniTanit, useBlokDurumu } from '../../data/blokDurumu'
+import { miniAyarla, odakPenceresiniTanit, useBlokDurumu, useMini } from '../../data/blokDurumu'
+import Ikon from '../../components/Ikon'
 import { altBosluk, useKalinanYer } from './iframeYeri'
 
 const EKRANLAR = ['pano', 'odak', 'blok', 'acil', 'program', 'hazirlik', 'rehber', 'gecmis'] // Odak'ın hash rotaları (kendine-gel app.js); pano = ana ekranı, odak = süren blok
@@ -19,19 +20,27 @@ function istenen(search: string): string {
 }
 
 // Blok, mola ya da alarm sürerken iframe başka sayfada da (gizli) yaşar: sayaç işler, bitiş sesi ders okurken de çalar.
-// Süren bir şey yoksa yalnızca /calisma/odak'ta açılır.
+// Süren bir şey yoksa yalnızca /calisma/odak'ta ve mini pencerede açılır. Mini pencere aynı iframe'in küçük hâlidir:
+// üst çubuktaki düğme (BlokCipi) açar; blok başlayınca, dışına dokununca ya da sayfa değişince kapanır.
 export default function OdakFrame() {
   const { pathname } = useLocation()
   const acik = pathname === '/calisma/odak'
   const canli = useBlokDurumu() != null
-  return acik || canli ? <Cerceve acik={acik} /> : null
+  const mini = useMini()
+  return acik || canli || mini != null ? <Cerceve acik={acik} mini={acik ? null : mini} /> : null
 }
 
-function Cerceve({ acik }: { acik: boolean }) {
-  const { search, key } = useLocation()
+function Cerceve({ acik, mini }: { acik: boolean; mini: string | null }) {
+  const { pathname, search, key: anahtar } = useLocation()
+  const key = anahtar + pathname + search // elle değişen adreste anahtar hep aynıdır
+  const blokta = useBlokDurumu()?.tur === 'blok'
+  const kutu = useRef<HTMLDivElement>(null)
+  const [boy, setBoy] = useState(320) // mini pencerede içeriğin yüksekliği
   const ref = useRef<HTMLIFrameElement>(null)
-  const onLoad = useFrameTheme(ref)
-  const [ilk] = useState(() => (acik ? istenen(search) : '#/odak'))
+  const temaYaz = useFrameTheme(ref)
+  const [yuklendi, setYuklendi] = useState(0)
+  const onLoad = () => { temaYaz(); setYuklendi((n) => n + 1) }
+  const [ilk] = useState(() => (acik ? istenen(search) : mini ?? '#/odak'))
   const src = useKalinanYer(ref, KENDINE_GEL_URL + ilk, 'Odak', ilk !== '')
   const [box, setBox] = useState({ top: 0, bottom: 0 })
 
@@ -45,13 +54,72 @@ function Cerceve({ acik }: { acik: boolean }) {
     if (hash) ref.current?.contentWindow?.location.replace(KENDINE_GEL_URL + hash)
   }, [acik, key, search])
 
+  // Mini açılınca istenen ekrana gider (ilk yüklemede adres zaten odur).
+  const oncekiMini = useRef(mini)
+  useEffect(() => {
+    if (mini != null && mini !== oncekiMini.current) ref.current?.contentWindow?.location.replace(KENDINE_GEL_URL + mini)
+    oncekiMini.current = mini
+  }, [mini])
+
+  // Blok başlayınca kapanır: ders okurken saniye sayan saat açık kalmasın.
+  const oncekiBlok = useRef(blokta)
+  useEffect(() => {
+    if (blokta && !oncekiBlok.current) miniAyarla(null)
+    oncekiBlok.current = blokta
+  }, [blokta])
+
+  const oncekiSayfa = useRef(key)
+  useEffect(() => {
+    if (oncekiSayfa.current !== key) miniAyarla(null)
+    oncekiSayfa.current = key
+  }, [key])
+
+  const miniAcik = mini != null
+  useLayoutEffect(() => {
+    const w = ref.current?.contentWindow
+    const d = ref.current?.contentDocument
+    if (!w || !d) return
+    d.documentElement.toggleAttribute('data-mini', miniAcik)
+    if (!miniAcik) return
+    const olc = () => setBoy(Math.ceil(d.body.offsetHeight))
+    olc()
+    const ro = new ResizeObserver(olc)
+    ro.observe(d.body)
+    // İptal edilen blok Odak'ın ana ekranına döner; pencerede onun yeri yok.
+    const git = () => { if (!/^#\/(blok|odak)/.test(w.location.hash)) miniAyarla(null) }
+    w.addEventListener('hashchange', git)
+    return () => { ro.disconnect(); w.removeEventListener('hashchange', git) }
+  }, [miniAcik, yuklendi])
+
+  // Dışına dokununca ya da Esc ile kapanır; ders kaynağı ayrı belge olduğu için orası da dinlenir.
+  useEffect(() => {
+    if (!miniAcik) return
+    const dokun = (e: Event) => {
+      const t = e.target as Element
+      if (!kutu.current?.contains(t) && !t.closest?.('.blok-cipi')) miniAyarla(null)
+    }
+    const tus = (e: KeyboardEvent) => { if (e.key === 'Escape') miniAyarla(null) }
+    const ders = document.querySelector<HTMLIFrameElement>('iframe[title="Ders kaynakları"]')?.contentDocument
+    const odak = ref.current?.contentDocument
+    const dersDokun = () => miniAyarla(null)
+    document.addEventListener('pointerdown', dokun)
+    ders?.addEventListener('pointerdown', dersDokun)
+    const belgeler = [document, ders, odak]
+    belgeler.forEach((b) => b?.addEventListener('keydown', tus))
+    return () => {
+      document.removeEventListener('pointerdown', dokun)
+      ders?.removeEventListener('pointerdown', dersDokun)
+      belgeler.forEach((b) => b?.removeEventListener('keydown', tus))
+    }
+  }, [miniAcik, yuklendi])
+
   useEffect(() => {
     odakPenceresiniTanit(() => ref.current?.contentWindow)
     return () => odakPenceresiniTanit(() => null)
   }, [])
 
   useLayoutEffect(() => {
-    if (!acik) return
+    if (!acik && !miniAcik) return
     function measure() {
       const t = document.querySelector<HTMLElement>('.topbar')
       setBox({ top: t ? t.offsetTop + t.offsetHeight : 0, bottom: altBosluk() })
@@ -59,10 +127,17 @@ function Cerceve({ acik }: { acik: boolean }) {
     measure()
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
-  }, [acik])
+  }, [acik, miniAcik])
 
   return (
-    <div className="kalici" style={{ top: box.top, bottom: box.bottom, visibility: acik ? 'visible' : 'hidden' }}>
+    <div ref={kutu} className={miniAcik ? 'kalici blok-mini' : 'kalici'} role={miniAcik ? 'dialog' : undefined} aria-label={miniAcik ? 'Blok' : undefined}
+      style={miniAcik ? { top: box.top, height: boy + 46, maxHeight: `calc(100dvh - ${box.top + box.bottom + 8}px)` } : { top: box.top, bottom: box.bottom, visibility: acik ? 'visible' : 'hidden' }}>
+      {miniAcik && (
+        <div className="blok-mini-bas">
+          <Link to={`/calisma/odak?ekran=${mini === '#/odak' ? 'odak' : 'blok'}`}>Tam ekran</Link>
+          <button type="button" onClick={() => miniAyarla(null)} aria-label="Kapat"><Ikon ad="sil" boy={18} /></button>
+        </div>
+      )}
       <iframe ref={ref} src={src} title="Odak" onLoad={onLoad} />
     </div>
   )

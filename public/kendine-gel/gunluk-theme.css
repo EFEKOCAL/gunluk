@@ -30,3 +30,36 @@
 [data-gomulu] .btn { min-height: 44px; border-radius: 12px; }
 /* Giriş yapmamış kullanıcı: yalnızca blok ve geçmiş (app.js yalnizBlok). */
 [data-yalniz-blok] :is(a[href="#/"]:not(.brand), a[href^="#/acil"], a[href^="#/program"], a[href^="#/hazirlik"], a[href^="#/rehber"]) { display: none; }
+/* Mini pencere (src/pages/study/OdakFrame.tsx data-mini yazar): yalnızca başlat, sayaç, duraklat, bitir, puan.
+   İsteğe bağlı alanlar ve açıklamalar tam ekranda durur. */
+[data-mini] footer, [data-mini] #timerbar, [data-mini] #alarm { display: none; }
+[data-mini] main, [data-mini] body.focusing main { padding: 0 16px 16px; }
+[data-mini] #app > h2, [data-mini] #app > p { display: none; }
+[data-mini] #startForm { padding: 0; margin: 0; background: none; }
+[data-mini] #startForm :is(label:has([name="plan"]), .coursepick details, .mins + p) { display: none; }
+[data-yalniz-blok][data-mini] #startForm .coursepick details { display: block; }
+[data-mini] .chip { padding: 4px 10px; font-size: .875rem; }
+[data-mini] .mins { gap: 6px; }
+[data-mini] .focus { padding-top: 0; }
+[data-mini] .focus h2 { font-size: 1.15rem; margin: 0; }
+[data-mini] .focus > p.muted:first-child { display: none; }
+[data-mini] .clock { font-size: 3rem; line-height: 1.1; margin: 8px 0; }
+[data-mini] .focus :is(.goal-row, .bar.big, .check, .link, .clock ~ p.small:not(.note)) { display: none; }
+[data-mini] .focus > p:not([class]):not(:has(#pclock)) { display: none; }
+[data-mini] .focus :is(.resume:has(#doneText), a[href="#/acil"]) { display: none; }
+[data-mini] .distr { margin-top: 12px; }
+[data-mini] .row { margin-top: 10px; }
+/* Ders seçiliyse yalnızca o görünür (dokununca seçim kalkar, bütün dersler çıkar); az kullanılan süreler tam ekranda. */
+[data-mini] #startForm .coursepick legend, [data-mini] #startForm label > .muted { display: none; }
+[data-mini] .coursepick:has([name="course"]:checked) .chip:not(:has(:checked)) { display: none; }
+[data-mini] #startForm .chip:has(:is([value="5"], [value="15"], [value="25"], [value="90"]):not(:checked)) { display: none; }
+[data-mini] #startForm .chip input { position: absolute; opacity: 0; width: 1px; }
+[data-mini] #startForm .chip { min-height: 38px; padding: 4px 12px; }
+[data-mini] #startForm .chip:has(input:checked) { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
+[data-mini] #startForm .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-mini] #startForm .btn.big { padding: 10px 16px; font-size: 1rem; }
+/* Bitiş ekranı: önce yalnızca odak puanı, puan verilince mola ve devam. */
+[data-mini] .focus:has([data-fs]) > :is(.resume, .row, .card:not(:has([data-fs]))) { display: none; }
+[data-mini] .focus :is(.resume > .muted, .row:has(> a[href="#/acil"])) { display: none; }
+[data-mini] .focus .ask { margin: 8px 0 0; padding: 12px; }
+[data-mini] #od-note { position: static; max-width: none; margin: 0 16px 16px; box-shadow: none; }
