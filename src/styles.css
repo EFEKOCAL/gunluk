@@ -51,8 +51,8 @@ main { max-width: 640px; margin: 0 auto; }
 main:has(> .genis > .duzen) { max-width: none; }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 56px; padding: .35rem 0; }
 .topbar > span { display: flex; align-items: center; gap: .25rem; }
-.topbar > span a:not(.guest-chip) { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); }
-.topbar > span a:not(.guest-chip):hover, .topbar > span a.active:not(.guest-chip) { color: var(--accent); background: var(--raised); }
+.topbar > span a:not(.guest-chip, .blok-cipi) { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); }
+.topbar > span a:not(.guest-chip, .blok-cipi):hover, .topbar > span a.active:not(.guest-chip, .blok-cipi) { color: var(--accent); background: var(--raised); }
 .topbar > span a:last-child { margin-right: -.5rem; }
 .ust-geri { display: flex; align-items: center; gap: .15rem; min-height: 44px; margin-left: -.4rem; color: var(--text); }
 .topbar strong { font-family: var(--serif); font-weight: 500; font-size: 1.75rem; line-height: 1.2; letter-spacing: -.012em; color: var(--text); }
@@ -106,7 +106,7 @@ button:disabled { opacity: .4; cursor: default; }
 .card.compact .list li { padding: .3rem 0; }
 .bottomnav { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: flex; background: var(--card); padding-bottom: env(safe-area-inset-bottom); }
 .bottomnav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 64px; color: var(--muted); font-size: .75rem; font-weight: 500; }
-.bottomnav .ikon { box-sizing: content-box; padding: 4px 16px; border-radius: 99px; transition: background-color .15s ease; }
+.bottomnav .ikon { box-sizing: content-box; padding: 4px 12px; border-radius: 99px; transition: background-color .15s ease; }
 .bottomnav a.active { color: var(--accent); }
 .bottomnav a.active .ikon { background: var(--accent-soft); }
 /* Geniş ekran: gezinme üst çubuğun ortasında, içerik ek yer kaybetmez. (top: 0, altBosluk() için işarettir) */
@@ -118,6 +118,11 @@ button:disabled { opacity: .4; cursor: default; }
   .bottomnav a:hover { background: var(--card); }
   .bottomnav a.active { background: var(--accent-soft); }
   .bottomnav .ikon, .bottomnav a.active .ikon { width: 18px; height: 18px; padding: 0; background: none; }
+}
+/* Yedi bölüm ile üst çubuktaki blok düğmesi yan yana sığsın: ara genişlikte gezinme yalnızca ad */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .bottomnav a { padding: 0 .55rem; }
+  .bottomnav .ikon, .bottomnav a.active .ikon { display: none; }
 }
 .legend.wrap { flex-wrap: wrap; gap: .25rem 1rem; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .4rem; vertical-align: baseline; }
@@ -142,6 +147,8 @@ button:disabled { opacity: .4; cursor: default; }
 .list li > span:first-child { min-width: 0; overflow-wrap: anywhere; } /* boşluksuz uzun ad satırı taşırmasın */
 .chart { position: relative; }
 .chart-note { display: block; margin-bottom: .25rem; text-align: right; font-size: .8rem; color: var(--muted); }
+.topbar .blok-cipi { display: inline-flex; align-items: center; gap: .35rem; width: auto; min-height: 40px; height: auto; padding: 0 .85rem 0 .65rem; border: 0; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.topbar .blok-cipi.dolu { background: var(--accent); color: var(--bg); }
 .topbar .guest-chip { padding: .15rem .6rem; border-radius: 99px; background: var(--raised); color: var(--muted); font-size: .8rem; }
 details { margin: .25rem 0; }
 summary { position: relative; display: flex; align-items: center; min-height: 40px; padding-right: 1.5rem; list-style: none; cursor: pointer; color: var(--muted); font-size: .9rem; }

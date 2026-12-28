@@ -6,7 +6,7 @@ export function altBosluk(): number {
   return n && getComputedStyle(n).top !== '0px' ? n.offsetHeight : 0
 }
 
-// Sayfa içindeki yerinden alt gezinmeye kadar kalan alanı ölçer (KaynakFrame).
+// Sayfa içindeki yerinden alt gezinmeye kadar kalan alanı ölçer (Dersler).
 export function useYer() {
   const box = useRef<HTMLDivElement>(null)
   const [yer, setYer] = useState<{ top: number; height: number } | null>(null)

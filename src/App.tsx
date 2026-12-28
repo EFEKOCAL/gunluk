@@ -12,7 +12,9 @@ import { kimlikKur } from './data/ornek'
 import Karsilama from './pages/Karsilama'
 import OrnekBandi from './components/OrnekBandi'
 import OfflineBar from './components/OfflineBar'
-import KaynakFrame from './pages/study/KaynakFrame'
+import Dersler, { KaynakFrame } from './pages/study/KaynakFrame'
+import OdakFrame from './pages/study/OdakFrame'
+import BlokCipi from './components/BlokCipi'
 import Ikon from './components/Ikon'
 import { KENDINE_GEL_URL } from './study'
 
@@ -27,7 +29,6 @@ const Hafta = lazy(() => import('./pages/Hafta'))
 const Spor = lazy(() => import('./pages/Spor'))
 const GymDefteri = lazy(() => import('./pages/GymDefteri'))
 const Calisma = lazy(() => import('./pages/Calisma'))
-const Odak = lazy(() => import('./pages/study/Odak'))
 const BookDetail = lazy(() => import('./pages/okuma/BookDetail'))
 const Okuma = lazy(() => import('./pages/okuma/Okuma'))
 
@@ -39,13 +40,13 @@ const CALISMA_YERI = 'gunluk.calismaYeri'
 function sonCalisma() {
   try {
     const v = localStorage.getItem(CALISMA_YERI)
-    if (v?.startsWith('/calisma') && !/kitap/.test(v)) return v // kitaplar artık /okuma'da
+    if (v?.startsWith('/calisma') && !/kitap|kaynaklar/.test(v)) return v // kitaplar /okuma'da, ders kaynakları /dersler'de
   } catch { /* depolama kapalı */ }
   return '/calisma'
 }
 
 // Üst çubuğun başlığı. geri varsa başlık bir üst sayfaya dönen bağlantıdır.
-// Gömülü ekranlar (Odak, geçmiş, ders kaynakları) kendi başlığını taşır; orada yalnızca "Çalışma"ya dönülür.
+// Gömülü ekranlar (Odak, geçmiş) kendi başlığını taşır; orada yalnızca "Çalışma"ya dönülür.
 function baslik(pathname: string, search: string): { ad: string; geri?: string } {
   const sekme = new URLSearchParams(search).get('sekme')
   if (pathname === '/calisma' && sekme === 'durum') return { ad: 'Ders durumu', geri: '/calisma' }
@@ -53,7 +54,7 @@ function baslik(pathname: string, search: string): { ad: string; geri?: string }
   if (pathname.startsWith('/okuma/')) return { ad: 'Okuma', geri: '/okuma' }
   if (pathname.startsWith('/calisma/')) return { ad: 'Çalışma', geri: '/calisma' }
   return ({
-    '/vucut': { ad: 'Vücut' }, '/yemek': { ad: 'Yemek' }, '/spor': { ad: 'Spor' }, '/spor/gym': { ad: 'Gym defteri', geri: '/spor?sekme=bugun' }, '/calisma': { ad: 'Çalışma' }, '/okuma': { ad: 'Okuma' },
+    '/vucut': { ad: 'Vücut' }, '/yemek': { ad: 'Yemek' }, '/spor': { ad: 'Spor' }, '/spor/gym': { ad: 'Gym defteri', geri: '/spor?sekme=bugun' }, '/calisma': { ad: 'Çalışma' }, '/dersler': { ad: 'Dersler' }, '/okuma': { ad: 'Okuma' },
     '/yemek/besinler': { ad: 'Yemek', geri: '/yemek' }, '/hafta': { ad: 'Haftalık özet', geri: '/' }, '/hedefler': { ad: 'Hedefler', geri: '/' },
     '/profil': { ad: 'Profil' }, '/profil/nasil-calisiyor': { ad: 'Profil', geri: '/profil' },
   } as Record<string, { ad: string; geri?: string }>)[pathname] ?? { ad: 'Günlük' }
@@ -117,6 +118,7 @@ export default function App() {
       <header className="topbar">
         {ust.geri ? <Link to={ust.geri} className="ust-geri"><Ikon ad="geri" /><strong>{ust.ad}</strong></Link> : <strong>{ust.ad}</strong>}
         <span>
+          <BlokCipi yol={pathname} misafir={guest} />
           {pathname === '/calisma/odak' && <a href={KENDINE_GEL_URL} target="_blank" rel="noopener noreferrer" aria-label="Odak'ı yeni sekmede aç" title="Yeni sekmede aç"><Ikon ad="disari" /></a>}
           {guest && <NavLink to="/profil" className="guest-chip">{ornek ? 'Örnek' : 'Misafir'}</NavLink>}
           <NavLink to="/profil" aria-label="Profil" title="Profil"><Ikon ad="profil" /></NavLink>
@@ -135,8 +137,9 @@ export default function App() {
             <Route path="/spor" element={<Spor />} />
             <Route path="/spor/gym" element={<GymDefteri />} />
             <Route path="/calisma" element={<Calisma />} />
-            <Route path="/calisma/kalici" element={<Navigate to="/calisma?sekme=kaynaklar" replace />} />
-            <Route path="/calisma/odak" element={<Odak />} />
+            <Route path="/calisma/kalici" element={<Navigate to="/dersler" replace />} />
+            <Route path="/calisma/odak" element={null} /> {/* ekranı OdakFrame çizer */}
+            <Route path="/dersler" element={<Dersler />} />
             <Route path="/calisma/kitap/:id" element={<EskiKitap />} />
             <Route path="/okuma" element={<Okuma />} />
             <Route path="/okuma/kitap/:id" element={<BookDetail />} />
@@ -149,14 +152,16 @@ export default function App() {
         </Suspense>
         </ErrorBoundary>
       </main>
-      <KaynakFrame key={session?.user.id ?? 'misafir'} />
+      <KaynakFrame key={'kaynak' + (session?.user.id ?? 'misafir')} />
+      <OdakFrame key={'odak' + (session?.user.id ?? 'misafir')} />
       <nav className="bottomnav" aria-label="Bölümler">
         <NavLink to="/" end><Ikon ad="gun" />Gün</NavLink>
         <NavLink to="/vucut"><Ikon ad="vucut" />Vücut</NavLink>
         <NavLink to="/yemek"><Ikon ad="yemek" />Yemek</NavLink>
         <NavLink to="/spor"><Ikon ad="spor" />Spor</NavLink>
         {/* NavLink değil: hedef bir alt adresken de /calisma altındaki her sayfada seçili görünsün. Çalışma'dayken dokununca girişe döner. */}
-        <Link to={calismada ? '/calisma' : sonCalisma()} className={calismada ? 'active' : undefined} aria-current={calismada ? 'page' : undefined}><Ikon ad="calisma" />Çalışma</Link>
+        <Link to={calismada ? '/calisma' : sonCalisma()} className={calismada ? 'active' : undefined} aria-current={calismada ? 'page' : undefined}><Ikon ad="sayac" />Çalışma</Link>
+        {!guest && <NavLink to="/dersler"><Ikon ad="calisma" />Dersler</NavLink>}
         <NavLink to="/okuma"><Ikon ad="kitap" />Okuma</NavLink>
       </nav>
       {loggedIn && <GuestTransfer />}

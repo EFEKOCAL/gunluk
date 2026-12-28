@@ -71,11 +71,6 @@ export default function CalismaGiris() {
           )}
         </section>
   )
-  const kaynaklar = (
-        <section className="card satirlar">
-          <Arac to="/calisma?sekme=kaynaklar" ikon="calisma" ad="Ders kaynakları" alt="anlatımlar, haritalar, tekrar kartları" />
-        </section>
-  )
   const buHafta = <HaftaKarti sessions={sessions} today={today} />
   const sinavKarti = sinavlar.length > 0 && (
           <section className="card">
@@ -113,12 +108,12 @@ export default function CalismaGiris() {
         // şimdi ne yapacağım | neden o ders | araçlar
         <div className="sutunlar calisma-izgara">
           <div>{simdi}{buHafta}</div>
-          <div>{sinavKarti}{kaynaklar}</div>
+          <div>{sinavKarti}</div>
           <div>{araclar}</div>
         </div>
       ) : (
         <div className="duzen">
-          <div>{simdi}{kaynaklar}{buHafta}</div>
+          <div>{simdi}{buHafta}</div>
           <div>{sinavKarti}{araclar}</div>
         </div>
       )}
