@@ -444,6 +444,46 @@
     return { mesaj: `Bu kaynakta anlatılan slaytlar ${noYaz(Math.min(...h.map((x) => x.a)))}–${noYaz(Math.max(...h.map((x) => x.b)))} arası.` };
   }
 
+  /* ---------- metindeki göndermeler ---------- */
+  /** Metindeki "8.9'daki", "slayt 3.33 ile 3.47", "Bölüm 6'da", "Bölüm 2 §3", "§9" → [{ s, e, yer: { key, sayfa, u } }].
+   *  Yalnızca başka sayfada anlatılan yerler; sürüm ve ölçü gibi ondalık sayılar gönderme sayılmaz. */
+  function gondermeler(t, buradan, dizin, keys, texts) {
+    const out = [];
+    const ekle = (s, e, yer) => { if (yer && !(yer.key === buradan.key && yer.sayfa === buradan.sayfa)) out.push({ s, e, yer }); };
+
+    const sayilar = [...t.matchAll(/(?<![\d.,])(\d{1,2}\.\d{1,3})(?:\s?[–-]\s?\d{1,2}\.\d{1,3})?(?!\d|[.,]\d)/g)].map((m) => {
+      const s = m.index, e = s + m[0].length, once = t.slice(0, s), sonra = t.slice(e), n = no(m[1]);
+      const olur = /slayt(lar)?\s+$/i.test(once) || (!/(linux|sürüm\S*):?\s*$/i.test(once)
+        && (/^['’]([dt][ae](?!n)|[iıuü]n)/.test(sonra) || (/\([\d.,–\s-]*$/.test(once) && /^[\d.,–\s-]*\)/.test(sonra))
+          || (bolumNo(n) === +buradan.key.slice(2) && /^ ise /.test(sonra))));
+      return { s, e, n, olur };
+    });
+    // "8.20 ve 8.21'deki": biri göndermeyse bağlandığı sayı da öyledir.
+    const bagli = (x, y) => x && y && /^(,| ve| ile| ise) $/.test(t.slice(x.e, y.s));
+    sayilar.forEach((x, i) => { if (bagli(sayilar[i - 1], x) && sayilar[i - 1].olur) x.olur = true; });
+    for (let i = sayilar.length - 2; i >= 0; i--) if (bagli(sayilar[i], sayilar[i + 1]) && sayilar[i + 1].olur) sayilar[i].olur = true;
+    for (const x of sayilar) {
+      if (!x.olur) continue;
+      const tam = dizin.filter((y) => bolumNo(y.a) && y.a <= x.n && x.n <= y.b);
+      if (tam.some((y) => y.key === buradan.key && y.sayfa === buradan.sayfa)) continue;   // zaten bu sayfa
+      ekle(x.s, x.e, tam.sort((a, b) => (a.b - a.a) - (b.b - b.a) || a.sira - b.sira)[0]);
+    }
+
+    for (const m of t.matchAll(/(?:Bölüm (\d{1,2})(?![\d–.-]))?(?:(?<=\d) )?(?:§(\d{1,2}))?/g)) {
+      if (!m[0] || (!m[2] && /^ ödevi/.test(t.slice(m.index + m[0].length)))) continue;
+      const key = m[1] ? 'ch' + m[1].padStart(2, '0') : buradan.key, r = texts[keys.indexOf(key)];
+      if (!r || (key === buradan.key && !m[2])) continue;
+      const bas = m.index, son = bas + m[0].trimEnd().length;
+      if (!m[2]) { ekle(bas, son, { key, sayfa: 1, u: 1 }); continue; }
+      r.pages.some((p, i) => {
+        const u = p.html.split('<section class="rd-u">').slice(1).findIndex((h) => new RegExp('<h2[^>]*>' + m[2] + '\\. ').test(h));
+        if (u >= 0) ekle(bas, son, { key, sayfa: i + 1, u: u + 1 });
+        return u >= 0;
+      });
+    }
+    return out.sort((a, b) => a.s - b.s);
+  }
+
   /** Öğeyi ekrana getirir; web fontu sonradan yüklenirse (kullanıcı kaydırmadıysa) bir kez daha hizalar. */
   function kaydir(el, block) {
     const git = () => el.scrollIntoView({ block });
@@ -561,7 +601,36 @@
       kaydir(ilk, 'center');
     }
 
-    const SLAYT = {};     // ders → slayt dizini
+    const SLAYT = {};     // ders → { keys, texts, dizin } (slayt dizini)
+    async function dersYukle(c) {
+      if (!SLAYT[c.id]) {
+        const keys = c.readings || [], texts = await Promise.all(keys.map((k) => core.yukle(c.id + '/okuma/' + k)));
+        SLAYT[c.id] = { keys, texts, dizin: slaytDizin(keys, texts) };
+      }
+      return SLAYT[c.id];
+    }
+    /** Çizili sayfalardaki göndermeleri a.rd-ref yapar. Metin değişmez: aramanın konumları aynı kalır. */
+    async function baglar(c, key, articles) {
+      let v;
+      try { v = await dersYukle(c); } catch (e) { return; }   // çevrimdışıysa düz yazı kalır
+      for (const a of articles) {
+        const gezgin = document.createTreeWalker(a, NodeFilter.SHOW_TEXT), nodes = [];
+        while (gezgin.nextNode()) {
+          const n = gezgin.currentNode;
+          if (/\d/.test(n.nodeValue) && !n.parentElement.closest('pre, code, a, button, .rd-src, .rd-slayt-not')) nodes.push(n);
+        }
+        for (const n of nodes) {
+          for (const g of gondermeler(n.nodeValue, { key, sayfa: +a.dataset.sayfa }, v.dizin, v.keys, v.texts).reverse()) {
+            n.splitText(g.e);
+            const orta = n.splitText(g.s), bag = document.createElement('a');
+            bag.className = 'rd-ref';
+            bag.href = `#/${c.id}/okuma/${g.yer.key}/${g.yer.sayfa}/u${g.yer.u}`;
+            orta.replaceWith(bag);
+            bag.appendChild(orta);
+          }
+        }
+      }
+    }
     let varisNotu = '';   // başka sayfaya giderken varılan yerde gösterilecek not
 
     function parcayaGit(article, n) {
@@ -584,10 +653,7 @@
         <input type="text" inputmode="decimal" enterkeyhint="go" aria-label="Slayt numarası" autocomplete="off">
         <button class="btn" aria-label="Slayta git">${BUYUTEC}</button></form><p class="small muted rd-slayt-say" role="status"></p>`);
       const form = det.querySelector('.rd-slayt'), say = det.querySelector('.rd-slayt-say'), input = form.querySelector('input');
-      const dizin = async () => {
-        const keys = c.readings || [];
-        return SLAYT[c.id] || (SLAYT[c.id] = slaytDizin(keys, await Promise.all(keys.map((k) => core.yukle(c.id + '/okuma/' + k)))));
-      };
+      const dizin = async () => (await dersYukle(c)).dizin;
       const ornek = (dz) => {
         if (!dz.length) { form.remove(); say.remove(); return; }
         input.placeholder = 'Slayt no yaz, ör. ' + noYaz(dz[0].a);
@@ -625,7 +691,7 @@
       else isaretle(article, spec);
     }
 
-    return { kutu, bagla, tocSlayt, sayfa, git };
+    return { kutu, bagla, tocSlayt, sayfa, git, baglar };
   };
-  L.ara.ic = { extract, fold, dizinKur, ara, parca, slayt, ayristir, slaytDizin, slaytBul, tocSlayt };   // Node'da deneme için
+  L.ara.ic = { extract, fold, dizinKur, ara, parca, slayt, ayristir, slaytDizin, slaytBul, tocSlayt, gondermeler };   // Node'da deneme için
 })(window.L = window.L || {});

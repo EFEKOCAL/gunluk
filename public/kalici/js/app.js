@@ -97,7 +97,7 @@
 
   const TEKRAR = L.tekrar({ app, store: () => store, save, today, mapState, esc, shuffle, daysText });
   const ARA = L.ara({ app, esc, yukle: loadMap });
-  const GORUNUM = L.gorunum({ app, esc, ara: ARA, okundu });
+  const GORUNUM = L.gorunum({ app, esc, ara: ARA, yukle: loadMap, okundu });
 
   /* ---------- soru seçimi ---------- */
   function pick(node, level, exclude) {

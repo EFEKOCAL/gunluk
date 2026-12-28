@@ -40,7 +40,7 @@
     sec(ders, yaz) { try { localStorage.setItem(YOL, JSON.stringify({ ...yollar(), [ders]: yaz ? 'yaz' : 'tum' })); } catch (e) { /* yok say */ } },
   };
 
-  /** core: { app, esc, ara, okundu(yol, sayfa) } */
+  /** core: { app, esc, ara, yukle(yol) → JSON, okundu(yol, sayfa) } */
   L.gorunum = function (core) {
     const { app, esc, ara } = core;
     let d = null;             // ekrandaki okuma: { c, key, r, i, kip, el, bar, capa }
@@ -154,6 +154,72 @@
         if (sigan !== fs || carpan !== 1) p.style.fontSize = sigan * carpan + 'px';
       }
     }
+
+    /* ---------- gönderme penceresi ---------- */
+    let pencere = null;
+    /** a.rd-ref'in gösterdiği sayfayı okunan sayfanın üstünde açar; dışına dokununca, Esc ya da geri ile kapanır. */
+    function ustteAc(ilk) {
+      const c = d.c, z = sinirla(d.etkin * 0.9, 0.9, 1.4), yigin = [];
+      const dlg = document.createElement('dialog');
+      const kaldir = () => { dlg.remove(); if (pencere && pencere.dlg === dlg) pencere = null; };
+      const kapat = () => { dlg.close(); kaldir(); };   // close olayı gecikebilir, beklenmez
+      pencere = { dlg, kapat };
+      dlg.tabIndex = -1;   // boş yere tıklanınca da odak pencerede kalsın
+      dlg.className = 'rd-pencere';
+      dlg.innerHTML = `<div class="rd-p-bar">
+          <button type="button" class="rd-d" data-geri aria-label="Önceki gönderme" title="Önceki gönderme">‹</button>
+          <span class="rd-p-ad"></span><a class="rd-p-git">Sayfaya git</a>
+          <button type="button" class="rd-d" data-kapat aria-label="Kapat" title="Kapat (Esc)">×</button></div>
+        <div class="rd-p-ic reading${d.el.classList.contains('yaz') ? ' yaz' : ''}" tabindex="-1"></div>`;
+      const ic = dlg.querySelector('.rd-p-ic'), git = dlg.querySelector('.rd-p-git');
+      async function goster(h) {
+        const [, key, n, u] = /\/okuma\/([^/]+)\/(\d+)\/u(\d+)$/.exec(h);
+        let r;
+        try { r = await core.yukle(c.id + '/okuma/' + key); } catch (e) { location.hash = h; return; }
+        if (!dlg.isConnected) return;
+        dlg.querySelector('[data-geri]').hidden = yigin.length < 2;
+        dlg.querySelector('.rd-p-ad').textContent = `${r.name} · sayfa ${n}`;
+        dlg.setAttribute('aria-label', `${r.name}, sayfa ${n}`);
+        git.setAttribute('href', h);
+        ic.innerHTML = `<article class="card" data-sayfa="${n}">${r.pages[n - 1].html}</article>`;
+        const a = ic.firstChild;
+        a.style.zoom = z;
+        sar(a);
+        ara.baglar(c, key, [a]);
+        kodSigdir([...a.querySelectorAll('.rd-kod pre')], z, false);
+        const el = a.querySelectorAll('section.rd-u')[u - 1];
+        ic.focus({ preventScroll: true });   // tıklanan gönderme silindi: odak pencereden çıkmasın
+        ic.scrollTop = 0;
+        if (el && u > 1) ic.scrollTop = el.getBoundingClientRect().top - ic.getBoundingClientRect().top - 12;
+      }
+      const ac = (h) => { yigin.push(h); goster(h); };
+      let disari = false;   // içeriden başlayan metin seçimi dışarıda bitince kapanmasın
+      dlg.onpointerdown = (e) => { disari = e.target === dlg; };
+      dlg.onclick = (e) => {
+        if (e.target === dlg) { if (disari) kapat(); return; }
+        const a = e.target.closest('a[href]'), b = e.target.closest('button');
+        if (a && a.classList.contains('rd-ref') && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); ac(a.getAttribute('href')); }
+        else if (a === git) kapat();
+        else if (!b) return;
+        else if (b.hasAttribute('data-kapat')) kapat();
+        else if (b.hasAttribute('data-geri')) { yigin.pop(); goster(yigin[yigin.length - 1]); }
+        else if (b.hasAttribute('data-sonra')) {
+          const s = b.parentElement;
+          b.setAttribute('aria-expanded', String(s.classList.toggle('acik')));
+          kodSigdir([...s.querySelectorAll('.rd-kod pre')], z, false);
+        } else if (b.dataset.kod) {
+          const pre = b.parentElement.querySelector('pre');
+          pre.style.fontSize = parseFloat(getComputedStyle(pre).fontSize) * (b.dataset.kod > 0 ? 1.15 : 1 / 1.15) + 'px';
+        }
+      };
+      dlg.addEventListener('toggle', (e) => kodSigdir([...e.target.querySelectorAll('.rd-kod pre')], z, false), true);
+      dlg.onkeydown = (e) => e.stopPropagation();   // ok tuşları ve F alttaki sayfaya gitmesin
+      dlg.onclose = kaldir;   // Esc ve geri
+      document.body.appendChild(dlg);
+      dlg.showModal();
+      ac(ilk);
+    }
+    window.addEventListener('hashchange', () => { if (pencere) pencere.kapat(); });
 
     /* ---------- yerleşim ---------- */
     function bosluk() {
@@ -305,6 +371,10 @@
       el.onclick = (e) => {
         const a = e.target.closest('a[href]');
         if (a) {
+          if (a.classList.contains('rd-ref')) {
+            if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); ustteAc(a.getAttribute('href')); }
+            return;
+          }
           if (a.closest('.rd-toc')) bar.querySelector('.rd-toc').open = false;
           // Bağlantı zaten geçerli adresse hashchange gelmez: sayfa başına yine de kaydır.
           const m = a.getAttribute('href') === location.hash && /\/okuma\/[^/]+\/(\d+)$/.exec(location.hash);
@@ -346,6 +416,7 @@
       yerles();
       if (!capayaGit(capa && (kip === 'genis' || capa.sayfa === i) ? capa : null)) sayfaBasi(i);
       ara.sayfa(c, key, i, r, spec);
+      ara.baglar(c, key, el.querySelectorAll('.card'));
       kilit = window.scrollY;
       d.capa = capa && (kip === 'genis' || capa.sayfa === i) && !spec ? capa : olc();
       yaz();
@@ -364,16 +435,19 @@
       bekleyen = null;
       if (aktif() && d.kip === 'genis' && d.c === c && d.key === key) {
         // Aynı bölüm: eski işaretleri ve slayt notunu temizleyip o sayfaya kaydır.
+        const yeni = [];
         d.el.querySelectorAll('.rd-slayt-not').forEach((x) => x.remove());
         d.el.querySelectorAll('.card').forEach((a) => {
           if (!a.querySelector('mark.hit')) return;
           a.innerHTML = r.pages[a.dataset.sayfa - 1].html;
           sar(a);
+          yeni.push(a);
         });
         ayarla(i);
         yerles();
         sayfaBasi(i);
         ara.git(kart(i), spec);
+        ara.baglar(c, key, yeni);
         kilit = window.scrollY;
         d.capa = olc();
         yaz();
