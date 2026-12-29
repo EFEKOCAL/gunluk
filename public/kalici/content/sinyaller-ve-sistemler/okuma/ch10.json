@@ -27,7 +27,7 @@
      "2. Verilen X'ten yenisini bulma"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 126</div><h2>2. Verilen X'ten yenisini bulma</h2><div class=\"rd-sonra\" data-ad=\"verilen X’ten dört örnek\"><p>X(ω) = 5(1 + jω)/(8 − ω² + 6jω) verilmiş, x(t)'yi bulmadan:</p><p><strong>(a) x(t − 3):</strong> başına e<sup>−j3ω</sup> koy.</p><p><strong>(b) x(4t):</strong> (1/4)X(ω/4). ω gördüğün yere ω/4 yaz, pay ve paydayı 16 ile genişlet: <strong>5(4 + jω)/(128 − ω² + j24ω)</strong></p><p><strong>(c) e<sup>−j2t</sup>x(t):</strong> ω₀ = −2 → X(ω + 2) = <strong>5(1 + jω + j2)/(4 − ω² − 4ω + 6jω + j12)</strong></p><p><strong>(d) x(−2t):</strong> (1/2)X(−ω/2) = <strong>5(2 − jω)/(32 − ω² − 12jω)</strong></p></div><blockquote><p><strong>Tuzak:</strong> x(2t − 1) iki işlem. <strong>x(2(t − 1/2))</strong> yaz: önce ölçek, sonra kayma <strong>1/2</strong> (1 değil).</p></blockquote></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 126</div><h2>2. Verilen X'ten yenisini bulma</h2><p>X(ω) = 5(1 + jω)/(8 − ω² + 6jω) verilmiş, x(t)'yi bulmadan:</p><p><strong>(a) x(t − 3):</strong> başına e<sup>−j3ω</sup> koy.</p><p><strong>(b) x(4t):</strong> (1/4)X(ω/4). ω gördüğün yere ω/4 yaz, pay ve paydayı 16 ile genişlet: <strong>5(4 + jω)/(128 − ω² + j24ω)</strong></p><p><strong>(c) e<sup>−j2t</sup>x(t):</strong> ω₀ = −2 → X(ω + 2) = <strong>5(1 + jω + j2)/(4 − ω² − 4ω + 6jω + j12)</strong></p><p><strong>(d) x(−2t):</strong> (1/2)X(−ω/2) = <strong>5(2 − jω)/(32 − ω² − 12jω)</strong></p><blockquote><p><strong>Tuzak:</strong> x(2t − 1) iki işlem. <strong>x(2(t − 1/2))</strong> yaz: önce ölçek, sonra kayma <strong>1/2</strong> (1 değil).</p></blockquote></section>"
   },
   {
    "toc": [
@@ -63,7 +63,7 @@
      "4. Modülasyon (modulation)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 130–131</div><h2>4. Modülasyon (modulation)</h2><p>B·cosω₀t ↔ πB[δ(ω − ω₀) + δ(ω + ω₀)].</p><div class=\"rd-sonra\" data-ad=\"modülasyon örneği\"><p><strong>Örnek:</strong> g₁ = 2cos(200πt), g₂ = 5cos(1000πt), g₃ = g₁·g₂ = 10cos(200πt)cos(1000πt).</p><p>Kosinüsle çarpmak spektrumu <strong>±1000π'ye taşır</strong>. G₃'te dört çizgi: ±800π, ±1200π, her biri 5π. Zamana dön: <strong>g₃ = 5cos(1200πt) + 5cos(800πt)</strong>.</p><p>Kestirme: cosA·cosB = [cos(A+B) + cos(A−B)]/2. Radyo yayını bunu yapar: sesi taşıyıcının etrafına koyar.</p></div></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 130–131</div><h2>4. Modülasyon (modulation)</h2><p>B·cosω₀t ↔ πB[δ(ω − ω₀) + δ(ω + ω₀)].</p><p><strong>Örnek:</strong> g₁ = 2cos(200πt), g₂ = 5cos(1000πt), g₃ = g₁·g₂ = 10cos(200πt)cos(1000πt).</p><p>Kosinüsle çarpmak spektrumu <strong>±1000π'ye taşır</strong>. G₃'te dört çizgi: ±800π, ±1200π, her biri 5π. Zamana dön: <strong>g₃ = 5cos(1200πt) + 5cos(800πt)</strong>.</p><p>Kestirme: cosA·cosB = [cos(A+B) + cos(A−B)]/2. Radyo yayını bunu yapar: sesi taşıyıcının etrafına koyar.</p></section>"
   },
   {
    "toc": [
@@ -81,7 +81,7 @@
      "6. Çift ve tek fonksiyonlar (even / odd functions)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 134–136</div><h2>6. Çift ve tek fonksiyonlar (even / odd functions)</h2><ul><li><strong>Çift:</strong> X = 2∫<sub>0</sub><sup>∞</sup> x(t)·cosωt dt, gerçel</li><li><strong>Tek:</strong> X = −j2∫<sub>0</sub><sup>∞</sup> x(t)·sinωt dt, sanal</li></ul><div class=\"rd-sonra\" data-ad=\"çift ve tek fonksiyonla örnek\"><p>Yarım aralık, karmaşık sayı yok. İki hazır integral:</p><ul><li>∫ t·cosωt dt = t·sinωt/ω + cosωt/ω²</li><li>∫ t·sinωt dt = −t·cosωt/ω + sinωt/ω²</li></ul><p><strong>Örnek:</strong> x₁ = 2|t| (|t| &lt; 1), 2 (1 &lt; |t| &lt; 2). Çift.</p><p>X₁ = 2[∫<sub>0</sub><sup>1</sup>2t·cosωt + ∫<sub>1</sub><sup>2</sup>2cosωt] = 4[sinω/ω + cosω/ω² − 1/ω²] + 4[sin2ω/ω − sinω/ω]</p><p>= <strong>(4/ω²)[ω·sin2ω + cosω − 1]</strong></p></div></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 134–136</div><h2>6. Çift ve tek fonksiyonlar (even / odd functions)</h2><ul><li><strong>Çift:</strong> X = 2∫<sub>0</sub><sup>∞</sup> x(t)·cosωt dt, gerçel</li><li><strong>Tek:</strong> X = −j2∫<sub>0</sub><sup>∞</sup> x(t)·sinωt dt, sanal</li></ul><p>Yarım aralık, karmaşık sayı yok. İki hazır integral:</p><ul><li>∫ t·cosωt dt = t·sinωt/ω + cosωt/ω²</li><li>∫ t·sinωt dt = −t·cosωt/ω + sinωt/ω²</li></ul><p><strong>Örnek:</strong> x₁ = 2|t| (|t| &lt; 1), 2 (1 &lt; |t| &lt; 2). Çift.</p><p>X₁ = 2[∫<sub>0</sub><sup>1</sup>2t·cosωt + ∫<sub>1</sub><sup>2</sup>2cosωt] = 4[sinω/ω + cosω/ω² − 1/ω²] + 4[sin2ω/ω − sinω/ω]</p><p>= <strong>(4/ω²)[ω·sin2ω + cosω − 1]</strong></p></section>"
   },
   {
    "toc": [
@@ -99,7 +99,7 @@
      "7. Parseval: enerji iki tarafta aynı"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 136–137</div><h2>7. Parseval: enerji iki tarafta aynı</h2><p><strong>E = ∫|x(t)|² dt = (1/2π)∫|X(ω)|² dω</strong></p><div class=\"rd-sonra\" data-ad=\"Parseval örnekleri\"><p><strong>Örnek:</strong> x = e<sup>−at</sup>u(t).</p><ul><li>Zamanda: ∫<sub>0</sub><sup>∞</sup>e<sup>−2at</sup> = <strong>1/(2a)</strong></li><li>Frekansta: |X|² = 1/(a² + ω²). (1/2π)·[(1/a)arctan(ω/a)] = (1/2π)(π/a) = <strong>1/(2a)</strong> ✓</li></ul><p><strong>Asıl faydası:</strong> bir taraf zorsa ötekinden hesapla. Örnek: ∫[sin(at)/(πt)]²dt = ? Frekansta darbe: (1/2π)·2a = <strong>a/π</strong>.</p></div></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 136–137</div><h2>7. Parseval: enerji iki tarafta aynı</h2><p><strong>E = ∫|x(t)|² dt = (1/2π)∫|X(ω)|² dω</strong></p><p><strong>Örnek:</strong> x = e<sup>−at</sup>u(t).</p><ul><li>Zamanda: ∫<sub>0</sub><sup>∞</sup>e<sup>−2at</sup> = <strong>1/(2a)</strong></li><li>Frekansta: |X|² = 1/(a² + ω²). (1/2π)·[(1/a)arctan(ω/a)] = (1/2π)(π/a) = <strong>1/(2a)</strong> ✓</li></ul><p><strong>Asıl faydası:</strong> bir taraf zorsa ötekinden hesapla. Örnek: ∫[sin(at)/(πt)]²dt = ? Frekansta darbe: (1/2π)·2a = <strong>a/π</strong>.</p></section>"
   },
   {
    "toc": [

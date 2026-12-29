@@ -80,7 +80,7 @@
         <ul class="courses">${D.konular.map((k) => {
           const g = seen(k.kartlar).length, b = due(k.kartlar).length;
           return `<li><button class="course" data-konu="${k.no}">
-            <span class="c-t">${k.no}. ${esc(k.ad)}</span>
+            <span class="c-t">${(L.bolum.yer(c, k.okuma) || { no: c.bolumler ? '' : k.no + '.' }).no} ${esc(k.ad)}</span>
             <span class="small muted">${g ? `${g}/${k.kartlar.length} kart` : `${k.kartlar.length} kart · yeni`}${b ? ` · <b>${b} bekliyor</b>` : ''}</span></button></li>`;
         }).join('')}</ul></div>`;
       const on = (sel, f) => app.querySelectorAll(sel).forEach((b) => { b.onclick = () => f(b); });

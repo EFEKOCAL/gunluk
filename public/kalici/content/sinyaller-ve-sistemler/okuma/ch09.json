@@ -54,7 +54,7 @@
      "4. İntegralle dönüşüm"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 117–119</div><h2>4. İntegralle dönüşüm</h2><div class=\"rd-sonra\" data-ad=\"integralle iki örnek\"><p><strong>Tek darbe çifti:</strong> −1 &lt; t &lt; 0'da −A, 0 &lt; t &lt; 1'de A.</p><p>X = ∫<sub>−1</sub><sup>0</sup>(−A)e<sup>−jωt</sup> + ∫<sub>0</sub><sup>1</sup>A·e<sup>−jωt</sup> = <strong>(j2A/ω)(cosω − 1)</strong>. Sinyal tek, sonuç <strong>saf sanal</strong>.</p><p><strong>İki yanlı üstel e<sup>−a|t|</sup>:</strong> Sol yarı e<sup>at</sup>, sağ yarı e<sup>−at</sup>.</p><p>1/(a − jω) + 1/(a + jω) = <strong>2a/(a² + ω²)</strong>. Sinyal çift, sonuç <strong>gerçel</strong>. ω = 0'da 2/a, ω = ±a'da yarısı 1/a.</p></div></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 117–119</div><h2>4. İntegralle dönüşüm</h2><p><strong>Tek darbe çifti:</strong> −1 &lt; t &lt; 0'da −A, 0 &lt; t &lt; 1'de A.</p><p>X = ∫<sub>−1</sub><sup>0</sup>(−A)e<sup>−jωt</sup> + ∫<sub>0</sub><sup>1</sup>A·e<sup>−jωt</sup> = <strong>(j2A/ω)(cosω − 1)</strong>. Sinyal tek, sonuç <strong>saf sanal</strong>.</p><p><strong>İki yanlı üstel e<sup>−a|t|</sup>:</strong> Sol yarı e<sup>at</sup>, sağ yarı e<sup>−at</sup>.</p><p>1/(a − jω) + 1/(a + jω) = <strong>2a/(a² + ω²)</strong>. Sinyal çift, sonuç <strong>gerçel</strong>. ω = 0'da 2/a, ω = ±a'da yarısı 1/a.</p></section>"
   },
   {
    "toc": [

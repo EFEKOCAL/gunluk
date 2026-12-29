@@ -81,7 +81,7 @@
      "5. Üstel ve sinüs (exponential, sinusoid)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 34–35</div><h2>5. Üstel ve sinüs (exponential, sinusoid)</h2><div class=\"rd-sonra\" data-ad=\"üstel ve sinüs\"><p>x(t) = A·e<sup>at</sup>: a &gt; 0 büyür, a &lt; 0 söner. e<sup>jωt</sup> = cosωt + j·sinωt, birim çember üstünde dönen nokta; gölgeleri kosinüs ve sinüs.</p></div></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 34–35</div><h2>5. Üstel ve sinüs (exponential, sinusoid)</h2><p>x(t) = A·e<sup>at</sup>: a &gt; 0 büyür, a &lt; 0 söner. e<sup>jωt</sup> = cosωt + j·sinωt, birim çember üstünde dönen nokta; gölgeleri kosinüs ve sinüs.</p></section>"
   },
   {
    "toc": [
@@ -90,7 +90,7 @@
      "6. Ayrık temel sinyaller (discrete-time basic signals)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 41–44</div><h2>6. Ayrık temel sinyaller (discrete-time basic signals)</h2><div class=\"rd-table\"><table><thead><tr><th>Dizi</th><th>Tanım</th></tr></thead><tbody><tr><td>u[n]</td><td>1 (n ≥ 0)</td></tr><tr><td>δ[n]</td><td>1 (n = 0), yoksa 0. Burada sonsuzluk yok, düpedüz 1</td></tr><tr><td>r[n]</td><td>n (n ≥ 0)</td></tr><tr><td>A·cos(2πn/N + θ)</td><td>periyot N</td></tr><tr><td>A·α<sup>n</sup></td><td>|α| &lt; 1 söner</td></tr></tbody></table></div><p><strong>Beş ilişki:</strong></p><div class=\"rd-yaz\" data-ad=\"ayrıkta beş ilişki\"><ol><li>x[n]·δ[n] = x[0]·δ[n]</li><li>x[n]·δ[n − k] = x[k]·δ[n − k]</li><li>δ[n] = u[n] − u[n − 1]</li><li>u[n] = Σ δ[k], k = −∞ → n</li><li><strong>x[n] = Σ x[k]·δ[n − k]</strong></li></ol></div><p>Beşinci ilişki konvolüsyonun temelidir: her dizi, kaydırılmış impulsların toplamı.</p><div class=\"rd-sonra\" data-ad=\"diziyi δ ile yazma\"><p><strong>Diziyi δ ile yazma:</strong> n = k'de yükseklik a ise a·δ[n − k] yaz. Örnek: 0'da 1, 3'te 2 → δ[n] + 2δ[n − 3]. (N s.45)</p><p><strong>Örnek (N s.44):</strong> r[n] = n·u[n]. y[n] = 2r[1 − n] = 2(1 − n)·u[1 − n] → n ≤ 1 için <strong>2 − 2n</strong>, n &gt; 1 için 0.</p></div></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 41–44</div><h2>6. Ayrık temel sinyaller (discrete-time basic signals)</h2><div class=\"rd-table\"><table><thead><tr><th>Dizi</th><th>Tanım</th></tr></thead><tbody><tr><td>u[n]</td><td>1 (n ≥ 0)</td></tr><tr><td>δ[n]</td><td>1 (n = 0), yoksa 0. Burada sonsuzluk yok, düpedüz 1</td></tr><tr><td>r[n]</td><td>n (n ≥ 0)</td></tr><tr><td>A·cos(2πn/N + θ)</td><td>periyot N</td></tr><tr><td>A·α<sup>n</sup></td><td>|α| &lt; 1 söner (örneklenmiş üstelde α = e<sup>−aT</sup>)</td></tr></tbody></table></div><p><strong>Beş ilişki:</strong></p><div class=\"rd-yaz\" data-ad=\"ayrıkta beş ilişki\"><ol><li>x[n]·δ[n] = x[0]·δ[n]</li><li>x[n]·δ[n − k] = x[k]·δ[n − k]</li><li>δ[n] = u[n] − u[n − 1]</li><li>u[n] = Σ δ[k], k = −∞ → n</li><li><strong>x[n] = Σ x[k]·δ[n − k]</strong></li></ol></div><p>Beşinci ilişki konvolüsyonun temelidir: her dizi, kaydırılmış impulsların toplamı.</p><p><strong>Diziyi δ ile yazma:</strong> n = k'de yükseklik a ise a·δ[n − k] yaz. Örnek: 0'da 1, 3'te 2 → δ[n] + 2δ[n − 3]. İkinci örnek: −2, −1, 0, 2'de 1, 2, 3, 2 → δ[n + 2] + 2δ[n + 1] + 3δ[n] + 2δ[n − 2]. (N s.45)</p><p><strong>Örnek (N s.44):</strong> r[n] = n·u[n]. y[n] = 2r[1 − n] = 2(1 − n)·u[1 − n] → n ≤ 1 için <strong>2 − 2n</strong>, n &gt; 1 için 0.</p></section>"
   },
   {
    "toc": [
@@ -99,7 +99,7 @@
      "Hocanın ödevi"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 45–46</div><h3>Hocanın ödevi</h3><p>(a) z[n] = r[n + 2] (b) n = −2, −1, 0, 1, 2'de yükseklikleri 2, 1, 0, 1, 2 olan diziyi yaz</p><details><summary>Çözüm</summary><p><strong>(a)</strong> (n + 2)·u[n + 2] → n ≥ −2 için <strong>n + 2</strong>, yoksa 0.</p><p><strong>(b)</strong> <strong>2δ[n + 2] + δ[n + 1] + δ[n − 1] + 2δ[n − 2]</strong>. Kapalı yazılış: |n|·(u[n + 2] − u[n − 3]).</p><p>Notta yükseklikler çizgilerin arasında kalmış, net okunmuyor; tam sayı kabul ettim. Yöntem aynı: okuduğun yüksekliği δ'nın önüne yaz.</p></details></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 45–46</div><h3>Hocanın ödevi</h3><p>(a) z[n] = r[n + 2] (b) n = −1'de 1, n = 1'de 2 olan diziyi yaz (c) n = −2, −1, 0, 1, 2'de yükseklikleri 2, 1, 0, 1, 2 olan diziyi yaz</p><details><summary>Çözüm</summary><p><strong>(a)</strong> (n + 2)·u[n + 2] → n ≥ −2 için <strong>n + 2</strong>, yoksa 0.</p><p><strong>(b)</strong> <strong>δ[n + 1] + 2δ[n − 1]</strong></p><p><strong>(c)</strong> <strong>2δ[n + 2] + δ[n + 1] + δ[n − 1] + 2δ[n − 2]</strong>. Kapalı yazılış: |n|·(u[n + 2] − u[n − 3]).</p><p>Notta yükseklikler çizgilerin arasında kalmış, net okunmuyor; tam sayı kabul ettim. Yöntem aynı: okuduğun yüksekliği δ'nın önüne yaz.</p></details></section>"
   },
   {
    "toc": [

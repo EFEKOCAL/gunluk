@@ -63,7 +63,7 @@
      "4. İki yanlı h"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 97</div><h2>4. İki yanlı h</h2><div class=\"rd-sonra\" data-ad=\"iki yanlı h örneği\"><p>h[n] = (1/4)<sup>n</sup>u[n] + 4<sup>n</sup>u[−n], x = u[n]. Not burada yarım bırakıyor. Paralel gibi ayır:</p><p><strong>y₁</strong> = (1/4)<sup>n</sup>u * u = (4/3)[1 − (1/4)<sup>n+1</sup>]u[n]</p><p><strong>y₂</strong> = Σ 4<sup>k</sup>, k ≤ n ve k ≤ 0:</p><ul><li>n &lt; 0: 4<sup>n</sup>(1 + 1/4 + 1/16 + …) = (4/3)·4<sup>n</sup></li><li>n ≥ 0: k = 0'da durur: 4/3</li></ul><p><strong>Toplam:</strong> n &lt; 0 için <strong>4<sup>n+1</sup>/3</strong>, n ≥ 0 için <strong>8/3 − (1/3)(1/4)<sup>n</sup></strong>.</p><p>Kontrol: n = 0 → 8/3 − 1/3 = 7/3. Doğrudan: h'nin n ≤ 0 toplamı 1 (ilk terimden) + 4/3 = 7/3 ✓</p></div></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 97</div><h2>4. İki yanlı h</h2><p>h[n] = (1/4)<sup>n</sup>u[n] + 4<sup>n</sup>u[−n], x = u[n]. Not burada yarım bırakıyor. Paralel gibi ayır:</p><p><strong>y₁</strong> = (1/4)<sup>n</sup>u * u = (4/3)[1 − (1/4)<sup>n+1</sup>]u[n]</p><p><strong>y₂</strong> = Σ 4<sup>k</sup>, k ≤ n ve k ≤ 0:</p><ul><li>n &lt; 0: 4<sup>n</sup>(1 + 1/4 + 1/16 + …) = (4/3)·4<sup>n</sup></li><li>n ≥ 0: k = 0'da durur: 4/3</li></ul><p><strong>Toplam:</strong> n &lt; 0 için <strong>4<sup>n+1</sup>/3</strong>, n ≥ 0 için <strong>8/3 − (1/3)(1/4)<sup>n</sup></strong>.</p><p>Kontrol: n = 0 → 8/3 − 1/3 = 7/3. Doğrudan: h'nin n ≤ 0 toplamı 1 (ilk terimden) + 4/3 = 7/3 ✓</p></section>"
   },
   {
    "toc": [

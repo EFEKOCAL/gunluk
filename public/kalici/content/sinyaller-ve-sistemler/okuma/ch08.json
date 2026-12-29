@@ -72,7 +72,7 @@
      "4. Giriş impulssa"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 106–107</div><h2>4. Giriş impulssa</h2><div class=\"rd-sonra\" data-ad=\"giriş impulssa\"><p>y[n] − a·y[n − 1] = K·δ[n], y[−1] = α. Sırayla hesapla:</p><p>y[0] = aα + K, y[1] = a(aα + K), y[2] = a²(aα + K) …</p><p><strong>y[n] = α·a<sup>n+1</sup> + K·a<sup>n</sup>, n ≥ 0</strong></p><p>n &lt; 0 için geriye doğru: y[n − 1] = y[n]/a → y[n] = α·a<sup>n+1</sup>. Birleşik yazılış: y[n] = α·a<sup>n+1</sup> + K·a<sup>n</sup>u[n].</p></div></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">Ömer Akgün ders notu · slayt 106–107</div><h2>4. Giriş impulssa</h2><p>y[n] − a·y[n − 1] = K·δ[n], y[−1] = α. Sırayla hesapla:</p><p>y[0] = aα + K, y[1] = a(aα + K), y[2] = a²(aα + K) …</p><p><strong>y[n] = α·a<sup>n+1</sup> + K·a<sup>n</sup>, n ≥ 0</strong></p><p>n &lt; 0 için geriye doğru: y[n − 1] = y[n]/a → y[n] = α·a<sup>n+1</sup>. Birleşik yazılış: y[n] = α·a<sup>n+1</sup> + K·a<sup>n</sup>u[n].</p></section>"
   },
   {
    "toc": [

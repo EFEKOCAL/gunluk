@@ -469,9 +469,11 @@
       ekle(x.s, x.e, tam.sort((a, b) => (a.b - a.a) - (b.b - b.a) || a.sira - b.sira)[0]);
     }
 
-    for (const m of t.matchAll(/(?:Bölüm (\d{1,2})(?![\d–.-]))?(?:(?<=\d) )?(?:§(\d{1,2}))?/g)) {
+    for (const m of t.matchAll(/(?:Bölüm (\d{1,2}(?:\.\d{1,2})?)(?![\d–.-]))?(?:(?<=\d) )?(?:§(\d{1,2}))?/g)) {
       if (!m[0] || (!m[2] && /^ ödevi/.test(t.slice(m.index + m[0].length)))) continue;
-      const key = m[1] ? 'ch' + m[1].padStart(2, '0') : buradan.key, r = texts[keys.indexOf(key)];
+      // "Bölüm 2.1" hocanın bölümleriyle numaralanan derstedir (bolum.js); orada anlatımın başlığından bulunur.
+      const key = !m[1] ? buradan.key : m[1].includes('.') ? keys[texts.findIndex((x) => x.title === 'Bölüm ' + m[1])] : 'ch' + m[1].padStart(2, '0');
+      const r = texts[keys.indexOf(key)];
       if (!r || (key === buradan.key && !m[2])) continue;
       const bas = m.index, son = bas + m[0].trimEnd().length;
       if (!m[2]) { ekle(bas, son, { key, sayfa: 1, u: 1 }); continue; }

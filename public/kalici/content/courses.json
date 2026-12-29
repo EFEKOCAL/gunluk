@@ -18,6 +18,11 @@
     {
       "id": "sinyaller-ve-sistemler",
       "title": "Sinyaller ve Sistemler",
+      "bolumler": [
+        { "ad": "Sürekli ve Ayrık Zamanlı Sinyaller", "not": "vize konusu", "okuma": ["ch01", "ch02", "ch03", "ch04", "ch05"] },
+        { "ad": "Lineer Ötelemeyle Değişmeyen Sistemler (LTI)", "not": "vizeden sonra", "okuma": ["ch06", "ch07", "ch08"] },
+        { "ad": "Fourier Dönüşümü", "not": "vizeden sonra", "okuma": ["ch09", "ch10", "ch11"] }
+      ],
       "maps": [],
       "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12"],
       "tekrar": true

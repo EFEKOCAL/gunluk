@@ -321,6 +321,7 @@
       const toc = r.pages.map((p, k) => p.toc.map(([level, title], j) =>
         `<li class="l${level}"><a href="${href(k + 1)}" data-s="${k + 1}"><span>${title}</span><span class="muted">${slaytlar[k][j] ? `${slaytlar[k][j]} · s. ${k + 1}` : k + 1}</span></a></li>`).join('')).join('');
       const sayfa = (n) => `<article class="card" data-sayfa="${n}">${r.pages[n - 1].html}</article>`;
+      const bl = L.bolum.yer(c, key), geri = bl ? { href: `#/${c.id}/bolum/${bl.n}`, ad: `Bölüm ${bl.n}` } : { href: `#/${c.id}`, ad: c.title };
       const dugme = (ek, ad, ic) => `<button type="button" class="rd-d" ${ek} title="${ad}" aria-label="${ad}">${ic}</button>`;
       const nav = `<nav class="rd-nav">
           ${i > 1 ? `<a class="btn" data-prev href="${href(i - 1)}">← Önceki</a>` : '<span></span>'}
@@ -330,7 +331,7 @@
       app.innerHTML = `
         <div class="reading ${kip}${L.yol.var(r) && L.yol.yaz(c.id) ? ' yaz' : ''}">
         <div class="rd-bar${acik ? ' acik' : ''}">
-          <a class="back rd-d" href="#/${c.id}" aria-label="← ${esc(c.title)}">← <span class="rd-ders">${esc(c.title)}</span></a>
+          <a class="back rd-d" href="${geri.href}" aria-label="← ${esc(geri.ad)}">← <span class="rd-ders">${esc(geri.ad)}</span></a>
           <details class="rd-toc"><summary>İçindekiler</summary><div class="rd-toc-p"><ul>${toc}</ul></div></details>
           <span class="rd-ad muted">${esc(r.name)}</span>
           <div class="rd-sayfa">

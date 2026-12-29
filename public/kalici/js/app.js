@@ -3,7 +3,7 @@
  *
  * Adresler: #/ ders menüsü · #/<ders> haritalar · #/<ders>/<chNN>/<harita-N> harita · #/<ders>/okuma/<chNN>/<sayfa>[/<s-e,...>|/u<N>] anlatım
  *           (son parça: aramadan gelen işaretlenecek aralıklar ya da slayta gidilen parça, ara.js).
- *           #/<ders>/tekrar tekrar yolu (tekrar.js).
+ *           #/<ders>/tekrar tekrar yolu (tekrar.js) · #/<ders>/bolum/<n> hocanın bölümü (bolum.js).
  * Dersler, haritaları, anlatımları (readings) ve tekrar yolu (tekrar: true) content/courses.json'da listelenir.
  *
  * Oturum (2–5 dakika):
@@ -669,14 +669,15 @@
         const due = keys.reduce((s, k) => s + mapCounts(k).due, 0) + TEKRAR.counts(c).due;
         const open = keys.reduce((s, k) => s + mapCounts(k).open, 0);
         const left = SRS.dayOf(c.exam) == null ? -1 : SRS.dayOf(c.exam) - today();
-        const info = [left > 0 ? `sınava ${left} gün` : left === 0 ? 'sınav bugün' : '', c.readings ? c.readings.length + ' anlatım' : '',
+        const info = [left > 0 ? `sınava ${left} gün` : left === 0 ? 'sınav bugün' : '', c.bolumler ? c.bolumler.length + ' bölüm' : '', c.readings ? c.readings.length + ' anlatım' : '',
           c.maps.length ? `${c.maps.length} harita · ${open} kavram açık` : '', due ? `<b>${due} tekrar bekliyor</b>` : ''].filter(Boolean).join(' · ') || 'İçerik hazırlanıyor';
         return `<li><a class="course${c.maps.length || c.readings ? '' : ' empty'}" href="#/${c.id}">
           <span class="c-t">${esc(c.title)}</span><span class="small muted">${info}</span></a></li>`;
       }).join('')}</ul></div>`;
   }
 
-  async function renderCourse(c) {
+  /** bolum: hocanın bölüm numarası; verilirse yalnızca o bölümün anlatımları (2.1, 2.2 …) listelenir. */
+  async function renderCourse(c, bolum) {
     const keys = c.maps.map((m) => c.id + '/' + m);
     const maps = await Promise.all(keys.map(loadMap));
     const readings = c.readings || [];
@@ -686,6 +687,49 @@
     const hoca = (r) => { const n = r.pages.reduce((t, p) => t + p.html.split('class="rd-hoca"').length - 1, 0); return n ? ` · <b>${n} hoca sorusu</b>` : ''; };
     const yolDugme = (deger, ad, not) => `<button type="button" class="course" data-yol="${deger}" aria-pressed="${yaz === (deger === 'yaz')}">
       <span class="c-t">${ad}</span><span class="small muted">${not}</span></button>`;
+    const liste = (keys) => `<ul class="courses readings">${keys.map((key) => {
+      const r = texts[readings.indexOf(key)], bl = L.bolum.yer(c, key), ad = r.name.replace(/^Bölüm [\d.]+: /, '');
+      const at = Math.min(lastRead()[c.id + '/' + key] || 0, r.pages.length);
+      return `<li><a class="course" href="#/${c.id}/okuma/${key}/${at || 1}">
+          <span><span class="chip">Anlatım</span></span>
+          <span class="c-t">${bl ? `${bl.no} ${esc(ad)}` : c.bolumler ? esc(ad) : esc(r.title)}</span>
+          <span class="small muted">${c.bolumler ? '' : esc(ad) + ' · '}${at ? `<b>kaldığın yer: sayfa ${at} / ${r.pages.length}</b>` : r.pages.length + ' sayfa'}${yaz && L.yol.var(r) ? ` · ${L.yol.kutu(r) ? L.yol.kutu(r) + ' kutu yazılacak' : 'vakit kalırsa'}` : ''}${hoca(r)}</span></a></li>`;
+    }).join('')}</ul>`;
+    const secim = yolVar ? `<div class="courses rd-yol" role="group" aria-label="Çalışma seçeneği">
+        ${yolDugme('tum', 'Tüm kaynaklar', 'Her şey açık, ayrıntılarıyla oku')}
+        ${yolDugme('yaz', 'Yaz ve geç', 'Kutuları deftere yaz, gerisini okuyup geç. Tekrarda sayfalara değil defterine dönersin')}</div>` : '';
+    const bagla = () => {
+      app.querySelectorAll('[data-yol]').forEach((b) => {
+        b.onclick = async () => {
+          L.yol.sec(c.id, b.dataset.yol === 'yaz');
+          await renderCourse(c, bolum);
+          app.querySelector(`[data-yol="${b.dataset.yol}"]`).focus({ preventScroll: true });
+        };
+      });
+      if (texts.length) ARA.bagla(c, readings, texts, app.querySelector('[data-gerisi]'));
+    };
+    if (bolum) {
+      const b = c.bolumler[bolum - 1];
+      app.innerHTML = `
+      <div class="narrow">
+      <header class="top">
+        <a class="back small" href="#/${c.id}">← ${esc(c.title)}</a>
+        <h1>Bölüm ${bolum}: ${esc(b.ad)}</h1>
+      </header>
+      ${ARA.kutu()}<div data-gerisi>
+      ${secim}
+      ${liste(b.okuma)}</div></div>`;
+      return bagla();
+    }
+    const bolumler = c.bolumler ? `<h2>Bölümler</h2>
+      <ul class="courses readings">${c.bolumler.map((b, i) => {
+        const konular = b.okuma.map((key, j) => `${i + 1}.${j + 1} ${esc(texts[readings.indexOf(key)].name.replace(/^Bölüm [\d.]+: /, '').replace(/ \([^()]*\)$/, ''))}`);
+        return `<li><a class="course" href="#/${c.id}/bolum/${i + 1}">
+          <span><span class="chip">Bölüm ${i + 1}</span></span>
+          <span class="c-t">${esc(b.ad)}</span>
+          <span class="small muted">${b.not ? `<b>${esc(b.not)}</b> · ` : ''}${konular.join(' · ')}</span></a></li>`;
+      }).join('')}</ul>
+      ${liste(readings.filter((key) => !L.bolum.yer(c, key)))}` : '';
     app.innerHTML = `
       <div class="narrow">
       <header class="top">
@@ -693,25 +737,18 @@
         <h1>${esc(c.title)}</h1>
       </header>
       ${texts.length ? ARA.kutu() : ''}<div data-gerisi>
-      ${c.tekrar ? `${yolVar ? `<p class="tip small"><b>Önce</b> aşağıdaki iki seçenekten biriyle anlatımları geç. <b>Ertesi günden başlayarak</b> Tekrar yolu'nda soruları cevapla.</p>` : `<p class="tip small"><b>İki yol var.</b> <b>Defterle:</b> anlatımı oku, haritayı deftere çiz, örneği kapatıp çöz.
+      ${bolumler}
+      ${c.tekrar ? `${yolVar ? `<p class="tip small"><b>Önce</b> ${bolumler ? 'bölümünü açıp' : 'aşağıdaki iki seçenekten biriyle'} anlatımları geç. <b>Ertesi günden başlayarak</b> Tekrar yolu'nda soruları cevapla.</p>` : `<p class="tip small"><b>İki yol var.</b> <b>Defterle:</b> anlatımı oku, haritayı deftere çiz, örneği kapatıp çöz.
         <b>Tekrar yolu:</b> yazmadan kısa oku, hemen soruları cevapla, kartlar aralıklarla geri gelsin. En iyisi önce birincisi, ertesi günden başlayarak ikincisi.</p>`}
       <h2>Tekrar yolu</h2>
       <ul class="courses readings"><li><a class="course" href="#/${c.id}/tekrar">
         <span><span class="chip">Oku ve cevapla</span></span><span class="c-t">Kısa oku, soru cevapla</span>
         <span class="small muted">${tk.seen ? `${tk.seen} kart görüldü${tk.due ? ` · <b>${tk.due} kart bekliyor</b>` : ' · bugün bekleyen yok'}` : 'Deftere yazmadan, aralıklı tekrarla'}</span></a></li></ul>
-      ${texts.length ? '<h2>Anlatımlar</h2>' : ''}` : maps.length || !texts.length ? `<p class="tip small"><b>Önerilen sıra:</b> Önce kaynaktan çalış ve kitabı kapatıp hatırladıklarını deftere yaz.
+      ${texts.length && !bolumler ? '<h2>Anlatımlar</h2>' : ''}` : maps.length || !texts.length ? `<p class="tip small"><b>Önerilen sıra:</b> Önce kaynaktan çalış ve kitabı kapatıp hatırladıklarını deftere yaz.
         Sonra haritayı aç: site, yazdıklarını hatırlatarak ve aralıklı tekrarla kalıcı yapar.</p>` : `<p class="tip small"><b>Önerilen sıra:</b> Bölümün başındaki haritayı deftere çiz, anlatımı oku,
         çözümlü örneği kapatıp kendin yap, sonra pratiği çöz. Ertesi gün haritayı bakmadan yeniden çiz.</p>`}
-      ${yolVar ? `<div class="courses rd-yol" role="group" aria-label="Çalışma seçeneği">
-        ${yolDugme('tum', 'Tüm kaynaklar', 'Her şey açık, ayrıntılarıyla oku')}
-        ${yolDugme('yaz', 'Yaz ve geç', 'Kutuları deftere yaz, gerisini okuyup geç. Tekrarda sayfalara değil defterine dönersin')}</div>` : ''}
-      ${texts.length ? `<ul class="courses readings">${texts.map((r, i) => {
-        const at = Math.min(lastRead()[c.id + '/' + readings[i]] || 0, r.pages.length);
-        return `<li><a class="course" href="#/${c.id}/okuma/${readings[i]}/${at || 1}">
-          <span><span class="chip">Anlatım</span></span>
-          <span class="c-t">${esc(r.title)}</span>
-          <span class="small muted">${esc(r.name.replace(/^Bölüm \d+: /, ''))} · ${at ? `<b>kaldığın yer: sayfa ${at} / ${r.pages.length}</b>` : r.pages.length + ' sayfa'}${yaz && L.yol.var(r) ? ` · ${L.yol.kutu(r) ? L.yol.kutu(r) + ' kutu yazılacak' : 'vakit kalırsa'}` : ''}${hoca(r)}</span></a></li>`;
-      }).join('')}</ul>` : ''}
+      ${bolumler ? '' : secim}
+      ${texts.length && !bolumler ? liste(readings) : ''}
       ${maps.length ? `<ul class="courses">${maps.map((m, i) => {
         const k = keys[i];
         const n = mapCounts(k);
@@ -720,14 +757,7 @@
           <span class="c-t">${esc(m.title)}</span>
           <span class="small muted">${n.open}/${m.nodes.length} kavram açık${n.due ? ` · <b>${n.due} tekrar bekliyor</b>` : ''}</span></a></li>`;
       }).join('')}</ul>` : texts.length ? '' : '<p class="muted">Bu dersin içeriği hazırlanıyor.</p>'}</div></div>`;
-    app.querySelectorAll('[data-yol]').forEach((b) => {
-      b.onclick = async () => {
-        L.yol.sec(c.id, b.dataset.yol === 'yaz');
-        await renderCourse(c);
-        app.querySelector(`[data-yol="${b.dataset.yol}"]`).focus({ preventScroll: true });
-      };
-    });
-    if (texts.length) ARA.bagla(c, readings, texts, app.querySelector('[data-gerisi]'));
+    bagla();
   }
 
   /* ---------- ekranlar: anlatım (kaynak okuma) ---------- */
@@ -743,7 +773,7 @@
     if (!MAPS[k]) {
       const r = await fetch('content/' + k + '.json');
       if (!r.ok) throw new Error(r.status);
-      MAPS[k] = L.ozel(k, await r.json());
+      MAPS[k] = L.bolum.cevir(COURSES.courses.find((c) => k.startsWith(c.id + '/')), L.ozel(k, await r.json()));
     }
     return MAPS[k];
   }
@@ -781,6 +811,7 @@
         return GORUNUM.ciz(COURSE, parts[2], await loadMap(COURSE.id + '/okuma/' + parts[2]), parts[3], parts[4]);
       }
       if (parts[1] === 'tekrar' && COURSE.tekrar) return TEKRAR.home(COURSE, await loadMap(COURSE.id + '/tekrar'));
+      if (parts[1] === 'bolum' && (COURSE.bolumler || [])[parts[2] - 1]) return await renderCourse(COURSE, +parts[2]);
       if (!mk || !COURSE.maps.includes(parts.slice(1).join('/'))) return await renderCourse(COURSE);
       openMap(mk, await loadMap(mk));
     } catch (e) { fail(); }
