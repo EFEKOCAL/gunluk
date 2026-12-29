@@ -6,7 +6,7 @@
    "no": 1,
    "ad": "Nesneler ve sınıflar",
    "okuma": "ch01",
-   "oku": "<div class=\"rd-tree\"><p>SINIF = kalıp · NESNE = kalıptan çıkan ürün</p><ul><li>İÇİNDE NE VAR?<ul><li>veri alanı <span class=\"rd-note\">· durum: radius</span></li><li>metot <span class=\"rd-note\">· davranış: getArea()</span></li><li>yapıcı <span class=\"rd-note\">· new ile çalışır, ilk değerleri verir</span></li></ul></li><li>BELLEK<ul><li>ilkel tip <span class=\"rd-note\">· kutuda DEĞER durur</span></li><li>nesne <span class=\"rd-note\">· kutuda ADRES (referans) durur</span></li></ul></li><li>KİME AİT?<ul><li>örnek (instance) <span class=\"rd-note\">· her nesnenin kendi kopyası</span></li><li>static <span class=\"rd-note\">· bütün nesnelere ortak, tek kopya</span></li></ul></li><li>KİM GÖREBİLİR?<ul><li>private &lt; (yazılmaz) &lt; protected &lt; public</li></ul></li><li>this<ul><li>this.x = x <span class=\"rd-note\">· gizlenen alana ulaş</span></li><li>this(...) <span class=\"rd-note\">· aynı sınıfın başka yapıcısını çağır</span></li></ul></li></ul></div><ul><li><strong>Sınıf</strong> kalıp, <strong>nesne</strong> üründür. Nesne değişkeninde nesnenin kendisi değil <strong>adresi</strong> durur.</li><li><strong>Yapıcı:</strong> adı sınıfla aynı, dönüş türü yok, <code>new</code> ile çalışır. Hiç yazmazsan Java boş bir tane koyar; bir tane yazarsan koymaz.</li><li><strong>static:</strong> sınıfa ait tek kopya. Static metot <code>this</code> kullanamaz.</li><li><strong>Kapsülleme:</strong> alan <code>private</code>, erişim getter ve setter ile. Kural setter'a yazılır.</li><li>Java metoda hep <strong>kopya</strong> verir. Nesnede kopyalanan adrestir, o yüzden asıl nesne değişebilir.</li><li><strong>Değişmez sınıf:</strong> alanlar private, setter yok, iç nesnenin adresi dışarı verilmez.</li></ul>",
+   "oku": "<div class=\"rd-tree\"><p>SINIF (class) = kalıp · NESNE (object) = kalıptan çıkan ürün</p><ul><li>İÇİNDE NE VAR?<ul><li>veri alanı (data field) <span class=\"rd-note\">· durum: radius</span></li><li>metot (method) <span class=\"rd-note\">· davranış: getArea()</span></li><li>yapıcı (constructor) <span class=\"rd-note\">· new ile çalışır, ilk değerleri verir</span></li></ul></li><li>BELLEK<ul><li>ilkel tip (primitive type) <span class=\"rd-note\">· kutuda DEĞER durur</span></li><li>nesne <span class=\"rd-note\">· kutuda ADRES (referans: reference) durur</span></li></ul></li><li>KİME AİT?<ul><li>örnek (instance) <span class=\"rd-note\">· her nesnenin kendi kopyası</span></li><li>static <span class=\"rd-note\">· bütün nesnelere ortak, tek kopya</span></li></ul></li><li>KİM GÖREBİLİR?<ul><li>private &lt; (yazılmaz) &lt; protected &lt; public</li></ul></li><li>this<ul><li>this.x = x <span class=\"rd-note\">· gizlenen alana ulaş</span></li><li>this(...) <span class=\"rd-note\">· aynı sınıfın başka yapıcısını çağır</span></li></ul></li></ul></div><ul><li><strong>Sınıf</strong> kalıp, <strong>nesne</strong> üründür. Nesne değişkeninde nesnenin kendisi değil <strong>adresi</strong> durur.</li><li><strong>Yapıcı:</strong> adı sınıfla aynı, dönüş türü yok, <code>new</code> ile çalışır. Hiç yazmazsan Java boş bir tane koyar; bir tane yazarsan koymaz.</li><li><strong>static:</strong> sınıfa ait tek kopya. Static metot <code>this</code> kullanamaz.</li><li><strong>Kapsülleme:</strong> alan <code>private</code>, erişim getter ve setter ile. Kural setter'a yazılır.</li><li>Java metoda hep <strong>kopya</strong> verir. Nesnede kopyalanan adrestir, o yüzden asıl nesne değişebilir.</li><li><strong>Değişmez sınıf:</strong> alanlar private, setter yok, iç nesnenin adresi dışarı verilmez.</li></ul>",
    "kartlar": [
     {
      "id": "ca978207",
@@ -215,7 +215,7 @@
    "no": 2,
    "ad": "Kalıtım ve çok biçimlilik",
    "okuma": "ch02",
-   "oku": "<div class=\"rd-tree\"><p>KALITIM: ortak olanı bir kez yaz, alt sınıflar devralsın</p><ul><li>extends<ul><li>alan ve metotlar miras kalır</li><li>yapıcılar MİRAS KALMAZ <span class=\"rd-note\">· super(...) ile çağrılır</span></li></ul></li><li>super<ul><li>super(...) <span class=\"rd-note\">· üst sınıfın yapıcısı, ilk satır</span></li><li>super.metot() <span class=\"rd-note\">· üst sınıftaki hâli</span></li></ul></li><li>AYNI AD, İKİ AYRI ŞEY<ul><li>override <span class=\"rd-note\">· aynı imza, alt sınıfta yeniden yaz</span></li><li>overload <span class=\"rd-note\">· aynı ad, FARKLI parametre</span></li></ul></li><li>POLİMORFİZM: üst tip değişken, alt tip nesne tutar<ul><li>derleyici <span class=\"rd-note\">· değişkenin tipine bakar: metot var mı?</span></li><li>JVM <span class=\"rd-note\">· nesnenin gerçek tipine bakar: hangisi çalışacak?</span></li></ul></li><li>CASTING<ul><li>alttan üste <span class=\"rd-note\">· kendiliğinden</span></li><li>üstten alta <span class=\"rd-note\">· (Circle) yaz, önce instanceof sor</span></li></ul></li><li>final<ul><li>sınıf <span class=\"rd-note\">· genişletilemez</span></li><li>metot <span class=\"rd-note\">· override edilemez</span></li><li>değişken <span class=\"rd-note\">· sabit</span></li></ul></li></ul></div><ul><li><code>extends</code>: alt sınıf alanları ve metotları devralır. <strong>Yapıcılar miras kalmaz</strong>, <code>super(...)</code> ile çağrılır.</li><li>Yapıcının ilk satırında <code>this(...)</code> ya da <code>super(...)</code> yoksa derleyici <code>super();</code> koyar. Gövdeler <strong>yukarıdan aşağıya</strong> çalışır.</li><li><strong>Override:</strong> aynı imza, alt sınıfta yeniden yazma. <strong>Overload:</strong> aynı ad, farklı parametre.</li><li><strong>Derleyici</strong> değişkenin tipine bakar (metot var mı?). <strong>JVM</strong> nesnenin gerçek tipine bakar (hangi gövde?).</li><li>Üstten alta dönüşümden önce <code>instanceof</code> sor.</li><li><code>==</code> adresi, override edilmiş <code>equals</code> içeriği karşılaştırır.</li></ul>",
+   "oku": "<div class=\"rd-tree\"><p>KALITIM (inheritance): ortak olanı bir kez yaz, alt sınıflar devralsın</p><ul><li>extends<ul><li>alan ve metotlar miras kalır</li><li>yapıcılar (constructors) MİRAS KALMAZ <span class=\"rd-note\">· super(...) ile çağrılır</span></li></ul></li><li>super<ul><li>super(...) <span class=\"rd-note\">· üst sınıfın yapıcısı, ilk satır</span></li><li>super.metot() <span class=\"rd-note\">· üst sınıftaki hâli</span></li></ul></li><li>AYNI AD, İKİ AYRI ŞEY<ul><li>override (geçersiz kılma) <span class=\"rd-note\">· aynı imza, alt sınıfta yeniden yaz</span></li><li>overload (aşırı yükleme) <span class=\"rd-note\">· aynı ad, FARKLI parametre</span></li></ul></li><li>POLİMORFİZM (polymorphism): üst tip değişken, alt tip nesne tutar<ul><li>derleyici (compiler) <span class=\"rd-note\">· değişkenin tipine bakar: metot var mı?</span></li><li>JVM <span class=\"rd-note\">· nesnenin gerçek tipine bakar: hangisi çalışacak?</span></li></ul></li><li>CASTING<ul><li>alttan üste (upcasting) <span class=\"rd-note\">· kendiliğinden</span></li><li>üstten alta (downcasting) <span class=\"rd-note\">· (Circle) yaz, önce instanceof sor</span></li></ul></li><li>final<ul><li>sınıf <span class=\"rd-note\">· genişletilemez</span></li><li>metot <span class=\"rd-note\">· override edilemez</span></li><li>değişken <span class=\"rd-note\">· sabit</span></li></ul></li></ul></div><ul><li><code>extends</code>: alt sınıf alanları ve metotları devralır. <strong>Yapıcılar miras kalmaz</strong>, <code>super(...)</code> ile çağrılır.</li><li>Yapıcının ilk satırında <code>this(...)</code> ya da <code>super(...)</code> yoksa derleyici <code>super();</code> koyar. Gövdeler <strong>yukarıdan aşağıya</strong> çalışır.</li><li><strong>Override:</strong> aynı imza, alt sınıfta yeniden yazma. <strong>Overload:</strong> aynı ad, farklı parametre.</li><li><strong>Derleyici</strong> değişkenin tipine bakar (metot var mı?). <strong>JVM</strong> nesnenin gerçek tipine bakar (hangi gövde?).</li><li>Üstten alta dönüşümden önce <code>instanceof</code> sor.</li><li><code>==</code> adresi, override edilmiş <code>equals</code> içeriği karşılaştırır.</li></ul>",
    "kartlar": [
     {
      "id": "c91b3171",
@@ -389,7 +389,7 @@
    "no": 3,
    "ad": "İstisna yönetimi",
    "okuma": "ch03",
-   "oku": "<div class=\"rd-tree\"><p>İSTİSNA: çalışırken çıkan sorun, bir NESNE olarak fırlatılır</p><ul><li>AİLE (Throwable)<ul><li>Error <span class=\"rd-note\">· JVM'in sorunu, yapacak bir şey az</span></li><li>Exception<ul><li>RuntimeException <span class=\"rd-note\">· DENETİMSİZ · programcı hatası</span></li><li>diğerleri <span class=\"rd-note\">· DENETİMLİ · derleyici zorlar (IOException)</span></li></ul></li></ul></li><li>ÜÇ İŞ<ul><li>bildir <span class=\"rd-note\">· throws · metot başlığında</span></li><li>at <span class=\"rd-note\">· throw · gövdede, new ile</span></li><li>yakala <span class=\"rd-note\">· try–catch · önce ÖZEL, sonra GENEL</span></li></ul></li><li>finally <span class=\"rd-note\">· her durumda çalışır</span></li><li>YAYILMA <span class=\"rd-note\">· yakalanmazsa çağırana geçer, en son program durur</span></li><li>KENDİ İSTİSNAN <span class=\"rd-note\">· extends Exception + super(mesaj)</span></li></ul></div><ul><li>İstisna, çalışırken çıkan sorunun <strong>nesnesi</strong>dir. Sorunu <strong>bulan</strong> yer ile <strong>çözen</strong> yeri ayırır.</li><li><strong>Denetimsiz:</strong> <code>RuntimeException</code> ve <code>Error</code> ailesi. <strong>Denetimli:</strong> geri kalanlar (<code>IOException</code>…); ya yakala ya <code>throws</code> ile bildir, yoksa derlenmez.</li><li><code>throw</code> gövdede fırlatır, <code>throws</code> başlıkta bildirir, <code>catch</code> yakalar, <code>finally</code> <strong>her durumda</strong> çalışır.</li><li>Catch sırası: önce <strong>özel</strong>, sonra genel.</li><li>Kendi istisnan: <code>extends Exception</code> + <code>super(mesaj)</code>.</li><li>Önce bütün kontroller, en sonda değişiklik.</li></ul>",
+   "oku": "<div class=\"rd-tree\"><p>İSTİSNA (exception): çalışırken çıkan sorun, bir NESNE olarak fırlatılır</p><ul><li>AİLE (Throwable)<ul><li>Error <span class=\"rd-note\">· JVM'in sorunu, yapacak bir şey az</span></li><li>Exception<ul><li>RuntimeException <span class=\"rd-note\">· DENETİMSİZ (unchecked) · programcı hatası</span></li><li>diğerleri <span class=\"rd-note\">· DENETİMLİ (checked) · derleyici zorlar (IOException)</span></li></ul></li></ul></li><li>ÜÇ İŞ<ul><li>bildir (declare) <span class=\"rd-note\">· throws · metot başlığında</span></li><li>at <span class=\"rd-note\">· throw · gövdede, new ile</span></li><li>yakala (catch) <span class=\"rd-note\">· try–catch · önce ÖZEL, sonra GENEL</span></li></ul></li><li>finally <span class=\"rd-note\">· her durumda çalışır</span></li><li>YAYILMA (propagation) <span class=\"rd-note\">· yakalanmazsa çağırana geçer, en son program durur</span></li><li>KENDİ İSTİSNAN (custom exception) <span class=\"rd-note\">· extends Exception + super(mesaj)</span></li></ul></div><ul><li>İstisna, çalışırken çıkan sorunun <strong>nesnesi</strong>dir. Sorunu <strong>bulan</strong> yer ile <strong>çözen</strong> yeri ayırır.</li><li><strong>Denetimsiz:</strong> <code>RuntimeException</code> ve <code>Error</code> ailesi. <strong>Denetimli:</strong> geri kalanlar (<code>IOException</code>…); ya yakala ya <code>throws</code> ile bildir, yoksa derlenmez.</li><li><code>throw</code> gövdede fırlatır, <code>throws</code> başlıkta bildirir, <code>catch</code> yakalar, <code>finally</code> <strong>her durumda</strong> çalışır.</li><li>Catch sırası: önce <strong>özel</strong>, sonra genel.</li><li>Kendi istisnan: <code>extends Exception</code> + <code>super(mesaj)</code>.</li><li>Önce bütün kontroller, en sonda değişiklik.</li></ul>",
    "kartlar": [
     {
      "id": "f437ba5e",
@@ -556,7 +556,7 @@
    "no": 4,
    "ad": "Soyut sınıf ve arayüz",
    "okuma": "ch04",
-   "oku": "<div class=\"rd-tree\"><p>ORTAK DAVRANIŞI TARİF ET, AYRINTIYI ALT SINIFA BIRAK</p><ul><li>SOYUT SINIF <span class=\"rd-note\">· \"bu bir ... dır\" (güçlü bağ)</span><ul><li>new ile nesnesi OLUŞMAZ, yapıcısı olur</li><li>soyut metot: gövdesiz, noktalı virgülle biter</li><li>alt sınıf hepsini yazar, yazmazsa o da soyut olur</li></ul></li><li>ARAYÜZ <span class=\"rd-note\">· \"... yapabilir\" (zayıf bağ)</span><ul><li>alanlar <span class=\"rd-note\">· public static final</span></li><li>metotlar <span class=\"rd-note\">· public abstract · Java 8'den beri default ve static</span></li><li>bir sınıf BİRÇOK arayüz uygular</li></ul></li><li>HAZIR ARAYÜZLER<ul><li>Comparable <span class=\"rd-note\">· compareTo: eksi, 0, artı</span></li><li>Cloneable <span class=\"rd-note\">· boş (işaretçi) · clone()</span><ul><li>yüzeysel kopya <span class=\"rd-note\">· iç nesneler ORTAK</span></li><li>derin kopya <span class=\"rd-note\">· iç nesneler de kopyalanır</span></li></ul></li></ul></li><li>HAZIR SOYUT SINIFLAR<ul><li>Number <span class=\"rd-note\">· intValue, doubleValue...</span></li><li>Calendar <span class=\"rd-note\">· get(alan) · ay 0'dan başlar</span></li></ul></li></ul></div><ul><li><strong>Soyut sınıf:</strong> ortak veri + eksik metot. <code>new</code> ile oluşmaz ama yapıcısı vardır. Alt sınıf bütün soyut metotları yazmazsa o da soyuttur.</li><li><strong>Arayüz:</strong> yetenek sözleşmesi. Alanları <code>public static final</code>, metotları <code>public abstract</code>. Bir sınıf birçok arayüz uygular.</li><li><strong>Comparable:</strong> <code>compareTo</code> eksi, 0 ya da artı döner.</li><li><strong>Cloneable:</strong> boş, <strong>işaretçi</strong> arayüz. Yüzeysel kopyada iç nesneler ortak, derin kopyada ayrıdır.</li><li>Takvimde ay <strong>0'dan</strong> başlar.</li></ul>",
+   "oku": "<div class=\"rd-tree\"><p>ORTAK DAVRANIŞI TARİF ET, AYRINTIYI ALT SINIFA BIRAK</p><ul><li>SOYUT SINIF (abstract class) <span class=\"rd-note\">· \"bu bir ... dır\" (güçlü bağ)</span><ul><li>new ile nesnesi OLUŞMAZ, yapıcısı olur</li><li>soyut metot (abstract method): gövdesiz, noktalı virgülle biter</li><li>alt sınıf hepsini yazar, yazmazsa o da soyut olur</li></ul></li><li>ARAYÜZ (interface) <span class=\"rd-note\">· \"... yapabilir\" (zayıf bağ)</span><ul><li>alanlar <span class=\"rd-note\">· public static final</span></li><li>metotlar <span class=\"rd-note\">· public abstract · Java 8'den beri default ve static</span></li><li>bir sınıf BİRÇOK arayüz uygular</li></ul></li><li>HAZIR ARAYÜZLER<ul><li>Comparable <span class=\"rd-note\">· compareTo: eksi, 0, artı</span></li><li>Cloneable <span class=\"rd-note\">· boş (işaretçi: marker interface) · clone()</span><ul><li>yüzeysel kopya (shallow copy) <span class=\"rd-note\">· iç nesneler ORTAK</span></li><li>derin kopya (deep copy) <span class=\"rd-note\">· iç nesneler de kopyalanır</span></li></ul></li></ul></li><li>HAZIR SOYUT SINIFLAR<ul><li>Number <span class=\"rd-note\">· intValue, doubleValue...</span></li><li>Calendar <span class=\"rd-note\">· get(alan) · ay 0'dan başlar</span></li></ul></li></ul></div><ul><li><strong>Soyut sınıf:</strong> ortak veri + eksik metot. <code>new</code> ile oluşmaz ama yapıcısı vardır. Alt sınıf bütün soyut metotları yazmazsa o da soyuttur.</li><li><strong>Arayüz:</strong> yetenek sözleşmesi. Alanları <code>public static final</code>, metotları <code>public abstract</code>. Bir sınıf birçok arayüz uygular.</li><li><strong>Comparable:</strong> <code>compareTo</code> eksi, 0 ya da artı döner.</li><li><strong>Cloneable:</strong> boş, <strong>işaretçi</strong> arayüz. Yüzeysel kopyada iç nesneler ortak, derin kopyada ayrıdır.</li><li>Takvimde ay <strong>0'dan</strong> başlar.</li></ul>",
    "kartlar": [
     {
      "id": "f1fb62ab",
@@ -762,7 +762,7 @@
    "no": 5,
    "ad": "Olaya dayalı programlama",
    "okuma": "ch05",
-   "oku": "<div class=\"rd-tree\"><p>OLAY: \"bir şey oldu\" sinyali · kod, olay olunca çalışır</p><ul><li>ÜÇ OYUNCU<ul><li>kaynak <span class=\"rd-note\">· olayı çıkaran bileşen (JButton)</span></li><li>olay <span class=\"rd-note\">· ActionEvent nesnesi · getSource()</span></li><li>dinleyici <span class=\"rd-note\">· arayüzü uygulayan nesne (ActionListener)</span></li></ul></li><li>ÜÇ ADIM<ul><li>1 dinleyici sınıfı yaz <span class=\"rd-note\">· implements ActionListener</span></li><li>2 metodunu doldur <span class=\"rd-note\">· actionPerformed(e)</span></li><li>3 kaynağa kaydet <span class=\"rd-note\">· buton.addActionListener(d)</span></li></ul></li><li>DİNLEYİCİYİ NEREYE YAZARIM?<ul><li>iç sınıf · anonim iç sınıf · lambda</li><li>tek dinleyici + getSource()</li><li>pencerenin kendisi <span class=\"rd-note\">· addActionListener(this)</span></li></ul></li><li>ÖTEKİ OLAYLAR<ul><li>pencere · fare · klavye</li><li>Timer <span class=\"rd-note\">· belli aralıkla ActionEvent çıkarır</span></li></ul></li></ul></div><ul><li>Üç oyuncu: <strong>kaynak</strong> (JButton), <strong>olay</strong> (ActionEvent), <strong>dinleyici</strong> (ActionListener).</li><li>Üç adım: dinleyici arayüzünü uygula → metodunu doldur → kaynağa <strong>kaydet</strong> (<code>addActionListener</code>).</li><li>Ad kalıbı: <code>XEvent</code> → <code>XListener</code> → <code>addXListener</code>.</li><li>Dinleyici; iç sınıf, anonim iç sınıf, lambda ya da pencerenin kendisi (<code>this</code>) olabilir.</li><li>Çok butona tek dinleyici: <code>e.getSource()</code> ile kimin bastığını sor.</li><li>Ekran değişsin diye <code>setText</code> ya da <code>repaint()</code>.</li></ul>",
+   "oku": "<div class=\"rd-tree\"><p>OLAY (event): \"bir şey oldu\" sinyali · kod, olay olunca çalışır</p><ul><li>ÜÇ OYUNCU<ul><li>kaynak (source object) <span class=\"rd-note\">· olayı çıkaran bileşen (JButton)</span></li><li>olay (event object) <span class=\"rd-note\">· ActionEvent nesnesi · getSource()</span></li><li>dinleyici (listener) <span class=\"rd-note\">· arayüzü uygulayan nesne (ActionListener)</span></li></ul></li><li>ÜÇ ADIM<ul><li>1 dinleyici sınıfı yaz <span class=\"rd-note\">· implements ActionListener</span></li><li>2 metodunu doldur <span class=\"rd-note\">· actionPerformed(e)</span></li><li>3 kaynağa kaydet <span class=\"rd-note\">· buton.addActionListener(d)</span></li></ul></li><li>DİNLEYİCİYİ NEREYE YAZARIM?<ul><li>iç sınıf (inner class) · anonim iç sınıf (anonymous inner class) · lambda</li><li>tek dinleyici + getSource()</li><li>pencerenin kendisi <span class=\"rd-note\">· addActionListener(this)</span></li></ul></li><li>ÖTEKİ OLAYLAR<ul><li>pencere (window) · fare (mouse) · klavye (keyboard)</li><li>Timer <span class=\"rd-note\">· belli aralıkla ActionEvent çıkarır</span></li></ul></li></ul></div><ul><li>Üç oyuncu: <strong>kaynak</strong> (JButton), <strong>olay</strong> (ActionEvent), <strong>dinleyici</strong> (ActionListener).</li><li>Üç adım: dinleyici arayüzünü uygula → metodunu doldur → kaynağa <strong>kaydet</strong> (<code>addActionListener</code>).</li><li>Ad kalıbı: <code>XEvent</code> → <code>XListener</code> → <code>addXListener</code>.</li><li>Dinleyici; iç sınıf, anonim iç sınıf, lambda ya da pencerenin kendisi (<code>this</code>) olabilir.</li><li>Çok butona tek dinleyici: <code>e.getSource()</code> ile kimin bastığını sor.</li><li>Ekran değişsin diye <code>setText</code> ya da <code>repaint()</code>.</li></ul>",
    "kartlar": [
     {
      "id": "0693bc8e",
@@ -1127,7 +1127,7 @@
    "no": 7,
    "ad": "Özyineleme",
    "okuma": "ch07",
-   "oku": "<div class=\"rd-tree\"><p>ÖZYİNELEME: metot KENDİNİ daha küçük problemle çağırır</p><ul><li>İKİ PARÇA<ul><li>temel durum <span class=\"rd-note\">· cevabı belli, durdurur</span></li><li>özyinelemeli adım <span class=\"rd-note\">· her çağrı temel duruma YAKLAŞIR</span></li></ul></li><li>BELLEK<ul><li>çağrı yığını <span class=\"rd-note\">· son giren ilk çıkar</span></li><li>iniş: çağrılar birikir · çıkış: sonuçlar döner</li><li>temel durum yoksa <span class=\"rd-note\">· StackOverflowError</span></li></ul></li><li>ÖRNEKLER<ul><li>tek çağrı <span class=\"rd-note\">· faktöriyel · toplam · palindrom · EBOB</span></li><li>iki çağrı <span class=\"rd-note\">· Fibonacci (ağaç) · Hanoi 2<sup>n</sup> − 1</span></li><li>yarıya bölme <span class=\"rd-note\">· ikili arama</span></li><li>iç içe yapı <span class=\"rd-note\">· klasör boyutu · Sierpinski</span></li></ul></li><li>YARDIMCI METOT <span class=\"rd-note\">· low, high gibi ek parametre taşır</span></li><li>DÖNGÜYLE KIYAS<ul><li>kısa ve anlaşılır, ama yığın ve zaman harcar</li><li>kuyruk özyineleme: dönüşte yapılacak iş kalmaz</li></ul></li></ul></div><ul><li>İki şart: <strong>temel durum</strong> ve her çağrıda <strong>küçülme</strong>. Biri yoksa <code>StackOverflowError</code>.</li><li>Çağrıdan <strong>önceki</strong> satır inişte, <strong>sonraki</strong> satır çıkışta çalışır.</li><li>Tek çağrı zincir (faktöriyel), iki çağrı ağaç (Fibonacci).</li><li>Yardımcı metot <code>low</code>, <code>high</code> gibi ek parametre taşır, kopya üretmez.</li><li>Hanoi 2<sup>n</sup> − 1 hamle. Öklid: <code>gcd(n, m % n)</code>.</li></ul>",
+   "oku": "<div class=\"rd-tree\"><p>ÖZYİNELEME (recursion): metot KENDİNİ daha küçük problemle çağırır</p><ul><li>İKİ PARÇA<ul><li>temel durum (base case) <span class=\"rd-note\">· cevabı belli, durdurur</span></li><li>özyinelemeli adım (recursive step) <span class=\"rd-note\">· her çağrı temel duruma YAKLAŞIR</span></li></ul></li><li>BELLEK<ul><li>çağrı yığını (call stack) <span class=\"rd-note\">· son giren ilk çıkar</span></li><li>iniş: çağrılar birikir · çıkış: sonuçlar döner</li><li>temel durum yoksa <span class=\"rd-note\">· StackOverflowError</span></li></ul></li><li>ÖRNEKLER<ul><li>tek çağrı <span class=\"rd-note\">· faktöriyel · toplam · palindrom · EBOB</span></li><li>iki çağrı <span class=\"rd-note\">· Fibonacci (ağaç) · Hanoi 2<sup>n</sup> − 1</span></li><li>yarıya bölme <span class=\"rd-note\">· ikili arama (binary search)</span></li><li>iç içe yapı <span class=\"rd-note\">· klasör boyutu · Sierpinski</span></li></ul></li><li>YARDIMCI METOT (helper method) <span class=\"rd-note\">· low, high gibi ek parametre taşır</span></li><li>DÖNGÜYLE KIYAS<ul><li>kısa ve anlaşılır, ama yığın ve zaman harcar</li><li>kuyruk özyineleme (tail recursion): dönüşte yapılacak iş kalmaz</li></ul></li></ul></div><ul><li>İki şart: <strong>temel durum</strong> ve her çağrıda <strong>küçülme</strong>. Biri yoksa <code>StackOverflowError</code>.</li><li>Çağrıdan <strong>önceki</strong> satır inişte, <strong>sonraki</strong> satır çıkışta çalışır.</li><li>Tek çağrı zincir (faktöriyel), iki çağrı ağaç (Fibonacci).</li><li>Yardımcı metot <code>low</code>, <code>high</code> gibi ek parametre taşır, kopya üretmez.</li><li>Hanoi 2<sup>n</sup> − 1 hamle. Öklid: <code>gcd(n, m % n)</code>.</li></ul>",
    "kartlar": [
     {
      "id": "f85a0979",
@@ -1310,7 +1310,7 @@
    "no": 8,
    "ad": "Generic sınıflar",
    "okuma": "ch08",
-   "oku": "<div class=\"rd-tree\"><p>GENERIC: tipi PARAMETRE yap, sonra doldur</p><ul><li>NEDEN?<ul><li>tip güvenliği <span class=\"rd-note\">· hata çalışırken değil DERLERKEN çıkar</span></li><li>cast yok <span class=\"rd-note\">· (String) yazmazsın</span></li><li>hız ve bellek <span class=\"rd-note\">· kutulama (boxing) yok (C#'ta)</span></li></ul></li><li>NEREDE?<ul><li>sınıf <span class=\"rd-note\">· class Kutu&lt;T&gt;</span></li><li>metot <span class=\"rd-note\">· static &lt;E&gt; void yaz(E[] a)</span></li><li>arayüz <span class=\"rd-note\">· Comparable&lt;E&gt;</span></li></ul></li><li>SINIR KOY<ul><li>&lt;E extends Comparable&lt;E&gt;&gt; <span class=\"rd-note\">· karşılaştırılabilir olsun</span></li><li>joker <span class=\"rd-note\">· &lt;?&gt; · &lt;? extends Number&gt; · &lt;? super T&gt;</span></li></ul></li><li>JAVA'DA DİKKAT<ul><li>tip silinir (erasure): çalışırken T yok</li><li>ilkel tip olmaz: Kutu&lt;int&gt; değil Kutu&lt;Integer&gt;</li><li>ham tip kullanma: ArrayList değil ArrayList&lt;String&gt;</li></ul></li></ul></div><ul><li>Generic, tipi <strong>parametre</strong> yapar: <code>class Kutu&lt;T&gt;</code>. Hata çalışırken değil <strong>derlerken</strong> çıkar, cast gerekmez.</li><li>Generic metotta <code>&lt;E&gt;</code> <strong>dönüş türünden önce</strong> yazılır.</li><li><code>compareTo</code> çağıracaksan sınır koy: <code>&lt;E extends Comparable&lt;E&gt;&gt;</code>.</li><li><code>List&lt;Integer&gt;</code>, <code>List&lt;Number&gt;</code>'ın alt tipi <strong>değildir</strong>; joker kullan: <code>&lt;? extends Number&gt;</code>.</li><li>Java'da tip derlemeden sonra <strong>silinir</strong>. İlkel tip olmaz: <code>Kutu&lt;Integer&gt;</code>.</li></ul>",
+   "oku": "<div class=\"rd-tree\"><p>GENERIC: tipi PARAMETRE yap, sonra doldur</p><ul><li>NEDEN?<ul><li>tip güvenliği (type safety) <span class=\"rd-note\">· hata çalışırken değil DERLERKEN çıkar</span></li><li>cast yok <span class=\"rd-note\">· (String) yazmazsın</span></li><li>hız ve bellek <span class=\"rd-note\">· kutulama (boxing) yok (C#'ta)</span></li></ul></li><li>NEREDE?<ul><li>sınıf <span class=\"rd-note\">· class Kutu&lt;T&gt;</span></li><li>metot <span class=\"rd-note\">· static &lt;E&gt; void yaz(E[] a)</span></li><li>arayüz <span class=\"rd-note\">· Comparable&lt;E&gt;</span></li></ul></li><li>SINIR KOY (bounded type)<ul><li>&lt;E extends Comparable&lt;E&gt;&gt; <span class=\"rd-note\">· karşılaştırılabilir olsun</span></li><li>joker (wildcard) <span class=\"rd-note\">· &lt;?&gt; · &lt;? extends Number&gt; · &lt;? super T&gt;</span></li></ul></li><li>JAVA'DA DİKKAT<ul><li>tip silinir (type erasure): çalışırken T yok<ul><li>new E() · new E[10] · static'te E · generic istisna <span class=\"rd-note\">· YASAK</span></li></ul></li><li>ilkel tip olmaz: Kutu&lt;int&gt; değil Kutu&lt;Integer&gt;</li><li>ham tip (raw type) kullanma: ArrayList değil ArrayList&lt;String&gt;</li></ul></li></ul></div><ul><li>Generic, tipi <strong>parametre</strong> yapar: <code>class Kutu&lt;T&gt;</code>. Hata çalışırken değil <strong>derlerken</strong> çıkar, cast gerekmez.</li><li>Generic metotta <code>&lt;E&gt;</code> <strong>dönüş türünden önce</strong> yazılır.</li><li><code>compareTo</code> çağıracaksan sınır koy: <code>&lt;E extends Comparable&lt;E&gt;&gt;</code>.</li><li><code>List&lt;Integer&gt;</code>, <code>List&lt;Number&gt;</code>'ın alt tipi <strong>değildir</strong>; joker kullan: <code>&lt;? extends Number&gt;</code>.</li><li>Java'da tip derlemeden sonra <strong>silinir</strong>. İlkel tip olmaz: <code>Kutu&lt;Integer&gt;</code>.</li><li>Dört yasak: <code>new E()</code>, <code>new E[10]</code>, static'te sınıfın <code>E</code>'si, generic istisna sınıfı.</li></ul>",
    "kartlar": [
     {
      "id": "5de081fc",
@@ -1457,6 +1457,52 @@
      "t": "s",
      "q": "Generic'in C#'taki hız kazancı Java'da da var mı?",
      "a": "Hayır. <code>List&lt;int&gt;</code> C#'ta gerçekten <code>int</code> tutar; Java'da <code>ArrayList&lt;Integer&gt;</code> yine kutulu nesne tutar. Java'da asıl kazanç <strong>tip güvenliğidir</strong>."
+    },
+    {
+     "id": "e0000078",
+     "konu": 8,
+     "t": "s",
+     "q": "Generic'in dört kısıtı nedir, ortak nedeni ne?",
+     "a": "<code>new E()</code>, <code>new E[10]</code>, <code>static</code> alanda ya da metotta sınıfın <code>E</code>'si, <code>class Hata&lt;T&gt; extends Exception</code>. Neden: tip derlemeden sonra <strong>silinir</strong>, çalışırken <code>E</code> bilinmez."
+    },
+    {
+     "id": "f9c2c451",
+     "konu": 8,
+     "t": "t",
+     "q": "<code>class Kutu&lt;E&gt;</code> içinde hangisi <strong>serbesttir</strong>?",
+     "o": [
+      [
+       "<code>static E ortak;</code>",
+       0
+      ],
+      [
+       "<code>E x = new E();</code>",
+       0
+      ],
+      [
+       "<code>static &lt;T&gt; void yaz(T t) { }</code>",
+       1
+      ],
+      [
+       "<code>E[] d = new E[5];</code>",
+       0
+      ]
+     ],
+     "n": "<code>T</code>'yi metodun kendisi tanımlıyor; yasak olan, sınıfın <code>E</code>'sini static yerde kullanmak."
+    },
+    {
+     "id": "0914f520",
+     "konu": 8,
+     "t": "s",
+     "q": "İkisinden hangisi derlenir, derlenen çalışınca ne olur?<pre><code>Comparable c = new Date();\nc.compareTo(\"red\");         // 1\n\nComparable&lt;Date&gt; c2 = new Date();\nc2.compareTo(\"red\");        // 2</code></pre>",
+     "a": "1 derlenir (ham tip) ama çalışırken <code>ClassCastException</code> atar. 2 <strong>derlenmez</strong>: <code>compareTo</code> artık yalnız <code>Date</code> kabul eder."
+    },
+    {
+     "id": "549e6d3e",
+     "konu": 8,
+     "t": "s",
+     "q": "<code>GenericMatrix&lt;E extends Number&gt;</code> sınıfında <code>add</code>, <code>multiply</code> ve <code>zero</code> neden soyut?",
+     "a": "<code>Number</code>'larda <code>+</code> ve <code>*</code> yok; işlem tipe göre değişir (tam sayı, kesir). Gezme döngüsü ortak olduğu için üst sınıfta yazılır, tek elemanın işlemi alt sınıfa kalır."
     }
    ]
   },
@@ -1464,7 +1510,7 @@
    "no": 9,
    "ad": "Tasarım kalıpları",
    "okuma": "ch09",
-   "oku": "<div class=\"rd-tree\"><p>TASARIM KALIBI: sık çıkan soruna ADI KONMUŞ, denenmiş çözüm</p><ul><li>TEK PROGRAM İÇİNDE<ul><li>SINGLETON <span class=\"rd-note\">· sorun: tek nesne olsun</span><ul><li>private yapıcı + static getInstance()</li><li>iş parçacığı güvenli: Holder ya da enum</li></ul></li><li>ADAPTER <span class=\"rd-note\">· sorun: arayüzler uyuşmuyor</span><ul><li>bizim arayüzümüz + firma başına bir adapter</li><li>yeni firma = yeni sınıf, eski kod değişmez</li></ul></li></ul></li><li>DAĞITIK SİSTEM (her servisin kendi veritabanı)<ul><li>SAGA <span class=\"rd-note\">· sorun: ortada bir adım patladı</span><ul><li>her adımın telafisi, TERS SIRAYLA</li></ul></li><li>OUTBOX <span class=\"rd-note\">· sorun: kayıt oldu, mesaj gitmedi</span><ul><li>mesajı da aynı işlemde veritabanına yaz</li></ul></li><li>INBOX <span class=\"rd-note\">· sorun: aynı mesaj iki kez geldi</span><ul><li>mesaj kimliğini sakla, ikinciyi atla</li></ul></li></ul></li></ul></div><ul><li><strong>Singleton:</strong> tek nesne. private yapıcı + static örnek + <code>getInstance()</code>. Güvenlisi <strong>Holder</strong>.</li><li><strong>Adapter:</strong> uyuşmayan arayüzü çevirir. Yeni firma = yeni sınıf, eski kod değişmez.</li><li><strong>Saga:</strong> dağıtık işte bir adım patlarsa öncekileri <strong>ters sırayla</strong> telafi et.</li><li><strong>Outbox:</strong> mesajı kayıtla <strong>aynı işlemde</strong> tabloya yaz. <strong>Inbox:</strong> mesaj kimliğini sakla, ikinciyi atla.</li><li>Bir kalıbı anlatırken dört cümle: sorun, çözüm, nerede, ne zaman kullanılmaz.</li></ul>",
+   "oku": "<div class=\"rd-tree\"><p>TASARIM KALIBI (design pattern): sık çıkan soruna ADI KONMUŞ, denenmiş çözüm</p><ul><li>TEK PROGRAM İÇİNDE<ul><li>SINGLETON <span class=\"rd-note\">· sorun: tek nesne olsun</span><ul><li>private yapıcı + static getInstance()</li><li>iş parçacığı güvenli: Holder ya da enum</li></ul></li><li>ADAPTER <span class=\"rd-note\">· sorun: arayüzler uyuşmuyor</span><ul><li>bizim arayüzümüz + firma başına bir adapter</li><li>yeni firma = yeni sınıf, eski kod değişmez</li></ul></li></ul></li><li>DAĞITIK SİSTEM (distributed system; her servisin kendi veritabanı)<ul><li>SAGA <span class=\"rd-note\">· sorun: ortada bir adım patladı</span><ul><li>her adımın telafisi (compensation), TERS SIRAYLA</li></ul></li><li>OUTBOX <span class=\"rd-note\">· sorun: kayıt oldu, mesaj gitmedi</span><ul><li>mesajı da aynı işlemde veritabanına yaz</li></ul></li><li>INBOX <span class=\"rd-note\">· sorun: aynı mesaj iki kez geldi</span><ul><li>mesaj kimliğini sakla, ikinciyi atla</li></ul></li></ul></li></ul></div><ul><li><strong>Singleton:</strong> tek nesne. private yapıcı + static örnek + <code>getInstance()</code>. Güvenlisi <strong>Holder</strong>.</li><li><strong>Adapter:</strong> uyuşmayan arayüzü çevirir. Yeni firma = yeni sınıf, eski kod değişmez.</li><li><strong>Saga:</strong> dağıtık işte bir adım patlarsa öncekileri <strong>ters sırayla</strong> telafi et.</li><li><strong>Outbox:</strong> mesajı kayıtla <strong>aynı işlemde</strong> tabloya yaz. <strong>Inbox:</strong> mesaj kimliğini sakla, ikinciyi atla.</li><li>Bir kalıbı anlatırken dört cümle: sorun, çözüm, nerede, ne zaman kullanılmaz.</li></ul>",
    "kartlar": [
     {
      "id": "d2b5fbb6",
@@ -1676,6 +1722,249 @@
        0
       ]
      ]
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "ad": "Java tasarım kalıpları",
+   "okuma": "ch11",
+   "oku": "<div class=\"rd-tree\"><p>TASARIM KALIPLARI (design patterns)</p><ul><li>YARATIMSAL (creational) <span class=\"rd-note\">· nesneyi KİM, NASIL oluşturur?</span><ul><li>Factory <span class=\"rd-note\">· girdiye bakar, uygun alt sınıfı döndürür</span></li><li>Abstract Factory <span class=\"rd-note\">· birbirine uyan nesne AİLESİ verir</span></li><li>Builder <span class=\"rd-note\">· karmaşık nesneyi ADIM ADIM kurar</span></li><li>Prototype <span class=\"rd-note\">· hazır nesneyi KOPYALAR (clone)</span></li><li>Singleton <span class=\"rd-note\">· tek nesne</span></li></ul></li><li>YAPISAL (structural) <span class=\"rd-note\">· sınıflar nasıl BİRLEŞİR?</span><ul><li>Adapter <span class=\"rd-note\">· uymayan arayüzü çevirir</span></li><li>Bridge <span class=\"rd-note\">· arayüz ile uygulamayı ayırır</span></li><li>Composite <span class=\"rd-note\">· tek parça = grup, aynı davran</span></li></ul></li><li>DAVRANIŞSAL (behavioral) <span class=\"rd-note\">· nesneler nasıl HABERLEŞİR?</span><ul><li>Observer <span class=\"rd-note\">· biri değişir, hepsi haber alır · → MVC</span></li></ul></li></ul></div><ul><li><strong>Yaratımsal:</strong> Factory, Abstract Factory, Builder, Prototype, Singleton. <strong>Yapısal:</strong> Adapter, Bridge, Composite. <strong>Davranışsal:</strong> Observer.</li><li><strong>Factory</strong> bir nesne seçer, <strong>Abstract Factory</strong> uyumlu nesneler veren bir fabrika seçer, <strong>Builder</strong> tek nesneyi adım adım kurar.</li><li><strong>Adapter</strong> uymayanı sonradan uydurur, <strong>Bridge</strong> baştan ayırır.</li><li><strong>Observer:</strong> kaydol, durum değişsin, konu herkesin <code>update()</code>'ini çağırsın. MVC'de View, Model'in gözlemcisidir.</li></ul>",
+   "kartlar": [
+    {
+     "id": "55b0f500",
+     "konu": 11,
+     "t": "s",
+     "q": "Hangi kalıp? a) Girdiye göre uygun alt sınıfı döndür. b) Tema seç, buton ve pencere aynı temadan gelsin. c) Nesneyi adım adım kur. d) Hazır nesneyi klonla. e) Parça ile gruba aynı davran.",
+     "a": "a) <strong>Factory</strong> b) <strong>Abstract Factory</strong> c) <strong>Builder</strong> d) <strong>Prototype</strong> e) <strong>Composite</strong>"
+    },
+    {
+     "id": "83590726",
+     "konu": 11,
+     "t": "t",
+     "q": "Hangisi <strong>yaratımsal</strong> (creational) değildir?",
+     "o": [
+      [
+       "Builder",
+       0
+      ],
+      [
+       "Prototype",
+       0
+      ],
+      [
+       "Composite",
+       1
+      ],
+      [
+       "Singleton",
+       0
+      ]
+     ],
+     "n": "Composite yapısaldır: nesneleri ağaç hâlinde birleştirir."
+    },
+    {
+     "id": "6a7c2081",
+     "konu": 11,
+     "t": "t",
+     "q": "Observer hangi türdendir?",
+     "o": [
+      [
+       "Yaratımsal",
+       0
+      ],
+      [
+       "Yapısal",
+       0
+      ],
+      [
+       "Davranışsal",
+       1
+      ]
+     ],
+     "n": "Nesnelerin <strong>haberleşmesini</strong> düzenler."
+    },
+    {
+     "id": "0f31b449",
+     "konu": 11,
+     "t": "s",
+     "q": "Bir tasarım kalıbının dört öğesi nedir?",
+     "a": "<strong>Ad</strong>, <strong>sorun</strong>, <strong>çözüm</strong>, <strong>sonuçlar</strong> (name, problem, solution, consequences)."
+    },
+    {
+     "id": "31f25cf6",
+     "konu": 11,
+     "t": "s",
+     "q": "<code>new NameFactory().getNamer(\"Kaya, Ayşe\").getFirst()</code> ne döner, arada hangi nesne oluşur?<pre><code>public Namer getNamer(String entry) {\n  if (entry.indexOf(\",\") &gt; 0)\n    return new LastFirst(entry);\n  else\n    return new First(entry);\n}</code></pre>",
+     "a": "Virgül var → <code>LastFirst</code> nesnesi. Virgülden sonrası ad: <strong>Ayşe</strong>."
+    },
+    {
+     "id": "c7482294",
+     "konu": 11,
+     "t": "s",
+     "q": "Factory metodunun dönüş türü neden üst sınıf (<code>Namer</code>)?",
+     "a": "Hangi alt sınıfın geleceği çalışırken belli olur. Çağıran yalnız ortak metotları kullanır, alt sınıfı bilmesi gerekmez (polimorfizm)."
+    },
+    {
+     "id": "9a522b06",
+     "konu": 11,
+     "t": "h",
+     "q": "Uzantı <code>.csv</code> ise <code>CsvOkuyucu</code>, <code>.json</code> ise <code>JsonOkuyucu</code> döndüren fabrikayı yaz.",
+     "a": "<pre><code>class OkuyucuFactory {\n  Okuyucu getOkuyucu(String dosya) {\n    if (dosya.endsWith(\".csv\")) return new CsvOkuyucu();\n    if (dosya.endsWith(\".json\")) return new JsonOkuyucu();\n    throw new IllegalArgumentException(\"Tür yok: \" + dosya);\n  }\n}</code></pre>"
+    },
+    {
+     "id": "44e780c8",
+     "konu": 11,
+     "t": "s",
+     "q": "Factory ile Abstract Factory farkı ne?",
+     "a": "Factory <strong>bir nesne</strong> döndürür. Abstract Factory <strong>bir fabrika</strong> döndürür; o fabrika birbirine uyan birkaç nesne verir."
+    },
+    {
+     "id": "882a0b91",
+     "konu": 11,
+     "t": "s",
+     "q": "Builder'ın dört oyuncusu pizza örneğinde kim?",
+     "a": "<strong>Product</strong> <code>Pizza</code>, <strong>Builder</strong> <code>PizzaBuilder</code> (soyut adımlar), <strong>ConcreteBuilder</strong> <code>SpicyPizzaBuilder</code> (parçaları seçer), <strong>Director</strong> <code>Waiter</code> (adımları sırayla çağırır)."
+    },
+    {
+     "id": "0d87417b",
+     "konu": 11,
+     "t": "d",
+     "q": "Pizza örneğinde olay sırası?",
+     "d": [
+      "Müşteri garsona ustayı verir (<code>setPizzaBuilder</code>)",
+      "Garson boş pizza oluşturtur",
+      "Hamur, sos ve malzeme sırayla eklenir",
+      "Müşteri pizzayı alır (<code>getPizza</code>)"
+     ]
+    },
+    {
+     "id": "ab33d9fb",
+     "konu": 11,
+     "t": "s",
+     "q": "<code>sxdata = sdata.cloneMe()</code> yalnız <code>super.clone()</code> kullanıyor. <code>sxdata.sortByTime()</code> neden <code>sdata</code>'nın sırasını da bozar?",
+     "a": "Kopya <strong>yüzeysel</strong>: iki nesne aynı listeyi paylaşır. Listeyi de kopyala: <code>new ArrayList&lt;&gt;(swimmers)</code>."
+    },
+    {
+     "id": "0e87319d",
+     "konu": 11,
+     "t": "t",
+     "q": "<code>Cloneable</code> uygulamayan bir sınıfta <code>super.clone()</code> çağrılırsa ne olur?",
+     "o": [
+      [
+       "null döner",
+       0
+      ],
+      [
+       "Derlenmez",
+       0
+      ],
+      [
+       "CloneNotSupportedException atar",
+       1
+      ],
+      [
+       "Derin kopya çıkar",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "9ff332d3",
+     "konu": 11,
+     "t": "s",
+     "q": "<code>ClassicSingleton</code>'ın yapıcısı <code>protected</code>. Bu neden bir açık?",
+     "a": "<code>protected</code> üyeye <strong>aynı paketteki</strong> sınıflar da erişir, <code>new ClassicSingleton()</code> yazıp ikinci nesneyi oluşturabilirler. Yapıcı <code>private</code> olmalı."
+    },
+    {
+     "id": "53a6f422",
+     "konu": 11,
+     "t": "s",
+     "q": "Nesne adaptörü ile sınıf adaptörü farkı ne?",
+     "a": "<strong>Nesne adaptörü</strong> eldeki nesneyi içinde tutar (bileşim). <strong>Sınıf adaptörü</strong> ondan türer (kalıtım); Java'da çoklu kalıtım olmadığı için hedefin arayüz olması gerekir."
+    },
+    {
+     "id": "e1c36078",
+     "konu": 11,
+     "t": "s",
+     "q": "Bridge ile Adapter farkı ne?",
+     "a": "<strong>Adapter</strong> var olan, uymayan sınıfları sonradan uydurur. <strong>Bridge</strong> arayüz ile uygulamayı baştan ayırır ki ikisi ayrı ayrı değişebilsin."
+    },
+    {
+     "id": "b399e4e0",
+     "konu": 11,
+     "t": "s",
+     "q": "Çıktı nedir?<pre><code>Klasor alt = new Klasor();\nalt.ekle(new Dosya(10));\nalt.ekle(new Dosya(5));\nKlasor ana = new Klasor();\nana.ekle(alt);\nana.ekle(new Dosya(20));\nSystem.out.println(ana.boyut());</code></pre>",
+     "a": "<strong>35</strong>. Klasör, içindekilerin <code>boyut()</code>'unu toplar: alt 15 + dosya 20."
+    },
+    {
+     "id": "f38deaea",
+     "konu": 11,
+     "t": "s",
+     "q": "Çıktı nedir? (<code>setDeger</code> kayıtlı herkesin <code>update</code>'ini çağırır.)<pre><code>Konu k = new Konu();\nk.ekle(d -&gt; System.out.print(\"A\" + d + \" \"));\nk.setDeger(1);\nk.ekle(d -&gt; System.out.print(\"B\" + d + \" \"));\nk.setDeger(2);</code></pre>",
+     "a": "<code>A1 A2 B2</code>. B, 1 haberinden sonra kaydoldu."
+    },
+    {
+     "id": "c38ca8e4",
+     "konu": 11,
+     "t": "t",
+     "q": "<code>Observable</code> kullanan sınıfta <code>setChanged()</code> yazılmadan <code>notifyObservers()</code> çağrılırsa?",
+     "o": [
+      [
+       "Derlenmez",
+       0
+      ],
+      [
+       "İstisna atar",
+       0
+      ],
+      [
+       "Kimseye haber gitmez",
+       1
+      ],
+      [
+       "Yalnız ilk gözlemciye gider",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "23ad05c7",
+     "konu": 11,
+     "t": "d",
+     "q": "MVC'de kullanıcı butona bastıktan sonra sıra?",
+     "d": [
+      "View olayı yakalar",
+      "Controller'ın metodu çağrılır",
+      "Controller, Model'i değiştirir",
+      "Model gözlemcilerine haber verir",
+      "View kendini yeniler"
+     ]
+    },
+    {
+     "id": "507b1206",
+     "konu": 11,
+     "t": "t",
+     "q": "MVC'de Model neyi <strong>bilmez</strong>?",
+     "o": [
+      [
+       "Kendi verisini",
+       0
+      ],
+      [
+       "İş kuralını",
+       0
+      ],
+      [
+       "Onu hangi görünümün gösterdiğini",
+       1
+      ],
+      [
+       "Değiştiğini",
+       0
+      ]
+     ],
+     "n": "Model yalnız \"değiştim\" diye haber yayar; kimin dinlediğiyle ilgilenmez."
     }
    ]
   }

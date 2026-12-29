@@ -13,7 +13,7 @@
   const YER = 'kaynak.yer';       // { hash, capa }: uygulama yeniden açılınca dönülen yer
   const ADIM = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
   const YOL = 'okuma.yol';        // { '<ders>': 'yaz' }; kayıt yoksa "Tüm kaynaklar"
-  const BLOKLAR = '.rd-u > :not(.rd-slayt-not, .rd-yaz, .rd-sonra, .rd-coz), :is(.rd-yaz, .rd-sonra, .rd-coz) > *';
+  const BLOKLAR = '.rd-u > :not(.rd-slayt-not, .rd-yaz, .rd-oku, .rd-sonra, .rd-coz), :is(.rd-yaz, .rd-oku, .rd-sonra, .rd-coz) > *';
   const KOD_EN_AZ = 9;            // sığdırırken ekrandaki en küçük kod yazısı (px)
 
   const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -31,7 +31,7 @@
   const temiz = (h) => h.replace(/^(#\/[^/]+\/okuma\/[^/]+\/[^/]+)\/.*$/, '$1');
 
   /* "Yaz ve geç" yolu: .rd-yaz deftere yazılacak kutu, .rd-sonra kapalı duran ayrıntı,
-     .rd-coz yalnız deftere bakarak çözülecek soru, kalanı okunup geçilir. */
+     .rd-oku okunacak ama yazılmayacak kod, .rd-coz yalnız deftere bakarak çözülecek soru, kalanı okunup geçilir. */
   const yollar = () => { try { return JSON.parse(localStorage.getItem(YOL)) || {}; } catch (e) { return {}; } };
   L.yol = {
     var: (r) => r.pages.some((p) => /class="rd-(yaz|sonra)"/.test(p.html)),

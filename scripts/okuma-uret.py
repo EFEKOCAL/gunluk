@@ -16,8 +16,9 @@ PDF = {str(n): f'ch{n:02}_TR.pdf' for n in range(1, 11)} | {'7': 'ch07.pdf', '11
 SAME = '<!-- ayni-sayfa -->'  # üst satırında bu olan başlık yeni sayfa açmaz
 # "Yaz ve geç" işaretleri: <!-- yaz: ad --> … <!-- /yaz --> deftere yazılacak kutu, <!-- sonra: ad --> … <!-- /sonra --> vakit kalırsa,
 # <!-- coz: ad --> … <!-- /coz --> yalnız deftere bakarak çözülecek soru (bölüm başına bir tane; cevabı kapalı <details>'te kalır).
+# <!-- oku: ad --> … <!-- /oku --> okunup anlaşılacak, deftere geçirilmeyecek kod.
 # Bir başlığın gövdesi içinde kalırlar (başlığı kapsamazlar); "Tüm kaynaklar" görünümünde görünmezler.
-KATMAN = re.compile(r'^<!-- (yaz|sonra|coz): (.+) -->$')
+KATMAN = re.compile(r'^<!-- (yaz|oku|sonra|coz): (.+) -->$')
 # Aslı veritabanında duran kişisel sayfalar: açık dosyadaki nötr hâllerinin üstüne yazılmaz. Dosya yoksa üretim durur.
 OZEL = json.loads((Path(__file__).resolve().parent.parent / '.private/ozel-icerik.json').read_text(encoding='utf-8'))
 # Bölümleri PDF'lerle bire bir olmayan dersler: başlık sonunda kaynak kısaltması yazar, (K s.3–6)
@@ -35,7 +36,7 @@ KAYNAK = {
         'S5': 'Slide05_BPII.pdf', 'F': '16slide.pdf', 'R': '18slide_Recursive.pdf', 'T': 'Sunum.html (seminer)',
         'V': 'NYP_AraSinavTaslak_2025_2026.docx', 'L1': 'NYP-hafta1.pptx', 'L3': 'NYP_Hafta3.pptx',
         'L31': 'NYP_Hafta3.1.pptx', 'L4': 'NYP_4.pptx', 'LI': 'JavaInterface.pptx', 'LR': 'NYP.pptx (özyineleme labı)',
-        'LF': 'NYP_JavaFx.pptx',
+        'LF': 'NYP_JavaFx.pptx', 'G': '19slide_Generic', 'D': 'Design_patterns',
     },
     'sinyaller-ve-sistemler': {'N': 'Ömer Akgün ders notu'},
     'yapay-sinir-aglari': {

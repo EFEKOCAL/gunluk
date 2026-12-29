@@ -105,6 +105,12 @@ def main():
     assert len(ids) == len(set(ids)), 'aynı soru iki kez yazılmış'
     out = okuma.OUT.parent / 'tekrar.json'
     out.parent.mkdir(parents=True, exist_ok=True)
+    for yol, acik, *_ in okuma.OZEL.get(f'{okuma.COURSE}/tekrar', []):  # kişisel metnin aslı veritabanında: açık dosyaya nötr hâli yazılır
+        hedef = data
+        for k in yol[:-1]:
+            hedef = hedef[k]
+        assert yol[-1] in hedef, yol
+        hedef[yol[-1]] = acik
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     for k in data['konular']:
         assert k['kartlar'] and k['oku'], k['ad']
