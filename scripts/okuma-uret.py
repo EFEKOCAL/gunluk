@@ -10,6 +10,8 @@ import re
 import sys
 from pathlib import Path
 
+from PIL import Image
+
 COURSE = sys.argv[2] if len(sys.argv) > 2 else 'isletim-sistemleri'
 OUT = Path(__file__).resolve().parent.parent / 'public/kalici/content' / COURSE / 'okuma'
 PDF = {str(n): f'ch{n:02}_TR.pdf' for n in range(1, 11)} | {'7': 'ch07.pdf', '11': 'ch11.pdf', 'R': 'RAID_Ch11_TR.pdf'}  # 12–14: kaynağı tek PDF olmayan bölümler
@@ -132,6 +134,45 @@ def tree(lines):
     return f'<div class="rd-tree">{"".join(out)}</div>'
 
 
+def resim(ad):
+    """Ders klasörünün gorsel/ altındaki dosya: (adres, en, boy). Dosyaları gorsel-kes.py üretir."""
+    with Image.open(OUT.parent / 'gorsel' / ad) as im:
+        return f'content/{COURSE}/gorsel/{ad}', *im.size
+
+
+def resimler(lines):
+    """```resim bloğu, satır başına `dosya.webp | alt yazı`. Birden çok satır yan yana durur."""
+    out = []
+    for line in lines:
+        ad, _, yazi = line.partition('|')
+        src, w, h = resim(ad.strip())
+        duz = html.escape(re.sub(r'[*`]|<[^>]+>', '', yazi.strip()))
+        out.append(f'<div class="rd-resim"><img src="{src}" width="{w}" height="{h}" alt="{duz}" loading="lazy"><p>{inline(yazi.strip())}</p></div>')
+    return f'<div class="rd-resimler">{"".join(out)}</div>'
+
+
+def adimlar(lines):
+    """```adimlar bloğu: ilk satır başlık, sonrakiler `dosya.webp | açıklama | soru`. Soru varsa adım, cevabı istenince açılır (adim.js)."""
+    out = []
+    for line in lines[1:]:
+        ad, yazi, *soru = [x.strip() for x in line.split(' | ')]
+        assert out or not soru, f'{lines[0]}: ilk adımda soru olmaz (gösterilecek önceki resim yok)'
+        out.append([*resim(ad), inline(yazi), inline(soru[0]) if soru else ''])
+    return f'<div data-gorsel="adimlar" data-ad="{html.escape(lines[0])}" data-adim="{html.escape(json.dumps(out, ensure_ascii=False))}"></div>'
+
+
+def videolar(lines):
+    """```video bloğu, satır başına `YouTube adresi | ad | kanal | ne için, hangi dakika`. Adresteki t= başlangıç saniyesidir."""
+    out = []
+    for line in lines:
+        url, ad, kanal, *yazi = [x.strip() for x in line.split(' | ')]
+        m = re.fullmatch(r'https://www\.youtube\.com/watch\?v=([\w-]{11})(?:&t=(\d+)s?)?', url)
+        assert m, f'video adresi: {url}'
+        a = {'yt': m[1], 'bas': m[2] or '', 'ad': ad, 'kanal': kanal, 'not': yazi[0] if yazi else ''}
+        out.append('<div data-gorsel="video" ' + ' '.join(f'data-{k}="{html.escape(v)}"' for k, v in a.items()) + '></div>')
+    return ''.join(out)
+
+
 def blocks(lines, tight=False):
     out, i, n = [], 0, len(lines)
     while i < n:
@@ -144,6 +185,10 @@ def blocks(lines, tight=False):
                 j += 1
             if line == '```gorsel':  # etkileşimli görsel: içindeki satır gorsel.js'teki addır
                 out.append(f'<div data-gorsel="{html.escape(lines[i + 1].strip())}"></div>')
+                i = j + 1
+                continue
+            if yap := {'```resim': resimler, '```adimlar': adimlar, '```video': videolar}.get(line):
+                out.append(yap([x for x in lines[i + 1:j] if x.strip()]))
                 i = j + 1
                 continue
             code = html.escape('\n'.join(lines[i + 1:j]), quote=False)

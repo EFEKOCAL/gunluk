@@ -118,3 +118,13 @@ html:has(.rd-pencere[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .rd-p-git { flex: none; padding: 10px 4px; color: var(--accent); text-decoration: none; }
 .rd-p-ic { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; outline: none; }
 .rd-p-ic.reading .card { margin: 0; border: 0; box-shadow: none; }
+
+/* Slayt görselleri: zeminleri beyazdır, koyu temada biraz kısılır (adim.js de --resim-isik'i okur). */
+:root { --resim-isik: brightness(.9); }
+:root[data-theme="light"] { --resim-isik: none; }
+.rd-resimler { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 0 0 16px; }
+.rd-resim { flex: 1 1 260px; max-width: 640px; break-inside: avoid; }
+.rd-resim img { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; padding: 6px; background: #fff; border-radius: 10px; filter: var(--resim-isik); }
+.rd-resim p { margin: 6px 0 0; font-size: .88em; text-align: center; color: var(--muted); }
+/* Üç ve daha çok küçük şekil telefonda ikişer ikişer dursun. */
+.rd-resimler:has(> :nth-child(3)) .rd-resim { flex-basis: 140px; }

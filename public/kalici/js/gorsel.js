@@ -651,6 +651,7 @@
   }
 
   L.gorsel = function (kap) {
+    if (L.adimlar(kap)) return;   // adim.js: resimli adımlar ve ağ çizimleri
     const ad = kap.dataset.gorsel, resim = RESIM[ad], sahne = G[ad];
     if ((!resim && !sahne && !KARSI[ad]) || kap.shadowRoot) return;
     const kok = kap.attachShadow({ mode: 'open' });
