@@ -4,7 +4,7 @@
  "pages": [
   {
    "toc": [],
-   "html": "<section class=\"rd-u\"><p>Ders programında 14. hafta. 16 Aralık'taki seminer sunumu ve o gün verilen üç lab sorusu bu bölümün kaynağı.</p></section>"
+   "html": "<section class=\"rd-u\"><p>Ders programında 14. hafta. 16 Aralık'taki seminer sunumu ve o gün verilen üç lab sorusu bu bölümün kaynağı.</p><p>Bölüm beş sorun ve beş adlı çözümden oluşur. Önce tek programın içindeyiz. Bir nesneden iki tane oluşursa işler karışır, Singleton tek nesneyi garanti eder. Dışarıdan gelen kütüphane bizim arayüzümüze uymaz, Adapter araya girer. Sonra program servislere bölünür ve her servisin kendi veritabanı olur; artık tek hamlede geri alma yoktur. Ortadaki adım patlarsa Saga öncekileri ters sırayla telafi eder. Kayıt yapılır ama mesaj gitmeyebilir; buna karşı Outbox mesajı baştan kayıtla aynı işlemde veritabanına yazar. Outbox aynı mesajı iki kez gönderebilir, Inbox ikincisini atlar.</p></section>"
   },
   {
    "toc": [

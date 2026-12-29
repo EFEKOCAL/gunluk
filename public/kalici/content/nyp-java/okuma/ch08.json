@@ -4,7 +4,7 @@
  "pages": [
   {
    "toc": [],
-   "html": "<section class=\"rd-u\"><p>Ders programında 13. hafta. Classroom'a ayrı bir teori slaydı konmadı. Konu 23 Aralık'ta seminerle işlendi, hoca kod örneklerini, bir performans notunu ve iki ödev sorusunu paylaştı. Seminer örnekleri <strong>C#</strong> ile yazılmış, sınav dili Java. Burada ikisini yan yana veriyorum. \"(ek bilgi)\" yazan yerler ders kitabından tamamlandı.</p></section>"
+   "html": "<section class=\"rd-u\"><p>Ders programında 13. hafta. Classroom'a ayrı bir teori slaydı konmadı. Konu 23 Aralık'ta seminerle işlendi, hoca kod örneklerini, bir performans notunu ve iki ödev sorusunu paylaştı. Seminer örnekleri <strong>C#</strong> ile yazılmış, sınav dili Java. Burada ikisini yan yana veriyorum. \"(ek bilgi)\" yazan yerler ders kitabından tamamlandı.</p><p>Bölüm bir güvenlik sorunuyla başlar: her şeyi tutabilen liste yanlış tipi de kabul eder ve hata program çalışırken çıkar. Buna karşı tipi parametre yaparız (generic sınıf), hata derlemede yakalanır. Aynı şeyi tek bir metot için de yapabiliriz (generic metot). Ama T her tip olabilince onu karşılaştıramayız, buna karşı sınır koyarız. Bir sürpriz daha var: Integer bir Number'dır, ama <code>Kutu&lt;Integer&gt;</code> bir <code>Kutu&lt;Number&gt;</code> sayılmaz; buna karşı joker gelir. Sonra perde arkasına bakarız: Java derlerken tipi siler, ilkel tipleri de kutulamak zorunda kalır. Lab sorularında generic sınıf ve metodu kendimiz yazarız.</p></section>"
   },
   {
    "toc": [
