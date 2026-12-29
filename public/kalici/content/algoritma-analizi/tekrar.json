@@ -1498,6 +1498,141 @@
      ]
     }
    ]
+  },
+  {
+   "no": 12,
+   "ad": "Problemden algoritmaya",
+   "okuma": "ch12",
+   "oku": "<div class=\"rd-tree\"><p>ÖNCE KABA KUVVETİ DÜŞÜN. NEREDE BOŞUNA ÇALIŞIYOR?</p><ul><li>sıralı veride tek tek bakıyor<ul><li>azalt-fethet: ikili arama <span class=\"rd-note\">· n → log n</span></li></ul></li><li>herkesi herkesle karşılaştırıyor<ul><li>önsıralama: eşitler yan yana gelir <span class=\"rd-note\">· n<sup>2</sup> → n log n</span></li><li>hash ya da işaret dizisi <span class=\"rd-note\">· n<sup>2</sup> → n (ek bellekle)</span></li></ul></li><li>her sorguda baştan tarıyor<ul><li>alan-zaman: hash tablosu <span class=\"rd-note\">· sorgu n → ort. 1</span></li></ul></li><li>desen tutmayınca yalnız 1 kayıyor<ul><li>alan-zaman: Horspool tablosu <span class=\"rd-note\">· kısa sürede uzun atla</span></li></ul></li><li>her seferinde en büyüğü baştan arıyor<ul><li>dönüştür-fethet: heap <span class=\"rd-note\">· kn → n + k log n</span></li></ul></li><li>bütün aralıkları deniyor<ul><li>böl-fethet: sol, sağ, orta <span class=\"rd-note\">· n<sup>2</sup> → n log n</span></li></ul></li><li>\"önce şu bitmeli\" kuralı var<ul><li>azalt-fethet: Kahn <span class=\"rd-note\">· V + E</span></li></ul></li><li>bütün seçimleri deniyor (2<sup>n</sup>)<ul><li>yerel seçim kanıtlanıyor <span class=\"rd-note\">· açgözlü, n log n</span></li><li>karşı örnek var <span class=\"rd-note\">· dinamik programlama, nW</span></li></ul></li></ul></div><ul><li>Önce kaba kuvveti düşün, sonra sor: <strong>nerede boşuna çalışıyor?</strong> Teknik oradan çıkar.</li><li>Yedi başlık: problem, yavaş yol, teknik ve nedeni, sözde kod, iz, analiz, karşılaştırma.</li><li>Kartlarda algoritmanın adı verilmez. Önce tekniği söyle, sonra <strong>nedenini</strong>.</li></ul>",
+   "kartlar": [
+    {
+     "id": "e67201cf",
+     "konu": 12,
+     "t": "d",
+     "hoca": 1,
+     "q": "Tasarım sorusunda yedi başlığın sırası?",
+     "d": [
+      "Problem: girdi, çıktı, kısıt",
+      "Yavaş yol ve sınıfı",
+      "Teknik ve nedeni",
+      "Sözde kod",
+      "Küçük örnekle iz",
+      "Analiz",
+      "Karşılaştırma"
+     ]
+    },
+    {
+     "id": "f3b79851",
+     "konu": 12,
+     "t": "s",
+     "hoca": 1,
+     "q": "\"Milyonlarca kitap numarası küçükten büyüğe sıralı, en az karşılaştırmayla bul.\" Teknik, neden, sınıf?",
+     "a": "<strong>İkili arama</strong> (azalt-fethet). Dizi sıralı, ortaya bakınca yarısı elenir. <strong>Θ(log n)</strong>: 1.000.000 kitapta en çok 20 karşılaştırma."
+    },
+    {
+     "id": "1cd19f39",
+     "konu": 12,
+     "t": "s",
+     "hoca": 1,
+     "q": "\"Müşteriler ürün koduyla binlerce sorgu yapıyor, dizi sırasız, ek bellek kabul.\" Teknik ve neden?",
+     "a": "<strong>Hash tablosu</strong> (alan–zaman takası). Her sorgu baştan taranmasın. Kurma Θ(n), sorgu ortalama Θ(1), en kötü Θ(n)."
+    },
+    {
+     "id": "3d581405",
+     "konu": 12,
+     "t": "s",
+     "hoca": 1,
+     "q": "Aynı ürün sisteminde yalnız <strong>bir</strong> sorgu olsaydı hash tablosu kurar mıydın?",
+     "a": "Hayır. Kurmak zaten n iş; sıralı arama da en çok n."
+    },
+    {
+     "id": "7407503b",
+     "konu": 12,
+     "t": "s",
+     "hoca": 1,
+     "q": "\"Yükler dökme olduğu için bölünebilir, kapasite 50 kg, en yüksek gelir.\" Teknik? Bölünemeseydi?",
+     "a": "<strong>Açgözlü</strong>, TL/kg büyükten küçüğe, Θ(n log n). Bölünemeseydi garanti kalkar, <strong>0/1 çanta DP</strong> gerekir: Θ(nW)."
+    },
+    {
+     "id": "26d29c1d",
+     "konu": 12,
+     "t": "s",
+     "hoca": 1,
+     "q": "\"Toplam kârın en yüksek olduğu kesintisiz zaman aralığı.\" Böl-fethetle hangi üç duruma bakarsın, sınıfı ne?",
+     "a": "Solun en iyisi, sağın en iyisi, <strong>ortadan geçenin</strong> en iyisi. T(n) = 2T(n/2) + n → <strong>Θ(n log n)</strong>. Kaba kuvvet Θ(n²)."
+    },
+    {
+     "id": "71ce86b8",
+     "konu": 12,
+     "t": "s",
+     "hoca": 1,
+     "q": "Etkinlik seçiminde neden başlangıca ya da süreye göre değil de <strong>bitişe</strong> göre sıralanır?",
+     "a": "En erken biten, geriye en çok zamanı bırakır. En erken başlayan bütün günü kapatabilir. En kısa olan da iki etkinlikle birden çakışabilir: 1–5, 4–7, 6–10."
+    },
+    {
+     "id": "9a1982dd",
+     "konu": 12,
+     "t": "h",
+     "hoca": 1,
+     "q": "Kahn algoritmasının sözde kodunu yaz. Döngüyü nasıl anlarsın?",
+     "a": "<pre><code>her v için derece[v] = gelen ayrıt sayısı\nQ = derecesi 0 olanlar;  sayac = 0\nwhile Q boş değil:\n    u = Q'dan çıkar;  yaz u;  sayac = sayac + 1\n    for her u → v:\n        derece[v] = derece[v] - 1\n        if derece[v] = 0: v'yi Q'ya ekle\nif sayac &lt; |V|: döngü var</code></pre><p>Sınıf <strong>Θ(V + E)</strong>.</p>"
+    },
+    {
+     "id": "b711752d",
+     "konu": 12,
+     "t": "h",
+     "hoca": 1,
+     "q": "Mükerrer öğrenci numaralarını ve kaç kez geçtiklerini bulan sözde kodu yaz, analiz et.",
+     "a": "<pre><code>MergeSort(A);  i = 0\nwhile i &lt; n:\n    j = i + 1\n    while j &lt; n and A[j] = A[i]: j = j + 1\n    if j - i &gt; 1: yaz A[i], j - i\n    i = j</code></pre><p>Sıralama n log n + tarama n = <strong>Θ(n log n)</strong>. Kaba kuvvet Θ(n²).</p>"
+    },
+    {
+     "id": "2a659249",
+     "konu": 12,
+     "t": "h",
+     "hoca": 1,
+     "q": "Para üstünü <strong>her</strong> para sisteminde en az parayla veren bağıntıyı ve tabanını yaz. {1, 3, 4} ile 6 kaç para?",
+     "a": "F(0) = 0, F(n) = min F(n − d) + 1 (d ≤ n). F = 0, 1, 2, 1, 1, 2, <strong>2</strong> (3+3). Açgözlü 3 para verir. Sınıf Θ(nk)."
+    },
+    {
+     "id": "32bfa63a",
+     "konu": 12,
+     "t": "t",
+     "q": "\"Köyleri en az boruyla su şebekesine bağla.\" Hangisi?",
+     "o": [
+      [
+       "Dijkstra",
+       0
+      ],
+      [
+       "Topolojik sıralama",
+       0
+      ],
+      [
+       "Kruskal ya da Prim",
+       1
+      ],
+      [
+       "BFS",
+       0
+      ]
+     ],
+     "n": "Hepsini en ucuza bağlamak MST'dir. Dijkstra bir kaynaktan ötekilere en kısa yolu bulur."
+    },
+    {
+     "id": "420b2859",
+     "konu": 12,
+     "t": "s",
+     "q": "\"Hissenin günlük fiyatları var. Hangi gün alıp hangi gün satmak en kazançlı?\" Bunu bildiğin bir probleme nasıl çevirirsin?",
+     "a": "Ardışık günlerin <strong>farklarını</strong> al, sonra <strong>maksimum alt dizi</strong> bul. Böl-fethetle Θ(n log n)."
+    },
+    {
+     "id": "c79c3c5e",
+     "konu": 12,
+     "t": "s",
+     "q": "Tasarım sorusunda teknik hiç aklına gelmedi. Ne yazarsın?",
+     "a": "<strong>Kaba kuvveti</strong> yaz, analiz et, küçük örnekle izle. Sonra iyileştirme fikrini tek cümleyle ekle. Boş bırakma."
+    }
+   ]
   }
  ]
 }

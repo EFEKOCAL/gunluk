@@ -1,0 +1,231 @@
+{
+ "title": "Bölüm 12",
+ "name": "Bölüm 12: Problemden Algoritmaya (From Problem to Algorithm)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "0. Defter haritası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>0. Defter haritası</h2><p>Hoca algoritmanın adını vermeden bir hikâye anlatıyor: kayıp kitap, otomat, kargo. Bu bölüm o hikâyeyi puan alan bir cevaba çevirmeyi öğretir. Önce her soruda aynı kalan <strong>cevap iskeletini</strong> öğrenirsin. Sonra doğru tekniği bulduran soruyu: <strong>kaba kuvvet nerede boşuna çalışıyor?</strong> Ardından bu iki aracı lab problemlerinde denersin. En sonda hiç görmediğin hikâyeler var; sınavdaki durum da bu.</p><div class=\"rd-yaz\" data-ad=\"israfı bul, tekniği seç\"><div class=\"rd-tree\"><p>ÖNCE KABA KUVVETİ DÜŞÜN. NEREDE BOŞUNA ÇALIŞIYOR?</p><ul><li>sıralı veride tek tek bakıyor<ul><li>azalt-fethet: ikili arama <span class=\"rd-note\">· n → log n</span></li></ul></li><li>herkesi herkesle karşılaştırıyor<ul><li>önsıralama: eşitler yan yana gelir <span class=\"rd-note\">· n<sup>2</sup> → n log n</span></li><li>hash ya da işaret dizisi <span class=\"rd-note\">· n<sup>2</sup> → n (ek bellekle)</span></li></ul></li><li>her sorguda baştan tarıyor<ul><li>alan-zaman: hash tablosu <span class=\"rd-note\">· sorgu n → ort. 1</span></li></ul></li><li>desen tutmayınca yalnız 1 kayıyor<ul><li>alan-zaman: Horspool tablosu <span class=\"rd-note\">· kısa sürede uzun atla</span></li></ul></li><li>her seferinde en büyüğü baştan arıyor<ul><li>dönüştür-fethet: heap <span class=\"rd-note\">· kn → n + k log n</span></li></ul></li><li>bütün aralıkları deniyor<ul><li>böl-fethet: sol, sağ, orta <span class=\"rd-note\">· n<sup>2</sup> → n log n</span></li></ul></li><li>\"önce şu bitmeli\" kuralı var<ul><li>azalt-fethet: Kahn <span class=\"rd-note\">· V + E</span></li></ul></li><li>bütün seçimleri deniyor (2<sup>n</sup>)<ul><li>yerel seçim kanıtlanıyor <span class=\"rd-note\">· açgözlü, n log n</span></li><li>karşı örnek var <span class=\"rd-note\">· dinamik programlama, nW</span></li></ul></li></ul></div></div><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Her soruda aynı iskelet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Her soruda aynı iskelet</h2><p>Hocanın lab ve sınav soruları hep aynı parçaları istiyor: tasarla, analiz et, karşılaştır, nedenini açıkla. Aşağıdaki yedi başlığı kâğıda <strong>baştan yaz</strong>, sonra içlerini doldur. Bir başlıkta takılsan da ötekilerden puan toplarsın.</p><div class=\"rd-yaz\" data-ad=\"yedi adımlı cevap iskeleti\"><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>Ne yazacaksın?</th><th>Kalıp cümle</th></tr></thead><tbody><tr><td>1. Problem</td><td>girdi, çıktı, kısıt</td><td>\"Girdi n elemanlı … dizisi. Çıktı … Kısıt …\"</td></tr><tr><td>2. Yavaş yol</td><td>kaba kuvvet ve sınıfı</td><td>\"Bütün … denenir, Θ(…).\"</td></tr><tr><td>3. Teknik</td><td>adı ve <strong>nedeni</strong></td><td>\"… boşuna tekrarlanıyor, bu yüzden … seçtim.\"</td></tr><tr><td>4. Sözde kod</td><td>5–12 satır, girdi ve return ile</td><td></td></tr><tr><td>5. İz</td><td>5–8 elemanlı küçük örnek</td><td>\"Adım 1: …\"</td></tr><tr><td>6. Analiz</td><td>temel işlem, sayısı, sınıf, en iyi / en kötü, ek bellek</td><td>\"Temel işlem … C(n) = …\"</td></tr><tr><td>7. Karşılaştır</td><td>hangisi, ne zaman, şartı ne</td><td>\"n büyürse … Şartı: …\"</td></tr></tbody></table></div></div><blockquote><p><strong>Puanlama hakkında:</strong> Hocanın puan anahtarı elimizde yok. Bu iskelet, lab föylerindeki \"istenenler\" ve \"cevaplayınız\" maddelerinden çıkarıldı.</p></blockquote><p><strong>Süre:</strong> Çıkmış sınavlar 65 dakikaydı. 30 puanlık soruya yaklaşık 18 dakika düşer: 2 dakika 1–3. adımlar, 7 dakika sözde kod, 4 dakika iz, 5 dakika analiz ve karşılaştırma.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Teknik aklına gelmezse"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Teknik aklına gelmezse</h3><ol><li>Kaba kuvveti yaz. Çalışan yavaş çözüm, boş kâğıttan iyidir.</li><li>Onu analiz et: temel işlem, C(n), sınıf.</li><li>\"Önce sıralasam ne kolaylaşır?\" diye sor. Mükerrer kayıt, etkinlik seçimi ve kargo sorularının üçü de sıralamayla başlıyor.</li><li>\"Biraz ek bellek kullansam neyi bir daha hesaplamam?\" diye sor.</li><li>Yine çıkmazsa iyileştirme fikrini tek cümleyle yaz ve geç.</li></ol><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. Hikâyeyi çevirmek"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>2. Hikâyeyi çevirmek</h2><p>Hikâyeyi okurken dört şeyin altını çiz: <strong>nesne, istenen, kısıt, ipucu cümlesi</strong>. Hocanın lab cümleleriyle:</p><div class=\"rd-table\"><table><thead><tr><th>Hikâyede geçen</th><th>Aslında ne?</th><th>Teknik</th></tr></thead><tbody><tr><td>\"küçükten büyüğe sıralanmıştır\", \"en az karşılaştırmayla\"</td><td>sıralı dizide arama</td><td>ikili arama</td></tr><tr><td>\"başlamadan önce tamamlanmış olmalı\"</td><td>yönlü graf, sıra</td><td>topolojik sıralama</td></tr><tr><td>\"metin içinde geçtiği tüm konumlar\"</td><td>desen arama</td><td>Horspool</td></tr><tr><td>\"sıralanmamış dizi\", \"binlerce sorgu\", \"ek bellek kabul\"</td><td>tekrar tekrar arama</td><td>hash tablosu</td></tr><tr><td>\"tekrar eden\", \"mükerrer\"</td><td>eşit elemanlar</td><td>önsıralama</td></tr><tr><td>\"en yüksek 10\"</td><td>ilk k eleman</td><td>max heap</td></tr><tr><td>\"çakışmayan en fazla sayıda\"</td><td>aralık seçimi</td><td>açgözlü, en erken biten</td></tr><tr><td>\"gerektiğinde bölünebilir\", \"kapasite\"</td><td>kesirli çanta</td><td>açgözlü, birim değer</td></tr><tr><td>\"ya tamamen ya hiç\", \"süre T ile sınırlı\"</td><td>0/1 çanta</td><td>dinamik programlama</td></tr><tr><td>\"en az sayıda madeni para\"</td><td>para üstü</td><td>açgözlü, bozuluyorsa DP</td></tr><tr><td>\"kesintisiz zaman aralığı\", \"toplam kâr en yüksek\"</td><td>maksimum alt dizi</td><td>böl-fethet</td></tr><tr><td>\"eksik mi, hangileri?\"</td><td>küçük değer aralığı</td><td>işaret dizisi</td></tr></tbody></table></div><blockquote><p><strong>Tuzak:</strong> Tek kelime tekniği değiştirir. \"Bölünebilir\" açgözlü, \"bölünemez\" DP. \"Bir kez soruluyor\" sıralı arama, \"binlerce kez\" hash. \"Hepsini bağla\" MST, \"birinden ötekine git\" en kısa yol.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Baştan sona bir örnek: mükerrer başvurular"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>3. Baştan sona bir örnek: mükerrer başvurular</h2><p>Lab 4'ün ilk sorusu. Sınav kâğıdında tam cevap böyle görünür.</p><blockquote><p>Yüz binlerce başvuru içinde bazı öğrenci numaraları birden fazla kez kaydedilmiş. Tekrar eden numaraları ve her birinin kaç kez geçtiğini bul.</p></blockquote><div class=\"rd-yaz\" data-ad=\"örnek sınav cevabı (mükerrer kayıt)\"><p><strong>1. Problem.</strong> Girdi: n numaralık sırasız A dizisi. Çıktı: birden çok geçen numaralar ve sayıları.</p><p><strong>2. Yavaş yol.</strong> Her numarayı ötekilerle karşılaştır: n(n−1)/2 karşılaştırma, Θ(n²).</p><p><strong>3. Teknik.</strong> Dönüştür ve fethet, önsıralama. Kaba kuvvet birbirinden uzak elemanları da karşılaştırıyor. Sıralayınca <strong>eşitler yan yana gelir</strong>, komşuya bakmak yeter.</p><p><strong>4. Sözde kod.</strong></p><pre><code>Mukerrer(A[0..n-1]):\n    MergeSort(A)\n    i = 0\n    while i &lt; n:\n        j = i + 1\n        while j &lt; n and A[j] = A[i]:\n            j = j + 1\n        if j - i &gt; 1: yaz A[i], j - i\n        i = j</code></pre><p><strong>5. İz.</strong> [105, 230, 105, 417, 230, 105] → sıralı [105, 105, 105, 230, 230, 417]. Bloklar: 105 üç kez, 230 iki kez, 417 bir kez (yazılmaz).</p><p><strong>6. Analiz.</strong> Temel işlem karşılaştırma. Sıralama Θ(n log n), tarama Θ(n). Toplam <strong>Θ(n log n)</strong>. Merge sort kullandığım için en iyi ve en kötü durum aynı. Ek bellek Θ(n).</p><p><strong>7. Karşılaştırma.</strong> n = 100.000 için kaba kuvvet yaklaşık 5 milyar, önsıralama yaklaşık 1,7 milyon karşılaştırma. Birkaç elemanda kaba kuvvet yeter. Hash ortalama Θ(n) yapar ama ek bellek ister, en kötüde Θ(n²) olur.</p></div><p><strong>Hocanın soruları:</strong></p><ul><li><strong>Zaman ve alan karmaşıklıkları?</strong> Kaba kuvvet Θ(n²) zaman, Θ(1) ek bellek. Önsıralama (merge sort) Θ(n log n) zaman, Θ(n) ek bellek.</li><li><strong>Sıralama maliyeti sayılınca hangisi avantajlı?</strong> Yine önsıralama. n log n + n, büyük n'de n²'den çok küçüktür.</li><li><strong>Veri büyüdükçe fark nasıl değişir?</strong> Açılır. n 10 katına çıkınca kaba kuvvet 100 kat, önsıralama 10 kattan biraz fazla yavaşlar.</li></ul><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Bu yılın lab problemleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>4. Bu yılın lab problemleri</h2><p>Her soruda önce hikâyeyi oku, <strong>2 dakika kendin düşün</strong>, sonra sırayla aç. \"Kurgu\" sana yolu gösterir. Onu görünce kapat ve sözde kodu kendin yazmayı dene.</p><p>Lab 1'in öbür sorusu beş sıralama algoritmasının sürelerini ölçmekti. Beklenen sonuç Bölüm 10'da, algoritmaların karşılaştırması Bölüm 5'te.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab 1: dört şehirlik tur"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Lab 1: dört şehirlik tur</h3><blockquote><p>6 şehir var, birinden çıkıp 4 şehirlik tur yapacaksın. Aynı şehre ve aynı yola tekrar girmek yok. En kısa turu kaba kuvvetle bul. AB 9, AF 4, BF 1, BC 5, BE 3, CE 3, CD 8, DE 7, EF 2.</p></blockquote><details><summary>Kurgu</summary><ul><li><strong>Aday ne?</strong> Tekrarsız 4 şehirlik sıralama. 6·5·4·3 = 360 tane.</li><li><strong>Ne zaman elenir?</strong> Ardışık iki şehir arasında yol yoksa.</li><li><strong>Ne saklanır?</strong> Şimdiye kadarki en küçük toplam ve o tur.</li><li><strong>Varsayım yaz:</strong> \"Tur\" başladığı şehre döner.</li></ul></details><details><summary>Tam cevap</summary><pre><code>EnKisaTur(W[1..n][1..n]):          // yol yoksa W = ∞\n    enaz = ∞\n    for her farklı a, b, c, d dörtlüsü:\n        u = W[a][b] + W[b][c] + W[c][d] + W[d][a]\n        if u &lt; enaz:\n            enaz = u;  tur = (a, b, c, d)\n    return tur, enaz</code></pre><p><strong>Sonuç:</strong> B-C-E-F-B = 5 + 3 + 2 + 1 = <strong>11</strong>. Başa dönmek istenmiyorsa B-F-E-C = 1 + 2 + 3 = 6.</p><p><strong>Analiz:</strong> Temel işlem toplama. n şehirden 4'ü için n(n−1)(n−2)(n−3) aday var: <strong>Θ(n⁴)</strong>. Bütün şehirler gezilseydi n! olurdu. En iyi ve en kötü durum aynı, çünkü her aday denenir.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab 2: kayıp kitap"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Lab 2: kayıp kitap</h3><blockquote><p>Milyonlarca kitap numarası küçükten büyüğe sıralı. İstenen kitabı en az karşılaştırmayla bul.</p></blockquote><details><summary>Kurgu</summary><ul><li><strong>İsraf:</strong> Sıralı arama her adımda tek kitap eliyor.</li><li><strong>Eldeki bilgi:</strong> Dizi sıralı. Ortaya bakınca yarısı birden elenir.</li><li><strong>Değişkenler:</strong> sol, sağ, orta. <strong>Durma:</strong> bulundu ya da sol &gt; sağ.</li></ul></details><details><summary>Tam cevap</summary><pre><code>IkiliArama(A[0..n-1], K):\n    sol = 0;  sag = n - 1\n    while sol &lt;= sag:\n        orta = (sol + sag) / 2      // tam bölme\n        if A[orta] = K: return orta\n        if K &lt; A[orta]: sag = orta - 1\n        else: sol = orta + 1\n    return -1</code></pre><p><strong>İz:</strong> [12, 25, 31, 47, 58, 63, 79, 84, 90, 96], K = 63.</p><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>sol</th><th>sağ</th><th>orta</th><th>A[orta]</th><th>Karar</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>9</td><td>4</td><td>58</td><td>sağa git</td></tr><tr><td>2</td><td>5</td><td>9</td><td>7</td><td>84</td><td>sola git</td></tr><tr><td>3</td><td>5</td><td>6</td><td>5</td><td>63</td><td>bulundu</td></tr></tbody></table></div><p><strong>Analiz:</strong> Temel işlem K ile A[orta] karşılaştırması. C(n) = C(n/2) + 1 → ⌊log₂n⌋ + 1 → <strong>Θ(log n)</strong>. En iyi 1. Ek bellek Θ(1). Sıralı arama en kötü n: 1.000.000 kitapta 1.000.000'a karşı <strong>20</strong>.</p></details><details><summary>Hocanın soruları</summary><ul><li><strong>Veri 10 katına çıkınca?</strong> Sıralı aramanın karşılaştırması 10 katına çıkar, ikili aramada yalnız 3–4 karşılaştırma eklenir (log₂10 ≈ 3,3).</li><li><strong>Dizi sıralı değilse neden olmaz?</strong> Ortadaki elemana bakıp bir yarıyı atabilmek, o yarıdaki her şeyin daha küçük ya da daha büyük olmasına dayanır. Sırasız dizide aranan, atılan yarıda kalabilir.</li><li><strong>Azalt-fethet nerede?</strong> Her adımda problem yarıya iner ve yalnız <strong>bir</strong> yarı çözülür.</li></ul></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab 2: fabrika sırası"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Lab 2: fabrika sırası</h3><blockquote><p>Motor montajı → motor testi. Şasi → gövde. Motor testi ve gövde → son montaj → kalite kontrol → sevkiyat. Kuralları bozmayan bir iş sırası bul, döngü varsa uyar.</p></blockquote><details><summary>Kurgu</summary><ul><li><strong>Modelle:</strong> iş = düğüm, \"önce\" = yönlü ayrıt. İstenen: topolojik sıralama.</li><li><strong>Fikir (Kahn):</strong> Bekleyeni olmayan işi yap, grafı onsuz düşün, tekrarla.</li><li><strong>Veri:</strong> her iş için <strong>giriş derecesi</strong> (kaç ön koşulu kaldı) ve hazır işlerin kuyruğu.</li><li><strong>Döngü kontrolü:</strong> Kuyruk boşaldı ama iş kaldıysa döngü var.</li></ul></details><details><summary>Tam cevap</summary><pre><code>Kahn(V, E):\n    her v için derece[v] = v'ye gelen ayrıt sayısı\n    Q = derecesi 0 olan düğümler;  sayac = 0\n    while Q boş değil:\n        u = Q'dan çıkar;  yaz u;  sayac = sayac + 1\n        for her u → v ayrıtı:\n            derece[v] = derece[v] - 1\n            if derece[v] = 0: v'yi Q'ya ekle\n    if sayac &lt; |V|: yaz \"döngü var, sıra yok\"</code></pre><p><strong>İz:</strong> Başta derece: motor montajı 0, şasi 0, test 1, gövde 1, son montaj 2, kalite 1, sevkiyat 1.</p><div class=\"rd-table\"><table><thead><tr><th>Seçilen</th><th>Azalan</th><th>Kuyruk</th></tr></thead><tbody><tr><td>Motor montajı</td><td>test 1→0</td><td>şasi, test</td></tr><tr><td>Şasi</td><td>gövde 1→0</td><td>test, gövde</td></tr><tr><td>Motor testi</td><td>son montaj 2→1</td><td>gövde</td></tr><tr><td>Gövde</td><td>son montaj 1→0</td><td>son montaj</td></tr><tr><td>Son montaj</td><td>kalite 1→0</td><td>kalite</td></tr><tr><td>Kalite</td><td>sevkiyat 1→0</td><td>sevkiyat</td></tr><tr><td>Sevkiyat</td><td></td><td>boş, 7 iş bitti</td></tr></tbody></table></div><p><strong>Analiz:</strong> Her düğüm bir kez çıkar, her ayrıta bir kez bakılır: komşuluk listesiyle <strong>Θ(V + E)</strong>. Ek bellek Θ(V).</p></details><details><summary>Hocanın soruları</summary><ul><li><strong>Azalt-fethet nerede?</strong> Bir düğüm silinir, geriye n−1 düğümlü aynı problem kalır: <strong>bir sabitle azaltma</strong>.</li><li><strong>Birden fazla ön koşul varsa?</strong> Derecesi ön koşul sayısıdır. Hepsi bitip derece 0 olana kadar bekler.</li><li><strong>Döngüde neden sıra yok?</strong> A, B'yi; B de A'yı bekler. Hiçbirinin derecesi 0 olmaz, başlayacak iş bulunmaz.</li></ul></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab 3: haber arşivinde kelime"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Lab 3: haber arşivinde kelime</h3><blockquote><p>Büyük bir metinde aranan kelimenin geçtiği <strong>tüm</strong> konumları bul. Ek bellek kullanabilirsin.</p></blockquote><details><summary>Kurgu</summary><ul><li><strong>İsraf:</strong> Kaba kuvvet tutmayınca hep 1 kayıyor.</li><li><strong>Fikir:</strong> Desenin son harfinin altındaki <strong>metin harfine</strong> bak. O harf desende yoksa bütün desen boyu atla.</li><li><strong>Önceden hazırla:</strong> her harf için kaydırma tablosu.</li><li><strong>Tüm konumlar:</strong> Bulunca durma, yaz ve yine tabloya göre kay.</li></ul></details><details><summary>Tam cevap</summary><pre><code>Horspool(P[0..m-1], T[0..n-1]):\n    her c için tablo[c] = m\n    for j = 0 to m-2: tablo[P[j]] = m - 1 - j\n    i = m - 1                        // desenin son harfinin yeri\n    while i &lt;= n - 1:\n        k = 0\n        while k &lt; m and P[m-1-k] = T[i-k]: k = k + 1\n        if k = m: yaz i - m + 1\n        i = i + tablo[T[i]]</code></pre><p><strong>İz:</strong> desen HABER, metin BIR_HABER_DAHA. Tablo: H 4, A 3, B 2, E 1, <strong>R 5</strong>, ötekiler 5. (Son harf R tabloya kendi yeriyle girmez.)</p><div class=\"rd-table\"><table><thead><tr><th>Desenin başı</th><th>Hizadaki metin harfi</th><th>Sonuç</th><th>Kaydır</th></tr></thead><tbody><tr><td>0</td><td>H</td><td>R ≠ H</td><td>4</td></tr><tr><td>4</td><td>R</td><td>5 harf tuttu, <strong>konum 4</strong></td><td>5</td></tr><tr><td>9</td><td>A</td><td>R ≠ A</td><td>3, metin bitti</td></tr></tbody></table></div><p>Horspool 7 harf karşılaştırdı, kaba kuvvet aynı metinde 14.</p><p><strong>Analiz:</strong> Temel işlem harf karşılaştırması. Tablo m + alfabe kadar iş ve bellek. En kötü Θ(nm), ortalama Θ(n), en iyi yaklaşık n/m.</p></details><details><summary>Hocanın soruları</summary><ul><li><strong>Tablonun amacı?</strong> Tutmayınca kaç harf güvenle atlanacağını önceden bilmek.</li><li><strong>Ek bellek süreyi nasıl etkiler?</strong> Alfabe boyu kadar yer harcanır, karşılığında çoğu hizada birden fazla harf atlanır ve arama kısalır.</li><li><strong>Desen uzunluğu nasıl etkiler?</strong> Uzun desende atlama büyür, Horspool genelde hızlanır.</li><li><strong>Her zaman daha mı hızlı?</strong> Hayır. Metin hep 0, desen 10000 ise her hizada bütün desen karşılaştırılıp yalnız 1 kayılır: Θ(nm).</li><li><strong>Ne zaman değer?</strong> Metin uzun, desen birkaç harften uzun ve alfabe genişse. Çok kısa metinde tablo kurmaya değmez.</li></ul></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab 3: ürün sorgulama"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Lab 3: ürün sorgulama</h3><blockquote><p>Ürünler sırasız dizide. Kampanyada binlerce sorgu geliyor. Ek bellek kabul. Sorguyu hızlandır.</p></blockquote><details><summary>Kurgu</summary><ul><li><strong>İsraf:</strong> Her sorgu diziyi baştan tarıyor.</li><li><strong>Fikir:</strong> Ürünün yerini koddan <strong>hesapla</strong>: yer = kod mod M.</li><li><strong>Karar ver ve yaz:</strong> M asal olsun, çakışmada ayrı zincirleme kullan.</li><li><strong>İki işlem:</strong> ekle (kurma) ve ara (sorgu).</li></ul></details><details><summary>Tam cevap</summary><pre><code>Kur(U[0..n-1], M):\n    T[0..M-1] = boş listeler\n    for her u: T[u.kod mod M] listesine u'yu ekle\n\nAra(T, M, kod):\n    for T[kod mod M] listesindeki her u:\n        if u.kod = kod: return u\n    return \"yok\"</code></pre><p><strong>İz:</strong> M = 7, kodlar 22, 15, 36, 40, 17.</p><pre><code>1: 22 → 15 → 36\n3: 17\n5: 40</code></pre><p>15 ve 36 eklenirken 2 çakışma oldu. 36'yı ararken 3 karşılaştırma yapılır. 10 aranınca 10 mod 7 = 3, 17 ≠ 10, liste bitti: yok.</p><p><strong>Analiz:</strong> Temel işlem kod karşılaştırması. Yük faktörü α = n/M = 5/7 ≈ 0,71. Kurma Θ(n). Sorgu ortalama Θ(1 + α), M'yi n ile orantılı tutarsan <strong>Θ(1)</strong>. En kötü hepsi aynı hücrede: Θ(n). Ek bellek Θ(n + M). q sorgu: dizide q·n, hash'te n + q.</p></details><details><summary>Hocanın soruları</summary><ul><li><strong>İki yöntemin zaman ve alanı?</strong> Sıralı arama: sorgu Θ(n), ek bellek Θ(1). Hash: sorgu ortalama Θ(1), en kötü Θ(n), ek bellek Θ(n + M).</li><li><strong>Tablo boyutu neyi etkiler?</strong> M büyürse çakışma azalır, bellek artar.</li><li><strong>Yük faktörü nedir?</strong> n/M, hücre başına düşen ortalama kayıt. Büyüdükçe zincirler uzar, arama yavaşlar.</li><li><strong>Tek sorgu olsaydı?</strong> Değmez. Tabloyu kurmak zaten n iş, sıralı arama da en çok n.</li><li><strong>Çok sorguda kazanç?</strong> Kurma maliyeti bir kez ödenir, her sorguya payı küçülür.</li></ul></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab 4: en pahalı 10 ürün"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Lab 4: en pahalı 10 ürün</h3><blockquote><p>Binlerce fiyat sırasız dizide. En yüksek 10 fiyatı sırayla ver.</p></blockquote><details><summary>Kurgu</summary><ul><li><strong>İsraf:</strong> Her seferinde en büyüğü baştan arıyor, önceki turda öğrendiğini unutuyor.</li><li><strong>Fikir:</strong> Diziyi max heap'e çevir. En büyük hep kökte.</li><li><strong>İki aşama:</strong> aşağıdan yukarı kur, sonra 10 kez kökü sil.</li></ul></details><details><summary>Tam cevap</summary><pre><code>EnBuyukK(A[1..n], k):                // k &lt;= n\n    for i = n/2 downto 1: Asagi(A, i, n)\n    for t = 1 to k:\n        yaz A[1]\n        A[1] = A[n];  n = n - 1\n        Asagi(A, 1, n)\n\nAsagi(A, i, n):\n    while 2i &lt;= n:\n        c = 2i\n        if c &lt; n and A[c+1] &gt; A[c]: c = c + 1\n        if A[i] &gt;= A[c]: return\n        A[i] ile A[c] yer değiştir;  i = c</code></pre><p><strong>İz (k = 3):</strong> [40, 90, 10, 70, 60, 80, 30]</p><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>Heap</th></tr></thead><tbody><tr><td>i = 3: 10 ile 80</td><td>40 90 80 70 60 10 30</td></tr><tr><td>i = 2: 90 yerinde</td><td>40 90 80 70 60 10 30</td></tr><tr><td>i = 1: 40 iki kat iner</td><td>90 70 80 40 60 10 30</td></tr><tr><td>90 silindi</td><td>80 70 30 40 60 10</td></tr><tr><td>80 silindi</td><td>70 60 30 40 10</td></tr><tr><td>70 silindi</td><td>60 40 30 10</td></tr></tbody></table></div><p>Cevap 90, 80, 70.</p><p><strong>Analiz:</strong> Temel işlem karşılaştırma. Kurma Θ(n), her silme O(log n): <strong>O(n + k log n)</strong>. Tekrarlı arama Θ(kn). Heap yerinde kurulur, ek bellek Θ(1).</p></details><details><summary>Hocanın soruları</summary><ul><li><strong>Heap nasıl kolaylaştırıyor?</strong> En büyüğü bulmak n karşılaştırma yerine köke bakmak olur. Silmeden sonra yalnız bir dal düzeltilir.</li><li><strong>Hangisi avantajlı?</strong> Genelde heap. İnce nokta: k = 10 sabitse iki yöntem de n'ye göre <strong>Θ(n)</strong>. Fark sabit çarpandadır: 10 tam tarama yerine bir kurma. k büyüdükçe heap belirgin öne geçer.</li></ul></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab 5: konferans salonu"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Lab 5: konferans salonu</h3><blockquote><p>Tek salon. A 9–11, B 10–12, C 11–12, D 12–14, E 13–15, F 14–16, G 15–17, H 16–18. Çakışmayan en çok etkinliği seç.</p></blockquote><details><summary>Kurgu</summary><ul><li><strong>Kaba kuvvet:</strong> Bütün alt kümeler, 2<sup>n</sup>.</li><li><strong>Açgözlü kural:</strong> En erken biteni al. Salonu en çabuk boşaltan odur.</li><li><strong>Tek değişken:</strong> son seçilenin bitişi. Yeni başlangıç ≥ son bitiş ise al.</li></ul></details><details><summary>Tam cevap</summary><pre><code>EtkinlikSec(E[1..n]):\n    E'yi bitiş saatine göre sırala\n    son = 0;  S = boş\n    for i = 1 to n:\n        if E[i].baslangic &gt;= son:\n            S'ye E[i]'yi ekle;  son = E[i].bitis\n    return S</code></pre><p><strong>İz:</strong> A al (son 11) → B at → C al (12) → D al (14) → E at → F al (16) → G at → H al (18). <strong>5 etkinlik:</strong> A, C, D, F, H.</p><p><strong>Analiz:</strong> Temel işlem karşılaştırma. Sıralama Θ(n log n) + tarama Θ(n) = <strong>Θ(n log n)</strong>.</p><p><strong>Neden doğru?</strong> Herhangi bir en iyi çözümün ilk etkinliğini en erken bitenle değiştir. O daha geç bitmediği için sonrakilerle çakışmaz, sayı da değişmez. Demek ki en erken biteni seçmek hiçbir şey kaybettirmez. Kalan etkinlikler için aynı şeyi söylersin.</p></details><details><summary>Hocanın soruları</summary><ul><li><strong>Neden başlangıca göre değil?</strong> En erken başlayan çok uzun sürebilir. 9–18 süren biri salonu bütün gün kapatır.</li><li><strong>En kısa olana öncelik?</strong> Her zaman olmaz: 1–5, 4–7, 6–10. En kısası 4–7 ikisiyle de çakışır, 1 etkinlik kalır. En iyisi 2.</li><li><strong>Yerel en iyi, küresel en iyiyi verir mi?</strong> Bu kuralla evet, yukarıdaki değiştirme kanıtı bunu gösterir.</li></ul></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab 5: otomat para üstü"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Lab 5: otomat para üstü</h3><blockquote><p>Para üstünü en az madeni parayla ver. Üç sistem: A {1, 5, 10, 25, 50}, B {1, 3, 4}, C {1, 5, 6, 9}.</p></blockquote><details><summary>Kurgu</summary><ul><li><strong>Açgözlü:</strong> Kalanı aşmayan en büyük parayı ver.</li><li><strong>Sına:</strong> Küçük bir karşı örnek ara. B'de 6 dene.</li><li><strong>Bozuluyorsa DP:</strong> F(n) = n'yi vermek için en az para. Son paranın ne olduğunu dene.</li></ul></details><details><summary>Tam cevap</summary><pre><code>Acgozlu(d[1..k] büyükten küçüğe, n):\n    for i = 1 to k:\n        adet[i] = n / d[i];  n = n mod d[i]\n    return adet\n\nEnAzPara(d[1..k], n):               // her sistemde doğru\n    F[0] = 0\n    for i = 1 to n:\n        F[i] = ∞\n        for her d[j] &lt;= i:\n            F[i] = min(F[i], F[i - d[j]] + 1)\n    return F[n]</code></pre><p>Açgözlünün yanıldığı yerler:</p><div class=\"rd-table\"><table><thead><tr><th>Sistem</th><th>Miktar</th><th>Açgözlü</th><th>En iyi</th></tr></thead><tbody><tr><td>B</td><td>6</td><td>4+1+1 = 3</td><td>3+3 = <strong>2</strong></td></tr><tr><td>B</td><td>18</td><td>4·4+1+1 = 6</td><td>4·3+3·2 = <strong>5</strong></td></tr><tr><td>B</td><td>30</td><td>4·7+1+1 = 9</td><td>4·6+3·2 = <strong>8</strong></td></tr><tr><td>C</td><td>11</td><td>9+1+1 = 3</td><td>6+5 = <strong>2</strong></td></tr><tr><td>C</td><td>30</td><td>9·3+1·3 = 6</td><td>9·2+6·2 = <strong>4</strong></td></tr></tbody></table></div><p>Lab'daki öbür miktarlarda (6, 11, 18, 30, 63, 99) açgözlü en iyiyi buluyor.</p><p><strong>Analiz:</strong> Bölmeyle yazılan açgözlü <strong>Θ(k)</strong>, paralar sıralı değilse önce k log k. Paraları tek tek verirsen verilen para sayısı kadar adım. DP <strong>Θ(nk)</strong>, ek bellek Θ(n).</p></details><details><summary>Hocanın soruları</summary><ul><li><strong>En büyük para her zaman en iyi mi?</strong> Hayır. Sistem B'de 6 tek başına yeter bir karşı örnek.</li><li><strong>Para değerleri başarıyı nasıl etkiler?</strong> A gibi sistemlerde çalışır. B ve C'de en büyüğü almak, geriye kötü bölünen bir kalan bırakabilir.</li><li><strong>Yerel en iyi neden yetmiyor?</strong> Seçim geri alınamaz. 4'ü alınca geriye 2 kalır, 3+3 imkânı kapanır.</li></ul></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab 6: en kârlı dönem"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Lab 6: en kârlı dönem</h3><blockquote><p>Günlük kâr/zarar [−8, 4, −2, 7, −3, 5, −9, 2]. Toplam kârı en yüksek <strong>kesintisiz</strong> dönemi bul, başlangıç ve bitişiyle.</p></blockquote><details><summary>Kurgu</summary><ul><li><strong>Kaba kuvvet:</strong> Bütün (başlangıç, bitiş) çiftleri, Θ(n²).</li><li><strong>Böl:</strong> Diziyi ortadan ikiye ayır. Cevap ya solda, ya sağda, ya da <strong>ortadan geçiyor</strong>.</li><li><strong>Birleştir:</strong> Ortadan sola ve sağa yürüyüp en iyi iki toplamı ekle. Üçünün en büyüğünü döndür.</li><li><strong>Taban:</strong> Tek eleman kendisidir. Hepsi negatifse de doğru çalışır.</li></ul></details><details><summary>Tam cevap</summary><pre><code>MaksAlt(A, l, r):                    // (toplam, baş, son) döndürür\n    if l = r: return (A[l], l, l)\n    m = (l + r) / 2\n    sol  = MaksAlt(A, l, m)\n    sag  = MaksAlt(A, m+1, r)\n    orta = Ortadan(A, l, m, r)\n    return toplamı en büyük olan\n\nOrtadan(A, l, m, r):\n    t = 0;  s1 = -∞\n    for i = m downto l:\n        t = t + A[i]\n        if t &gt; s1: s1 = t;  bas = i\n    t = 0;  s2 = -∞\n    for i = m+1 to r:\n        t = t + A[i]\n        if t &gt; s2: s2 = t;  son = i\n    return (s1 + s2, bas, son)</code></pre><p><strong>İz:</strong> sol yarının en iyisi 9 (4, −2, 7), sağ yarının 5. Ortadan sola en iyi 9, sağa en iyi −3 + 5 = 2, toplam 11. max(9, 5, 11) = <strong>11</strong>, indis 1–5.</p><p><strong>Analiz:</strong> Temel işlem toplama. T(n) = 2T(n/2) + n. Master: a = 2, b = 2, d = 1, a = b<sup>d</sup> → <strong>Θ(n log n)</strong>. Yığın için Θ(log n) bellek.</p></details><details><summary>Hocanın soruları</summary><ul><li><strong>Ortadan geçen neden ayrıca bakılıyor?</strong> En iyi dönem iki yarıya taşabilir. Sol ve sağ çağrılar yalnız kendi içlerini görür. Burada cevap tam da ortadan geçiyor.</li><li><strong>Veri büyüyünce fark?</strong> 100.000 elemanda n² = 10¹⁰, n log n ≈ 1,7 milyon.</li></ul></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Lab 6: kargo yükleme"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Lab 6: kargo yükleme</h3><blockquote><p>Araç 50 kg taşır, yükler <strong>bölünebilir</strong>. A 10 kg/600 TL, B 20/1000, C 30/1200, D 15/450, E 25/750, F 5/350. En yüksek geliri bul.</p></blockquote><details><summary>Kurgu</summary><ul><li><strong>Açgözlü ölçüt:</strong> TL/kg. Her kiloyu en pahalı yükle doldur.</li><li><strong>Döngü:</strong> Sığıyorsa hepsini, sığmıyorsa kalan kadarını al ve bitir.</li></ul></details><details><summary>Tam cevap</summary><pre><code>KesirliCanta(Y[1..n], W):\n    Y'yi gelir/ağırlık oranına göre büyükten küçüğe sırala\n    kalan = W;  toplam = 0\n    for i = 1 to n:\n        if kalan = 0: break\n        x = min(Y[i].agirlik, kalan)\n        toplam = toplam + x * Y[i].gelir / Y[i].agirlik\n        kalan = kalan - x\n    return toplam</code></pre><p><strong>İz:</strong> oranlar F 70, A 60, B 50, C 40, D 30, E 30. F 5 kg (350) + A 10 kg (600) + B 20 kg (1000) + C'nin 15 kg'ı (600) = <strong>2550 TL</strong>, 50 kg.</p><p><strong>Analiz:</strong> Sıralama baskın: <strong>Θ(n log n)</strong>.</p></details><details><summary>Hocanın soruları</summary><ul><li><strong>Neden toplam gelire göre değil?</strong> Toplam gelir ağırlığı görmez. C 1200 TL ile en değerli ama 30 kg yer kaplar. Kısıt kilo olduğu için kilo başına kazanç önemlidir.</li><li><strong>Bölünebilirlik neyi sağlıyor?</strong> Kapasite hiç boş kalmaz, her kilo eldeki en değerli yükle dolar. Bu yüzden açgözlü en iyiyi verir.</li><li><strong>Bölünemeseydi?</strong> Garanti yok. Kapasite 6; X 4 kg/44, Y 3 kg/30, Z 3 kg/30. Oran X'i seçer, 44'te kalır. En iyisi Y + Z = 60. Çözüm DP.</li></ul></details><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Geçen yılın lab problemleri"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Geçen yılın lab problemleri</h2><p>Aynı dersin geçen yılki labları. Bu yıl verilmedi ama aynı biçimde sorular. Quick sort, Strassen ve dışbükey gövde Bölüm 5'te, Prim ve Kruskal Bölüm 8'de, LCS Bölüm 9'da, DFS ve BFS Bölüm 3'te, kararlı evlilik Bölüm 11'de.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Proje seçimi (0/1)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Proje seçimi (0/1)</h3><blockquote><p>Sunucuda T saat var. Her projenin süresi ve kazancı belli. Proje ya tamamen çalışır ya hiç. Toplam kazancı en yüksek yap, seçilenleri yaz. T = 6; P1 4 sa/44, P2 3 sa/30, P3 3 sa/30.</p></blockquote><details><summary>Kurgu</summary><ul><li><strong>Neden açgözlü değil?</strong> Oranı en yüksek P1'i alır, 44'te kalır. Karşı örnek hazır.</li><li><strong>Hocanın istediği üç parça:</strong><ul><li><strong>Alt problem:</strong> ilk i proje ve j saat.</li><li><strong>Durum:</strong> F(i, j) = bunlarla en yüksek kazanç.</li><li><strong>Geçiş:</strong> projeyi alma ya da al, büyüğünü seç.</li></ul></li></ul></details><details><summary>Tam cevap</summary><pre><code>ProjeSec(t[1..n], k[1..n], T):\n    F[0][j] = 0 (bütün j için)\n    for i = 1 to n:\n        for j = 0 to T:\n            F[i][j] = F[i-1][j]\n            if t[i] &lt;= j:\n                F[i][j] = max(F[i][j], k[i] + F[i-1][j - t[i]])\n    j = T                              // geri izleme\n    for i = n downto 1:\n        if F[i][j] ≠ F[i-1][j]:\n            yaz i;  j = j - t[i]\n    return F[n][T]</code></pre><div class=\"rd-table\"><table><thead><tr><th>i \\ j</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><td>P1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>44</td><td>44</td><td>44</td></tr><tr><td>P2</td><td>0</td><td>0</td><td>0</td><td>30</td><td>44</td><td>44</td><td>44</td></tr><tr><td>P3</td><td>0</td><td>0</td><td>0</td><td>30</td><td>44</td><td>44</td><td><strong>60</strong></td></tr></tbody></table></div><p>Geri izleme: 60 ≠ 44 → P3 alındı, j = 3. 30 ≠ 0 → P2 alındı, j = 0. Kazanç 60.</p><p><strong>Analiz:</strong> Temel işlem karşılaştırma (max). n·T hücre, hücre başına sabit iş: <strong>Θ(nT)</strong> zaman ve bellek.</p><p><strong>DP neden her zaman en iyiyi bulur?</strong> Her durumda \"al\" ve \"alma\" seçeneklerinin ikisine de bakar, hiçbirini erkenden atmaz. Açgözlü tek seçeneğe bağlanır. Bedeli: DP daha çok zaman ve bellek ister, açgözlü n log n ile biter.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Son teslimli görevler"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Son teslimli görevler</h3><blockquote><p>Tek araç var. Her görevin süresi ve son teslimi belli, görevler art arda yapılır. Geç kalmadan en çok kaç görev biter? (süre/son teslim) A 4/5, B 2/6, C 2/7, D 3/9.</p></blockquote><details><summary>Kurgu</summary><ul><li><strong>Sıra:</strong> Son teslimi en yakın olan önce.</li><li><strong>Taşarsa:</strong> Aldıkların içinden <strong>en uzun süreni</strong> çıkar. Sayı bir azalır ama en çok zaman geri gelir.</li><li><strong>Veri yapısı:</strong> en uzunu hızlı bulmak için max heap.</li></ul></details><details><summary>Tam cevap</summary><pre><code>GorevSec(G[1..n]):\n    G'yi son teslime göre sırala\n    zaman = 0;  H = boş max heap (süreye göre)\n    for i = 1 to n:\n        H'ye G[i]'yi ekle;  zaman = zaman + G[i].sure\n        if zaman &gt; G[i].sonteslim:\n            g = H'nin en uzunu, çıkar;  zaman = zaman - g.sure\n    return H'deki görevler</code></pre><p><strong>İz:</strong> A (zaman 4 ≤ 5) → B (6 ≤ 6) → C (8 &gt; 7, en uzun A çıkar, zaman 4) → D (7 ≤ 9). <strong>3 görev:</strong> B, C, D.</p><p><strong>Analiz:</strong> Sıralama n log n, her görev heap'e en çok bir kez girip çıkar: <strong>O(n log n)</strong>. Ek bellek O(n).</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Verilen kodu açıkla ve iyileştir"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Verilen kodu açıkla ve iyileştir</h3><blockquote><p>Kod ne yapıyor? Temel işlemi, etkinlik sınıfı ne? Verimsizliği nerede, nasıl giderilir?</p></blockquote><pre><code>for i = 0 to n-1:\n    for j = 0 to n-1:\n        if i ≠ j and A[i] = A[j]: return true\nreturn false</code></pre><p>(Bu kod örnek olarak yazıldı. Hocanın föyündeki kodlar resim olduğu için okunamadı; dört soru föyden.)</p><details><summary>Tam cevap</summary><ol><li><strong>Ne yapar:</strong> Dizide tekrar eden eleman var mı diye bakar.</li><li><strong>Temel işlem:</strong> A[i] = A[j] karşılaştırması.</li><li><strong>Sınıf:</strong> En kötü (tekrar yok) n(n−1) → Θ(n²). En iyi ilk karşılaştırmada bulur, Θ(1).</li><li><strong>Verimsizlik:</strong> Her çifte iki kez bakıyor. j'yi i+1'den başlatırsan n(n−1)/2 olur; <strong>sınıf değişmez</strong>, iş yarıya iner. Sınıfı düşürmek için sırala ve komşulara bak: Θ(n log n).</li></ol></details><blockquote><p><strong>Kod okurken:</strong> Küçük bir girdi seç, değişkenleri tablo yap, çıktıyı gör. \"Ne yapar\"ı satır satır değil <strong>tek cümleyle</strong> yaz.</p></blockquote><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "6. Yeni hikâyeler: tekniği sen seç"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>6. Yeni hikâyeler: tekniği sen seç</h2><p>Bunlar hiçbir labda yok. Her biri için yalnız üç şey yaz: <strong>teknik, neden, sınıf</strong>. Hepsini yapınca cevaba bak.</p><ol><li>Spor salonunda 1–200 numaralı dolaplar var. Dolu dolapların listesi elinde. Boş olanları bul.</li><li>Hastane kayıtlarından bir yılda en çok gelen hastayı bul.</li><li>16 GB belleğe önem puanı olan dosyaları sığdır. Dosya bölünemez.</li><li>Köyleri en az boruyla su şebekesine bağla.</li><li>Ambulans, hastaneden her mahalleye en kısa sürede nasıl gider?</li><li>50.000 adaydan ilk 5'i sırayla açıkla.</li><li>Fiyatı küçükten büyüğe sıralı ürünlerden toplamı tam 500 TL eden ikiliyi bul.</li><li>Uzun bir DNA dizisinde verilen gen parçasının bütün yerlerini bul.</li><li>Hissenin <strong>günlük fiyatları</strong> var: 100, 104, 101, 108, 105, 110, 102. Hangi gün alıp hangi gün satsan en çok kazanırdın?</li><li>Yazılım paketlerini, bağımlı oldukları paketlerden sonra kur.</li><li>Sırasız rehberde <strong>tek bir</strong> numara arayacaksın.</li><li>Tek sahada en çok sayıda maçı oynat, maç saatleri belli.</li></ol><details><summary>Cevapları göster</summary><div class=\"rd-table\"><table><thead><tr><th></th><th>Teknik</th><th>Neden</th><th>Sınıf</th></tr></thead><tbody><tr><td>1</td><td>işaret dizisi</td><td>numaralar küçük aralıkta</td><td>Θ(n + 200)</td></tr><tr><td>2</td><td>önsırala, en uzun blok (ya da hash ile say)</td><td>aynı hasta yan yana gelir</td><td>Θ(n log n), hash ort. Θ(n)</td></tr><tr><td>3</td><td>DP, 0/1 çanta</td><td>bölünemez, oran kuralı yanılır</td><td>Θ(nW)</td></tr><tr><td>4</td><td>MST: Prim ya da Kruskal</td><td>hepsini en ucuza bağla</td><td>E log V · E log E</td></tr><tr><td>5</td><td>Dijkstra</td><td>tek kaynaktan en kısa, süreler negatif değil</td><td>E log V</td></tr><tr><td>6</td><td>max heap, 5 silme</td><td>hepsini sıralamaya gerek yok</td><td>O(n + 5 log n)</td></tr><tr><td>7</td><td>iki uçtan iki işaretçi</td><td>sıralı: toplam küçükse solu, büyükse sağı oynat</td><td>Θ(n)</td></tr><tr><td>8</td><td>Horspool</td><td>desen arama; alfabe 4 harf, atlama kısa kalır</td><td>en kötü Θ(nm)</td></tr><tr><td>9</td><td>farkları al, maksimum alt dizi</td><td>problemi bilinen probleme <strong>dönüştür</strong></td><td>Θ(n log n)</td></tr><tr><td>10</td><td>topolojik sıralama</td><td>önkoşul ilişkisi</td><td>Θ(V + E)</td></tr><tr><td>11</td><td>sıralı arama</td><td>tek soru için sıralama ya da tablo değmez</td><td>Θ(n)</td></tr><tr><td>12</td><td>açgözlü, en erken biten</td><td>çakışmayan en çok sayı</td><td>Θ(n log n)</td></tr></tbody></table></div><p><strong>9'un ayrıntısı:</strong> Farklar [4, −3, 7, −3, 5, −8]. En iyi alt dizi ilk beşi: 10. Yani 100'den al, 110'dan sat.</p></details><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "7. Tam cevap yazma denemesi"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>7. Tam cevap yazma denemesi</h2><p>Yedi adımlı iskeletle, kâğıda, 18 dakikada.</p><div class=\"rd-coz\" data-ad=\"kütüphanede kayıp kitaplar\"><blockquote><p><strong>Soru (30 puan):</strong> Kütüphanenin kataloğunda n kitap numarası, raf sayımında m kitap numarası var (m ≤ n). Numaralar çok büyük, iki liste de sırasız, listelerde tekrar yok. Raftaki her kitap katalogda kayıtlı. Katalogda olup rafta <strong>olmayan</strong> kitapları bulan bir algoritma tasarla ve analiz et.</p></blockquote></div><details><summary>Kurgu</summary><p>Kaba kuvvet her katalog numarası için rafı baştan tarar: israf bu. Numaralar büyük olduğu için işaret dizisi çok yer kaplar. Geriye iki yol kalır: rafı sıralayıp ikili arama ya da rafı hash tablosuna koymak.</p></details><details><summary>Tam cevap</summary><p><strong>1.</strong> Girdi: K[0..n−1], R[0..m−1]. Çıktı: K'de olup R'de olmayanlar.</p><p><strong>2.</strong> Kaba kuvvet: her K[i] için R taranır, en kötü nm → Θ(nm).</p><p><strong>3.</strong> Dönüştür ve fethet: R sıralanırsa her arama m yerine log m sürer.</p><p><strong>4.</strong></p><pre><code>KayipKitaplar(K[0..n-1], R[0..m-1]):\n    MergeSort(R)\n    for i = 0 to n-1:\n        if IkiliArama(R, K[i]) = -1: yaz K[i]</code></pre><p><strong>5.</strong> K = [70, 20, 90, 40], R = [90, 20] → R sıralı [20, 90]. 70 yok → yaz. 20 var. 90 var. 40 yok → yaz. Kayıp: 70, 40.</p><p><strong>6.</strong> Temel işlem karşılaştırma. Sıralama m log m, n arama n log m: toplam Θ((n + m) log m). m ≤ n olduğu için <strong>O(n log n)</strong>. Merge sort için Θ(m) ek bellek.</p><p><strong>7.</strong> Hash ile R tabloya konur, her K[i] sorulur: ortalama Θ(n + m), en kötü Θ(nm), ek bellek Θ(m). Bellek varsa hash, en kötü durum garantisi isteniyorsa sıralama. Numaralar 1–n arası küçük sayılar olsaydı işaret dizisi en iyisiydi.</p></details></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendine not ver"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendine not ver</h3><ul><li>Girdi, çıktı ve varsayımı yazdım mı?</li><li>Tekniğin <strong>adını ve nedenini</strong> yazdım mı?</li><li>Sözde kod bir sonuç döndürüyor mu, boş ya da tek elemanlı girdide çalışıyor mu?</li><li>Küçük bir örnekle izledim mi?</li><li>Temel işlem, sayı, sınıf, en iyi / en kötü, ek bellek tamam mı?</li><li>Yavaş yolla karşılaştırdım mı?</li></ul><p>Hayır dediğin satır, bir sonraki soruda ilk bakacağın yer.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "8. Özet"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>8. Özet</h2><ul><li>Önce kaba kuvveti düşün, sonra israfı bul. Teknik oradan çıkar.</li><li>Yedi başlığı baştan yaz: problem, yavaş yol, teknik, sözde kod, iz, analiz, karşılaştırma.</li><li>Tek kelime tekniği değiştirir: bölünebilir / bölünemez, bir kez / binlerce kez, sıralı / sırasız.</li><li>Açgözlü yazıyorsan ya kanıtını ya karşı örneğini ver.</li></ul></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Kendini yokla"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Kendini yokla</h3><ol><li>Hangi israf seni heap'e götürür?</li><li>\"Ek bellek kabul\" ve \"binlerce sorgu\" yan yana. Teknik?</li><li>Kargo sorusunda \"bölünebilir\" yerine \"bölünemez\" yazsa ne değişir?</li><li>Kahn'da döngüyü nasıl anlarsın?</li><li>Maksimum alt dizide neden üç duruma bakılır?</li><li>Teknik hiç aklına gelmedi. Kâğıda ne yazarsın?</li></ol><details><summary>Cevapları göster</summary><ol><li>En büyüğü (ya da en küçüğü) her seferinde baştan aramak.</li><li>Hash tablosu, alan–zaman takası.</li><li>Açgözlünün garantisi gider, 0/1 çanta için DP gerekir: Θ(nW).</li><li>Kuyruk boşaldığında yazılan iş sayısı düğüm sayısından azsa döngü vardır.</li><li>En iyi parça solda, sağda ya da iki yarıya taşmış olabilir.</li><li>Kaba kuvveti, onun analizini ve tek cümlelik iyileştirme fikrini.</li></ol></details></section>"
+  }
+ ]
+}
