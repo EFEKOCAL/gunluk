@@ -117,4 +117,5 @@ def main():
     print(okuma.COURSE, len(data['konular']), 'konu', len(ids), 'kart ·', ' '.join(str(len(k['kartlar'])) for k in data['konular']))
 
 
-main()
+if __name__ == '__main__':
+    main()

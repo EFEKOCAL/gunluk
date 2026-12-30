@@ -3,7 +3,7 @@
  *
  * Adresler: #/ ders menüsü · #/<ders> haritalar · #/<ders>/<chNN>/<harita-N> harita · #/<ders>/okuma/<chNN>/<sayfa>[/<s-e,...>|/u<N>] anlatım
  *           (son parça: aramadan gelen işaretlenecek aralıklar ya da slayta gidilen parça, ara.js).
- *           #/<ders>/tekrar tekrar yolu (tekrar.js) · #/<ders>/bolum/<n> hocanın bölümü (bolum.js).
+ *           #/<ders>/tekrar tekrar yolu (tekrar.js) · #/<ders>/test/<vize|final> sınav testi (test.js) · #/<ders>/bolum/<n> hocanın bölümü (bolum.js).
  * Dersler, haritaları, anlatımları (readings) ve tekrar yolu (tekrar: true) content/courses.json'da listelenir.
  *
  * Oturum (2–5 dakika):
@@ -96,6 +96,7 @@
   }
 
   const TEKRAR = L.tekrar({ app, store: () => store, save, today, mapState, esc, shuffle, daysText });
+  const TEST = L.test({ app, store: () => store, save, today, mapState, esc, shuffle });
   const ARA = L.ara({ app, esc, yukle: loadMap });
   const GORUNUM = L.gorunum({ app, esc, ara: ARA, yukle: loadMap, okundu });
 
@@ -744,6 +745,7 @@
       <ul class="courses readings"><li><a class="course" href="#/${c.id}/tekrar">
         <span><span class="chip">Oku ve cevapla</span></span><span class="c-t">Kısa oku, soru cevapla</span>
         <span class="small muted">${tk.seen ? `${tk.seen} kart görüldü${tk.due ? ` · <b>${tk.due} kart bekliyor</b>` : ' · bugün bekleyen yok'}` : 'Deftere yazmadan, aralıklı tekrarla'}</span></a></li></ul>
+      ${TEST.liste(c)}
       ${texts.length && !bolumler ? '<h2>Anlatımlar</h2>' : ''}` : maps.length || !texts.length ? `<p class="tip small"><b>Önerilen sıra:</b> Önce kaynaktan çalış ve kitabı kapatıp hatırladıklarını deftere yaz.
         Sonra haritayı aç: site, yazdıklarını hatırlatarak ve aralıklı tekrarla kalıcı yapar.</p>` : `<p class="tip small"><b>Önerilen sıra:</b> Bölümün başındaki haritayı deftere çiz, anlatımı oku,
         çözümlü örneği kapatıp kendin yap, sonra pratiği çöz. Ertesi gün haritayı bakmadan yeniden çiz.</p>`}
@@ -811,6 +813,7 @@
         return GORUNUM.ciz(COURSE, parts[2], await loadMap(COURSE.id + '/okuma/' + parts[2]), parts[3], parts[4]);
       }
       if (parts[1] === 'tekrar' && COURSE.tekrar) return TEKRAR.home(COURSE, await loadMap(COURSE.id + '/tekrar'));
+      if (parts[1] === 'test' && (COURSE.testler || []).some((x) => x.id === parts[2])) return TEST.home(COURSE, parts[2], await loadMap(COURSE.id + '/test'));
       if (parts[1] === 'bolum' && (COURSE.bolumler || [])[parts[2] - 1]) return await renderCourse(COURSE, +parts[2]);
       if (!mk || !COURSE.maps.includes(parts.slice(1).join('/'))) return await renderCourse(COURSE);
       openMap(mk, await loadMap(mk));
