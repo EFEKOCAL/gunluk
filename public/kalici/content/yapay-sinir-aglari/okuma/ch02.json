@@ -54,7 +54,7 @@
      "6. Denetimsiz öğrenme (unsupervised learning)"
     ]
    ],
-   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 28–30</div><h2>6. Denetimsiz öğrenme (unsupervised learning)</h2><p>Yalnız girdi verilir, hedef <strong>yoktur</strong>. Amaç verideki yapıyı bulmak: <strong>kümeleme</strong>.</p><p><strong>Örnek:</strong> müşterileri konumlarına göre üç gruba ayırmak. Grupların adını kimse söylemez.</p></section>"
+   "html": "<section class=\"rd-u\"><div class=\"rd-src\">2_YSA_Giris.pptx · slayt 28–30</div><h2>6. Denetimsiz öğrenme (unsupervised learning)</h2><p>Yalnız girdi verilir, hedef <strong>yoktur</strong>. Amaç verideki yapıyı bulmak: <strong>kümeleme</strong>.</p><p><strong>Örnek:</strong> müşterileri konumlarına göre üç gruba ayırmak. Grupların adını kimse söylemez.</p><div data-gorsel=\"kumeleme\"></div><div data-gorsel=\"video\" data-yt=\"Gv9_4yMHFhI\" data-bas=\"\" data-ad=\"A Gentle Introduction to Machine Learning\" data-kanal=\"StatQuest with Josh Starmer\" data-not=\"Bölümün genel fikri: eğitim ve test verisi.\"></div></section>"
   },
   {
    "toc": [
