@@ -329,3 +329,8 @@ button.course { font: inherit; width: 100%; text-align: left; cursor: pointer; }
 .ts-d { color: var(--ok); }
 .ts-f p, .ts-f .btn { grid-column: 1 / -1; margin-bottom: 0; }
 .tk .q .rd-table { margin: 12px 0 0; font-size: 16px; font-weight: 400; }
+.ts-h { margin: 0 0 14px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; }
+.ts-h summary { min-height: 28px; font-weight: 600; }
+.ts-h pre { overflow-x: auto; }
+.fb .ts-h { margin: 12px 0; background: var(--card); color: var(--ink); }
+.tk-cta a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }

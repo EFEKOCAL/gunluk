@@ -4389,6 +4389,2725 @@
      ]
     }
    ]
+  },
+  {
+   "id": "hoca",
+   "ad": "Hocanın soruları",
+   "not": "Yalnız hocanın Classroom'da verdiği sorular: <strong>Bölüm 3, 5 ve 9 ödevleri</strong> ile <strong>Bölüm 7 duyurusu</strong>.<ul><li>Önce anlatımı oku. Oradaki her konunun sonunda hangi soruyu cevapladığı yazar.</li><li>Her sorunun üstündeki kutu hocanın kendi sorusudur ve açık uçludur. <strong>Önce cevabını kâğıda yaz</strong>, sonra altındaki soruları çöz.</li><li>Cevapladıktan sonra \"Hocanın sorusuna örnek cevap\"ı aç, kâğıttakiyle karşılaştır.</li></ul>",
+   "konular": [
+    {
+     "no": 3,
+     "ad": "Süreçlerin haberleşmesi",
+     "okuma": "ch15",
+     "sayfa": 2,
+     "sorular": [
+      {
+       "id": "1f7666b7",
+       "q": "Üretici saniyede 1, tüketici 3 saniyede 1 mesaj işliyor; kapasite 3. Uzun vadede üretici hangi hızda mesaj gönderebilir?",
+       "o": [
+        [
+         "Saniyede 1; kuyruk aradaki farkı hep karşılar",
+         0
+        ],
+        [
+         "3 saniyede 1; tüketicinin hızına iner",
+         1
+        ],
+        [
+         "3 saniyede 3; kapasite kadar",
+         0
+        ],
+        [
+         "Hiç gönderemez, kuyruk dolunca kilitlenir",
+         0
+        ]
+       ],
+       "n": "Kuyruk dolunca <code>send()</code> bekletir ve yer ancak tüketici mesaj alınca açılır. Yani sık engellenen <strong>üreticidir</strong> ve hızı tüketiciye iner. Kilitlenme yok, çünkü tüketici ilerliyor.",
+       "h": "B3-1"
+      },
+      {
+       "id": "573a67fd",
+       "q": "Aynı sistemde kapasite 3'ten 300'e çıkarılırsa ne değişir?",
+       "o": [
+        [
+         "Üretici artık hiç engellenmez",
+         0
+        ],
+        [
+         "Bu kez tüketici daha sık engellenir",
+         0
+        ],
+        [
+         "Engellenme gecikir ama yine başlar",
+         1
+        ],
+        [
+         "Hiçbir şey, kapasite engellenmeyi etkilemez",
+         0
+        ]
+       ],
+       "n": "Kuyruk her 3 saniyede net 2 mesaj büyür. Tampon kısa süreli hız farkını karşılar, <strong>kalıcı</strong> farkı yalnız erteler.",
+       "h": "B3-1"
+      },
+      {
+       "id": "1a069188",
+       "q": "Sıfır kapasiteli bağlantıda P1 <code>send()</code> yaptı, P2 henüz <code>receive()</code> çağırmadı. P1 ne zaman devam eder?",
+       "o": [
+        [
+         "Hemen; mesaj çekirdekte bekler",
+         0
+        ],
+        [
+         "P2 mesajı aldığında",
+         1
+        ],
+        [
+         "Zaman dilimi bitince",
+         0
+        ],
+        [
+         "Kuyrukta bir yer boşalınca",
+         0
+        ]
+       ],
+       "n": "Sıfır kapasitede mesajın bekleyeceği yer yoktur, P1 <strong>engellenir</strong>. İki taraf aynı anda buluşur: <strong>randevu (rendezvous)</strong>.",
+       "h": "B3-2"
+      },
+      {
+       "id": "bec1058f",
+       "q": "Sorudaki senaryoda bunun <strong>dolaylı</strong> iletişim olduğunu gösteren ipucu hangisi?",
+       "o": [
+        [
+         "Gönderenlerin birden fazla olması",
+         0
+        ],
+        [
+         "Yalnız belirli işlemlerin veri alabilmesi",
+         0
+        ],
+        [
+         "Mesajın bir sürece değil ortak kutuya gitmesi",
+         1
+        ],
+        [
+         "Verinin çekirdek üzerinden taşınması",
+         0
+        ]
+       ],
+       "n": "Dolaylı iletişimin tanımı budur: adres <strong>posta kutusudur (mailbox, port)</strong>. Kimin alabileceği kutunun izinleriyle ilgilidir. Çekirdekten geçmek doğrudan mesajlaşmada da olur.",
+       "h": "B3-3"
+      },
+      {
+       "id": "40893f55",
+       "q": "Hangi durumda <strong>dolaylı</strong> haberleşme açıkça daha uygundur?",
+       "o": [
+        [
+         "İki süreç birbirini tanıyor ve ilişki hep bire bir",
+         0
+        ],
+        [
+         "Çok program yazdırıyor, yazıcı servisi bazen yeniden başlıyor",
+         1
+        ],
+        [
+         "Bir ebeveyn yalnız kendi çocuğuyla konuşuyor",
+         0
+        ],
+        [
+         "Gönderen, mesajı kimin alacağını kesin olarak seçmek istiyor",
+         0
+        ]
+       ],
+       "n": "Servis yeniden başlayınca kimliği değişir. Kutunun adı aynı kaldığı için gönderenler etkilenmez. Taraflar belli ve bire birse <strong>doğrudan</strong> daha sadedir.",
+       "h": "B3-4"
+      },
+      {
+       "id": "4b1810e1",
+       "q": "Engellemeli iletişime \"senkron\" denmesinin nedeni nedir?",
+       "o": [
+        [
+         "Mesajlar saat darbesiyle gönderilir",
+         0
+        ],
+        [
+         "Mesajlar hep gönderildiği sırayla ulaşır",
+         0
+        ],
+        [
+         "İki süreç mesajın alındığı noktada buluşur",
+         1
+        ],
+        [
+         "Mesaj iki yöne de aynı anda gider",
+         0
+        ]
+       ],
+       "n": "Biri ötekini bekler, bu yüzden <strong>eş zamanlı</strong>dır. Engellemesizde buluşma yoktur: gönderen yoluna devam eder, mesaj sonra alınır.",
+       "h": "B3-5"
+      },
+      {
+       "id": "f2357869",
+       "q": "Hangi durumda iki süreç mesajlaşırken <strong>kilitlenir</strong>?",
+       "o": [
+        [
+         "İkisi de engellemesiz <code>receive</code> çağırırsa",
+         0
+        ],
+        [
+         "İkisi de önce engellemeli <code>receive</code> çağırırsa",
+         1
+        ],
+        [
+         "Biri engellemesiz <code>send</code>, öteki engellemeli <code>receive</code> yaparsa",
+         0
+        ],
+        [
+         "Alıcı gönderenden daha hızlı çalışırsa",
+         0
+        ]
+       ],
+       "n": "İkisi de karşıdan mesaj bekler, kimse gönderemez. Hız farkı yalnız bekletir; engellemesiz <code>receive</code> ise boş (null) döner, onu kontrol etmemek ayrı bir hatadır.",
+       "h": "B3-6"
+      },
+      {
+       "id": "cc8c7570",
+       "q": "\"100 TL yatır\" ve \"80 TL çek\" mesajları ters sırada ulaştı, hesapta 0 TL var. İki mesaj da kaybolmadı. Ne olur?",
+       "o": [
+        [
+         "Sonuç aynıdır, toplama ve çıkarma sıradan etkilenmez",
+         0
+        ],
+        [
+         "Bağlantı kilitlenir",
+         0
+        ],
+        [
+         "İki işlem de reddedilir",
+         0
+        ],
+        [
+         "Çekme reddedilir, bakiye 20 yerine 100 olur",
+         1
+        ]
+       ],
+       "n": "Sonuç sıraya bağlıysa mesajın ulaşması yetmez, <strong>sırası</strong> da korunmalıdır. Çare sıra numarası ya da sıralı teslim eden bir kanaldır (TCP).",
+       "h": "B3-7"
+      },
+      {
+       "id": "79650226",
+       "q": "Tampon gereğinden <strong>çok büyük</strong> ayarlanırsa hangi sorun beklenir?",
+       "o": [
+        [
+         "Gönderen daha sık bloke olur",
+         0
+        ],
+        [
+         "Bağlam değişimi artar",
+         0
+        ],
+        [
+         "Mesajlar kuyrukta uzun süre bekler",
+         1
+        ],
+        [
+         "Alıcı mesajları ters sırada alır",
+         0
+        ]
+       ],
+       "n": "Gönderenin sık bloke olması ve bağlam değişiminin artması tampon <strong>çok küçükken</strong> olur. Büyük tampon yavaş tüketici sorununu gizler; sorun geç fark edilir.",
+       "h": "B3-8"
+      },
+      {
+       "id": "8cab6c73",
+       "q": "Pipe, socket, message queue ve shared memory'den hangisi ötekilerden farklı modeldedir, neden?",
+       "o": [
+        [
+         "Socket; çünkü ağ üzerinden de çalışabilir",
+         0
+        ],
+        [
+         "Shared memory; kurulduktan sonra veri çekirdekten geçmez",
+         1
+        ],
+        [
+         "Pipe; çünkü tek yönlüdür",
+         0
+        ],
+        [
+         "Message queue; çünkü mesajlar alınana kadar kuyrukta durur",
+         0
+        ]
+       ],
+       "n": "Üçü <strong>mesajlaşma</strong> modelidir, her aktarımda çekirdek araya girer. Paylaşılan bellekte süreçler doğrudan okuyup yazar; eşgüdümü de kendileri sağlar.",
+       "h": "B3-9"
+      },
+      {
+       "id": "f7fa2d61",
+       "q": "Android'de bir uygulama başka süreçteki servisin fonksiyonunu nasıl çağırır?",
+       "o": [
+        [
+         "Servisin belleğine doğrudan erişerek",
+         0
+        ],
+        [
+         "<code>fork()</code> ile servisin bir kopyasını oluşturarak",
+         0
+        ],
+        [
+         "Ortak bir dosyaya yazıp okuyarak",
+         0
+        ],
+        [
+         "Binder ile, RPC'ye benzeyen mesajlaşmayla",
+         1
+        ]
+       ],
+       "n": "Veriyi çekirdekteki <strong>Binder</strong> sürücüsü taşır (ek). Uygulamalar güvenlik için birbirinin belleğini göremez.",
+       "h": "B3-10"
+      },
+      {
+       "id": "d1abe79f",
+       "q": "Bağlı bir TCP soketinde <code>recv()</code> çağrıldı, veri henüz gelmedi. Soket varsayılan ayardaysa ne olur?",
+       "o": [
+        [
+         "Veri gelene kadar bekler",
+         1
+        ],
+        [
+         "Hemen boş döner",
+         0
+        ],
+        [
+         "Bağlantı kapanır",
+         0
+        ],
+        [
+         "Hata sinyaliyle program sonlanır",
+         0
+        ]
+       ],
+       "n": "Soket varsayılan olarak <strong>engellemelidir</strong>. <code>fcntl()</code> ile <code>O_NONBLOCK</code> verilirse beklemeden döner (ek). Tek thread'le binlerce bağlantıya bakan sunucular bunu kullanır.",
+       "h": "B3-11"
+      },
+      {
+       "id": "1324adf5",
+       "q": "Üretici programda doğru sıra hangisi?",
+       "o": [
+        [
+         "<code>ftruncate</code> → <code>shm_open</code> → <code>mmap</code> → <code>sprintf</code>",
+         0
+        ],
+        [
+         "<code>shm_open</code> → <code>mmap</code> → <code>sprintf</code> → <code>ftruncate</code>",
+         0
+        ],
+        [
+         "<code>shm_open</code> → <code>ftruncate</code> → <code>mmap</code> → <code>sprintf</code>",
+         1
+        ],
+        [
+         "<code>mmap</code> → <code>shm_open</code> → <code>ftruncate</code> → <code>sprintf</code>",
+         0
+        ]
+       ],
+       "n": "Oluştur, <strong>boyutlandır</strong>, eşle, yaz. Her adım öncekinin çıktısını kullanır: <code>ftruncate</code> ve <code>mmap</code> tanımlayıcı ister, <code>sprintf</code> ise <code>mmap</code>'in döndürdüğü işaretçiyi.",
+       "h": "B3-12"
+      },
+      {
+       "id": "43e530e5",
+       "q": "<code>ftruncate()</code> satırı unutuldu, ötekiler sırayla çalıştı. Ne olur?",
+       "o": [
+        [
+         "Nesne varsayılan olarak 4096 bayt açılır, sorun çıkmaz",
+         0
+        ],
+        [
+         "<code>shm_open()</code> boyut verilmediği için hata döndürür, nesne oluşmaz",
+         0
+        ],
+        [
+         "Nesne 0 bayttır; <code>sprintf</code> yazarken program hata sinyaliyle sonlanır",
+         1
+        ],
+        [
+         "Yazılan veri diske gider",
+         0
+        ]
+       ],
+       "n": "<code>shm_open</code> yeni nesneyi <strong>0 bayt</strong> açar. Eşlenen adresin arkasında bellek olmadığı için ilk yazma SIGBUS ile sonlanır (ek).",
+       "h": "B3-12"
+      },
+      {
+       "id": "4262b57c",
+       "q": "Üretici yazar yazmaz <code>shm_unlink()</code> çağırdı. Tüketici daha başlamamıştı. Tüketici ne yaşar?",
+       "o": [
+        [
+         "<code>shm_open</code> adı bulamaz",
+         1
+        ],
+        [
+         "Veriyi okur, yalnız yazamaz",
+         0
+        ],
+        [
+         "Boş ama geçerli bir nesne açar",
+         0
+        ],
+        [
+         "Üretici bitene kadar bekler",
+         0
+        ]
+       ],
+       "n": "<code>shm_unlink</code> <strong>adı</strong> siler. Bu yüzden slaytta onu işi biten <strong>tüketici</strong> çağırır.",
+       "h": "B3-12"
+      },
+      {
+       "id": "461aeee7",
+       "q": "WhatsApp Web'de karşı taraf çevrimdışıyken mesaj gönderebiliyorsun. Bu hangi iki özelliği gösterir?",
+       "o": [
+        [
+         "Doğrudan ve senkron",
+         0
+        ],
+        [
+         "Doğrudan ve asenkron",
+         0
+        ],
+        [
+         "Dolaylı ve senkron",
+         0
+        ],
+        [
+         "Dolaylı ve asenkron",
+         1
+        ]
+       ],
+       "n": "Mesaj kişiye değil <strong>sunucudaki kuyruğa</strong> gider (dolaylı) ve gönderen alıcıyı beklemez (asenkron). Kuyruk aynı zamanda tampondur.",
+       "h": "B3-13"
+      },
+      {
+       "id": "054239b6",
+       "q": "Paylaşılan bellek nesnesi <code>0666</code> ile açıldı. Kim ne yapabilir?",
+       "o": [
+        [
+         "Yalnız sahibi okur ve yazar",
+         0
+        ],
+        [
+         "Sahibi yazar, ötekiler yalnız okur",
+         0
+        ],
+        [
+         "Makinedeki her kullanıcı okur ve yazar",
+         1
+        ],
+        [
+         "Herkes okur, yazar ve çalıştırır",
+         0
+        ]
+       ],
+       "n": "6 = 4 (oku) + 2 (yaz); üç basamak sahip, grup ve diğerleri. Çalıştırma (1) yoktur. <code>umask</code> bunu daraltabilir (ek).",
+       "h": "B3-14"
+      },
+      {
+       "id": "bc218d36",
+       "q": "Bu alandaki güvenlik riskini azaltan doğru önlem hangisi?",
+       "o": [
+        [
+         "Nesneye başkasının tahmin edemeyeceği kadar zor bir ad vermek",
+         0
+        ],
+        [
+         "İzni <code>0600</code> yapmak, iş bitince <code>shm_unlink</code> çağırmak",
+         1
+        ],
+        [
+         "Nesneyi daha büyük boyutta açmak",
+         0
+        ],
+        [
+         "Nesneyi <code>/dev/shm</code> yerine diske yazmak",
+         0
+        ]
+       ],
+       "n": "<code>/dev/shm</code> listelenebildiği için ad gizlemek koruma sağlamaz. Nesne dosya gibi yönetildiğinden koruma da dosyadaki gibi <strong>izinle</strong> olur.",
+       "h": "B3-14"
+      },
+      {
+       "id": "5ea7b66d",
+       "q": "Aralarında ebeveyn–çocuk ilişkisi olmayan iki süreç aynı makinede pipe ile konuşacak. Hangisi?",
+       "o": [
+        [
+         "Sıradan pipe; ikisi de <code>pipe()</code> çağırır",
+         0
+        ],
+        [
+         "Adlandırılmış pipe; ikisi de aynı adı açar",
+         1
+        ],
+        [
+         "Hiçbiri; pipe yalnız akrabalar arasında çalışır",
+         0
+        ],
+        [
+         "Sıradan pipe; önce biri ötekinin PID'sini öğrenir",
+         0
+        ]
+       ],
+       "n": "Sıradan pipe'a dışarıdan ulaşılamaz, dosya tanımlayıcıları <code>fork</code> ile <strong>miras</strong> kalır. İki süreç ayrı ayrı <code>pipe()</code> çağırırsa birbirinden habersiz iki pipe oluşur.",
+       "h": "B3-15"
+      },
+      {
+       "id": "40be719d",
+       "q": "A, B ve C'yi aynı ebeveyn başlatıyor; veri A → B → C akıyor. Kaç sıradan pipe gerekir?",
+       "o": [
+        [
+         "1; üçü aynı pipe'ı kullanır",
+         0
+        ],
+        [
+         "2; A–B ve B–C arasında birer tane",
+         1
+        ],
+        [
+         "3; her süreç için bir tane",
+         0
+        ],
+        [
+         "4; her bağlantıda iki yön için",
+         0
+        ]
+       ],
+       "n": "Sıradan pipe tek yönlüdür ve veri de tek yönde akıyor. Kabuktaki <code>oku | filtrele | gonder</code> ile aynı düzen.",
+       "h": "B3-16"
+      },
+      {
+       "id": "3f178ad9",
+       "q": "Sistem ağa taşındı; B artık başka bir Linux makinede. Ne yapılmalı?",
+       "o": [
+        [
+         "Sıradan pipe yerine adlandırılmış pipe yeter",
+         0
+        ],
+        [
+         "Paylaşılan belleğe geçilmeli",
+         0
+        ],
+        [
+         "Pipe'ın kapasitesi büyütülmeli",
+         0
+        ],
+        [
+         "Soket ya da RPC'ye geçilmeli",
+         1
+        ]
+       ],
+       "n": "UNIX ve Linux'ta iki pipe türü de <strong>tek makine</strong> içindir; paylaşılan bellek de öyle. Makineler arasında soket ya da üstüne kurulu RPC gerekir.",
+       "h": "B3-16"
+      },
+      {
+       "id": "7992f16f",
+       "q": "Yerel çağrıda olmayan, RPC'de programcının <strong>mutlaka</strong> hesaba katması gereken durum hangisi?",
+       "o": [
+        [
+         "Fonksiyonun parametre alması",
+         0
+        ],
+        [
+         "Fonksiyonun değer döndürmesi",
+         0
+        ],
+        [
+         "İsteğin yolda kaybolması",
+         1
+        ],
+        [
+         "Fonksiyonun uzun sürebilmesi",
+         0
+        ]
+       ],
+       "n": "Çağrı yerel <strong>görünür</strong> ama arada ağ vardır: gecikme, kayıp, tekrar ve kapalı sunucu olabilir.",
+       "h": "B3-17"
+      },
+      {
+       "id": "2b652efd",
+       "q": "RPC'de parametre olarak bir <strong>işaretçi</strong> (<code>int *p</code>) olduğu gibi gönderilirse neden işe yaramaz?",
+       "o": [
+        [
+         "İşaretçi, bir ağ paketine sığmayacak kadar büyüktür",
+         0
+        ],
+        [
+         "Adres, istemcinin adres uzayında anlamlıdır",
+         1
+        ],
+        [
+         "Sunucu yalnız metin kabul eder",
+         0
+        ],
+        [
+         "Matchmaker işaretçileri engeller",
+         0
+        ]
+       ],
+       "n": "Sunucunun belleği farklıdır, aynı adreste başka şey vardır. Adres değil, gösterdiği <strong>veri</strong> paketlenmelidir.",
+       "h": "B3-17"
+      },
+      {
+       "id": "2a36b59f",
+       "q": "İstemci, sunucudaki yordamın portunu nereden öğrenir?",
+       "o": [
+        [
+         "Port bütün yordamlarda aynıdır",
+         0
+        ],
+        [
+         "Daemon'un yolladığı ilk veri mesajından",
+         0
+        ],
+        [
+         "Matchmaker'a sorarak",
+         1
+        ],
+        [
+         "Kendi çekirdeğindeki sayfa tablosundan",
+         0
+        ]
+       ],
+       "n": "<strong>Matchmaker</strong> adres rehberidir: \"X yordamı hangi portta?\" sorusunu cevaplar. İşi yapmaz, yalnız yönlendirir.",
+       "h": "B3-18"
+      },
+      {
+       "id": "d50dce21",
+       "q": "Port öğrenildikten sonra, sunucudaki daemon'un işi nedir?",
+       "o": [
+        [
+         "Portu dinler, isteği işler, sonucu yollar",
+         1
+        ],
+        [
+         "İstemciye doğru portu söyler",
+         0
+        ],
+        [
+         "Parametreleri istemci tarafında paketler",
+         0
+        ],
+        [
+         "Sonucu kullanıcının ekranına yazar",
+         0
+        ]
+       ],
+       "n": "Daemon arka planda sürekli bekleyen süreçtir. Portu söyleyen matchmaker, istemcide paketleyen ise client stub'dır.",
+       "h": "B3-18"
+      },
+      {
+       "id": "30ef4a2f",
+       "q": "İstemci <code>topla(5,3)</code> yazdı. Doğru sıra hangisi?",
+       "o": [
+        [
+         "Server stub → marshalling → ağ → client stub → <code>topla</code>",
+         0
+        ],
+        [
+         "Client stub → unmarshalling → ağ → marshalling → <code>topla</code>",
+         0
+        ],
+        [
+         "Client stub → marshalling → ağ → unmarshalling → <code>topla</code>",
+         1
+        ],
+        [
+         "Client stub → ağ → marshalling → unmarshalling → <code>topla</code>",
+         0
+        ]
+       ],
+       "n": "Paketleme (<strong>marshalling</strong>) gönderen tarafta, açma (<strong>unmarshalling</strong>) alan taraftadır. Sonuç 8 aynı yoldan paketlenip döner.",
+       "h": "B3-19"
+      },
+      {
+       "id": "e721f698",
+       "q": "RPC'nin \"şeffaflığını\" sağlayan nedir?",
+       "o": [
+        [
+         "Ağın çok hızlı olması",
+         0
+        ],
+        [
+         "İki makinede aynı işletim sisteminin çalışması",
+         0
+        ],
+        [
+         "Matchmaker'ın portu gizlemesi",
+         0
+        ],
+        [
+         "Stub'ların ağ işini gizlemesi",
+         1
+        ]
+       ],
+       "n": "Programcı sıradan bir fonksiyon çağırır; aslında çağırdığı <strong>client stub</strong>'dır. Şeffaflık hız değil, görünüştür.",
+       "h": "B3-19"
+      },
+      {
+       "id": "592d8553",
+       "q": "Bellekte baytlar <code>05 00 00 00</code> diye duruyor ve sayı 5. Bu makine nasıldır; baytları olduğu gibi okuyan ters makine ne görür?",
+       "o": [
+        [
+         "Big-endian; 5 görür",
+         0
+        ],
+        [
+         "Little-endian; 83.886.080 görür",
+         1
+        ],
+        [
+         "Little-endian; hata mesajı görür",
+         0
+        ],
+        [
+         "Big-endian; 83.886.080 görür",
+         0
+        ]
+       ],
+       "n": "En anlamsız bayt önce: <strong>little-endian</strong>. Ters makine bunu 0x05000000 okur. Tehlikesi şu: hata çıkmaz, sonuç <strong>sessizce</strong> yanlıştır.",
+       "h": "B3-20"
+      },
+      {
+       "id": "9920a5a8",
+       "q": "XDR (ödevde \"XDL\") bu sorunu nasıl çözer?",
+       "o": [
+        [
+         "Bütün işlemcileri aynı bayt sırasına geçirir",
+         0
+        ],
+        [
+         "Sayıları göndermeden önce şifreler",
+         0
+        ],
+        [
+         "Sunucuya istemcinin işlemci türünü bildirir",
+         0
+        ],
+        [
+         "Ağda iki tarafın da çevirdiği tek ortak biçim kullanır",
+         1
+        ]
+       ],
+       "n": "Her taraf kendi biçimi ile ortak biçim arasında çevirir. Böylece kimse ötekinin mimarisini bilmek zorunda kalmaz.",
+       "h": "B3-20"
+      },
+      {
+       "id": "64c298f7",
+       "q": "Hangi işte RPC yerine <strong>mesaj kuyruğu</strong> tercih edilir?",
+       "o": [
+        [
+         "Mikroservisin başka bir servisten anında fiyat sorması",
+         0
+        ],
+        [
+         "Sunucu kapalıyken bile siparişin kaybolmaması",
+         1
+        ],
+        [
+         "İstemcinin <code>topla(5,3)</code> sonucunu bekleyip kullanması",
+         0
+        ],
+        [
+         "Kısa istek ve kısa yanıtla kullanıcı adı doğrulama",
+         0
+        ]
+       ],
+       "n": "RPC'de iki tarafın da o an ayakta olması gerekir. Teslimat güvenilir olmalı ve gönderen beklememeliyse kuyruk uygundur.",
+       "h": "B3-21"
+      },
+      {
+       "id": "31a3052c",
+       "q": "REST'i gRPC ve SOAP'tan ayıran bakış hangisi?",
+       "o": [
+        [
+         "REST ağ kullanmaz",
+         0
+        ],
+        [
+         "REST \"kaynağa istek at\" der, ötekiler \"fonksiyon çağır\"",
+         1
+        ],
+        [
+         "REST'te sunucu istemciyi çağırır, ötekilerde istemci sunucuyu",
+         0
+        ],
+        [
+         "REST yalnız aynı makinede çalışır",
+         0
+        ]
+       ],
+       "n": "gRPC ve SOAP uzak <strong>fonksiyonu</strong> çağırır. REST benzer iş görür ama HTTP ile bir <strong>kaynağı</strong> okur ya da değiştirir (ek).",
+       "h": "B3-21"
+      }
+     ]
+    },
+    {
+     "no": 5,
+     "ad": "CPU zamanlama",
+     "okuma": "ch15",
+     "sayfa": 13,
+     "sorular": [
+      {
+       "id": "45a59935",
+       "q": "O(1) zamanlayıcıda bir görev ne zaman <strong>expired</strong> dizisine geçer?",
+       "o": [
+        [
+         "G/Ç için beklemeye başlayınca",
+         0
+        ],
+        [
+         "Daha yüksek öncelikli bir görev gelince",
+         0
+        ],
+        [
+         "Zaman dilimini tüketince",
+         1
+        ],
+        [
+         "Sonlanınca",
+         0
+        ]
+       ],
+       "n": "Expired'daki görev, ötekiler de dilimini kullanana kadar çalışamaz. Bu düzen <strong>açlığı</strong> önler.",
+       "h": "B5-1"
+      },
+      {
+       "id": "41a1dbd0",
+       "q": "Active dizisi boşalınca ne yapılır ve bu neden hızlıdır?",
+       "o": [
+        [
+         "Görevler tek tek active'e kopyalanır; sayıları azdır",
+         0
+        ],
+        [
+         "İki dizinin göstericileri yer değiştirir; görev taşınmaz",
+         1
+        ],
+        [
+         "Bütün görevler yeniden sıralanır; ağaç dengelidir",
+         0
+        ],
+        [
+         "Yeni bir dizi oluşturulur; bellek hazırdır",
+         0
+        ]
+       ],
+       "n": "Gösterici değiştirmek görev sayısından bağımsızdır: <strong>O(1)</strong>. Zayıf yanı etkileşimli süreçlerin yanıt süresiydi.",
+       "h": "B5-1"
+      },
+      {
+       "id": "9efe0966",
+       "q": "4 eşit öncelikli görev var. CFS her birine ne verir?",
+       "o": [
+        [
+         "Sabit 100 ms'lik birer dilim",
+         0
+        ],
+        [
+         "Önce gelene hepsini",
+         0
+        ],
+        [
+         "CPU'nun dörtte birini",
+         1
+        ],
+        [
+         "Rastgele uzunlukta birer dilim",
+         0
+        ]
+       ],
+       "n": "CFS \"kaç ms\" değil \"<strong>hangi oran</strong>\" der: n eşit görev varsa her birine 1/n.",
+       "h": "B5-2"
+      },
+      {
+       "id": "372fde6e",
+       "q": "Sabit kuantumun CFS'in çözdüğü sorunu hangisi?",
+       "o": [
+        [
+         "Çok görev olunca sıranın geç gelmesi",
+         1
+        ],
+        [
+         "Kuantum bitince görevin silinmesi",
+         0
+        ],
+        [
+         "Kuantumun gerçek zamanlı görevleri engellemesi",
+         0
+        ],
+        [
+         "Kuantumun yalnız tek çekirdekte çalışması",
+         0
+        ]
+       ],
+       "n": "100 görev × 100 ms = 10 saniyelik tur. Oran yaklaşımında görev sayısı arttıkça dilim küçülür ve etkileşimli görev çabuk yanıt alır.",
+       "h": "B5-2"
+      },
+      {
+       "id": "8b54c126",
+       "q": "İki görev de 20 ms çalıştı. A'nın nice değeri 0, B'ninki +10 (daha düşük öncelikli). <code>vruntime</code>'ları?",
+       "o": [
+        [
+         "İkisi de 20 artar",
+         0
+        ],
+        [
+         "A 20, B 20'den fazla artar",
+         1
+        ],
+        [
+         "A 20, B 20'den az artar",
+         0
+        ],
+        [
+         "A artmaz, B 20 artar",
+         0
+        ]
+       ],
+       "n": "Düşük öncelikte <code>vruntime</code> <strong>hızlı</strong> artar; görev ağaçta sağa kayar ve sırası daha geç gelir. nice 0'da gerçek süreye eşittir.",
+       "h": "B5-3"
+      },
+      {
+       "id": "421d6990",
+       "q": "Zamanlayıcı neden <strong>en küçük</strong> <code>vruntime</code>'ı seçer?",
+       "o": [
+        [
+         "En kısa kalan işi ilk bitirmek için",
+         0
+        ],
+        [
+         "En yüksek öncelikli görev hep odur",
+         0
+        ],
+        [
+         "Şimdiye kadar en az hizmeti o almıştır",
+         1
+        ],
+        [
+         "En son gelen görev odur",
+         0
+        ]
+       ],
+       "n": "Adalet geçmişe bakar: az alan öne geçer. Kalan süreye bakan SRTF'dir.",
+       "h": "B5-3"
+      },
+      {
+       "id": "68d5b9b1",
+       "q": "Çalışabilir görev sayısı belli bir eşiği aşınca target latency neden <strong>uzar</strong>?",
+       "o": [
+        [
+         "Görevler daha hızlı bitsin diye",
+         0
+        ],
+        [
+         "Kırmızı-siyah ağaç dengelensin diye",
+         0
+        ],
+        [
+         "Gerçek zamanlı görevlere yer açılsın diye",
+         0
+        ],
+        [
+         "Görev başına pay çok küçülmesin diye",
+         1
+        ]
+       ],
+       "n": "Pay = target latency / görev sayısı. Pay çok küçülürse CPU zamanı <strong>bağlam değişimine</strong> gider.",
+       "h": "B5-3"
+      },
+      {
+       "id": "ee851d3d",
+       "q": "CFS'te sıradaki görev ağaçta nerededir ve onu bulmak ne kadar sürer?",
+       "o": [
+        [
+         "Kökte; O(1)",
+         0
+        ],
+        [
+         "En solda; O(1)",
+         1
+        ],
+        [
+         "En sağda; O(log N)",
+         0
+        ],
+        [
+         "Herhangi bir yerde; O(N)",
+         0
+        ]
+       ],
+       "n": "Anahtar <code>vruntime</code>, en küçüğü <strong>en soldaki</strong> düğümdür ve <code>rb_leftmost</code>'ta tutulur. Ekleme ve silme O(log N)'dir.",
+       "h": "B5-4"
+      },
+      {
+       "id": "a836f58d",
+       "q": "Bir görev uzun süre CPU'da çalışırsa ağaçtaki yeri nasıl değişir?",
+       "o": [
+        [
+         "<code>vruntime</code> büyür, sağa kayar",
+         1
+        ],
+        [
+         "<code>vruntime</code> küçülür, sola kayar",
+         0
+        ],
+        [
+         "Yeri değişmez, yalnız rengi değişir",
+         0
+        ],
+        [
+         "Ağaçtan kalıcı olarak silinir",
+         0
+        ]
+       ],
+       "n": "Çalışan sağa, bekleyenler göreli olarak sola gelir. Herkesin sırası böyle gelir: <strong>adalet</strong>.",
+       "h": "B5-4"
+      },
+      {
+       "id": "e9e3f943",
+       "q": "nice değeri −5 olan görevin global önceliği kaçtır?",
+       "o": [
+        [
+         "95",
+         0
+        ],
+        [
+         "105",
+         0
+        ],
+        [
+         "115",
+         1
+        ],
+        [
+         "125",
+         0
+        ]
+       ],
+       "n": "120 + nice = 120 − 5 = <strong>115</strong>. Sınırlar: −20 → 100, +19 → 139.",
+       "h": "B5-5"
+      },
+      {
+       "id": "0898eb0c",
+       "q": "Önceliği 99 olan gerçek zamanlı görev ile nice −20 olan normal görev hazır. Hangisi çalışır?",
+       "o": [
+        [
+         "Normal görev; 100 daha büyüktür",
+         0
+        ],
+        [
+         "Gerçek zamanlı; küçük sayı önceliklidir",
+         1
+        ],
+        [
+         "Sırayla ikisi; nice −20 en yüksek önceliktir",
+         0
+        ],
+        [
+         "<code>vruntime</code>'ı küçük olan",
+         0
+        ]
+       ],
+       "n": "Gerçek zamanlılar 0–99, normaller 100–139'dadır. <strong>Her</strong> gerçek zamanlı görev her normalden önce gelir; hiç durmazsa normaller <strong>aç kalabilir</strong>.",
+       "h": "B5-5"
+      },
+      {
+       "id": "44c206d7",
+       "q": "NUMA'da thread'i başka düğümdeki çekirdeğe taşımanın SMP'de <strong>olmayan</strong> bedeli nedir?",
+       "o": [
+        [
+         "Thread'in önceliği düşer, sırası daha geç gelir",
+         0
+        ],
+        [
+         "Thread yeniden oluşturulur",
+         0
+        ],
+        [
+         "Verisi eski düğümde kalır, her erişim yavaşlar",
+         1
+        ],
+        [
+         "Çekirdekler arası kesme kapatılır",
+         0
+        ]
+       ],
+       "n": "SMP'de bellek her çekirdeğe eşit uzaklıktadır; bedel yalnız önbelleğin soğumasıdır. NUMA'da \"yükü dengele\" ile \"verisinin yanında tut\" <strong>çatışır</strong>.",
+       "h": "B5-6"
+      },
+      {
+       "id": "03fbda6c",
+       "q": "Scheduling domain Linux'a ne kazandırır?",
+       "o": [
+        [
+         "Önce yakın çekirdekler arasında dengeleme yapmayı",
+         1
+        ],
+        [
+         "Her sürece ayrı bir bellek bölgesi vermeyi",
+         0
+        ],
+        [
+         "Gerçek zamanlı görevleri ayrı çekirdeğe koymayı",
+         0
+        ],
+        [
+         "Yük dengelemeyi tamamen kapatmayı",
+         0
+        ]
+       ],
+       "n": "Alanlar ortak L2, L3 ya da bellek düğümüne göre kurulur. Düğümler arası taşıma ancak dengesizlik <strong>büyükse</strong> yapılır.",
+       "h": "B5-6"
+      },
+      {
+       "id": "c62fbbd2",
+       "q": "8 öncelikli thread çalışıyor. Klavye bekleyen 10 öncelikli thread uyandı. Windows ne yapar?",
+       "o": [
+        [
+         "8'in diliminin bitmesini bekler",
+         0
+        ],
+        [
+         "CPU'yu o anda 10'a verir",
+         1
+        ],
+        [
+         "İkisini sırayla çalıştırır",
+         0
+        ],
+        [
+         "10'u daha boş bir çekirdek bulunana kadar bekletir",
+         0
+        ]
+       ],
+       "n": "<strong>Preemption</strong> budur: dilim bitmeden CPU elden alınır.",
+       "h": "B5-7"
+      },
+      {
+       "id": "8dbf6a78",
+       "q": "Hangisi çalışan bir thread'in CPU'yu bırakma nedenlerinden <strong>değildir</strong>?",
+       "o": [
+        [
+         "Bloke olması",
+         0
+        ],
+        [
+         "Zaman diliminin bitmesi",
+         0
+        ],
+        [
+         "Daha yüksek öncelikli thread'in hazır olması",
+         0
+        ],
+        [
+         "Aynı öncelikte bir thread'in hazır olması",
+         1
+        ]
+       ],
+       "n": "Eşit öncelik kesmez, dilimin bitmesini bekler. Ödevin sorduğu üç durum: bloke olmak, dilimin bitmesi, daha yüksek öncelikliye kesilmek.",
+       "h": "B5-7"
+      },
+      {
+       "id": "0867b792",
+       "q": "<code>HIGH_PRIORITY_CLASS</code> tabanı 13. <code>HIGH_PRIORITY_CLASS + BELOW_NORMAL</code> kaçtır?",
+       "o": [
+        [
+         "7",
+         0
+        ],
+        [
+         "11",
+         0
+        ],
+        [
+         "12",
+         1
+        ],
+        [
+         "14",
+         0
+        ]
+       ],
+       "n": "Below normal, tabandan bir aşağı: 13 − 1 = <strong>12</strong>. 7, NORMAL sınıfın (taban 8) below normal'idir; 14 ise HIGH sınıfın above normal'i.",
+       "h": "B5-8"
+      },
+      {
+       "id": "593e4595",
+       "q": "\"Priority class\" ile \"relative priority\" kime aittir?",
+       "o": [
+        [
+         "Sınıf thread'e, göreli öncelik sürece",
+         0
+        ],
+        [
+         "Sınıf sürece, göreli öncelik thread'e",
+         1
+        ],
+        [
+         "İkisi de sürece",
+         0
+        ],
+        [
+         "İkisi de thread'e",
+         0
+        ]
+       ],
+       "n": "Süreç sınıfıyla tabanı belirler, thread o sınıfın <strong>içinde</strong> yukarı ya da aşağı kayar. İkisinin kesiştiği hücre sayısal önceliktir.",
+       "h": "B5-8"
+      },
+      {
+       "id": "69fba9ae",
+       "q": "UMS'in thread değiştirmeyi ucuzlatmasının nedeni nedir?",
+       "o": [
+        [
+         "Thread'ler belleği paylaşmaz",
+         0
+        ],
+        [
+         "Her thread'e ayrı çekirdek verilir",
+         0
+        ],
+        [
+         "Geçiş için çekirdeğe girmek gerekmez",
+         1
+        ],
+        [
+         "Kuantum daha uzundur",
+         0
+        ]
+       ],
+       "n": "Uygulama kendi thread'lerini kullanıcı modunda değiştirir. <strong>Binlerce</strong> thread'de kazanç büyür.",
+       "h": "B5-9"
+      },
+      {
+       "id": "1ba51d84",
+       "q": "UMS'te bir thread bloke olunca ötekiler neden durmaz?",
+       "o": [
+        [
+         "Uygulama bloke olmayı yasaklar",
+         0
+        ],
+        [
+         "Bloke thread hemen sonlandırılır",
+         0
+        ],
+        [
+         "Bütün thread'ler tek çekirdek bağlamını paylaşır",
+         0
+        ],
+        [
+         "Her thread'in çekirdekte kendi bağlamı vardır",
+         1
+        ]
+       ],
+       "n": "Tek bağlam paylaşılsaydı çoktan-bire modeldeki gibi hepsi dururdu (ek).",
+       "h": "B5-9"
+      },
+      {
+       "id": "4ae92301",
+       "q": "Süreçler 0 anında bu sırayla geldi: 10, 29, 3, 7, 12 ms. <strong>SJF</strong>'te ortalama bekleme kaç ms?",
+       "o": [
+        [
+         "28",
+         0
+        ],
+        [
+         "23",
+         0
+        ],
+        [
+         "13",
+         1
+        ],
+        [
+         "10",
+         0
+        ]
+       ],
+       "n": "Sıra 3, 7, 10, 12, 29. Beklemeler 0, 3, 10, 20, 32; toplam 65, ortalama <strong>13</strong>. FCFS 28, RR (q = 10) 23.",
+       "h": "B5-10"
+      },
+      {
+       "id": "45f7e8be",
+       "q": "SJF bu örnekte neden en düşük ortalama beklemeyi verdi?",
+       "o": [
+        [
+         "Uzun işi böldüğü için",
+         0
+        ],
+        [
+         "Öne alınan kısa iş arkadakileri az beklettiği için",
+         1
+        ],
+        [
+         "Bağlam değişimi yapmadığı için",
+         0
+        ],
+        [
+         "Bütün süreçlere eşit uzunlukta süre verdiği için",
+         0
+        ]
+       ],
+       "n": "Öndeki her işin süresi arkadaki <strong>herkese</strong> eklenir. FCFS'te 29 ms'lik iş üç sürecin önündeydi.",
+       "h": "B5-10"
+      },
+      {
+       "id": "3e5d62f1",
+       "q": "Deterministik modellemenin asıl sınırı nedir?",
+       "o": [
+        [
+         "Sonuç yalnız o iş yükü için geçerlidir",
+         1
+        ],
+        [
+         "Sayısal sonuç vermez",
+         0
+        ],
+        [
+         "Yalnız FCFS'e uygulanabilir",
+         0
+        ],
+        [
+         "Çekirdeği değiştirmeyi gerektirir",
+         0
+        ]
+       ],
+       "n": "Basit, hızlı ve kesindir; ama girdiyi <strong>tam</strong> bilmek gerekir ve başka yüke genellenemez.",
+       "h": "B5-10"
+      },
+      {
+       "id": "847f0bda",
+       "q": "Kuyruğa saniyede ortalama 7 süreç geliyor, ortalama kuyruk uzunluğu 14. Ortalama bekleme?",
+       "o": [
+        [
+         "0,5 s",
+         0
+        ],
+        [
+         "2 s",
+         1
+        ],
+        [
+         "7 s",
+         0
+        ],
+        [
+         "98 s",
+         0
+        ]
+       ],
+       "n": "Little: n = λ × W → W = 14 / 7 = <strong>2 s</strong>.",
+       "h": "B5-11"
+      },
+      {
+       "id": "d9f51747",
+       "q": "Kuyruk modelini deterministik modelden daha gerçekçi yapan nedir?",
+       "o": [
+        [
+         "Gerçek sistemde çalıştırılması",
+         0
+        ],
+        [
+         "Süreçlerin sayısını azaltması",
+         0
+        ],
+        [
+         "Bütün burst sürelerini önceden bilmesi",
+         0
+        ],
+        [
+         "Geliş ve hizmeti olasılık dağılımıyla vermesi",
+         1
+        ]
+       ],
+       "n": "Rastgele gelişleri temsil eder: geliş hızı λ, hizmet hızı, sunucu sayısı. Aynı model <strong>disk kuyruğu</strong>, ağ yönlendiricisi ve web sunucusunda da kullanılır.",
+       "h": "B5-11"
+      },
+      {
+       "id": "05ac9637",
+       "q": "İz kaydı (trace tape), rastgele sayı üretecine göre neden daha gerçekçidir?",
+       "o": [
+        [
+         "Daha kısa sürdüğü için",
+         0
+        ],
+        [
+         "Süreçleri sonsuza kadar üretebildiği için",
+         0
+        ],
+        [
+         "Olayların gerçekteki sırasını koruduğu için",
+         1
+        ],
+        [
+         "Girdi gerektirmediği için",
+         0
+        ]
+       ],
+       "n": "Üreteç dağılıma uyar ama olayların <strong>birbirini izleyişini</strong> bilmez. İz kaydıyla her algoritma aynı gerçek girdiyle denenir.",
+       "h": "B5-12"
+      },
+      {
+       "id": "b1cb355a",
+       "q": "Simülasyonun gerçeğe yakın sonuç vermesi için hangisi gerekir?",
+       "o": [
+        [
+         "Yalnız kısa süreçlerle denenmesi",
+         0
+        ],
+        [
+         "Her algoritmaya farklı girdi verilmesi",
+         0
+        ],
+        [
+         "Bağlam değişimi gibi bedellerin modele girmesi",
+         1
+        ],
+        [
+         "Sonucun ilk saniyelerden alınması",
+         0
+        ]
+       ],
+       "n": "Ayrıca iş yükü gerçeği temsil etmeli, yeterince uzun çalıştırılmalı ve sonuç gerçek ölçümle karşılaştırılmalıdır (ek).",
+       "h": "B5-12"
+      },
+      {
+       "id": "73706320",
+       "q": "Yeni zamanlayıcıyı doğrudan gerçek sistemde denemenin <strong>avantajı</strong> nedir?",
+       "o": [
+        [
+         "En ucuz yöntem olması",
+         0
+        ],
+        [
+         "Kullanıcıların etkilenmemesi",
+         0
+        ],
+        [
+         "Bütün etkileri içeren en doğru sonucu vermesi",
+         1
+        ],
+        [
+         "Sonucun ortam değişse de aynı kalması",
+         0
+        ]
+       ],
+       "n": "Bedeli büyüktür: çekirdek değişir, hata sistemi çökertebilir, kullanıcılar etkilenir.",
+       "h": "B5-13"
+      },
+      {
+       "id": "c79f33ea",
+       "q": "Riski azaltan doğru sıra hangisi?",
+       "o": [
+        [
+         "Bütün sunucular → laboratuvar → simülasyon",
+         0
+        ],
+        [
+         "Laboratuvar → bütün sunucular → küçük grup",
+         0
+        ],
+        [
+         "Küçük grup → simülasyon → sanal makine",
+         0
+        ],
+        [
+         "Simülasyon → sanal makine → küçük sunucu grubu",
+         1
+        ]
+       ],
+       "n": "Her adımda hatanın bedeli büyür, bu yüzden ucuz olandan başlanır. Eski çekirdeğe hızlı <strong>dönüş yolu</strong> da hazır tutulur (ek).",
+       "h": "B5-13"
+      }
+     ]
+    },
+    {
+     "no": 7,
+     "ad": "Klasik problemler ve gerçek sistemler",
+     "okuma": "ch15",
+     "sayfa": 24,
+     "sorular": [
+      {
+       "id": "bb7af5cb",
+       "q": "n gözlü sınırlı tamponun semaforları nasıl başlatılır?",
+       "o": [
+        [
+         "<code>mutex</code> = 1, <code>empty</code> = 0, <code>full</code> = n",
+         0
+        ],
+        [
+         "<code>mutex</code> = 1, <code>empty</code> = n, <code>full</code> = 0",
+         1
+        ],
+        [
+         "<code>mutex</code> = 0, <code>empty</code> = n, <code>full</code> = 0",
+         0
+        ],
+        [
+         "<code>mutex</code> = 1, <code>empty</code> = n, <code>full</code> = n",
+         0
+        ]
+       ],
+       "n": "Tampon başta boştur: n boş göz, 0 dolu göz. <code>mutex</code> 0 olsaydı kimse giremezdi.",
+       "h": "B7-1"
+      },
+      {
+       "id": "7b6ee95f",
+       "q": "Üreticinin kodunu tamamla.<pre><code>wait(____);    // 1\nwait(____);    // 2\n/* tampona ekle */\nsignal(____);  // 3\nsignal(____);  // 4</code></pre>",
+       "o": [
+        [
+         "<code>mutex</code>, <code>empty</code>, <code>mutex</code>, <code>full</code>",
+         0
+        ],
+        [
+         "<code>full</code>, <code>mutex</code>, <code>mutex</code>, <code>empty</code>",
+         0
+        ],
+        [
+         "<code>empty</code>, <code>mutex</code>, <code>mutex</code>, <code>full</code>",
+         1
+        ],
+        [
+         "<code>empty</code>, <code>mutex</code>, <code>mutex</code>, <code>empty</code>",
+         0
+        ]
+       ],
+       "n": "Boş göz bekle, tampona gir, çık, dolu gözü haber ver. <code>full</code> ile başlayan sıra <strong>tüketicinin</strong> kodudur; <code>mutex</code> ile başlayan ise tampon doluyken kilitlenir.",
+       "h": "B7-1"
+      },
+      {
+       "id": "7e8bb968",
+       "q": "Bir öğrencinin <strong>tüketicisi</strong> şöyle. Ne ters gider?<pre><code>wait(full);\nwait(mutex);\n/* al */\nsignal(mutex);\nsignal(full);</code></pre>",
+       "o": [
+        [
+         "Hemen kilitlenir; <code>mutex</code> hiç bırakılmaz",
+         0
+        ],
+        [
+         "İki tüketici aynı anda tampona girer",
+         0
+        ],
+        [
+         "Hiçbir şey, kod doğrudur",
+         0
+        ],
+        [
+         "<code>empty</code> hiç artmaz; üretici sonunda hep bekler",
+         1
+        ]
+       ],
+       "n": "Son satır <code>signal(empty)</code> olmalıydı. Üstelik <code>full</code> hiç azalmamış olur; tüketici <strong>boş</strong> gözden okumaya başlar.",
+       "h": "B7-1"
+      },
+      {
+       "id": "9cc2c156",
+       "q": "n = 3, tampon boş. Olaylar: Ü, Ü, T, Ü, Ü, Ü. Son üreticiye ne olur?",
+       "o": [
+        [
+         "Öğesini koyar, <code>full</code> = 4 olur",
+         0
+        ],
+        [
+         "<code>wait(empty)</code>'de bekler; tampon doludur",
+         1
+        ],
+        [
+         "<code>wait(mutex)</code>'te bekler; tüketici içeridedir",
+         0
+        ],
+        [
+         "Öğesini koyar, <code>full</code> = 3 olur",
+         0
+        ]
+       ],
+       "n": "1, 2, 1, 2, 3 öğe; altıncı olayda boş göz kalmamıştır. Üretici <code>mutex</code>'i almadan beklediği için tüketici girip yer açabilir.",
+       "h": "B7-1"
+      },
+      {
+       "id": "7cd2fa5d",
+       "q": "Okuyucu girişini tamamla.<pre><code>wait(mutex);\nread_count++;\nif (____)\n  ____;\nsignal(mutex);</code></pre>",
+       "o": [
+        [
+         "<code>read_count == 0</code>, <code>wait(rw_mutex)</code>",
+         0
+        ],
+        [
+         "<code>read_count == 1</code>, <code>signal(rw_mutex)</code>",
+         0
+        ],
+        [
+         "<code>read_count == 1</code>, <code>wait(rw_mutex)</code>",
+         1
+        ],
+        [
+         "<code>read_count &gt; 1</code>, <code>wait(rw_mutex)</code>",
+         0
+        ]
+       ],
+       "n": "Artırdıktan sonra 1 ise bu <strong>ilk</strong> okuyucudur ve yazarlara kapıyı kapatır. Sonrakiler <code>rw_mutex</code>'e dokunmaz.",
+       "h": "B7-2"
+      },
+      {
+       "id": "3ad95cfa",
+       "q": "Okuyucu çıkışını tamamla.<pre><code>wait(mutex);\nread_count--;\nif (____)\n  ____;\nsignal(mutex);</code></pre>",
+       "o": [
+        [
+         "<code>read_count == 0</code>, <code>signal(rw_mutex)</code>",
+         1
+        ],
+        [
+         "<code>read_count == 1</code>, <code>signal(rw_mutex)</code>",
+         0
+        ],
+        [
+         "<code>read_count == 0</code>, <code>wait(rw_mutex)</code>",
+         0
+        ],
+        [
+         "<code>read_count &gt;= 0</code>, <code>signal(rw_mutex)</code>",
+         0
+        ]
+       ],
+       "n": "<strong>Son</strong> okuyucu kapıyı açar. <code>== 1</code> yazılsaydı içeride bir okuyucu varken yazar girebilirdi.",
+       "h": "B7-2"
+      },
+      {
+       "id": "f7d3663b",
+       "q": "Olaylar: R1 girer, W1 gelir, R2 gelir, R1 çıkar, R3 gelir, R2 çıkar, R3 çıkar. W1 ne zaman yazar?",
+       "o": [
+        [
+         "R1 çıkınca",
+         0
+        ],
+        [
+         "R2 gelmeden önce, sırası geldiği için",
+         0
+        ],
+        [
+         "R2 çıkınca",
+         0
+        ],
+        [
+         "R3 çıkınca",
+         1
+        ]
+       ],
+       "n": "<code>read_count</code>: 1, 1, 2, 1, 2, 1, <strong>0</strong>. W1, R2 ve R3'ten önce geldiği hâlde sonra girer; okuyucular sürse <strong>aç kalırdı</strong>.",
+       "h": "B7-2"
+      },
+      {
+       "id": "ec3f21c7",
+       "q": "<code>rw_mutex</code> ile <code>mutex</code> neyi korur?",
+       "o": [
+        [
+         "<code>rw_mutex</code> sayacı, <code>mutex</code> veriyi",
+         0
+        ],
+        [
+         "<code>rw_mutex</code> veriyi, <code>mutex</code> sayacı",
+         1
+        ],
+        [
+         "İkisi de veriyi; biri okuyucu, biri yazar için",
+         0
+        ],
+        [
+         "İkisi de sayacı; biri artırma, biri azaltma için",
+         0
+        ]
+       ],
+       "n": "Okurken <code>mutex</code> <strong>bırakılmıştır</strong>. Yoksa okuyucular birlikte okuyamazdı.",
+       "h": "B7-2"
+      },
+      {
+       "id": "92bafaab",
+       "q": "Filozof <code>i</code>'nin kodunu tamamla: <code>wait(chopstick[i]); wait(chopstick[____]);</code>",
+       "o": [
+        [
+         "<code>i + 1</code>",
+         0
+        ],
+        [
+         "<code>(i + 1) % 5</code>",
+         1
+        ],
+        [
+         "<code>(i % 5) + 1</code>",
+         0
+        ],
+        [
+         "<code>i - 1</code>",
+         0
+        ]
+       ],
+       "n": "Masa yuvarlaktır: 4 numaranın sağındaki çubuk (4 + 1) % 5 = <strong>0</strong>. <code>i + 1</code> ve <code>(i % 5) + 1</code>, i = 4 için dizinin dışındaki 5'i verir.",
+       "h": "B7-3"
+      },
+      {
+       "id": "2f7690d8",
+       "q": "Filozofların basit semafor çözümü neyi sağlar, neyi sağlamaz?",
+       "o": [
+        [
+         "Kilitlenmeyi önler, ama komşular birlikte yiyebilir",
+         0
+        ],
+        [
+         "Hem kilitlenmeyi hem komşuların birlikte yemesini önler",
+         0
+        ],
+        [
+         "Komşular birlikte yiyemez, ama kilitlenme olabilir",
+         1
+        ],
+        [
+         "Komşular birlikte yiyebilir, kilitlenme de olabilir",
+         0
+        ]
+       ],
+       "n": "Her çubuk 1 ile başlayan semafordur, iki kişiye birden geçmez. Ama beşi de sol çubuğu alırsa herkes sağındakini <strong>sonsuza dek</strong> bekler.",
+       "h": "B7-3"
+      },
+      {
+       "id": "61a1dc26",
+       "q": "Masaya en çok 4 filozof almak kilitlenmeyi neden önler?",
+       "o": [
+        [
+         "4 filozof hiç aynı anda acıkmaz",
+         0
+        ],
+        [
+         "Komşular artık yan yana oturmaz",
+         0
+        ],
+        [
+         "Her filozofa kendi çubuk çifti düşer",
+         0
+        ],
+        [
+         "5 çubukta en az bir filozof ikisini de bulur",
+         1
+        ]
+       ],
+       "n": "Dördü de birer çubuk alsa bile bir çubuk artar. Onu alan yer, bırakır ve zincir çözülür. Bu, 4 ile başlayan bir semaforla yapılır.",
+       "h": "B7-3"
+      },
+      {
+       "id": "2eb79a52",
+       "q": "Monitör çözümünde <code>pickup(i)</code>'yi tamamla.<pre><code>state[i] = HUNGRY;\ntest(i);\nif (____)\n  self[i].wait();</code></pre>",
+       "o": [
+        [
+         "<code>state[i] == EATING</code>",
+         0
+        ],
+        [
+         "<code>state[i] != EATING</code>",
+         1
+        ],
+        [
+         "<code>state[i] == THINKING</code>",
+         0
+        ],
+        [
+         "<code>state[(i + 1) % 5] == EATING</code>",
+         0
+        ]
+       ],
+       "n": "<code>test(i)</code> iki komşu da yemiyorsa durumu <code>EATING</code> yapar. Yapamadıysa filozof <strong>uyur</strong>.",
+       "h": "B7-4"
+      },
+      {
+       "id": "922d3b9f",
+       "q": "<code>putdown(i)</code> neden iki kez <code>test</code> çağırır?",
+       "o": [
+        [
+         "Kendi durumunu iki kez doğrulamak için",
+         0
+        ],
+        [
+         "Çubukların ikisini ayrı ayrı bırakmak için",
+         0
+        ],
+        [
+         "Bekleyen iki komşusunu sınayıp uyandırmak için",
+         1
+        ],
+        [
+         "Bütün filozofları sırayla uyandırmak için",
+         0
+        ]
+       ],
+       "n": "<code>test((i + 4) % 5)</code> sol, <code>test((i + 1) % 5)</code> sağ komşudur. <code>test</code> çağrılmasaydı uyuyan komşuyu kimse uyandırmazdı.",
+       "h": "B7-4"
+      },
+      {
+       "id": "571eff29",
+       "q": "Olaylar: <code>pickup(0)</code>, <code>pickup(2)</code>, <code>pickup(1)</code>, <code>putdown(0)</code>, <code>putdown(2)</code>. F1 ne zaman yemeye başlar?",
+       "o": [
+        [
+         "<code>pickup(1)</code>'de",
+         0
+        ],
+        [
+         "<code>putdown(0)</code>'da",
+         0
+        ],
+        [
+         "<code>putdown(2)</code>'de",
+         1
+        ],
+        [
+         "Hiçbir zaman",
+         0
+        ]
+       ],
+       "n": "<code>putdown(0)</code>'da <code>test(1)</code> çağrılır ama F2 hâlâ yiyordur. F1 ancak <strong>iki</strong> komşusu da bırakınca uyanır.",
+       "h": "B7-4"
+      },
+      {
+       "id": "d47dc33e",
+       "q": "F0 acıktı, iki komşusu da yemiyor. <code>pickup(0)</code> içindeki <code>test(0)</code>, <code>self[0].signal()</code> çağırdı; orada bekleyen yok. Ne olur?",
+       "o": [
+        [
+         "Sinyal birikir, F0'ın bir sonraki <code>wait</code>'i beklemeden geçer",
+         0
+        ],
+        [
+         "Sinyalin etkisi olmaz, F0 beklemeden yer",
+         1
+        ],
+        [
+         "F0 bir komşusu sinyal verene kadar uyur",
+         0
+        ],
+        [
+         "Program hata verir, bekleyen yoktur",
+         0
+        ]
+       ],
+       "n": "Koşul değişkeni semafor gibi <strong>saymaz</strong>, boşa giden sinyal birikmez. F0'ın durumu <code>EATING</code> olduğu için <code>if</code> koşulu tutmaz ve zaten uyumaz.",
+       "h": "B7-4"
+      },
+      {
+       "id": "080455ed",
+       "q": "Windows çekirdeği çok işlemcili sistemde neden kesme maskesiyle yetinmeyip spinlock kullanır?",
+       "o": [
+        [
+         "Spinlock CPU zamanı harcamadığı için",
+         0
+        ],
+        [
+         "Kesme maskesi yalnız kullanıcı modunda çalıştığı için",
+         0
+        ],
+        [
+         "Kesmeyi kapatmak öteki işlemcileri durdurmadığı için",
+         1
+        ],
+        [
+         "Çok işlemcide kesme olmadığı için",
+         0
+        ]
+       ],
+       "n": "Maske yalnız o işlemciyi etkiler; öteki işlemci aynı veriye girebilir. Tek işlemcide maske yeter.",
+       "h": "B7-5"
+      },
+      {
+       "id": "8e7f689a",
+       "q": "Windows spinlock tutan thread'i neden <strong>asla kesmez</strong>?",
+       "o": [
+        [
+         "Thread'in önceliği hep en yüksek olduğu için",
+         0
+        ],
+        [
+         "Kesilirse bekleyenler boşuna döner",
+         1
+        ],
+        [
+         "Spinlock tutan thread bloke olmuş sayıldığı için",
+         0
+        ],
+        [
+         "Kesilirse kilit kendiliğinden açılır",
+         0
+        ]
+       ],
+       "n": "Kilidi tutan uyurken ötekiler meşgul bekleme yapar. Bu yüzden spinlock <strong>kısa</strong> kritik bölüm içindir.",
+       "h": "B7-5"
+      },
+      {
+       "id": "e85560f9",
+       "q": "<code>atomic_set(&amp;c, 5); atomic_add(10, &amp;c); atomic_sub(4, &amp;c); atomic_inc(&amp;c);</code> Sonra <code>c</code> kaçtır?",
+       "o": [
+        [
+         "10",
+         0
+        ],
+        [
+         "11",
+         0
+        ],
+        [
+         "12",
+         1
+        ],
+        [
+         "20",
+         0
+        ]
+       ],
+       "n": "5 → 15 → 11 → <strong>12</strong>. Her işlem bölünmediği için sayaçta ayrıca kilit gerekmez.",
+       "h": "B7-5"
+      },
+      {
+       "id": "34a470fd",
+       "q": "Linux 2.6 ile çekirdekte ne değişti?",
+       "o": [
+        [
+         "Spinlock tamamen kaldırıldı",
+         0
+        ],
+        [
+         "Semaforlar kullanıcı programlarına taşındı",
+         0
+        ],
+        [
+         "Kesmeler artık hiç kullanılmıyor",
+         0
+        ],
+        [
+         "Çekirdek modundaki görev de kesilebilir oldu",
+         1
+        ]
+       ],
+       "n": "<strong>Tamamen kesilebilir (fully preemptive)</strong> çekirdek. Önceki sürümler kısa kritik bölümlerde kesmeleri kapatırdı.",
+       "h": "B7-5"
+      },
+      {
+       "id": "1559a874",
+       "q": "Bölüm 6'daki <code>signal(S)</code>'nin POSIX semaforundaki karşılığı hangisi?",
+       "o": [
+        [
+         "<code>sem_signal(&amp;sem)</code>",
+         0
+        ],
+        [
+         "<code>pthread_cond_signal(&amp;sem)</code>",
+         0
+        ],
+        [
+         "<code>sem_post(&amp;sem)</code>",
+         1
+        ],
+        [
+         "<code>sem_open(&amp;sem)</code>",
+         0
+        ]
+       ],
+       "n": "<code>wait</code> → <code>sem_wait</code>, <code>signal</code> → <strong><code>sem_post</code></strong>. <code>sem_signal</code> diye bir çağrı yoktur.",
+       "h": "B7-6"
+      },
+      {
+       "id": "40dafd5e",
+       "q": "<code>sem_init(&amp;sem, 0, 1)</code> çağrısında 0 ve 1 ne demektir?",
+       "o": [
+        [
+         "0 başlangıç değeri, 1 semaforu paylaşan süreç sayısı",
+         0
+        ],
+        [
+         "0 yalnız bu sürecin thread'leri, 1 başlangıç değeri",
+         1
+        ],
+        [
+         "0 kilitsiz, 1 kilitli durum",
+         0
+        ],
+        [
+         "0 en küçük, 1 en büyük değer",
+         0
+        ]
+       ],
+       "n": "<code>sem_open</code>'da da <code>sem_init</code>'te de başlangıç değeri <strong>son</strong> parametredir.",
+       "h": "B7-6"
+      },
+      {
+       "id": "fb99366a",
+       "q": "Bekleyen thread'in kodunu tamamla: <code>a == b</code> olana kadar beklesin.<pre><code>pthread_mutex_lock(&amp;mutex);\n____ (a != b)\n  pthread_cond_wait(&amp;cond_var, ____);\npthread_mutex_unlock(&amp;mutex);</code></pre>",
+       "o": [
+        [
+         "<code>if</code>, <code>&amp;mutex</code>",
+         0
+        ],
+        [
+         "<code>while</code>, <code>NULL</code>",
+         0
+        ],
+        [
+         "<code>if</code>, <code>&amp;cond_var</code>",
+         0
+        ],
+        [
+         "<code>while</code>, <code>&amp;mutex</code>",
+         1
+        ]
+       ],
+       "n": "Uyanınca koşul <strong>yeniden</strong> denetlenir; arada başka thread bozmuş olabilir. Mutex verilir, çünkü <code>cond_wait</code> uyurken onu bırakır.",
+       "h": "B7-6"
+      },
+      {
+       "id": "6d761517",
+       "q": "Haber veren thread <code>pthread_cond_signal</code> çağırdı ama henüz <code>unlock</code> yapmadı. Bekleyen thread ne durumdadır?",
+       "o": [
+        [
+         "Hemen çalışır; <code>signal</code> mutex'i bırakmıştır",
+         0
+        ],
+        [
+         "<code>cond_wait</code>'ten dönemez; mutex hâlâ ötekindedir",
+         1
+        ],
+        [
+         "Uykudadır; uyandırmak için ikinci sinyal gerekir",
+         0
+        ],
+        [
+         "İkisi kritik bölümde birlikte çalışır",
+         0
+        ]
+       ],
+       "n": "<code>signal</code> mutex'i <strong>bırakmaz</strong>. Bekleyen, mutex'i geri alabildiğinde <code>pthread_cond_wait</code>'ten döner.",
+       "h": "B7-6"
+      }
+     ]
+    },
+    {
+     "no": 9,
+     "ad": "Ana bellek",
+     "okuma": "ch15",
+     "sayfa": 31,
+     "sorular": [
+      {
+       "id": "02906ed0",
+       "q": "Bir süreç 1.000 <strong>ardışık</strong> sanal sayfa kullanıyor. Klasik hash'li tabloda ve Solaris'te (taban + span) en az kaç girdi gerekir?",
+       "o": [
+        [
+         "1.000 ve 1.000",
+         0
+        ],
+        [
+         "1 ve 1.000",
+         0
+        ],
+        [
+         "1.000 ve 1",
+         1
+        ],
+        [
+         "1 ve 1",
+         0
+        ]
+       ],
+       "n": "Bir girdi \"şu tabandan başlayan 1.000 sayfa\" diyebilir. Girdi azalınca <strong>çakışma</strong> azalır, zincir kısalır, arama hızlanır (ek).",
+       "h": "B9-1"
+      },
+      {
+       "id": "06ef58b2",
+       "q": "Kullanılan sayfalar tek tek ve birbirinden uzaksa taban + span ne kazandırır?",
+       "o": [
+        [
+         "Girdi sayısı yine çok azalır",
+         0
+        ],
+        [
+         "Çeviri artık TLB'ye ihtiyaç duymaz",
+         0
+        ],
+        [
+         "Boşluklar da tabloya yazılır",
+         0
+        ],
+        [
+         "Kazanç kalmaz; her girdinin span'ı 1 olur",
+         1
+        ]
+       ],
+       "n": "Dezavantajlı senaryo budur (ek): span alanı boşuna yer tutar. Bölgenin ortasındaki tek sayfanın izni değişirse de girdiyi <strong>bölmek</strong> gerekir.",
+       "h": "B9-1"
+      },
+      {
+       "id": "ca2af070",
+       "q": "Bu yapı seyrek (sparse) adres uzayına neden uygundur?",
+       "o": [
+        [
+         "Boşluklar için hiç girdi tutulmaz",
+         1
+        ],
+        [
+         "Boşluklar tek bir büyük girdiyle doldurulur",
+         0
+        ],
+        [
+         "Seyrek uzay fiziksel bellekte bitişik yapılır",
+         0
+        ],
+        [
+         "Her boşluk için küçük bir girdi yeter",
+         0
+        ]
+       ],
+       "n": "Tabloda yalnız <strong>kullanılan</strong> bölgeler vardır; aradaki dev boşluklar yer kaplamaz.",
+       "h": "B9-1"
+      },
+      {
+       "id": "f091ad7a",
+       "q": "Solaris'te TLB ıskası oldu. <strong>İlk</strong> olarak kim nereye bakar?",
+       "o": [
+        [
+         "Çekirdek, hash tablosuna",
+         0
+        ],
+        [
+         "Çekirdek, TSB'ye",
+         0
+        ],
+        [
+         "Donanım, TSB'ye",
+         1
+        ],
+        [
+         "Donanım, diske",
+         0
+        ]
+       ],
+       "n": "Donanım bellekteki TSB'yi <strong>kendisi</strong> tarar. Bulursa TTE'yi TLB'ye kopyalar ve çekirdek hiç devreye girmez.",
+       "h": "B9-2"
+      },
+      {
+       "id": "16a91585",
+       "q": "TSB'de de yoksa doğru sıra hangisi?",
+       "o": [
+        [
+         "Hash araması → kesme → TTE TLB'ye → TSB'ye",
+         0
+        ],
+        [
+         "Kesme → hash araması → TTE TSB'ye → MMU çeviriyi bitirir",
+         1
+        ],
+        [
+         "Kesme → TTE diske → hash araması → MMU",
+         0
+        ],
+        [
+         "TTE TSB'ye → kesme → hash araması → MMU",
+         0
+        ]
+       ],
+       "n": "Donanım çekirdeğe kesme gönderir; çekirdek uygun hash tablosunu (çekirdek ya da kullanıcı) arar, <strong>TTE</strong> oluşturup TSB'ye yazar ve kontrolü MMU'ya geri verir.",
+       "h": "B9-2"
+      },
+      {
+       "id": "cdef68cd",
+       "q": "TTE'nin TSB'de de durması, TLB'den atıldıktan sonra ne kazandırır?",
+       "o": [
+        [
+         "Fiziksel bellek boşalır",
+         0
+        ],
+        [
+         "Sayfanın diske yazılması gerekmez",
+         0
+        ],
+        [
+         "TLB'nin boyutu büyür",
+         0
+        ],
+        [
+         "Donanım onu çekirdeksiz geri alır",
+         1
+        ]
+       ],
+       "n": "Kesme ve hash araması maliyetinden kaçınılır. Programlar aynı sayfalara tekrar eriştiği için (yerellik) kazanç büyüktür (ek).",
+       "h": "B9-2"
+      },
+      {
+       "id": "7b564c7c",
+       "q": "Bu tasarımda donanım–yazılım iş birliği nasıl bölünmüştür?",
+       "o": [
+        [
+         "Sık ve basit iş yazılımda, seyrek ve karmaşık iş donanımda",
+         0
+        ],
+        [
+         "Sık ve basit iş donanımda, seyrek ve karmaşık iş çekirdekte",
+         1
+        ],
+        [
+         "Bütün iş donanımda, çekirdek yalnız hata yazar",
+         0
+        ],
+        [
+         "Kod adresleri donanımda, veri adresleri çekirdekte",
+         0
+        ]
+       ],
+       "n": "TLB ve TSB aramasını hızlı <strong>donanım</strong>, hash aramasını esnek <strong>yazılım</strong> yapar. TSB buluşma yeridir: çekirdek yazar, donanım okur.",
+       "h": "B9-2"
+      },
+      {
+       "id": "c6a39dcf",
+       "q": "Hangi yaklaşımın tablo boyutu sanal uzaya değil <strong>fiziksel belleğe</strong> bağlıdır?",
+       "o": [
+        [
+         "Çok seviyeli paging",
+         0
+        ],
+        [
+         "Hashed page table",
+         0
+        ],
+        [
+         "Inverted page table",
+         1
+        ],
+        [
+         "Solaris'in taban + span tablosu",
+         0
+        ]
+       ],
+       "n": "Ters tabloda her fiziksel çerçeve için bir girdi vardır. Karşılığında arama pahalıdır ve <strong>paylaşım</strong> zordur.",
+       "h": "B9-3"
+      },
+      {
+       "id": "67f6172c",
+       "q": "Solaris'te çekirdek müdahalesini seyrekleştiren nedir?",
+       "o": [
+        [
+         "Donanımın önce TSB'ye bakması",
+         1
+        ],
+        [
+         "Sayfa tablosunun hiç olmaması",
+         0
+        ],
+        [
+         "TLB'nin hiç ıskalamaması",
+         0
+        ],
+        [
+         "Çok seviyeli tablonun donanımca gezilmesi",
+         0
+        ]
+       ],
+       "n": "Çekirdek yalnız <strong>hem TLB hem TSB</strong> ıskalanınca devreye girer.",
+       "h": "B9-3"
+      },
+      {
+       "id": "2295f6db",
+       "q": "Çok seviyeli paging 64 bitte neden zorlanır?",
+       "o": [
+        [
+         "64 bitlik adreste ofset kalmaz",
+         0
+        ],
+        [
+         "TLB 64 bit adresleri saklayamaz",
+         0
+        ],
+        [
+         "Fiziksel bellek sanal bellekten büyük olur",
+         0
+        ],
+        [
+         "Düzey sayısı ya da dış tablo büyür",
+         1
+        ]
+       ],
+       "n": "Her düzey, TLB ıskasında bir <strong>ek bellek erişimi</strong> demektir. Uzayın çoğu boş olduğu hâlde bedel ödenir; Solaris ise boşluğu hiç temsil etmez.",
+       "h": "B9-3"
+      },
+      {
+       "id": "9001477b",
+       "q": "IA-32'de segmentasyon ile sayfalama birlikte kullanılıyor. İş bölümü nasıldır?",
+       "o": [
+        [
+         "Segmentasyon dış parçalanmayı, sayfalama korumayı çözer",
+         0
+        ],
+        [
+         "Segmentasyon mantıksal bölmeyi, sayfalama bitişikliği çözer",
+         1
+        ],
+        [
+         "İkisi aynı işi yapar, biri yedektir",
+         0
+        ],
+        [
+         "Segmentasyon diske, sayfalama belleğe bakar",
+         0
+        ]
+       ],
+       "n": "Segmentler kod, veri, yığın gibi <strong>anlamlı</strong> parçalardır. Sayfalama onların bellekte bitişik durma zorunluluğunu kaldırır, dış parçalanmayı önler.",
+       "h": "B9-4"
+      },
+      {
+       "id": "9746c29f",
+       "q": "IA-32'de bir segment en çok ne kadar olabilir ve neden?",
+       "o": [
+        [
+         "64 KB; seçici 16 bit olduğu için",
+         0
+        ],
+        [
+         "4 MB; büyük sayfa kadar",
+         0
+        ],
+        [
+         "4 GB; ofset 32 bit olduğu için",
+         1
+        ],
+        [
+         "16 KB; segment sayısı 16K olduğu için",
+         0
+        ]
+       ],
+       "n": "2<sup>32</sup> bayt = <strong>4 GB</strong>. 64 bitlik uzayda bu küçük kalır; ölçeklenememe nedenlerinden biridir (ek).",
+       "h": "B9-4"
+      },
+      {
+       "id": "c64fc13d",
+       "q": "x86-64'te segmentasyon neden büyük ölçüde devre dışı bırakıldı?",
+       "o": [
+        [
+         "Süreçler artık birbirinden yalıtılmadığı için",
+         0
+        ],
+        [
+         "Sayfalama da kaldırıldığı için",
+         0
+        ],
+        [
+         "Donanımda 64 bitlik taban ile ofset toplanamadığı için",
+         0
+        ],
+        [
+         "Korumayı sayfa bitleri zaten sağladığı için",
+         1
+        ]
+       ],
+       "n": "İki ayrı mekanizma gereksizdi (ek). İşletim sistemleri de zaten taban = 0 olan <strong>düz (flat)</strong> model kullanıyordu.",
+       "h": "B9-4"
+      },
+      {
+       "id": "5aa8ed28",
+       "q": "IA-32'de (selector, offset) nasıl linear adrese dönüşür?",
+       "o": [
+        [
+         "Selector sayfa dizinindeki satırı seçer, offset oradaki çerçeveye eklenir",
+         0
+        ],
+        [
+         "Selector tanımlayıcıyı bulur; limit denetlenir, taban + offset toplanır",
+         1
+        ],
+        [
+         "Selector ile offset yan yana yazılır",
+         0
+        ],
+        [
+         "CR3'teki değer ile offset toplanır",
+         0
+        ]
+       ],
+       "n": "Tanımlayıcıda <strong>taban, limit ve izinler</strong> vardır. CR3 ve sayfa dizini bir sonraki adımın, sayfalamanın işidir.",
+       "h": "B9-5"
+      },
+      {
+       "id": "ffd52616",
+       "q": "LDT ve GDT neden iki ayrı tablodur?",
+       "o": [
+        [
+         "Biri kod, biri veri segmentleri için",
+         0
+        ],
+        [
+         "Biri okuma, biri yazma için",
+         0
+        ],
+        [
+         "Biri dolunca öteki kullanılsın diye",
+         0
+        ],
+        [
+         "Biri sürece özel, biri ortak segmentler için",
+         1
+        ]
+       ],
+       "n": "<strong>LDT</strong> yalıtım, <strong>GDT</strong> paylaşım sağlar. Her biri en çok 8K segment tutar; toplam 16K.",
+       "h": "B9-5"
+      },
+      {
+       "id": "6bded0f9",
+       "q": "32 bitlik linear adres 4 KB sayfada 10 | 10 | 12 bölünür. Ortadaki 10 bit neyi seçer?",
+       "o": [
+        [
+         "Sayfa dizinindeki satırı",
+         0
+        ],
+        [
+         "Sayfa tablosundaki satırı",
+         1
+        ],
+        [
+         "Sayfa içindeki baytı",
+         0
+        ],
+        [
+         "LDT'deki tanımlayıcıyı",
+         0
+        ]
+       ],
+       "n": "Üst 10 bit <strong>dizinde</strong>, orta 10 bit <strong>tabloda</strong> satır seçer, alt 12 bit ofsettir. Dizinin yeri CR3'tedir.",
+       "h": "B9-5"
+      },
+      {
+       "id": "a9b6946b",
+       "q": "Aynı mimaride sayfa 4 MB olursa bölünme nasıl olur?",
+       "o": [
+        [
+         "10 | 10 | 12, değişmez",
+         0
+        ],
+        [
+         "20 | 12",
+         0
+        ],
+        [
+         "10 | 22",
+         1
+        ],
+        [
+         "12 | 20",
+         0
+        ]
+       ],
+       "n": "4 MB = 2<sup>22</sup>, ofset 22 bit. Dizin girdisi doğrudan çerçeveyi gösterir, <strong>ikinci düzey atlanır</strong>.",
+       "h": "B9-5"
+      },
+      {
+       "id": "ecad1945",
+       "q": "ARM'de büyük ve bitişik bir çekirdek bölgesi için section (1 MB) neden tercih edilir?",
+       "o": [
+        [
+         "Küçük parçalara ayrıldığı için iç parçalanmayı azaltır",
+         0
+        ],
+        [
+         "Diskten daha hızlı okunur",
+         0
+        ],
+        [
+         "Micro TLB'yi devre dışı bırakır",
+         0
+        ],
+        [
+         "Tek TLB girdisi büyük alanı kapsar, tek düzey yeter",
+         1
+        ]
+       ],
+       "n": "İç tabloya da gerek kalmaz. Küçük ve dağınık veride ise section <strong>iç parçalanmayı büyütür</strong>; orada 4 KB sayfa uygundur.",
+       "h": "B9-6"
+      },
+      {
+       "id": "11826419",
+       "q": "ARM'de iki seviyeli TLB'nin yararı nedir?",
+       "o": [
+        [
+         "İki kat büyük sayfa kullanılabilir",
+         0
+        ],
+        [
+         "Küçük micro TLB hızlıdır, kaçanı main TLB yakalar",
+         1
+        ],
+        [
+         "Bellekteki sayfa tablosuna artık gerek kalmaz",
+         0
+        ],
+        [
+         "Her sürece ayrı bir main TLB düşer",
+         0
+        ]
+       ],
+       "n": "Komut ve veri için ayrı micro TLB vardır. Main TLB sayfa tablosunun gezilmesini seyrekleştirir.",
+       "h": "B9-6"
+      },
+      {
+       "id": "9a8ebdd2",
+       "q": "Paging seviyeleri için hangisi doğru?",
+       "o": [
+        [
+         "IA-32 (4 KB): 4 · x86-64 (4 KB): 2 · ARM section: 2",
+         0
+        ],
+        [
+         "IA-32 (4 KB): 2 · x86-64 (4 KB): 2 · ARM section: 1",
+         0
+        ],
+        [
+         "IA-32 (4 KB): 2 · x86-64 (4 KB): 4 · ARM section: 1",
+         1
+        ],
+        [
+         "IA-32 (4 KB): 1 · x86-64 (4 KB): 4 · ARM section: 2",
+         0
+        ]
+       ],
+       "n": "ARM'de küçük sayfalar (4 KB, 16 KB) 2, section'lar (1 MB, 16 MB) <strong>1</strong> düzeylidir. x86-64'te 48 bitlik adres 4 düzeyde çözülür.",
+       "h": "B9-6"
+      }
+     ]
+    }
+   ],
+   "hoca": {
+    "B3-1": {
+     "ad": "Bölüm 3 ödevi, 1. soru · Tamponlama (buffering)",
+     "q": "İki işlem (P ve Q) arasında mesaj geçişiyle bir üretici-tüketici sistemi tasarlamak istiyorsunuz. Üretici her 1 saniyede bir mesaj üretirken, tüketici her 3 saniyede bir mesaj tüketiyor. Bağlantı kapasitesi bounded (3 mesaj) olsun. Bu durumda hangi işlem daha sık engellenir (blocked) ve neden?",
+     "a": "<strong>Üretici.</strong> Her 3 saniyede 3 mesaj girer, 1 mesaj çıkar; kuyruk net 2 artar ve birkaç saniyede dolar. Doluyken <code>send()</code> bekler. Bundan sonra üretici de fiilen 3 saniyede bir mesaj gönderebilir, zamanının çoğunu bekleyerek geçirir. Tüketici yalnızca en başta, kuyruk boşken bekler. Kapasiteyi büyütmek sorunu çözmez, <strong>geciktirir</strong>; çünkü üretim hızı tüketimden büyüktür."
+    },
+    "B3-2": {
+     "ad": "Bölüm 3 ödevi, 2. soru · Tamponlama (buffering)",
+     "q": "Bir sistemde aşağıdaki gibi bir durum var:<ul><li>İşlem P1, P2’ye send() çağrısı yapıyor.</li><li>P2 henüz receive() çağrısı yapmadı.</li><li>Bağlantı türü zero-capacity.</li></ul><p>Bu durumda P1’in davranışı ne olur? (Engellenir mi, devam eder mi?)</p>",
+     "a": "<strong>Engellenir.</strong> Sıfır kapasitede mesajın bekleyebileceği yer yoktur. P1, P2 alana kadar durur. İkisi aynı anda buluşur: <strong>randevu (rendezvous)</strong>."
+    },
+    "B3-3": {
+     "ad": "Bölüm 3 ödevi, 3. soru · Dolaylı iletişim: posta kutuları (indirect communication)",
+     "q": "Aşağıdaki senaryoda hangi iletişim türü kullanılmıştır, neden?<p>“Birden fazla işlem ortak bir mesaj kutusuna veri gönderiyor, ancak yalnızca belirli işlemler o kutudan veri alabiliyor.”</p>",
+     "a": "<strong>Dolaylı iletişim (indirect communication)</strong>. Mesaj sürece değil <strong>posta kutusuna (mailbox, port)</strong> gider. Gönderenin alıcıyı tanıması gerekmez. Alma hakkı kutunun sahibinde ya da izin verilen süreçlerdedir."
+    },
+    "B3-4": {
+     "ad": "Bölüm 3 ödevi, 4. soru · Dolaylı iletişim: posta kutuları (indirect communication)",
+     "q": "Eğer bir sistemde hem doğrudan hem dolaylı haberleşme destekleniyorsa, siz hangi durumda hangisini tercih ederdiniz? Örnek bir kullanım senaryosu verin.",
+     "a": "<strong>Doğrudan:</strong> İki belirli süreç, bire bir ilişki. Örnek: yazım denetleyicisi ile düzenleyici. <strong>Dolaylı:</strong> Gönderen ya da alıcı değişebiliyorsa, birden çoksa. Örnek: yazdırma kuyruğu; onlarca program kutuya atar, yazıcı servisi alır. Servis yeniden başlayıp kimliği değişse bile gönderenler etkilenmez."
+    },
+    "B3-5": {
+     "ad": "Bölüm 3 ödevi, 5. soru · Bloklayan ve bloklamayan mesajlaşma",
+     "q": "Engellemeli iletişimin “senkron (synchronous)” olarak, engellemesiz iletişimin “asenkron (asynchronous)” olarak adlandırılmasının nedeni nedir?",
+     "a": "<strong>Senkron</strong> \"eş zamanlı\" demektir: engellemeli iletişimde iki süreç aynı noktada <strong>buluşur</strong>, biri öbürünü bekler. Engellemesizde böyle bir buluşma yoktur; gönderen işine devam eder, mesaj sonra alınır: <strong>asenkron</strong>."
+    },
+    "B3-6": {
+     "ad": "Bölüm 3 ödevi, 6. soru · Bloklayan ve bloklamayan mesajlaşma",
+     "q": "Mesaj geçişinde senkronizasyon problemi hangi durumlarda ortaya çıkar?",
+     "a": "Gönderenle alıcının <strong>hızı farklıysa</strong> (kuyruk dolar ya da boş kalır), <strong>ikisi de</strong> engellemeli <code>receive</code> ile birbirini beklerse (kilitlenme), aynı kutudan birden çok süreç aynı anda almak isterse (mesajı kim alacak?), engellemesiz <code>receive</code> boş dönünce kontrol edilmezse."
+    },
+    "B3-7": {
+     "ad": "Bölüm 3 ödevi, 7. soru · Bloklayan ve bloklamayan mesajlaşma",
+     "q": "Mesajların alıcıya ulaşma sırası (ordering) sistem tasarımında neden önemli olabilir? (Örneğin finansal işlemler, log kayıtları veya oyun sunucuları gibi senaryolarda düşünün.)",
+     "a": "Sonuç sıraya bağlıysa sıra bozulunca sonuç da bozulur. <strong>Banka:</strong> \"100 yatır, 80 çek\" ters gelirse çekme reddedilir. <strong>Log:</strong> Neden sonuçtan sonra görünür, hata yanlış yorumlanır. <strong>Oyun:</strong> \"Ateş et\" \"yürü\"den önce işlenirse oyuncu yanlış yerden ateş eder. Çözüm: sıra numarası ya da sıralı teslim eden kanal (TCP)."
+    },
+    "B3-8": {
+     "ad": "Bölüm 3 ödevi, 8. soru · Tamponlama (buffering)",
+     "q": "İletişim sırasında kullanılan buffer kapasitesinin yanlış ayarlanması sistemin performansını nasıl etkiler?",
+     "a": "<strong>Çok küçük:</strong> Gönderen sık sık bloke olur, bağlam değişimi artar, iş çıkarma hızı düşer. <strong>Çok büyük:</strong> Bellek boşa gider, mesajlar kuyrukta uzun bekler (gecikme) ve yavaş tüketici sorunu geç fark edilir. Kapasite, kısa süreli hız farkını karşılayacak kadar olmalı."
+    },
+    "B3-9": {
+     "ad": "Bölüm 3 ödevi, 9. soru · Soket (socket)",
+     "q": "UNIX/Linux’ta pipe, socket, message queue ve shared memory mekanizmaları hangi haberleşme modeline örnektir?",
+     "a": "<div class=\"rd-table\"><table><thead><tr><th>Mekanizma</th><th>Model</th></tr></thead><tbody><tr><td>Pipe, socket, message queue</td><td><strong>Mesajlaşma</strong>: veri çekirdek üzerinden taşınır</td></tr><tr><td>Shared memory</td><td><strong>Paylaşılan bellek</strong>: kurulduktan sonra çekirdek aradan çıkar</td></tr></tbody></table></div>"
+    },
+    "B3-10": {
+     "ad": "Bölüm 3 ödevi, 10. soru · Uzaktan yordam çağrısı (Remote Procedure Call, RPC)",
+     "q": "Modern işletim sistemlerinde (örneğin Android) uygulamalar arası iletişimde (IPC) hangi model kullanılır?",
+     "a": "<strong>Binder</strong> adlı mekanizma. Uzaktan yordam çağrısına (RPC) benzeyen bir <strong>mesajlaşma</strong> modelidir: uygulama, başka süreçteki servisin fonksiyonunu kendi fonksiyonu gibi çağırır, veriyi çekirdekteki Binder sürücüsü taşır (ek). Uygulamalar güvenlik için birbirinin belleğini göremez."
+    },
+    "B3-11": {
+     "ad": "Bölüm 3 ödevi, 11. soru · Java'da soketler",
+     "q": "TCP/IP socket iletişimi engellemeli midir, engellemesiz mi? Hangi durumlarda değiştirilebilir?",
+     "a": "Varsayılan olarak <strong>engellemelidir</strong>: <code>accept()</code> bağlantı, <code>recv()</code> veri gelene kadar bekler. <code>fcntl()</code> ile <code>O_NONBLOCK</code> bayrağı verilerek <strong>engellemesiz</strong> yapılabilir (ek). Tek thread'le binlerce bağlantıya bakan sunucularda, arayüzü donmaması gereken programlarda engellemesiz tercih edilir."
+    },
+    "B3-12": {
+     "ad": "Bölüm 3 ödevi, 12. soru · POSIX üretici ve tüketici kodu",
+     "q": "IPC POSIX Producer programındaki aşağıdaki sistem çağrılarının her biri ne işe yarar? Açıklamanızda, belleğin yaşam döngüsünü (oluşturma, boyutlandırma, haritalama, yazma) dikkate alın.<ul><li><code>shm_open()</code></li><li><code>ftruncate()</code></li><li><code>mmap()</code></li><li><code>sprintf()</code></li><li><code>shm_unlink()</code></li></ul><p>Ek olarak: Bu fonksiyonların sırasını değiştirirsek program neden çalışmaz?</p>",
+     "a": "<div class=\"rd-table\"><table><thead><tr><th>Sıra</th><th>Çağrı</th><th>Belleğin yaşamındaki yeri</th></tr></thead><tbody><tr><td>1</td><td><code>shm_open()</code></td><td><strong>Oluşturur</strong> ya da açar, dosya tanımlayıcısı döndürür. Boyutu henüz 0</td></tr><tr><td>2</td><td><code>ftruncate()</code></td><td><strong>Boyutunu</strong> verir (4096 bayt)</td></tr><tr><td>3</td><td><code>mmap()</code></td><td>Sürecin adres uzayına <strong>eşler</strong>, işaretçi döndürür</td></tr><tr><td>4</td><td><code>sprintf()</code></td><td>İşaretçiyle <strong>yazar</strong></td></tr><tr><td>5</td><td><code>shm_unlink()</code></td><td>Adı ve nesneyi <strong>siler</strong> (slaytta tüketici yapar)</td></tr></tbody></table></div><p>(<code>sprintf()</code> aslında sistem çağrısı değil, C kütüphanesi fonksiyonudur; çekirdeğe girmez.)</p><p><strong>Sıra değişirse:</strong> Her adım öncekinin çıktısını kullanır. <code>shm_open</code>'dan önce tanımlayıcı yoktur, <code>ftruncate</code> neyi boyutlandıracağını bilemez. Boyut verilmeden <code>mmap</code> yapılıp yazılırsa nesne 0 bayt olduğu için erişim <strong>hata sinyaliyle (SIGBUS)</strong> sonlanır (ek). <code>mmap</code>'ten önce <code>sprintf</code> geçersiz adrese yazar. <code>shm_unlink</code> erken yapılırsa tüketici adı bulamaz.</p>"
+    },
+    "B3-13": {
+     "ad": "Bölüm 3 ödevi, 13. soru · Soket (socket)",
+     "q": "Chat uygulamaları (örneğin WhatsApp Web veya Slack) mesaj geçişi kavramını nasıl uygular?",
+     "a": "Telefon, tarayıcı ve sunucu ayrı makinelerdeki süreçlerdir, soket üzerinden haberleşir. İletişim <strong>dolaylıdır</strong>: mesaj doğrudan kişiye değil sunucudaki kuyruğa (sohbet odasına) gider. <strong>Asenkrondur</strong>: karşı taraf çevrimdışı olsa da gönderirsin, mesaj <strong>tamponda</strong> bekler. Tek tik \"sunucuya ulaştı\", çift tik \"alıcıya ulaştı\" onayıdır (ek)."
+    },
+    "B3-14": {
+     "ad": "Bölüm 3 ödevi, 14. soru · POSIX üretici ve tüketici kodu",
+     "q": "POSIX paylaşılan bellek sistemi işletim sistemi tarafından bir “dosya nesnesi” olarak yönetilir. Aşağıdaki kavramları açıklayarak aralarındaki ilişkiyi yazın: (54-55-56. Slaytlar)<ul><li>Paylaşılan belleğin dosya sistemi içinde bulunduğu yer (örnek: /dev/shm)</li><li>Bellek erişim izinlerinin (0666) anlamı</li><li>Farklı kullanıcılar arasında bu alanın paylaşımı güvenlik açısından ne tür riskler oluşturabilir?</li></ul>",
+     "a": "<ul><li><strong>Yer:</strong> Linux'ta paylaşılan bellek nesnesi <code>/dev/shm</code> altında bir <strong>dosya gibi</strong> görünür ama diskte değil <strong>bellekte</strong> durur (ek). Adı bu yüzden vardır, izinleri de dosya gibidir.</li><li><strong>0666:</strong> Sahip, grup ve diğerleri için <strong>okuma + yazma</strong> (6 = 4 oku + 2 yaz). Çalıştırma yok. Sistemin <code>umask</code> ayarı bunu daraltabilir (ek).</li><li><strong>Risk:</strong> Aynı makinedeki <strong>herhangi bir kullanıcı</strong> adı bilirse veriyi okuyabilir (gizlilik), değiştirebilir (bütünlük) ya da bozabilir. Adı gizlemek yetmez, <code>/dev/shm</code> listelenebilir. Çözüm: 0600 ya da 0660 gibi <strong>dar izin</strong>, iş bitince <code>shm_unlink</code>, ayrıca erişimi semaforla sıralamak.</li></ul>"
+    },
+    "B3-15": {
+     "ad": "Bölüm 3 ödevi, 15. soru · Sıradan ve adlandırılmış pipe",
+     "q": "Bir “pipe” mekanizmasının işletim sisteminde ne işe yaradığını açıklayın.<ul><li>Pipe’lar hangi tür işlemler arasında veri aktarımı sağlar?</li><li>Pipe kullanımının temel avantajı nedir?</li></ul>",
+     "a": "Bir sürecin çıktısını ötekinin girdisine bağlayan kanaldır. <strong>Sıradan pipe</strong> tek yönlüdür ve ebeveyn–çocuk ilişkisi ister (aynı ebeveynin çocukları da olur). <strong>Adlandırılmış pipe</strong> ilgisiz süreçler arasında da çalışır. Avantajı <strong>basitliği</strong>: süreç dosyaya okuyup yazar gibi davranır, bekletmeyi ve sırayı işletim sistemi halleder. Örnek: <code>ls | more</code>."
+    },
+    "B3-16": {
+     "ad": "Bölüm 3 ödevi, 16. soru · Sıradan ve adlandırılmış pipe",
+     "q": "Bir uygulama geliştiriyorsunuz:<ul><li>İşlem A bir dosyadan veri okuyor.</li><li>İşlem B bu veriyi alıp bir filtre uyguluyor.</li><li>İşlem C filtrelenmiş veriyi ağ üzerinden gönderiyor.</li></ul><p>Bu üç işlemin arasında iletişim sağlamak için hangi pipe türünü (ordinary veya named) tercih edersiniz?</p><ul><li>Tercihinizi gerekçelendiriniz.</li><li>Eğer sistemin ağ üzerinden çalışan bir sürümü olacaksa, pipe yeterli olur mu? Yoksa başka bir IPC mekanizmasına mı geçilmelidir?</li></ul>",
+     "a": "Veri tek yönde akıyor: A → B → C. Üçünü <strong>aynı ebeveyn başlatıyorsa sıradan pipe</strong> yeter: iki pipe, biri A–B, biri B–C. Tıpkı kabukta <code>oku | filtrele | gonder</code> gibi. Süreçler <strong>ayrı ayrı başlatılıyorsa</strong> (örneğin B hep çalışan bir servisse) <strong>adlandırılmış pipe</strong> gerekir.<p><strong>Ağ sürümünde:</strong> Pipe yetmez; UNIX ve Linux'ta iki türü de tek makine içindir (Windows'un adlandırılmış pipe'ı ağda da çalışır, ek). Süreçler farklı makinelere dağılacaksa <strong>soket</strong> ya da <strong>RPC</strong> kullanılır.</p>"
+    },
+    "B3-17": {
+     "ad": "Bölüm 3 ödevi, 17. soru · Uzaktan yordam çağrısı (Remote Procedure Call, RPC)",
+     "q": "Bir “remote procedure call (RPC)” ile “local procedure call” arasındaki temel fark nedir?<ul><li>RPC’nin, istemci açısından “yerel bir çağrı gibi görünmesine” rağmen aslında ağ üzerinde nasıl çalıştığını açıklayın.</li><li>RPC’nin sistem tasarımı açısından getirdiği kolaylıklar ve potansiyel sorunlar nelerdir?</li></ul>",
+     "a": "Yerel çağrıda fonksiyon <strong>aynı adres uzayındadır</strong>, parametre yığına konur. RPC'de fonksiyon <strong>başka makinededir</strong>: istemcideki stub parametreleri paketler, ağdan yollar, sunucudaki stub açıp çalıştırır, sonuç aynı yoldan döner. <strong>Kolaylık:</strong> Programcı ağ koduyla uğraşmaz. <strong>Sorun:</strong> Ağ gecikmesi, isteğin kaybolması ya da iki kez işlenmesi, sunucunun kapalı olması, işaretçi gönderememek (karşı tarafın belleği farklı)."
+    },
+    "B3-18": {
+     "ad": "Bölüm 3 ödevi, 18. soru · RPC'nin yürütülmesi adım adım",
+     "q": "RPC’nin yürütülme aşamalarını (client → message → server) açıklayın. 73. slayttaki akış diyagramını referans alabilirsiniz.<p>Her aşamada:</p><ul><li>İstemcinin yaptığı işlem nedir?</li><li>Sunucu bu mesajı nasıl alır ve işler?</li><li>“Matchmaker” ve “daemon” kavramlarının bu süreçteki rolleri nedir?</li></ul>",
+     "a": "(Ödevde \"73. slayt\" diyor; elimizdeki PDF'te şekil 3.75'te.)<ol><li>İstemci yordamı çağırır, çekirdek portu bilmez.</li><li><strong>Matchmaker</strong>'a sorar: \"X hangi portta?\" Cevap: P.</li><li>Çekirdek mesajı P portuna gönderir.</li><li>P'yi dinleyen <strong>daemon</strong> mesajı alır, yordamı çalıştırır, sonucu yollar.</li><li>İstemcinin çekirdeği sonucu kullanıcıya verir.</li></ol><p><strong>Matchmaker</strong> adres rehberidir, <strong>daemon</strong> arka planda sürekli bekleyip işi yapan süreçtir.</p>"
+    },
+    "B3-19": {
+     "ad": "Bölüm 3 ödevi, 19. soru · Uzaktan yordam çağrısı (Remote Procedure Call, RPC)",
+     "q": "RPC’nin “şeffaflığı” (transparency) nasıl sağlanır? Aşağıdaki kavramları açıklayarak örnekle ilişkilendirin:<ul><li>Client stub</li><li>Server stub</li><li>Parametrelerin serileştirilmesi (serialization) ve paketlenmesi (marshalling)</li><li>Parametrelerin çözülmesi (unmarshalling)</li></ul><p>Bir örnek üzerinden düşünün: İstemci “topla(5,3)” prosedürünü çağırdığında aslında sistem düzeyinde neler gerçekleşir?</p>",
+     "a": "Şeffaflık: Uzaktaki çağrının yerel gibi görünmesi. Bunu <strong>stub</strong>'lar sağlar.<ol><li>Program <code>topla(5,3)</code> yazar, aslında <strong>client stub</strong> çağrılır.</li><li>Client stub 5 ve 3'ü ortak biçime çevirir (<strong>serialization</strong>) ve yordam adıyla bir mesaja koyar (<strong>marshalling</strong>).</li><li>Mesaj ağdan gider.</li><li><strong>Server stub</strong> mesajı açar (<strong>unmarshalling</strong>): yordam <code>topla</code>, parametreler 5 ve 3.</li><li>Gerçek <code>topla</code> çalışır: 8.</li><li>8 aynı yoldan paketlenip döner. Program için olan şey: <code>8</code>.</li></ol>"
+    },
+    "B3-20": {
+     "ad": "Bölüm 3 ödevi, 20. soru · Uzaktan yordam çağrısı (Remote Procedure Call, RPC)",
+     "q": "RPC, farklı donanım ve işletim sistemi mimarilerinde (örneğin Intel ve ARM) çalışabilir. Bu durumda neden External Data Representation (XDL) kullanılmasına ihtiyaç vardır?<ul><li>Big-endian ve little-endian kavramlarını açıklayın.</li><li>Eğer XDL kullanılmazsa hangi tür hatalarla karşılaşılabilir?</li></ul>",
+     "a": "(Ödevde \"XDL\" yazıyor, doğrusu <strong>XDR</strong>.) Makineler çok baytlı sayıları farklı sırada saklar. <strong>Big-endian</strong> en anlamlı baytı önce, <strong>little-endian</strong> en anlamsız baytı önce koyar. 32 bitlik 5 sayısı:<pre><code>big-endian      00 00 00 05\nlittle-endian   05 00 00 00</code></pre><p>Bir taraf ötekinin baytlarını olduğu gibi okursa 5 yerine 0x05000000 = <strong>83.886.080</strong> görür. Hata mesajı da çıkmaz, sonuç <strong>sessizce yanlış</strong> olur. XDR'de iki taraf da ağda tek bir ortak biçim kullanır.</p>"
+    },
+    "B3-21": {
+     "ad": "Bölüm 3 ödevi, 21. soru · Uzaktan yordam çağrısı (Remote Procedure Call, RPC)",
+     "q": "Günümüzde RPC kavramı hangi teknolojilerde karşımıza çıkar?<ul><li>gRPC, REST API, SOAP veya mikroservis yapılarıyla benzerlikleri nelerdir?</li><li>Hangi durumlarda RPC tercih edilmez? (örnek: düşük gecikme değil, güvenilir teslimat öncelikli sistemler)</li></ul>",
+     "a": "<ul><li><strong>gRPC</strong> (ek): Modern RPC. Arayüz bir tanım dosyasında yazılır, stub'lar ondan üretilir.</li><li><strong>SOAP</strong> (ek): XML ile yapılan RPC benzeri çağrı.</li><li><strong>REST</strong> (ek): Benzer iş görür ama \"fonksiyon çağır\" değil \"kaynağa HTTP isteği at\" mantığındadır.</li><li><strong>Mikroservislerde</strong> servisler birbirini böyle çağırır.</li></ul><p><strong>Tercih edilmez:</strong> Alıcı kapalıyken bile mesaj <strong>kaybolmamalıysa</strong> ya da gönderenin beklemesi gerekmiyorsa. Orada <strong>mesaj kuyruğu</strong> daha uygundur. Klasik istek–yanıt düzeni çok büyük, sürekli veri akışına da uygun değildir.</p>"
+    },
+    "B5-1": {
+     "ad": "Bölüm 5 ödevi, 1. soru · Linux: 2.5 sürümü ve O(1) zamanlayıcı",
+     "q": "Linux 2.5 sürümündeki O(1) scheduler’da “active” ve “expired” dizilerinin kullanılmasının nedeni nedir? Hangi durumda bir işlem “expired” duruma geçer ve bu yapı sistem performansını nasıl etkiler?",
+     "a": "Dilimi bitmemiş görevler <strong>active</strong>, dilimini bitirenler <strong>expired</strong> dizisindedir. Görev <strong>zaman dilimini tüketince</strong> expired'a geçer ve diğerleri de dilimini kullanana kadar çalışamaz; bu, açlığı önler. Active boşalınca <strong>iki dizinin göstericileri yer değiştirir</strong>; görevler tek tek taşınmadığı için yeni tura geçmek çok hızlıdır. Sıradaki görevi seçmek de <strong>O(1)</strong>'dir: öncelik sayısı sabittir (140), dolu olan en yüksek öncelikli kuyruğa bakılır (ek). Zayıf yanı: etkileşimli süreçlerde yanıt süresi kötüydü."
+    },
+    "B5-2": {
+     "ad": "Bölüm 5 ödevi, 2. soru · Linux: tamamen adil zamanlayıcı (CFS)",
+     "q": "Completely Fair Scheduler (CFS), klasik zaman dilimi (quantum) kavramını neden terk etmiştir? Bunun yerine “CPU payı” (proportion of CPU time) yaklaşımı hangi sorunu çözmektedir?",
+     "a": "Sabit kuantumda adalet, görev sayısına ve önceliğe göre bozulur: az görevde gereksiz geçiş, çok görevde uzun bekleme olur. CFS \"her göreve şu kadar ms\" değil \"<strong>CPU'nun şu oranı</strong>\" der. n eşit görev varsa her birine 1/n. Böylece etkileşimli görevler daha çabuk yanıt alır."
+    },
+    "B5-3": {
+     "ad": "Bölüm 5 ödevi, 3. soru · Linux: tamamen adil zamanlayıcı (CFS)",
+     "q": "CFS’de her işlemin “virtual runtime (vruntime)” değeri nasıl hesaplanır ve neden daha düşük vruntime değerine sahip görev seçilir? target latency parametresi sistemdeki aktif işlem sayısına göre nasıl değişir?",
+     "a": "<code>vruntime</code>, görevin çalıştığı sürenin <strong>önceliğe göre ağırlıklandırılmış</strong> hâlidir. nice 0'da gerçek süreye eşittir; düşük öncelikte daha hızlı, yüksek öncelikte daha yavaş artar. Kabaca: <code>vruntime += süre × (nice 0'ın ağırlığı / görevin ağırlığı)</code> (ek). <strong>En küçük vruntime, şimdiye kadar en az hizmet almış görevdir</strong>; onu seçmek adaleti sağlar. <strong>Target latency</strong>, her çalışabilir görevin en az bir kez çalıştığı aralıktır; aktif görev sayısı belli bir eşiği aşarsa <strong>uzar</strong>, yoksa her göreve düşen pay çok küçülür ve zaman bağlam değişimine giderdi."
+    },
+    "B5-4": {
+     "ad": "Bölüm 5 ödevi, 4. soru · Linux: tamamen adil zamanlayıcı (CFS)",
+     "q": "CFS’de görevler kırmızı-siyah ağaçta (red-black tree) neden saklanır? Bu veri yapısının planlayıcıya sağladığı avantajlar nelerdir (örneğin karmaşıklık, arama süresi, adalet)?",
+     "a": "Kendini dengede tutan ikili arama ağacıdır. Ekleme ve silme <strong>O(log N)</strong>. Anahtar <code>vruntime</code>'dır, en küçüğü <strong>en soldaki</strong> düğümdür ve <code>rb_leftmost</code> değişkeninde hazır tutulur, yani seçim ağacı gezmeden yapılır. <strong>Adalet</strong> için: çalışan görev sağa, bekleyen sola kayar, herkesin sırası gelir."
+    },
+    "B5-5": {
+     "ad": "Bölüm 5 ödevi, 5. soru · Linux: öncelik haritası ve yük dengeleme",
+     "q": "Linux’ta nice değeri -20 ile +19 arasındadır.<p>Bu değerlerin global öncelik aralığında (0–139) nasıl haritalandığını açıklayınız.</p><p>Ayrıca real-time görevlerin normal görevlerle etkileşimini (örneğin öncelik çakışması veya starvation riski) tartışınız.</p>",
+     "a": "Gerçek zamanlı görevler <strong>0–99</strong>, normal görevler <strong>100–139</strong>. Dönüşüm: <strong>öncelik = 120 + nice</strong>. nice −20 → 100, 0 → 120, +19 → 139. Küçük sayı yüksek öncelik olduğu için <strong>her gerçek zamanlı görev her normal görevden önce</strong> çalışır. Risk: hiç durmayan bir gerçek zamanlı görev normal görevleri <strong>aç bırakabilir</strong>. Linux bunu sınırlamak için gerçek zamanlı görevlere varsayılan olarak zamanın en çok %95'ini verir (ek)."
+    },
+    "B5-6": {
+     "ad": "Bölüm 5 ödevi, 6. soru · Linux: öncelik haritası ve yük dengeleme",
+     "q": "Linux çekirdeğinde “scheduling domain” kavramı neden vardır? NUMA (Non-Uniform Memory Access) mimarisinde yük dengelemesi (load balancing) neden klasik SMP’ye göre daha zordur?",
+     "a": "<strong>Scheduling domain</strong>, aralarında yük dengelenebilen çekirdek kümesidir; ortak L2, L3 ya da bellek düğümüne göre kurulur. Klasik SMP'de bütün bellek her çekirdeğe <strong>eşit uzaklıktadır</strong>, thread'i taşımanın bedeli önbellekle sınırlıdır. <strong>NUMA'da</strong> thread başka düğüme taşınırsa verisi eski düğümde kalır ve <strong>her bellek erişimi</strong> yavaşlar. Yani \"yükü dengele\" ile \"verisinin yanında tut\" çatışır. Linux önce aynı alan içinde dengeler, düğümler arası taşımayı ancak dengesizlik büyükse yapar."
+    },
+    "B5-7": {
+     "ad": "Bölüm 5 ödevi, 7. soru · Windows zamanlaması",
+     "q": "Windows, öncelik temelli (priority-based) preemptive scheduling kullanır.<ul><li>“Preemption” kavramını, Windows örneği üzerinden açıklayınız.</li><li>Bir thread’in çalışması hangi üç durumda sona erebilir?</li><li>Bu yaklaşım, gerçek zamanlı (real-time) görevlerin diğer süreçleri nasıl etkileyebilir?</li></ul>",
+     "a": "<strong>Preemption:</strong> Daha yüksek öncelikli bir thread hazır olunca çalışanın CPU'su <strong>o anda</strong> elinden alınır. Örnek: önceliği 8 olan bir thread çalışırken klavyeyi bekleyen 10 öncelikli thread uyanırsa, 8'in dilimi bitmeden CPU ona geçer. Thread üç durumda durur: <strong>bloke olur</strong>, <strong>zaman dilimi biter</strong>, <strong>daha yüksek öncelikli thread onu keser</strong>. Gerçek zamanlı sınıf (16–31) değişken sınıfın (1–15) hepsinden öncedir; uzun çalışan bir gerçek zamanlı thread sistemin geri kalanını yavaşlatır, hatta dondurmuş gibi gösterir."
+    },
+    "B5-8": {
+     "ad": "Bölüm 5 ödevi, 8. soru · Windows öncelik sınıfları",
+     "q": "Win32 API’de tanımlı “priority class” ve “relative priority” kavramlarını açıklayınız. Bu iki kavram nasıl birleşerek bir iş parçacığının (thread) gerçek sayısal önceliğini belirler? Örnek olarak “HIGH_PRIORITY_CLASS + BELOW_NORMAL” kombinasyonunun nasıl bir öncelik değerine karşılık geldiğini tabloyu kullanarak gösteriniz.",
+     "a": "<strong>Sınıf</strong> sürecindir ve taban değeri belirler. <strong>Göreli öncelik</strong> thread'indir ve o sınıfın içinde yukarı ya da aşağı kaydırır. İkisinin kesiştiği hücre sayısal önceliktir:<div class=\"rd-table\"><table><thead><tr><th></th><th>high</th><th>normal</th></tr></thead><tbody><tr><td>above normal</td><td>14</td><td>9</td></tr><tr><td>normal (taban)</td><td>13</td><td>8</td></tr><tr><td><strong>below normal</strong></td><td><strong>12</strong></td><td>7</td></tr></tbody></table></div><p><code>HIGH_PRIORITY_CLASS + BELOW_NORMAL</code> = <strong>12</strong>. Yani tabandan (13) bir aşağı. Yine de NORMAL sınıfın \"highest\"inden (10) yüksektir.</p>"
+    },
+    "B5-9": {
+     "ad": "Bölüm 5 ödevi, 9. soru · Windows öncelik sınıfları",
+     "q": "Windows 7 ile gelen User-Mode Scheduling (UMS) kavramı neden eklenmiştir?<ul><li>UMS’nin klasik kernel tabanlı planlamaya göre avantajlarını açıklayınız.</li><li>UMS, çok sayıda thread içeren uygulamalarda performansı nasıl etkiler?</li><li>Sizce bu yapı CPU çekirdekleri arasındaki iş yükü dağılımını nasıl değiştirebilir?</li></ul>",
+     "a": "<strong>User-mode scheduling</strong>: Uygulama kendi thread'lerini çekirdeğe girmeden değiştirir. Çekirdek tabanlı zamanlamada her geçişte moda girip çıkmak gerekir; UMS'te geçiş daha ucuzdur. <strong>Binlerce thread'li</strong> uygulamada kazanç büyüktür. Her UMS thread'inin çekirdekte kendi bağlamı olduğu için biri bloke olunca diğerleri devam eder (ek). Çekirdekler arası dağılımda: uygulama hangi işin hangi çekirdekte kalacağını daha iyi bildiği için önbelleği iyi kullanabilir, ama kötü yazılırsa yük dengesiz kalır. (UMS Windows 11'de kaldırıldı, ek.)"
+    },
+    "B5-10": {
+     "ad": "Bölüm 5 ödevi, 10. soru · Deterministik modelleme (deterministic modeling)",
+     "q": "Deterministic modeling yaklaşımında CPU planlama algoritmalarının performansı nasıl değerlendirilir?<ul><li>Bu yöntemin avantajları nelerdir?</li><li>Gerçek sistemleri değerlendirmede hangi sınırlılıklara sahiptir?</li><li>Slaytta verilen örnekte neden SJF algoritması en düşük ortalama bekleme süresini vermiştir?</li></ul>",
+     "a": "<strong>Önceden bilinen tek bir iş yükünü</strong> alıp her algoritmanın sonucunu hesaplamaktır. <strong>Artı:</strong> basit, hızlı, kesin sayı. <strong>Sınır:</strong> Girdiyi tam bilmek gerekir, sonuç yalnız o girdi için geçerlidir. Slayttaki örnekte (10, 29, 3, 7, 12) ortalama bekleme: FCFS <strong>28</strong>, SJF <strong>13</strong>, RR (q = 10) <strong>23</strong> ms. SJF kısa işleri öne aldığı için kısa bir iş arkasındaki <strong>herkesi</strong> az bekletir; FCFS'te 29'luk iş üç sürecin önüne geçiyor. SJF ortalama beklemede zaten optimaldir."
+    },
+    "B5-11": {
+     "ad": "Bölüm 5 ödevi, 11. soru · Kuyruk modelleri ve Little formülü",
+     "q": "Kuyruk modelleri, deterministik modellere göre hangi yönlerden daha gerçekçidir?<ul><li>Hangi parametreler (örneğin geliş oranı, servis oranı) dikkate alınır?</li><li>Bu modeller CPU planlaması dışında hangi sistem bileşenlerinde kullanılabilir?</li></ul>",
+     "a": "Tek bir örneğe değil <strong>olasılık dağılımlarına</strong> dayanır, rastgele gelişleri temsil eder. Parametreler: <strong>geliş hızı λ</strong>, <strong>hizmet hızı</strong>, sunucu sayısı. Çıktı: kullanım oranı, ortalama kuyruk uzunluğu, ortalama bekleme. Little: <strong>n = λ × W</strong>. CPU dışında <strong>disk kuyruğu, ağ yönlendiricisi, yazıcı, web sunucusu</strong> için de kullanılır."
+    },
+    "B5-12": {
+     "ad": "Bölüm 5 ödevi, 12. soru · Simülasyon (simulation)",
+     "q": "CPU planlama algoritmalarının değerlendirilmesinde neden simülasyonlar deterministik modellere göre daha gerçekçidir?<ul><li>Simülasyonun hangi verilerle beslendiğini açıklayınız.</li><li>Simülasyon verileri nasıl toplanır (örneğin “trace tapes”, “random number generator”)?</li><li>Sizce bir simülasyonun gerçek sisteme yakın sonuç verebilmesi için hangi koşullar sağlanmalıdır?</li></ul>",
+     "a": "Deterministik model <strong>tek, küçük ve önceden bilinen</strong> bir iş yüküne bakar; sonucu yalnız o girdi için geçerlidir. Simülasyon uzun ve değişken iş yükünü adım adım yürütür. <strong>Beslendiği veri:</strong> süreçlerin geliş zamanları, CPU ve G/Ç burst süreleri, öncelikleri. <strong>Nasıl toplanır:</strong> dağılımlara göre çalışan <strong>rastgele sayı üreteci</strong> ya da gerçek sistemden kaydedilen <strong>iz kayıtları (trace tapes)</strong>. İz kaydı daha gerçekçidir, çünkü olayların <strong>gerçek sırasını</strong> korur ve her algoritma aynı girdiyle denenir. İyi sonuç için: iş yükü gerçeği temsil etmeli, bağlam değişimi gibi bedeller modele girmeli, yeterince uzun çalıştırılmalı, sonuç gerçek ölçümle karşılaştırılmalı (ek)."
+    },
+    "B5-13": {
+     "ad": "Bölüm 5 ödevi, 13. soru · Gerçekleştirme (implementation)",
+     "q": "Yeni bir CPU planlama algoritmasını doğrudan gerçek bir sistemde test etmenin avantaj ve riskleri nelerdir?<ul><li>Neden maliyetli ve risklidir?</li><li>Gerçek sistemde test etmek hangi durumlarda tercih edilir?</li><li>Deneysel ortamda (örneğin sanal makineler veya laboratuvar sistemleri) hangi stratejilerle bu riskler azaltılabilir?</li></ul>",
+     "a": "<strong>Artı:</strong> En doğru sonuç, bütün etkiler dahil. <strong>Maliyet ve risk:</strong> Çekirdeği değiştirmek gerekir, hata sistemi çökertebilir, kullanıcılar etkilenir, ortam değişince sonuç da değişir. <strong>Ne zaman?</strong> Simülasyon umut vermişse ve son karar verilecekse. <strong>Riski azaltmak için</strong> (ek): önce sanal makine ve laboratuvar, sonra küçük bir sunucu grubu, eski çekirdeğe hızlı dönüş yolu (GRUB'dan seçmek gibi), sürekli ölçüm."
+    },
+    "B7-1": {
+     "ad": "Bölüm 7 duyurusu · Sınırlı tampon problemi",
+     "q": "<strong>Bounded-Buffer Problem:</strong> Semafor kullanılarak nasıl çözüldüğünü inceleyin. Çözümünden ve <strong>kodlamasından</strong> sorumlusunuz.",
+     "a": "<code>mutex</code> = 1 (tampona tek kişi), <code>empty</code> = n (boş göz), <code>full</code> = 0 (dolu göz).<pre><code>// Üretici\nwhile (true) {\n  wait(empty);\n  wait(mutex);\n  /* tampona ekle */\n  signal(mutex);\n  signal(full);\n}</code></pre><pre><code>// Tüketici\nwhile (true) {\n  wait(full);\n  wait(mutex);\n  /* tampondan al */\n  signal(mutex);\n  signal(empty);\n}</code></pre><p>Önce sayan semafor beklenir, <code>mutex</code> en son alınır. Ters yazılırsa tampon doluyken üretici <code>mutex</code> elinde uyur, tüketici giremez: <strong>kilitlenme</strong>.</p>"
+    },
+    "B7-2": {
+     "ad": "Bölüm 7 duyurusu · Okuyucular–yazarlar problemi",
+     "q": "<strong>Readers and Writers Problem:</strong> Semafor kullanılarak nasıl çözüldüğünü inceleyin. Çözümünden ve <strong>kodlamasından</strong> sorumlusunuz.",
+     "a": "<code>rw_mutex</code> = 1 veriyi korur, <code>mutex</code> = 1 yalnız <code>read_count</code>'u korur, <code>read_count</code> = 0.<pre><code>// Yazar\nwhile (true) {\n  wait(rw_mutex);\n  /* yaz */\n  signal(rw_mutex);\n}</code></pre><pre><code>// Okuyucu\nwhile (true) {\n  wait(mutex);\n  read_count++;\n  if (read_count == 1)\n    wait(rw_mutex);\n  signal(mutex);\n\n  /* oku */\n\n  wait(mutex);\n  read_count--;\n  if (read_count == 0)\n    signal(rw_mutex);\n  signal(mutex);\n}</code></pre><p>İlk okuyucu yazarlara kapıyı kapatır, son okuyucu açar. Okuyucular gelmeye devam ederse <strong>yazar aç kalabilir</strong>.</p>"
+    },
+    "B7-3": {
+     "ad": "Bölüm 7 duyurusu · Filozoflar: semafor çözümü",
+     "q": "<strong>Dining-Philosophers Problem:</strong> Semafor kullanılarak nasıl çözüldüğünü inceleyin. Çözümünden ve <strong>kodlamasından</strong> sorumlusunuz.",
+     "a": "<code>semaphore chopstick[5]</code>, hepsi 1.<pre><code>while (true) {\n  wait(chopstick[i]);\n  wait(chopstick[(i + 1) % 5]);\n  /* ye */\n  signal(chopstick[i]);\n  signal(chopstick[(i + 1) % 5]);\n  /* düşün */\n}</code></pre><p>Komşular birlikte yiyemez, ama beşi de aynı anda sol çubuğu alırsa <strong>kilitlenme</strong> olur. Çareler (ek): masaya en çok 4 filozof almak, iki çubuğu ancak ikisi de boşsa almak, tek ve çift numaralılara ters sıra vermek.</p>"
+    },
+    "B7-4": {
+     "ad": "Bölüm 7 duyurusu · Filozoflar: monitör çözümü",
+     "q": "<strong>Dining-Philosophers Problem, monitor çözümü:</strong> Problemin monitor kullanılarak yapılan çözümünü de inceleyin.",
+     "a": "<pre><code>monitor DiningPhilosophers {\n  enum { THINKING, HUNGRY, EATING } state[5];\n  condition self[5];\n\n  void pickup(int i) {\n    state[i] = HUNGRY;\n    test(i);\n    if (state[i] != EATING)\n      self[i].wait();\n  }\n\n  void putdown(int i) {\n    state[i] = THINKING;\n    test((i + 4) % 5);\n    test((i + 1) % 5);\n  }\n\n  void test(int i) {\n    if (state[(i + 4) % 5] != EATING &amp;&amp;\n        state[i] == HUNGRY &amp;&amp;\n        state[(i + 1) % 5] != EATING) {\n      state[i] = EATING;\n      self[i].signal();\n    }\n  }\n\n  initialization_code() {\n    for (int i = 0; i &lt; 5; i++)\n      state[i] = THINKING;\n  }\n}</code></pre><p>Filozof ancak iki komşusu da yemiyorsa yer; tek çubukla bekleyen olmaz, <strong>kilitlenme yoktur</strong>. İki komşu dönüşümlü yerse ortadaki <strong>aç kalabilir</strong>.</p>"
+    },
+    "B7-5": {
+     "ad": "Bölüm 7 duyurusu · Windows ve Linux çekirdeği",
+     "q": "Chapter07'de yer alan <strong>Windows ve Linux</strong> senkronizasyon kısımlarını inceleyin.",
+     "a": "<strong>Windows:</strong> Çekirdek tek işlemcide <strong>kesme maskesi</strong>, çok işlemcide <strong>spinlock</strong> kullanır; spinlock tutan thread kesilmez. Kullanıcı programlarına <strong>dispatcher nesneleri</strong> sunar: mutex, semafor, olay (event), zamanlayıcı (timer). Nesne <strong>sinyalli</strong> ise müsaittir, <strong>sinyalsiz</strong> ise isteyen thread bloke olur.<p><strong>Linux:</strong> 2.6'dan önce kısa kritik bölümlerde kesmeleri kapatırdı; 2.6'dan beri çekirdek tamamen kesilebilir. Araçları: semafor, atomik tamsayı, spinlock ve bunların okuyucu–yazar sürümleri. Tek işlemcide spinlock yerine <strong>çekirdeğin kesilebilirliği kapatılıp açılır</strong>.</p>"
+    },
+    "B7-6": {
+     "ad": "Bölüm 7 duyurusu · POSIX senkronizasyonu",
+     "q": "Chapter07'de yer alan <strong>POSIX</strong> senkronizasyon kısmını inceleyin. 28. slayt olan Java senkronizasyonuna kadar sorumlusunuz.",
+     "a": "<ul><li><strong>Mutex:</strong> <code>pthread_mutex_init</code>, <code>pthread_mutex_lock</code>, <code>pthread_mutex_unlock</code>.</li><li><strong>Adlı semafor:</strong> <code>sem_open(\"SEM\", O_CREAT, 0666, 1)</code>; ilgisiz süreçler de adıyla bulur. <strong>Adsız semafor:</strong> <code>sem_init(&amp;sem, 0, 1)</code>. İkisinde de <code>sem_wait</code> ve <code>sem_post</code>.</li><li><strong>Koşul değişkeni</strong> bir mutex ile birlikte kullanılır:</li></ul><pre><code>// Bekleyen\npthread_mutex_lock(&amp;mutex);\nwhile (a != b)\n  pthread_cond_wait(&amp;cond_var, &amp;mutex);\npthread_mutex_unlock(&amp;mutex);</code></pre><pre><code>// Haber veren\npthread_mutex_lock(&amp;mutex);\na = b;\npthread_cond_signal(&amp;cond_var);\npthread_mutex_unlock(&amp;mutex);</code></pre><p><code>pthread_cond_wait</code> mutex'i bırakıp uyur, uyanınca geri alır; <code>pthread_cond_signal</code> mutex'i bırakmaz.</p>"
+    },
+    "B9-1": {
+     "ad": "Bölüm 9 ödevi, 1. soru · Solaris'te çeviri: TLB, TSB ve çekirdek",
+     "q": "Oracle SPARC Solaris mimarisinde her sanal sayfa için ayrı bir hash tablosu girdisi tutmak yerine, her girdinin birden fazla ardışık sanal sayfayı (base address + span) temsil etmesi tercih edilmiştir.<ul><li>Bu tasarım kararının bellek tüketimi, hash çakışma olasılığı ve adres çevirim süresi üzerindeki etkileri nelerdir?</li><li>Bu yaklaşımın sparse address space ve contiguous virtual memory regions açısından neden avantajlı olduğu açıklayınız.</li><li>Aynı yaklaşımın klasik hashed page table yapısına göre hangi senaryolarda dezavantaj oluşturabileceğini tartışınız.</li></ul>",
+     "a": "<strong>Bellek, çakışma ve süreye etkisi</strong><ul><li><strong>Bellek tüketimi azalır.</strong> Ardışık sayfalardan oluşan bir bölge, sayfa sayısı kadar girdi yerine tek girdiyle gösterilir.</li><li><strong>Çakışma olasılığı düşer.</strong> Tabloda daha az girdi olunca aynı satıra düşen girdi sayısı azalır ve zincirler kısalır (ek).</li><li><strong>Çeviri süresi genellikle kısalır.</strong> Kısa zincir daha çabuk aranır. Karşılığında karşılaştırma biraz karmaşıklaşır: Yalnızca \"sayfa numarası eşit mi?\" değil, \"adres, taban ile taban + span arasında mı?\" diye bakılır (ek).</li></ul><p><strong>Seyrek adres uzayı ve bitişik bölgelerde neden avantajlı?</strong></p><ul><li><strong>Seyrek adres uzayında (sparse address space)</strong> kullanılan bölgeler arasında dev boşluklar vardır. Tablo yalnızca kullanılan bölgeler için girdi tuttuğundan boşluklar hiç yer kaplamaz.</li><li><strong>Bitişik bölgelerde (contiguous regions)</strong> kod, büyük bir dizi ya da belleğe eşlenmiş bir dosya gibi uzun bir alan tek girdiyle anlatılır. Bölge uzadıkça kazanç büyür.</li></ul><p><strong>Hangi senaryolarda dezavantajlı olur? (ek)</strong></p><ul><li>Kullanılan sayfalar tek tek ve dağınıksa her girdinin span'ı 1 olur. Kazanç kalmaz, span alanı boşuna yer kaplar.</li><li>Bir bölgenin ortasındaki tek sayfanın izni ya da yeri değişirse girdiyi bölmek gerekir. Sık değişen eşlemelerde güncelleme maliyeti artar.</li><li>Bölgelerin uzunluğu değişken olduğu için, verilen bir adresin hangi girdiye ait olduğunu hash ile bulmak klasik tablodakinden karmaşıktır.</li></ul>"
+    },
+    "B9-2": {
+     "ad": "Bölüm 9 ödevi, 2. soru · Solaris'te çeviri: TLB, TSB ve çekirdek",
+     "q": "Oracle SPARC Solaris’te adres çevirimi sürecinde TLB, TSB (Translation Storage Buffer) ve kernel birlikte çalışmaktadır. Aşağıdaki senaryoyu adım adım açıklayınız:<ul><li>Bir sanal adres referansı gerçekleştiğinde:<ul><li>a) TLB miss oluşursa donanım TSB’yi nasıl kullanır?</li><li>b) TSB’de de karşılık bulunamazsa kernel hangi adımları izler?</li><li>c) Kernel tarafından oluşturulan TTE’nin TSB ve TLB’ye yerleştirilmesi neden performans açısından kritiktir?</li></ul></li></ul><p>Cevabınızda donanım–yazılım iş birliği (hardware–software co-design) kavramına özellikle değininiz.</p>",
+     "a": "<strong>a) TLB ıskasında donanım TSB'yi nasıl kullanır?</strong> Donanım, bellekteki TSB'yi <strong>kendisi</strong> tarar ve adrese karşılık gelen TTE'yi arar. Bulursa TTE'yi TLB'ye kopyalar ve çeviri tamamlanır. Çekirdek hiç devreye girmez.<p><strong>b) TSB'de de yoksa çekirdek ne yapar?</strong></p><ol><li>Donanım çekirdeğe kesme gönderir.</li><li>Çekirdek uygun hash tablosunu arar: çekirdek adresi için çekirdek tablosunu, kullanıcı adresi için kullanıcı tablosunu.</li><li>Bulduğu eşlemeden bir TTE oluşturur.</li><li>TTE'yi TSB'ye yazar.</li><li>Kesme işleyicisi kontrolü MMU'ya geri verir ve MMU çeviriyi tamamlar. TTE artık TSB'de olduğu için TLB'ye de buradan alınır (ek).</li></ol><p><strong>c) TTE'nin TSB'ye ve TLB'ye yerleştirilmesi neden kritik?</strong> Programlar kısa süre içinde aynı sayfalara tekrar tekrar erişir (yerellik, ek). Pahalı aramayı bir kez yapıp sonucunu saklamak sonraki erişimlerin hepsini hızlandırır:</p><ul><li>TTE TLB'deyse çeviri için belleğe hiç gidilmez.</li><li>TLB'den atılsa bile TSB'de durur; donanım onu çekirdeği rahatsız etmeden geri alır. Böylece kesme ve hash araması maliyetinden kaçınılır.</li></ul><p><strong>Donanım–yazılım iş birliği:</strong> İş, sıklığına göre paylaşılmıştır. Çok sık yapılan ve basit olan aramaları (TLB ve TSB) hızlı olan donanım yapar. Seyrek ve karmaşık olan hash aramasını esnek olan yazılım, yani çekirdek yapar. Böylece donanım sade kalır, çekirdek ise eşleme yapısını donanımı değiştirmeden geliştirebilir. TSB ikisinin buluştuğu yerdir: çekirdek yazar, donanım okur.</p>"
+    },
+    "B9-3": {
+     "ad": "Bölüm 9 ödevi, 3. soru · Solaris'te çeviri: TLB, TSB ve çekirdek",
+     "q": "Oracle SPARC Solaris adres çevirim mekanizması, klasik çok seviyeli sayfa tabloları ve inverted page table yaklaşımlarından farklı bir tasarım benimsemektedir.<ul><li>Oracle SPARC Solaris yaklaşımını:<ul><li>a) Çok seviyeli paging</li><li>b) Hashed page table</li><li>c) Inverted page table yaklaşımlarıyla ölçeklenebilirlik, TLB bağımlılığı ve kernel müdahalesi sıklığı açısından karşılaştırınız.</li></ul></li></ul><p>Neden bu mimarinin özellikle 64-bit sistemler ve tightly integrated hardware için uygun bir çözüm sunduğunu gerekçelendiriniz.</p>",
+     "a": "<div class=\"rd-table\"><table><thead><tr><th>Ölçüt</th><th>Çok düzeyli</th><th>Hash'li</th><th>Ters</th><th>Solaris</th></tr></thead><tbody><tr><td><strong>Ölçeklenebilirlik</strong></td><td>64 bitte zayıf: düzey sayısı ya da dış tablo büyür</td><td>İyi, ama her sayfaya ayrı girdi gerekir</td><td>Boyutu fiziksel belleğe bağlı, sanal uzaydan etkilenmez; paylaşım zor</td><td>Yüksek: seyrek uzayda yalnız kullanılan bölgeler, bitişik bölgede tek girdi</td></tr><tr><td><strong>TLB bağımlılığı</strong></td><td>Yüksek: ıska, düzey sayısı kadar ek erişim</td><td>Yüksek: ıska, zincir gezmek demek</td><td>Çok yüksek: ıskada arama pahalı</td><td>Yüksek, ama <strong>TSB</strong> ıskanın maliyetini düşürür</td></tr><tr><td><strong>Çekirdek müdahalesi (ek)</strong></td><td>Tabloyu donanım geziyorsa seyrek</td><td>Aramayı kimin yaptığına bağlı</td><td>Aramayı kimin yaptığına bağlı</td><td>Yalnızca hem TLB hem TSB ıskalanınca</td></tr></tbody></table></div><p><strong>Neden 64 bit ve sıkı bütünleşik donanım için uygun?</strong></p><ul><li>64 bitlik uzay çok geniş ama neredeyse tamamı boştur. Çok düzeyli yapı bu genişlik için düzey sayısını artırmak zorunda kalır; 7. kısımda göreceğin x86-64, 48 bit için bile dört düzey kullanır. Solaris ise boşluğu hiç temsil etmez.</li><li>base + span sayesinde büyük bitişik bölgeler tek girdiye sığar, tablo küçük kalır.</li><li>İşlemci ve işletim sistemi birlikte tasarlandığı için donanım TSB'nin biçimini bilir ve onu kendisi tarayabilir (ek). Bu uyum olmasaydı her TLB ıskası çekirdeğe gitmek zorunda kalırdı.</li></ul>"
+    },
+    "B9-4": {
+     "ad": "Bölüm 9 ödevi, 4. soru · x86-64",
+     "q": "Intel mimarileri, IA-32’den x86-64’e doğru önemli adresleme ve bellek yönetimi değişimleri geçirmiştir.<ul><li>IA-32 mimarisinde kullanılan segmentation + paging yaklaşımının temel amacı nedir?</li><li>Bu yaklaşımın 64-bit adres uzaylarına ölçeklenememesinin temel nedenlerini açıklayınız.</li><li>x86-64 mimarisinde segmentation’ın neden büyük ölçüde devre dışı bırakılıp, çok seviyeli paging’in ön plana çıktığını tartışınız.</li></ul>",
+     "a": "<strong>Segmentation + paging yaklaşımının amacı nedir?</strong> İki yöntem farklı işleri görür. <strong>Segmentasyon</strong> programı kod, veri, yığın gibi anlamlı parçalara ayırır, her parçaya ayrı koruma verir ve GDT ile paylaşımı kolaylaştırır. <strong>Sayfalama</strong> ise segmentlerin bellekte bitişik durma zorunluluğunu kaldırır, dış parçalanmayı önler. Birlikte hem mantıksal düzen hem verimli bellek kullanımı sağlarlar.<p><strong>64 bite neden ölçeklenemedi? (çoğu ek)</strong></p><ul><li>Segment boyu 32 bitlik ofset yüzünden 4 GB ile, segment sayısı 16K ile sınırlıdır.</li><li>Her erişimde tanımlayıcı bulma, limit kontrolü ve toplama yapmak, üstüne bir de sayfa tablosunu gezmek donanımı karmaşıklaştırır.</li><li>Değişken boyutlu segmentleri yönetmek, adres uzayı büyüdükçe zorlaşır.</li><li>İşletim sistemleri başka mimarilere de taşınabilmek için zaten <strong>düz (flat)</strong> bellek modeli kullanıyordu: Bütün segmentlerin tabanını 0 yapıp segmentasyonu fiilen devre dışı bırakıyorlardı.</li></ul><p><strong>x86-64'te neden çok düzeyli sayfalama öne çıktı? (ek)</strong></p><ul><li>Koruma, yalıtım ve paylaşım sayfa tablosundaki bitlerle zaten yapılabiliyor. İki ayrı mekanizma gereksizdir.</li><li>64 bit modunda segment tabanları 0 sayılır ve limitler denetlenmez. FS ve GS yazmaçları istisnadır.</li><li>Adres uzayı o kadar geniş ki parçaları ayırmak için segmente ihtiyaç kalmaz, birbirinden uzak adreslere konurlar.</li><li>48 bitlik adres, 4 düzeyli sayfalamayla küçük parçalara bölünür ve kullanılmayan bölgelere tablo ayrılmaz. 2 MB ve 1 GB'lık sayfalar düzey sayısını ve TLB ıskasını azaltır.</li></ul>"
+    },
+    "B9-5": {
+     "ad": "Bölüm 9 ödevi, 5. soru · IA-32'de sayfalama",
+     "q": "IA-32 mimarisinde bir bellek erişimi, segmentation ve paging birimlerinden geçerek fiziksel adrese dönüştürülür.<ul><li>Aşağıdaki süreci genel hatlarıyla açıklayınız:<ul><li>Mantıksal adresin selector + offset yapısı nasıl bir linear address üretir?</li><li>LDT ve GDT’nin rolü nedir, neden iki ayrı descriptor tablosu vardır?</li><li>Linear address’in paging unit tarafından fiziksel adrese çevrilmesi sırasında iki seviyeli paging nasıl kullanılır?</li></ul></li></ul>",
+     "a": "<strong>Selector + offset nasıl linear adres üretir?</strong><ol><li>Seçici, LDT ya da GDT'deki bir <strong>segment tanımlayıcısını</strong> gösterir. Seçicideki 1 bitlik g alanı hangi tabloya bakılacağını, 13 bitlik s alanı kaçıncı satıra bakılacağını söyler.</li><li>Tanımlayıcıda segmentin tabanı, limiti ve erişim izinleri yazar.</li><li>Donanım ofsetin limiti aşmadığını ve erişimin izinli olduğunu kontrol eder. Aşıyorsa trap (ek).</li><li><strong>Taban + ofset</strong> toplanır. Sonuç 32 bitlik doğrusal adrestir.</li></ol><p><strong>LDT ve GDT'nin rolü nedir, neden iki tablo var?</strong></p><ul><li><strong>LDT</strong> sürece özel segmentleri tutar (en fazla 8K).</li><li><strong>GDT</strong> bütün süreçlerin paylaştığı segmentleri tutar (en fazla 8K).</li><li>İki tablo, <strong>yalıtım</strong> ile <strong>paylaşımı</strong> ayırır. Bir süreç başkasının LDT'sindeki segmentleri göremez. Ortak segmentler ise her sürecin tablosuna kopyalanmak yerine bir kez GDT'ye yazılır.</li></ul><p><strong>Linear adres iki düzeyli sayfalamayla nasıl çevrilir?</strong> Adres 10 | 10 | 12 diye bölünür.</p><ol><li><strong>CR3</strong> yazmacı sayfa dizininin yerini gösterir.</li><li>Üstteki 10 bit dizinde satır seçer. Oradan ilgili sayfa tablosu bulunur.</li><li>Ortadaki 10 bit sayfa tablosunda satır seçer. Oradan çerçeve bulunur.</li><li>Alttaki 12 bit ofset eklenir ve fiziksel adres oluşur.</li></ol><p>Sayfa 4 MB ise ikinci düzey atlanır: 10 | 22.</p>"
+    },
+    "B9-6": {
+     "ad": "Bölüm 9 ödevi, 6. soru · ARM",
+     "q": "ARM ve Intel mimarileri, bellek yönetimi ve TLB tasarımı açısından farklı felsefelere sahiptir.<ul><li>ARM mimarisinde “section” kavramı neden vardır ve hangi senaryolarda tercih edilir?</li><li>ARM’deki iki seviyeli TLB yapısının performans açısından sağladığı avantajlar nelerdir?</li><li>Intel x86 mimarisi ile ARM mimarisini:<ul><li>Sayfa boyutları</li><li>Paging seviyeleri</li><li>TLB organizasyonu açısından karşılaştırınız.</li></ul></li></ul>",
+     "a": "<strong>Section neden var, ne zaman tercih edilir?</strong> Section, 1 MB ya da 16 MB'lık büyük bir eşleme birimidir. Yararları:<ul><li>Tek düzeyle çevrilir, bir tablo erişimi eksilir.</li><li>İç tablo gerekmez, bellekten kazanılır.</li><li>Tek TLB girdisi büyük bir alanı kapsar, ıska azalır.</li></ul><p>Büyük ve bitişik duran, bütünüyle kullanılan alanlarda tercih edilir: çekirdek kodu, ekran tamponu, büyük G/Ç bölgeleri (ek). Küçük ve dağınık veride kullanılırsa iç parçalanma büyür; orada 4 KB'lık sayfa daha uygundur.</p><p><strong>İki düzeyli TLB'nin yararı nedir?</strong></p><ul><li>Micro TLB'ler küçük oldukları için çok hızlıdır ve az enerji harcar (ek). Erişimlerin çoğu burada biter.</li><li>Komut ve veri için ayrı micro TLB olması, komut okuma ile veri okumanın birbirini beklememesini sağlar (ek).</li><li>Micro TLB'de kaçan girdi main TLB'de yakalanabilir. Böylece sayfa tablosunun gezilmesi seyrekleşir.</li></ul><p>Slayt 9.73 önce main TLB'ye bakılır diyor. Ders kitabındaki sıra önce micro, sonra main'dir ve yukarıdaki yararlar da bu sıraya dayanır.</p><p><strong>Karşılaştırma</strong></p><div class=\"rd-table\"><table><thead><tr><th></th><th>Intel x86</th><th>ARM (slayttaki 32 bit)</th></tr></thead><tbody><tr><td><strong>Sayfa boyutları</strong></td><td>IA-32: 4 KB, 4 MB (PAE ile 2 MB). x86-64: 4 KB, 2 MB, 1 GB</td><td>4 KB, 16 KB; section: 1 MB, 16 MB</td></tr><tr><td><strong>Paging seviyeleri</strong></td><td>IA-32: 2 (4 MB'ta 1, PAE ile 3). x86-64: 4 (2 MB'ta 3, 1 GB'ta 2, ek)</td><td>Küçük sayfada 2, section'da 1</td></tr><tr><td><strong>TLB organizasyonu</strong></td><td>Slaytlarda ayrıntı yok. Günümüzde ayrı L1 komut ve veri TLB'leri ile ortak bir L2 TLB kullanılır (ek)</td><td>2 micro TLB (komut, veri) + 1 main TLB</td></tr><tr><td><strong>Segmentasyon</strong></td><td>IA-32'de var, x86-64'te büyük ölçüde kapalı (ek)</td><td>Yok (ek)</td></tr></tbody></table></div>"
+    }
+   }
   }
  ]
 }

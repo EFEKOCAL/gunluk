@@ -1,0 +1,364 @@
+{
+ "title": "Bölüm 15",
+ "name": "Bölüm 15: Hocanın Soruları, Anlatım (Homework Topics)",
+ "pages": [
+  {
+   "toc": [
+    [
+     2,
+     "Bu bölüm nasıl okunur?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>Bu bölüm nasıl okunur?</h2><p>Burada yalnız hocanın Classroom'da sorduğu konular var: <strong>Bölüm 3 ödevi</strong> (21 soru), <strong>Bölüm 5 ödevi</strong> (13), <strong>Bölüm 7 duyurusu</strong> ve <strong>Bölüm 9 ödevi</strong> (6). Bu soruların dışındaki konulara girilmez; onlar kendi bölümlerinde duruyor.</p><p>Her kısım bir sorunla başlar. İki süreç birbirinin belleğini göremez, demek ki <strong>haberleşmeleri</strong> gerekir. Haberleşen süreçler CPU'yu da paylaşır, sıranın kime geleceğine <strong>zamanlayıcı</strong> karar verir. Zamanlayıcı bir süreci işin ortasında kesebildiği için ortak veri bozulabilir; buna karşı <strong>semafor ve monitör</strong> gelir. Bütün bu süreçlerin belleği paylaşırken birbirine karışmaması için de her adres <strong>çevrilir</strong>.</p><div class=\"rd-yaz\" data-ad=\"hocanın soruları haritası (homework topics)\"><div class=\"rd-tree\"><p>HOCANIN SORULARI</p><ul><li>HABERLEŞME (IPC) <span class=\"rd-note\">· Bölüm 3 ödevi</span><ul><li>paylaşılan bellek (shared memory) <span class=\"rd-note\">· POSIX shm</span></li><li>mesajlaşma (message passing)<ul><li>kime? doğrudan / dolaylı (direct / indirect)</li><li>bekler mi? engellemeli / engellemesiz (blocking / nonblocking)</li><li>kaç mesaj bekler? tampon (buffering)</li></ul></li><li>araçlar: pipe · soket (socket) · RPC</li></ul></li><li>ZAMANLAMA (scheduling) <span class=\"rd-note\">· Bölüm 5 ödevi</span><ul><li>Linux: O(1) → CFS</li><li>Windows: sınıf + göreli öncelik</li><li>değerlendirme: hesap → kuyruk → simülasyon → gerçek sistem</li></ul></li><li>SENKRONİZASYON (synchronization) <span class=\"rd-note\">· Bölüm 7 duyurusu</span><ul><li>üç problem: tampon · okuyucu–yazar · filozoflar</li><li>gerçek sistemler: Windows · Linux · POSIX</li></ul></li><li>ADRES ÇEVİRME (address translation) <span class=\"rd-note\">· Bölüm 9 ödevi</span><ul><li>Solaris: TLB → TSB → çekirdek</li><li>Intel ve ARM</li></ul></li></ul></div></div><p>Her konunun sonunda <strong>\"Cevapladığı sorular\"</strong> satırı var. Oraya gelince dur ve o soruları kapağı kapalıymış gibi kendi cümlelerinle cevapla. Takılırsan konunun başına dön. Dört kısım bitince Hocanın soruları testini çöz.</p><p>\"(ek)\" işareti, slaytta olmayan bilgi demektir.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "1. Süreçler nasıl haberleşir? (Bölüm 3 ödevi)"
+    ],
+    [
+     3,
+     "İki model: ortak masa ya da postacı (shared memory, message passing)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>1. Süreçler nasıl haberleşir? (Bölüm 3 ödevi)</h2><h3>İki model: ortak masa ya da postacı (shared memory, message passing)</h3><p>İşletim sistemi süreçleri birbirinden <strong>yalıtır</strong>: biri ötekinin belleğini göremez. Bu güvenlidir ama birlikte çalışmayı zorlaştırır. İki yol vardır:</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Paylaşılan bellek (shared memory)</th><th>Mesajlaşma (message passing)</th></tr></thead><tbody><tr><td>Benzetme</td><td>Ortak masa</td><td>Postacı</td></tr><tr><td>Nasıl?</td><td>Ortak bir bellek alanı kurulur, iki taraf doğrudan okur ve yazar</td><td><code>send()</code> ve <code>receive()</code> ile mesaj gider</td></tr><tr><td>Çekirdek (kernel)</td><td>Yalnız kurarken; sonra <strong>aradan çıkar</strong></td><td><strong>Her</strong> mesajda araya girer</td></tr><tr><td>Artısı</td><td>Hızlı</td><td>Kolay; eşgüdümü sistem sağlar, ağda da olur</td></tr><tr><td>Örnek</td><td>POSIX <code>shm_open</code></td><td><strong>Pipe, soket (socket), mesaj kuyruğu (message queue)</strong></td></tr></tbody></table></div><p>Pipe, soket ve mesaj kuyruğunun üçü de mesajlaşmadır, çünkü veri çekirdeğin üzerinden taşınır. Yalnız paylaşılan bellek ötekilerden ayrılır.</p><p><strong>Android'de hangisi var?</strong> Uygulamalar güvenlik için birbirinin belleğini göremez. <strong>Binder</strong> denen mekanizma kullanılır (ek): uygulama, başka süreçteki bir servisin fonksiyonunu kendi fonksiyonuymuş gibi çağırır, veriyi çekirdekteki Binder sürücüsü taşır. Yani mesajlaşmadır ve birazdan göreceğin RPC'ye benzer.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 3 ödevi 9, 10.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Mesaj kime gidiyor? (direct / indirect communication)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Mesaj kime gidiyor? (direct / indirect communication)</h3><p><strong>Doğrudan iletişimde (direct)</strong> mesajın üstünde alıcı sürecin adı yazar: <code>send(P, mesaj)</code>. İki taraf birbirini tanır, aralarında tek bir bağlantı vardır.</p><p><strong>Dolaylı iletişimde (indirect)</strong> mesaj sürece değil bir <strong>posta kutusuna (mailbox, port)</strong> gider: <code>send(A, mesaj)</code>. Alıcı mesajı kutudan alır. Gönderenin alıcıyı tanıması gerekmez. Kutudan kimin alabileceğini kutunun sahibi ya da izinler belirler.</p><p>Hocanın senaryosu: \"Birden fazla işlem ortak bir mesaj kutusuna veri gönderiyor, ancak yalnızca belirli işlemler o kutudan veri alabiliyor.\" Bu <strong>dolaylıdır</strong>. İpucu çok sayıda gönderen olması değil, mesajın <strong>ortak kutuya</strong> gitmesidir.</p><p><strong>Hangisini ne zaman seçersin?</strong></p><ul><li><strong>Doğrudan:</strong> taraflar belli ve ilişki bire birse. Örnek: metin düzenleyici ile yazım denetleyicisi.</li><li><strong>Dolaylı:</strong> gönderen ya da alıcı değişebiliyorsa, birden çoksa. Örnek: yazdırma kuyruğu. Onlarca program kutuya atar, yazıcı servisi alır. Servis yeniden başlayıp kimliği değişse bile kutunun adı aynı kaldığı için gönderenler etkilenmez.</li></ul><p><strong>Cevapladığı sorular:</strong> Bölüm 3 ödevi 3, 4.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Taraflar birbirini bekliyor mu? (blocking / nonblocking)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Taraflar birbirini bekliyor mu? (blocking / nonblocking)</h3><div class=\"rd-table\"><table><thead><tr><th></th><th>Engellemeli (blocking) = senkron</th><th>Engellemesiz (nonblocking) = asenkron</th></tr></thead><tbody><tr><td><code>send</code></td><td>Mesajı alıcı ya da posta kutusu alana kadar bekler</td><td>Gönderir, işine devam eder</td></tr><tr><td><code>receive</code></td><td>Mesaj gelene kadar bekler</td><td>Mesajı ya da <strong>boş (null)</strong> değer alır, beklemez</td></tr></tbody></table></div><p><strong>Neden \"senkron\" denir?</strong> Senkron \"eş zamanlı\" demektir. <code>send</code> de <code>receive</code> de engellemeliyse iki süreç mesajın alındığı noktada <strong>buluşur</strong>, biri ötekini bekler. (Arada tampon varsa gönderen yalnız tampon doluyken bekler; sonraki sayfada.) Engellemesizde böyle bir buluşma yoktur; mesaj sonra alınır, bu yüzden <strong>asenkron</strong> denir.</p><p><strong>Senkronizasyon sorunu ne zaman çıkar?</strong></p><ol><li><strong>Hızlar farklıysa:</strong> kuyruk dolar ya da boş kalır, bir taraf bekler.</li><li><strong>İki taraf da önce engellemeli <code>receive</code> çağırırsa:</strong> herkes ötekinden mesaj bekler, kimse gönderemez. Bu <strong>kilitlenmedir (deadlock)</strong>.</li><li><strong>Aynı kutudan birden çok süreç alıyorsa:</strong> mesajı kimin alacağı belirsizdir.</li><li><strong>Engellemesiz <code>receive</code> boş döndüğü hâlde kontrol edilmezse:</strong> program olmayan veriyi işler.</li></ol><p><strong>Sıra (ordering) neden önemli?</strong> Mesajların kaybolmaması yetmez, sırası da korunmalıdır:</p><ul><li><strong>Banka:</strong> Hesapta 0 TL var. \"100 yatır, 80 çek\" doğru sırada 20 TL bırakır. Ters gelirse çekme reddedilir, 100 TL kalır.</li><li><strong>Log:</strong> Sonuç nedenden önce görünür, hata yanlış yorumlanır.</li><li><strong>Oyun:</strong> \"Ateş et\" \"yürü\"den önce işlenirse oyuncu yanlış yerden ateş eder.</li></ul><p>Çözüm, mesajlara <strong>sıra numarası</strong> vermek ya da sıralı teslim eden bir kanal (TCP) kullanmaktır.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 3 ödevi 5, 6, 7.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Mesaj nerede bekler? (buffering)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Mesaj nerede bekler? (buffering)</h3><p>Bağlantının bir kuyruğu vardır. Kapasitesi üç türlü olabilir:</p><div class=\"rd-table\"><table><thead><tr><th>Kapasite</th><th>Gönderen ne yapar?</th></tr></thead><tbody><tr><td><strong>Sıfır (zero capacity)</strong></td><td>Mesajın bekleyeceği yer yok. Alıcı alana kadar <strong>engellenir</strong></td></tr><tr><td><strong>Sınırlı (bounded)</strong></td><td>Yer varken devam eder, <strong>doluysa</strong> engellenir</td></tr><tr><td><strong>Sınırsız (unbounded)</strong></td><td>Hiç engellenmez</td></tr></tbody></table></div><p><strong>Soru: kapasite sıfır, P1 <code>send()</code> yaptı, P2 daha <code>receive()</code> çağırmadı.</strong> P1 engellenir. P2 mesajı aldığında ikisi aynı anda buluşur. Bu buluşmaya <strong>randevu (rendezvous)</strong> denir.</p><p><strong>Soru: üretici saniyede 1, tüketici 3 saniyede 1 mesaj; kapasite 3.</strong> Her 3 saniyede 3 mesaj girer, 1 mesaj çıkar. Kuyruk net 2 artar ve birkaç saniyede dolar. Bundan sonra <strong>üretici</strong> sık sık engellenir ve fiilen onun hızı da 3 saniyede bir mesaja iner. Tüketici yalnız en başta, kuyruk boşken bekler.</p><p>Kapasiteyi 300 yapsan ne olur? Kuyruk yine dolar, yalnız <strong>daha geç</strong>. Tampon kısa süreli hız farkını karşılar, kalıcı farkı çözmez.</p><p><strong>Kapasite yanlış ayarlanırsa:</strong></p><ul><li><strong>Çok küçük:</strong> gönderen sık bloke olur, bağlam değişimi artar, birim zamanda biten iş azalır.</li><li><strong>Çok büyük:</strong> bellek boşa gider, mesaj kuyrukta uzun bekler, yavaş tüketici sorunu geç fark edilir.</li></ul><p><strong>Cevapladığı sorular:</strong> Bölüm 3 ödevi 1, 2, 8.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "POSIX paylaşılan bellek: beş çağrı (POSIX shared memory)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>POSIX paylaşılan bellek: beş çağrı (POSIX shared memory)</h3><p>Paylaşılan bellek POSIX'te bir <strong>dosya gibi</strong> açılır. Üretici programın çağrıları bir belleğin yaşam öyküsüdür:</p><div class=\"rd-yaz\" data-ad=\"POSIX paylaşılan bellek, beş çağrı (shm_open … shm_unlink)\"><div class=\"rd-table\"><table><thead><tr><th>Sıra</th><th>Çağrı</th><th>Ne yapar?</th><th>Neye dayanır?</th></tr></thead><tbody><tr><td>1</td><td><code>shm_open()</code></td><td>Nesneyi <strong>oluşturur</strong> ya da açar, dosya tanımlayıcısı döndürür. Boyut henüz <strong>0</strong></td><td>—</td></tr><tr><td>2</td><td><code>ftruncate()</code></td><td><strong>Boyut</strong> verir (4096 bayt)</td><td>1. adımın tanımlayıcısına</td></tr><tr><td>3</td><td><code>mmap()</code></td><td>Nesneyi sürecin adres uzayına <strong>eşler</strong>, işaretçi döndürür</td><td>1. adımın tanımlayıcısına, 2. adımda verilen boyuta</td></tr><tr><td>4</td><td><code>sprintf()</code></td><td>İşaretçinin gösterdiği yere <strong>yazar</strong></td><td>3. adımın işaretçisine</td></tr><tr><td>5</td><td><code>shm_unlink()</code></td><td>Adı <strong>siler</strong>; bellek, onu kullanan son süreç de bırakınca yok olur (ek). Slaytta tüketici yapar</td><td>1. adımda verilen ada</td></tr></tbody></table></div></div><p><code>sprintf()</code> aslında sistem çağrısı değil, bir C kütüphanesi fonksiyonudur.</p><p><strong>Sıra neden değiştirilemez?</strong> Her adım öncekilerin sonucuna dayanır:</p><ul><li><code>shm_open</code>'dan önce <code>ftruncate</code>: ortada tanımlayıcı yoktur, neyi boyutlandıracağı belli değildir.</li><li><code>ftruncate</code> unutulursa: nesne 0 bayttır. <code>mmap</code> ile alınan adrese yazınca program hata sinyaliyle (SIGBUS) sonlanır (ek).</li><li><code>mmap</code>'ten önce <code>sprintf</code>: geçerli bir adres yoktur.</li><li><code>shm_unlink</code> erken çağrılırsa: tüketici nesneyi adıyla bulamaz.</li></ul><p><strong>Nerede durur?</strong> Linux'ta nesne <code>/dev/shm</code> altında bir dosya gibi görünür ama diskte değil <strong>bellekte</strong> durur (ek). Dosya gibi yönetildiği için <strong>izinleri</strong> de vardır.</p><p><strong><code>0666</code> ne demek?</strong> Baştaki 0 sayının sekizlik olduğunu gösterir. Sonraki üç basamak sırayla sahip, grup ve diğerleridir. 6 = 4 (oku) + 2 (yaz). Yani <strong>makinedeki herkes</strong> okuyup yazabilir; çalıştırma izni yoktur. <code>umask</code> ayarı bunu daraltabilir (ek).</p><p><strong>Güvenlik riski:</strong> Adı bilen her kullanıcı veriyi okuyabilir (gizlilik) ya da değiştirebilir (bütünlük). Adı gizlemek yetmez, çünkü <code>/dev/shm</code> listelenebilir. Çözüm: <code>0600</code> ya da <code>0660</code> gibi <strong>dar izin</strong>, iş bitince <code>shm_unlink</code>, erişimi sıralamak için semafor.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 3 ödevi 12, 14.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Pipe: bir sürecin çıktısı ötekinin girdisi (ordinary / named pipe)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Pipe: bir sürecin çıktısı ötekinin girdisi (ordinary / named pipe)</h3><p><strong>Pipe</strong>, bir ucundan yazılıp öteki ucundan okunan kanaldır. En büyük artısı <strong>basitliğidir</strong>: süreç dosyaya okuyup yazar gibi davranır, bekletmeyi ve sırayı işletim sistemi halleder. Kabuktaki <code>ls | more</code> bir pipe'tır.</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Sıradan pipe (ordinary)</th><th>Adlandırılmış pipe (named, FIFO)</th></tr></thead><tbody><tr><td>Kimler arasında?</td><td>Ebeveyn–çocuk ya da aynı ebeveynin çocukları</td><td><strong>İlgisiz</strong> süreçler de</td></tr><tr><td>Neden?</td><td>Adı yoktur, uçları <code>fork</code> ile <strong>miras</strong> kalır</td><td>Dosya sisteminde bir <strong>adı</strong> vardır</td></tr><tr><td>Yön</td><td>Tek yönlü</td><td>UNIX'te iki yöne açık ama aynı anda tek yön</td></tr><tr><td>Makine</td><td>Aynı makine</td><td>UNIX ve Linux'ta aynı makine</td></tr></tbody></table></div><p><strong>Soru: A dosyadan okuyor, B filtreliyor, C ağa gönderiyor.</strong> Veri tek yönde akar: A → B → C.</p><ul><li>Üçünü <strong>aynı ebeveyn</strong> başlatıyorsa <strong>iki sıradan pipe</strong> yeter: biri A–B, biri B–C.</li><li>Ayrı ayrı başlatılıyorlarsa, örneğin B hep çalışan bir servisse, <strong>adlandırılmış pipe</strong> gerekir.</li><li>Süreçler <strong>farklı makinelere</strong> dağılacaksa pipe yetmez. <strong>Soket</strong> ya da <strong>RPC</strong> gerekir.</li></ul><p><strong>Cevapladığı sorular:</strong> Bölüm 3 ödevi 15, 16.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Soket: farklı makineler arasında (socket)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Soket: farklı makineler arasında (socket)</h3><p><strong>Soket</strong>, iletişimin bir ucudur ve <strong>IP adresi + port</strong> ile tanımlanır. Pipe'tan farkı, uçların farklı makinelerde olabilmesidir.</p><p><strong>TCP soketi engellemeli midir?</strong> Varsayılan olarak <strong>evet</strong>: <code>accept()</code> bağlantı gelene, <code>recv()</code> veri gelene kadar bekler. <code>fcntl()</code> ile <code>O_NONBLOCK</code> bayrağı verilirse engellemesiz olur (ek). Tek thread'le binlerce bağlantıya bakan sunucular ve arayüzü donmaması gereken programlar bunu ister.</p><p><strong>Sohbet uygulaması (WhatsApp Web, Slack) bütün kavramları birleştirir:</strong></p><ul><li>Telefon, tarayıcı ve sunucu ayrı makinelerde birer süreçtir, <strong>soketle</strong> konuşur.</li><li>İletişim <strong>dolaylıdır</strong>: mesaj kişiye değil sunucudaki kuyruğa gider.</li><li><strong>Asenkrondur</strong>: karşı taraf çevrimdışı olsa da gönderirsin.</li><li>Mesaj sunucuda, yani <strong>tamponda</strong> bekler. Tek tik \"sunucuya ulaştı\", çift tik \"alıcıya ulaştı\" demektir (ek).</li></ul><p><strong>Cevapladığı sorular:</strong> Bölüm 3 ödevi 11, 13.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "RPC: uzaktaki fonksiyonu yerel gibi çağırmak (remote procedure call)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>RPC: uzaktaki fonksiyonu yerel gibi çağırmak (remote procedure call)</h3><p><strong>Yerel çağrıda</strong> fonksiyon aynı adres uzayındadır, parametreler yığına konur. <strong>RPC'de</strong> fonksiyon başka makinededir ama programcı yine <code>topla(5,3)</code> yazar. Uzaktaki çağrının yerel gibi görünmesine <strong>şeffaflık (transparency)</strong> denir. Bunu <strong>stub</strong> adlı aracı kod parçaları sağlar.</p><p><code>topla(5,3)</code> yazınca olanlar:</p><ol><li>Program aslında istemcideki <strong>client stub</strong>'ı çağırır.</li><li>Client stub 5 ve 3'ü ortak biçime çevirir (<strong>serileştirme, serialization</strong>) ve yordam adıyla birlikte bir mesaja koyar (<strong>paketleme, marshalling</strong>).</li><li>Mesaj ağdan gider.</li><li>Sunucudaki <strong>server stub</strong> mesajı açar (<strong>unmarshalling</strong>): yordam <code>topla</code>, parametreler 5 ve 3.</li><li>Gerçek <code>topla</code> çalışır, sonuç 8'dir.</li><li>8 aynı yoldan paketlenip döner.</li></ol><p><strong>Kolaylığı:</strong> programcı ağ koduyla uğraşmaz. <strong>Sorunları</strong> yerel çağrıda hiç olmayan şeylerdir:</p><ul><li>Ağ gecikir.</li><li>İstek <strong>kaybolabilir</strong> ya da <strong>iki kez işlenebilir</strong>.</li><li>Sunucu kapalı olabilir.</li><li><strong>İşaretçi gönderilemez</strong>: adres yalnız istemcinin belleğinde anlamlıdır. Gösterdiği verinin kendisi gönderilmelidir.</li></ul><p><strong>Cevapladığı sorular:</strong> Bölüm 3 ödevi 17, 19.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "RPC'nin yolu: matchmaker ve daemon"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>RPC'nin yolu: matchmaker ve daemon</h3><p>İstemci sunucunun makinesini bilir ama yordamın <strong>hangi portta</strong> olduğunu bilmeyebilir. İki yardımcı devreye girer:</p><ul><li><strong>Matchmaker:</strong> adres rehberi. \"X yordamı hangi portta?\" sorusunu cevaplar, işi kendisi yapmaz.</li><li><strong>Daemon:</strong> arka planda sürekli bekleyen süreç. Portu dinler, isteği işler, sonucu yollar.</li></ul><div class=\"rd-yaz\" data-ad=\"RPC&#x27;nin yürütülmesi (matchmaker, daemon)\"><ol><li>İstemci yordamı çağırır. Çekirdek portu bilmiyordur.</li><li>Matchmaker'a sorar: \"X hangi portta?\" Cevap: P.</li><li>Çekirdek isteği <strong>P portuna</strong> gönderir.</li><li>P'yi dinleyen <strong>daemon</strong> mesajı alır, yordamı çalıştırır, sonucu yollar.</li><li>İstemcinin çekirdeği sonucu programa verir.</li></ol></div><p>Ödev \"73. slayt\" diyor; elimizdeki PDF'te bu şekil 3.75'tedir.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 3 ödevi 18.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Bayt sırası ve XDR (big-endian, little-endian)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Bayt sırası ve XDR (big-endian, little-endian)</h3><p>Intel ile ARM gibi farklı makineler çok baytlı sayıları bellekte farklı sırada tutabilir. 32 bitlik 5 sayısı:</p><pre><code>big-endian      00 00 00 05\nlittle-endian   05 00 00 00</code></pre><ul><li><strong>Big-endian:</strong> en <strong>anlamlı</strong> bayt önce.</li><li><strong>Little-endian:</strong> en <strong>anlamsız</strong> bayt önce.</li></ul><p>Bir taraf ötekinin baytlarını olduğu gibi okursa 5 yerine 0x05000000 = <strong>83.886.080</strong> görür. En kötüsü, hata mesajı çıkmaz: sonuç <strong>sessizce yanlıştır</strong>.</p><p><strong>Çözüm XDR'dir (external data representation).</strong> İki taraf da veriyi ağda <strong>tek bir ortak biçimde</strong> gönderir ve kendi biçimine çevirir. Böylece kimse ötekinin işlemcisini bilmek zorunda kalmaz. Ödevde \"XDL\" yazıyor, doğrusu XDR.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 3 ödevi 20.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Bugün RPC nerede? (gRPC, SOAP, REST)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Bugün RPC nerede? (gRPC, SOAP, REST)</h3><div class=\"rd-table\"><table><thead><tr><th>Teknoloji (ek)</th><th>RPC'ye benzerliği</th></tr></thead><tbody><tr><td><strong>gRPC</strong></td><td>Modern RPC. Arayüz bir dosyada tanımlanır, stub'lar ondan üretilir</td></tr><tr><td><strong>SOAP</strong></td><td>XML mesajlarıyla yapılan RPC benzeri çağrı</td></tr><tr><td><strong>REST</strong></td><td>Benzer iş görür ama bakışı farklıdır: \"fonksiyon çağır\" değil, \"<strong>kaynağa</strong> HTTP isteği at\"</td></tr><tr><td><strong>Mikroservisler</strong></td><td>Servisler birbirini bu yollarla çağırır</td></tr></tbody></table></div><p><strong>RPC ne zaman tercih edilmez?</strong> RPC'de iki tarafın da o an ayakta olması gerekir. Alıcı kapalıyken bile mesaj <strong>kaybolmamalıysa</strong> ya da gönderenin beklemesi gerekmiyorsa <strong>mesaj kuyruğu</strong> daha uygundur. Örnek: sipariş kaydı. Çok büyük ve sürekli veri akışı da klasik istek–yanıt düzenine uymaz.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 3 ödevi 21.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "2. CPU'yu kim, ne zaman alır? (Bölüm 5 ödevi)"
+    ],
+    [
+     3,
+     "Linux'un eski yolu: O(1) zamanlayıcı (O(1) scheduler)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>2. CPU'yu kim, ne zaman alır? (Bölüm 5 ödevi)</h2><h3>Linux'un eski yolu: O(1) zamanlayıcı (O(1) scheduler)</h3><p>Linux 2.5'te her CPU'nun iki görev dizisi vardı:</p><ul><li><strong>Active:</strong> zaman dilimi henüz bitmemiş görevler.</li><li><strong>Expired:</strong> dilimini <strong>tüketmiş</strong> görevler.</li></ul><p>Bir görev dilimini bitirince expired'a geçer ve ötekiler de dilimini kullanana kadar çalışamaz. Bu, <strong>açlığı (starvation)</strong> önler: yüksek öncelikli bir görev CPU'yu sürekli geri alamaz.</p><p>Active boşalınca görevler tek tek taşınmaz, <strong>iki dizinin göstericileri yer değiştirir</strong>. Görev sayısı 10 da olsa 10.000 de olsa bu işlem aynı sürer. Sıradaki görevi seçmek de O(1)'dir, çünkü öncelik sayısı sabittir (140): dolu olan en yüksek öncelikli kuyruğa bakılır (ek).</p><p><strong>Zayıf yanı:</strong> etkileşimli süreçlerde yanıt süresi kötüydü. CFS bu yüzden geldi.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 5 ödevi 1.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "CFS: kaç milisaniye değil, hangi oran (completely fair scheduler)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>CFS: kaç milisaniye değil, hangi oran (completely fair scheduler)</h3><p><strong>Sabit kuantumun sorunu:</strong> kuantumu büyük seçersen (100 ms) ve 100 görev varsa sıra sana yaklaşık 10 saniye sonra gelir. Küçük seçersen (1 ms) bu kez iki görev varken bile gereksiz yere sık geçiş yaparsın. Adalet görev sayısına göre bozulur.</p><p><strong>CFS'in cevabı:</strong> \"Her göreve şu kadar ms\" değil, \"her göreve <strong>CPU'nun şu oranı</strong>\". n eşit öncelikli görev varsa her birine <strong>1/n</strong> düşer. Etkileşimli görev böylece daha çabuk yanıt alır.</p><p><strong>Kim ne kadar aldı? <code>vruntime</code> (virtual runtime).</strong> Görevin çalıştığı süre, önceliğiyle ağırlıklandırılarak toplanır:</p><div class=\"rd-table\"><table><thead><tr><th>Görev</th><th>20 ms çalışınca <code>vruntime</code></th></tr></thead><tbody><tr><td>nice 0</td><td>20 artar, gerçek süreye eşit</td></tr><tr><td>Düşük öncelikli (nice &gt; 0)</td><td>20'den <strong>fazla</strong> artar</td></tr><tr><td>Yüksek öncelikli (nice &lt; 0)</td><td>20'den <strong>az</strong> artar</td></tr></tbody></table></div><p>Zamanlayıcı her zaman <strong>en küçük <code>vruntime</code>'lı</strong> görevi seçer, çünkü o şimdiye kadar <strong>en az hizmet almış</strong> olandır. Düşük öncelikli görevin sayacı hızlı arttığı için sırası daha seyrek gelir. Kabaca hesap: <code>vruntime += süre × (nice 0'ın ağırlığı / görevin ağırlığı)</code> (ek).</p><p><strong>Target latency:</strong> her çalışabilir görevin en az bir kez çalıştığı aralık. Görev başına düşen pay kabaca target latency / görev sayısıdır. Aktif görev sayısı belli bir eşiği aşarsa target latency <strong>uzar</strong>. Uzamasaydı pay çok küçülür, CPU zamanı bağlam değişimine giderdi.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 5 ödevi 2, 3.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Neden kırmızı-siyah ağaç? (red-black tree)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Neden kırmızı-siyah ağaç? (red-black tree)</h3><p>CFS sürekli tek bir soru sorar: \"En küçük <code>vruntime</code> kimde?\" Görevleri bu yüzden <strong>kırmızı-siyah ağaçta</strong> tutar. Bu, kendini dengede tutan bir ikili arama ağacıdır ve anahtarı <code>vruntime</code>'dır.</p><ul><li><strong>Seçme:</strong> en küçük anahtar <strong>en soldaki</strong> düğümdür. Adresi <code>rb_leftmost</code> değişkeninde hazır durur, ağacı gezmek gerekmez.</li><li><strong>Ekleme ve silme:</strong> ağaç dengeli olduğu için <strong>O(log N)</strong>.</li><li><strong>Adalet:</strong> çalışan görevin <code>vruntime</code>'ı büyür ve ağaçta <strong>sağa</strong> kayar. Bekleyenler göreli olarak sola gelir. Böylece herkesin sırası gelir.</li></ul><p><strong>Cevapladığı sorular:</strong> Bölüm 5 ödevi 4.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "nice değeri global önceliğe nasıl dönüşür? (priority mapping)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>nice değeri global önceliğe nasıl dönüşür? (priority mapping)</h3><p>Linux'ta tek bir öncelik çizgisi vardır: 0–139. <strong>Küçük sayı yüksek önceliktir.</strong></p><div class=\"rd-yaz\" data-ad=\"Linux öncelik haritası (nice → priority)\"><div class=\"rd-table\"><table><thead><tr><th>Aralık</th><th>Kim?</th></tr></thead><tbody><tr><td><strong>0–99</strong></td><td>Gerçek zamanlı (real-time) görevler</td></tr><tr><td><strong>100–139</strong></td><td>Normal görevler: <strong>öncelik = 120 + nice</strong></td></tr></tbody></table></div><p>nice −20 → 100 · nice 0 → 120 · nice +19 → 139</p></div><p>Buradan önemli bir sonuç çıkar: <strong>her</strong> gerçek zamanlı görev, <strong>her</strong> normal görevden önce çalışır. nice değeri −20 olan görev bile 100'dedir ve 99'un arkasında kalır.</p><p><strong>Risk:</strong> hiç durmayan bir gerçek zamanlı görev normal görevleri <strong>aç bırakabilir</strong>. Linux bunu sınırlamak için gerçek zamanlı görevlere varsayılan olarak zamanın en çok %95'ini verir (ek).</p><p><strong>Cevapladığı sorular:</strong> Bölüm 5 ödevi 5.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Yük dengeleme neden NUMA'da zor? (load balancing, scheduling domain)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Yük dengeleme neden NUMA'da zor? (load balancing, scheduling domain)</h3><p>Çok çekirdekte iş dağılımı bozulabilir: bir çekirdeğin kuyruğu dolu, öteki boş kalır. <strong>Yük dengeleme</strong> thread'i dolu olandan boş olana taşır. Taşımanın bedeli mimariye bağlıdır:</p><ul><li><strong>SMP:</strong> bütün bellek her çekirdeğe eşit uzaklıktadır. Bedel yalnız önbelleğin yeniden dolmasıdır.</li><li><strong>NUMA:</strong> her düğümün yakın belleği vardır. Thread başka düğüme taşınırsa <strong>verisi eski düğümde kalır</strong> ve her bellek erişimi yavaşlar.</li></ul><p>Yani NUMA'da iki amaç <strong>çatışır</strong>: \"yükü eşitle\" ve \"thread'i verisinin yanında tut\".</p><p><strong>Scheduling domain</strong> bu yüzden vardır: aralarında dengeleme yapılabilen çekirdek kümesidir. Ortak L2'ye, L3'e ya da bellek düğümüne göre iç içe kurulur. Linux önce <strong>yakındaki</strong> çekirdekler arasında dengeler, düğümler arası taşımayı ancak dengesizlik büyükse yapar.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 5 ödevi 6.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Windows: yüksek öncelikli gelince keser (preemptive priority)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Windows: yüksek öncelikli gelince keser (preemptive priority)</h3><p>Windows her zaman <strong>en yüksek öncelikli</strong> hazır thread'i çalıştırır. Burada, Linux'un tersine, <strong>büyük sayı yüksek önceliktir</strong>.</p><p><strong>Preemption:</strong> daha yüksek öncelikli bir thread hazır olunca CPU, dilimin bitmesi beklenmeden <strong>o anda</strong> alınır. Örnek: önceliği 8 olan thread çalışıyor. Klavye bekleyen 10 öncelikli thread uyanır ve CPU hemen ona geçer.</p><p><strong>Çalışan thread üç durumda durur:</strong></p><ol><li><strong>Bloke olur</strong> (G/Ç bekler).</li><li><strong>Zaman dilimi biter.</strong></li><li><strong>Daha yüksek öncelikli</strong> bir thread onu keser.</li></ol><p>Eşit öncelikli bir thread'in hazır olması kesme nedeni değildir; o, dilimin bitmesini bekler.</p><p><strong>Gerçek zamanlı sınıfın etkisi:</strong> gerçek zamanlı thread'ler 16–31, değişken sınıf 1–15 arasındadır. Uzun çalışan bir gerçek zamanlı thread, geri kalan her şeyi yavaşlatır, sistemi donmuş gibi gösterebilir.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 5 ödevi 7.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Windows'ta sayı nasıl bulunur? (priority class, relative priority)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Windows'ta sayı nasıl bulunur? (priority class, relative priority)</h3><p>İki bilgi birleşir:</p><ul><li><strong>Öncelik sınıfı (priority class)</strong> <strong>sürece</strong> aittir ve taban değeri belirler.</li><li><strong>Göreli öncelik (relative priority)</strong> <strong>thread'e</strong> aittir ve o sınıfın içinde yukarı ya da aşağı kaydırır.</li></ul><p>İkisinin tabloda kesiştiği hücre sayısal önceliktir:</p><div class=\"rd-table\"><table><thead><tr><th></th><th>HIGH sınıfı</th><th>NORMAL sınıfı</th></tr></thead><tbody><tr><td>highest</td><td>15</td><td>10</td></tr><tr><td>above normal</td><td>14</td><td>9</td></tr><tr><td><strong>normal (taban)</strong></td><td><strong>13</strong></td><td><strong>8</strong></td></tr><tr><td>below normal</td><td><strong>12</strong></td><td>7</td></tr><tr><td>lowest</td><td>11</td><td>6</td></tr></tbody></table></div><p><strong><code>HIGH_PRIORITY_CLASS + BELOW_NORMAL</code> = 12.</strong> Tabandan (13) bir aşağı. Yine de NORMAL sınıfın en yükseğinden (10) büyüktür.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 5 ödevi 8.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "UMS: thread değiştirmek için çekirdeğe girmemek (user-mode scheduling)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>UMS: thread değiştirmek için çekirdeğe girmemek (user-mode scheduling)</h3><p>Çekirdek tabanlı zamanlamada her thread değişiminde kullanıcı modundan çekirdek moduna girip çıkmak gerekir. Az thread'de sorun olmaz. <strong>Binlerce</strong> thread'de bu bedel birikir.</p><p>Windows 7'nin getirdiği <strong>UMS</strong>'te uygulama kendi thread'lerini <strong>kullanıcı modunda</strong> değiştirir:</p><ul><li><strong>Avantaj:</strong> geçiş ucuzdur, zamanlama kararını işi en iyi bilen uygulama verir.</li><li><strong>Bloke olunca:</strong> her UMS thread'inin çekirdekte <strong>kendi bağlamı</strong> vardır, bu yüzden biri bloke olunca ötekiler durmaz (ek).</li><li><strong>Çekirdekler arası dağılım:</strong> uygulama hangi işin hangi çekirdekte kalacağını bildiği için önbelleği iyi kullanabilir. Kötü yazılırsa yük dengesiz kalır.</li></ul><p>UMS Windows 11'de kaldırıldı (ek).</p><p><strong>Cevapladığı sorular:</strong> Bölüm 5 ödevi 9.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Hangi algoritma daha iyi? Önce hesapla (deterministic modeling)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Hangi algoritma daha iyi? Önce hesapla (deterministic modeling)</h3><p>Algoritmaları karşılaştırmanın dört yolu vardır. Aşağı indikçe sonuç gerçeğe yaklaşır, bedel artar:</p><div class=\"rd-yaz\" data-ad=\"algoritma değerlendirmenin dört yolu (algorithm evaluation)\"><div class=\"rd-table\"><table><thead><tr><th>Yol</th><th>Girdi</th><th>Artısı</th><th>Sınırı</th></tr></thead><tbody><tr><td><strong>Deterministik model</strong></td><td>Bilinen tek bir iş yükü</td><td>Basit, hızlı, kesin sayı</td><td>Yalnız o girdi için geçerli</td></tr><tr><td><strong>Kuyruk modeli</strong></td><td>Olasılık dağılımları</td><td>Rastgele gelişi temsil eder</td><td>Matematiği basitleştirmek gerekir</td></tr><tr><td><strong>Simülasyon</strong></td><td>Üretilen ya da kaydedilen iş yükü</td><td>Uzun ve değişken yük</td><td>Zaman ve emek ister</td></tr><tr><td><strong>Gerçekleştirme</strong></td><td>Gerçek sistem</td><td>En doğru sonuç</td><td>Pahalı ve riskli</td></tr></tbody></table></div></div><p><strong>Deterministik modelleme</strong>, önceden bilinen bir iş yükünü alıp her algoritmanın sonucunu elle hesaplamaktır. Slaytın örneği, hepsi 0 anında gelen beş süreç: 10, 29, 3, 7, 12 ms.</p><div class=\"rd-table\"><table><thead><tr><th>Algoritma</th><th>Beklemeler toplamı</th><th>Ortalama</th></tr></thead><tbody><tr><td>FCFS</td><td>0 + 10 + 39 + 42 + 49 = 140</td><td><strong>28 ms</strong></td></tr><tr><td>SJF (3, 7, 10, 12, 29)</td><td>0 + 3 + 10 + 20 + 32 = 65</td><td><strong>13 ms</strong></td></tr><tr><td>RR (q = 10)</td><td>0 + 32 + 20 + 23 + 40 = 115</td><td><strong>23 ms</strong></td></tr></tbody></table></div><p><strong>SJF neden en düşük?</strong> Öndeki her işin süresi arkasındaki <strong>herkese</strong> eklenir. Kısa işleri öne almak bu eklemeyi küçültür. FCFS'te 29 ms'lik iş üç sürecin önündeydi. Bu bir rastlantı değildir; hepsi aynı anda hazırsa SJF ortalama beklemede en iyisidir.</p><p><strong>Sınırı:</strong> girdiyi tam bilmek gerekir ve başka bir iş yükünde sonuç değişebilir.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 5 ödevi 10.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Rastgelelik girince: kuyruk modelleri ve simülasyon (queueing models, simulation)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Rastgelelik girince: kuyruk modelleri ve simülasyon (queueing models, simulation)</h3><p><strong>Kuyruk modeli</strong> tek bir örneğe değil <strong>olasılık dağılımlarına</strong> bakar; gerçek sistemde de süreçler rastgele gelir. Parametreleri <strong>geliş hızı (λ)</strong>, <strong>hizmet hızı</strong> ve sunucu sayısıdır. Çıktısı kullanım oranı, ortalama kuyruk uzunluğu ve ortalama beklemedir.</p><p><strong>Little formülü:</strong> n = λ × W. Saniyede 7 süreç geliyor ve kuyrukta ortalama 14 süreç varsa W = 14 / 7 = <strong>2 saniye</strong>.</p><p>Bekleyen ve hizmet veren her yerde kullanılır: <strong>disk kuyruğu, ağ yönlendiricisi, yazıcı, web sunucusu</strong>.</p><p><strong>Simülasyon</strong> ise sistemin modelini adım adım çalıştırır. Beslendiği veriler geliş zamanları, CPU ve G/Ç burst süreleri, önceliklerdir. İki kaynaktan gelir:</p><ul><li><strong>Rastgele sayı üreteci (random number generator):</strong> dağılıma göre üretir. Kolaydır ama olayların birbirini izleyişini bilmez.</li><li><strong>İz kaydı (trace tape):</strong> gerçek sistemden kaydedilir, olayların <strong>gerçek sırasını</strong> korur. Her algoritma aynı girdiyle denenebilir.</li></ul><p><strong>Neden deterministik modelden gerçekçi?</strong> Tek ve küçük bir örnek yerine uzun, değişken bir iş yükünü yürütür.</p><p><strong>Gerçeğe yakın sonuç için (ek):</strong> iş yükü gerçeği temsil etmeli, bağlam değişimi gibi bedeller modele girmeli, yeterince uzun çalışmalı, sonuç gerçek ölçümle karşılaştırılmalı.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 5 ödevi 11, 12.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Son durak: gerçek sistemde denemek (implementation)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Son durak: gerçek sistemde denemek (implementation)</h3><ul><li><strong>Avantajı:</strong> bütün etkiler dahil olduğu için <strong>en doğru</strong> sonucu verir.</li><li><strong>Neden pahalı ve riskli?</strong> Çekirdeği değiştirmek gerekir, hata sistemi <strong>çökertebilir</strong>, kullanıcılar etkilenir. Ortam değişince sonuç da değişir.</li><li><strong>Ne zaman tercih edilir?</strong> Simülasyon umut verdiyse ve son karar verilecekse.</li><li><strong>Risk nasıl azaltılır? (ek)</strong> Önce sanal makine ve laboratuvar, sonra <strong>küçük bir sunucu grubu</strong>. Eski çekirdeğe hızlı dönüş yolu hazır tutulur, sürekli ölçülür.</li></ul><p><strong>Cevapladığı sorular:</strong> Bölüm 5 ödevi 13.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "3. Üç klasik problem ve gerçek sistemler (Bölüm 7 duyurusu)"
+    ],
+    [
+     3,
+     "Önce iki araç: semafor ve monitör (semaphore, monitor)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>3. Üç klasik problem ve gerçek sistemler (Bölüm 7 duyurusu)</h2><h3>Önce iki araç: semafor ve monitör (semaphore, monitor)</h3><p>Hoca bu kısımda \"çözümünden ve <strong>kodlamasından</strong> sorumlusunuz\" diyor. Kodları okumakla kalma, kapatıp yaz.</p><p><strong>Semafor</strong> bir sayaçtır:</p><ul><li><code>wait(S)</code>: S'yi azaltır; yer yoksa <strong>bekletir</strong>.</li><li><code>signal(S)</code>: S'yi artırır; bekleyen varsa uyandırır. <strong>Hiç bekletmez.</strong></li></ul><p>1 ile başlayan semafor kilit gibi, n ile başlayan ise \"kaç tane kaldı?\" sayacı gibi çalışır.</p><p><strong>Monitör</strong>, içinde aynı anda <strong>tek süreç</strong> aktif olabilen bir yapıdır. Beklemek için <strong>koşul değişkeni (condition)</strong> kullanılır: <code>x.wait()</code> uyutur, <code>x.signal()</code> uyuyan varsa birini uyandırır. Semafordan farkı: koşul değişkeni <strong>saymaz</strong>. Bekleyen yokken gönderilen sinyal boşa gider.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Sınırlı tampon (bounded-buffer problem)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Sınırlı tampon (bounded-buffer problem)</h3><p><strong>Sorun:</strong> n gözlü bir tampona üretici koyar, tüketici alır. Üç kural var, her birine bir semafor düşer:</p><div class=\"rd-table\"><table><thead><tr><th>Kural</th><th>Semafor</th><th>Başlangıç</th></tr></thead><tbody><tr><td>Tampona aynı anda tek kişi dokunur</td><td><code>mutex</code></td><td>1</td></tr><tr><td>Boş göz yoksa üretici bekler</td><td><code>empty</code></td><td>n</td></tr><tr><td>Dolu göz yoksa tüketici bekler</td><td><code>full</code></td><td>0</td></tr></tbody></table></div><p>Tampon başta boş olduğu için <code>empty</code> = n, <code>full</code> = 0'dır.</p><div class=\"rd-yaz\" data-ad=\"sınırlı tampon kodu (bounded buffer)\"><pre><code>// Üretici\nwhile (true) {\n  wait(empty);\n  wait(mutex);\n  /* tampona ekle */\n  signal(mutex);\n  signal(full);\n}</code></pre><pre><code>// Tüketici\nwhile (true) {\n  wait(full);\n  wait(mutex);\n  /* tampondan al */\n  signal(mutex);\n  signal(empty);\n}</code></pre></div><p><strong>Ezberlemenin kolay yolu:</strong> ikisi birbirinin aynasıdır. Üretici boş göz bekler, dolu göz haber verir. Tüketici dolu göz bekler, boş göz haber verir. <code>mutex</code> ikisinde de <strong>en içtedir</strong>.</p><div data-gorsel=\"sinirli-tampon\"></div><p><strong><code>mutex</code> neden en son alınır?</strong> Üretici önce <code>wait(mutex)</code> deseydi ve tampon dolu olsaydı, <code>mutex</code> elindeyken <code>empty</code>'de uyurdu. Tüketici <code>mutex</code>'i alamaz, yer açamazdı: <strong>kilitlenme</strong>. <code>signal</code>'lerin sırası ise kilitlenme doğurmaz, çünkü <code>signal</code> bekletmez.</p><p><strong>Kontrol:</strong> içeride kimse yokken <code>empty + full = n</code> olmalıdır. n = 3 için Ü, Ü, T, Ü, Ü, Ü olaylarını izle: dolu göz 1, 2, 1, 2, 3 olur, altıncı olayda üretici <code>empty</code>'de <strong>bekler</strong>.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 7 duyurusu, Bounded-Buffer Problem.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Okuyucular–yazarlar (readers–writers problem)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Okuyucular–yazarlar (readers–writers problem)</h3><p><strong>Sorun:</strong> okumak veriyi bozmaz, bu yüzden okuyucular <strong>birlikte</strong> okuyabilir. Yazar ise <strong>tek başına</strong> olmalıdır.</p><div class=\"rd-table\"><table><thead><tr><th>Değişken</th><th>Başlangıç</th><th>Neyi korur?</th></tr></thead><tbody><tr><td><code>rw_mutex</code></td><td>1</td><td><strong>Veriyi</strong></td></tr><tr><td><code>mutex</code></td><td>1</td><td>Yalnız <code>read_count</code> <strong>sayacını</strong></td></tr><tr><td><code>read_count</code></td><td>0</td><td>İçerideki okuyucu sayısı</td></tr></tbody></table></div><p><strong>Ana fikir:</strong> okuyucular bir grup gibi davranır. Odaya <strong>ilk</strong> giren ışığı yakar, <strong>son</strong> çıkan söndürür. Işık <code>rw_mutex</code>'tir.</p><div class=\"rd-yaz\" data-ad=\"okuyucular–yazarlar kodu (readers–writers)\"><pre><code>// Yazar\nwhile (true) {\n  wait(rw_mutex);\n  /* yaz */\n  signal(rw_mutex);\n}</code></pre><pre><code>// Okuyucu\nwhile (true) {\n  wait(mutex);\n  read_count++;\n  if (read_count == 1)  // ilk\n    wait(rw_mutex);\n  signal(mutex);\n\n  /* oku */\n\n  wait(mutex);\n  read_count--;\n  if (read_count == 0)  // son\n    signal(rw_mutex);\n  signal(mutex);\n}</code></pre></div><p>Okuma sırasında <code>mutex</code> <strong>bırakılmıştır</strong>; yoksa okuyucular birlikte okuyamazdı.</p><div data-gorsel=\"okuyucu-yazar\"></div><p><strong>İzle:</strong> R1 girer, W1 gelir, R2 gelir, R1 çıkar, R3 gelir, R2 çıkar, R3 çıkar.</p><p><code>read_count</code>: 1, 1, 2, 1, 2, 1, <strong>0</strong>. W1 ancak R3 çıkınca yazar. R2 ile R3'ten önce geldiği hâlde onlardan sonra girdi. Okuyucular arka arkaya gelseydi hiç giremezdi: bu çözümde <strong>yazar aç kalabilir</strong>.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 7 duyurusu, Readers and Writers Problem.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Filozoflar, semaforla (dining philosophers, semaphore)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Filozoflar, semaforla (dining philosophers, semaphore)</h3><p><strong>Sorun:</strong> 5 filozof, 5 çubuk. Yemek için <strong>iki</strong> çubuk gerekir ve çubuklar teker teker alınır. Filozoflar süreçleri, çubuklar kaynakları temsil eder.</p><div class=\"rd-yaz\" data-ad=\"filozoflar, semafor kodu (dining philosophers)\"><pre><code>semaphore chopstick[5];  // hepsi 1\n\n// filozof i\nwhile (true) {\n  wait(chopstick[i]);\n  wait(chopstick[(i + 1) % 5]);\n  /* ye */\n  signal(chopstick[i]);\n  signal(chopstick[(i + 1) % 5]);\n  /* düşün */\n}</code></pre></div><p><code>% 5</code> masayı yuvarlak yapar: 4 numaranın sağındaki çubuk (4 + 1) % 5 = 0'dır.</p><div data-gorsel=\"filozof-semafor\"></div><p><strong>Neyi sağlar?</strong> Bir çubuk iki kişiye birden geçmez, bu yüzden <strong>komşular birlikte yiyemez</strong>.</p><p><strong>Neyi sağlamaz?</strong> Beşi aynı anda acıkıp hepsi <strong>sol</strong> çubuğunu alırsa herkes sağındakini bekler ve kimse bırakmaz: <strong>kilitlenme</strong>.</p><p><strong>Üç çare (ek):</strong></p><ol><li>Masaya en çok <strong>4 filozof</strong> al. 5 çubukta en az biri iki çubuk bulur, yer ve bırakır. 4 ile başlayan bir semaforla yapılır.</li><li>Çubukları ancak <strong>ikisi de boşsa</strong> al.</li><li><strong>Asimetri:</strong> tek numaralı önce solu, çift numaralı önce sağı alsın.</li></ol><p><strong>Cevapladığı sorular:</strong> Bölüm 7 duyurusu, Dining-Philosophers Problem.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Filozoflar, monitörle (dining philosophers, monitor)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Filozoflar, monitörle (dining philosophers, monitor)</h3><p>Monitör ikinci çareyi uygular: filozof çubukları tek tek almaz, ancak <strong>iki komşusu da yemiyorsa</strong> yemeye başlar.</p><div class=\"rd-yaz\" data-ad=\"filozoflar, monitör kodu (dining philosophers, monitor)\"><pre><code>monitor DiningPhilosophers {\n  enum { THINKING, HUNGRY, EATING }\n    state[5];\n  condition self[5];\n\n  void pickup(int i) {\n    state[i] = HUNGRY;\n    test(i);\n    if (state[i] != EATING)\n      self[i].wait();\n  }\n\n  void putdown(int i) {\n    state[i] = THINKING;\n    test((i + 4) % 5);   // sol\n    test((i + 1) % 5);   // sağ\n  }\n\n  void test(int i) {\n    if (state[(i + 4) % 5] != EATING &amp;&amp;\n        state[i] == HUNGRY &amp;&amp;\n        state[(i + 1) % 5] != EATING) {\n      state[i] = EATING;\n      self[i].signal();\n    }\n  }\n\n  initialization_code() {\n    for (int i = 0; i &lt; 5; i++)\n      state[i] = THINKING;\n  }\n}</code></pre></div><p>Üç fonksiyonu birer cümleyle aklında tut:</p><ul><li><strong><code>pickup</code>:</strong> \"Acıktım. Yiyebiliyor muyum? Hayırsa uyu.\"</li><li><strong><code>putdown</code>:</strong> \"Doydum. Sol ve sağ komşum artık yiyebilir mi?\"</li><li><strong><code>test</code>:</strong> \"i aç ve iki komşusu da yemiyorsa yesin, uyuyorsa uyansın.\"</li></ul><div data-gorsel=\"filozof-monitor\"></div><p><strong>İzle:</strong> <code>pickup(0)</code>, <code>pickup(2)</code>, <code>pickup(1)</code>, <code>putdown(0)</code>, <code>putdown(2)</code>. F0 ve F2 yer, F1 uyur. <code>putdown(0)</code>'da F1 sınanır ama F2 hâlâ yiyordur. F1 ancak <code>putdown(2)</code>'de uyanır.</p><p><strong>Sonuç:</strong> kimse tek çubukla beklemez, <strong>kilitlenme yoktur</strong>. Ama F0 ile F2 dönüşümlü yerse F1 hiç yiyemeyebilir: <strong>açlık mümkündür</strong>.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 7 duyurusu, Dining-Philosophers monitör çözümü.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Windows ve Linux çekirdeği (kernel synchronization)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Windows ve Linux çekirdeği (kernel synchronization)</h3><p>Çekirdeğin de ortak verisi vardır ve onu da koruması gerekir. İki sistemde de ana ayrım <strong>tek işlemci mi, çok işlemci mi</strong> sorusudur.</p><div class=\"rd-yaz\" data-ad=\"Windows ve Linux&#x27;ta kilit (interrupt mask, spinlock)\"><div class=\"rd-table\"><table><thead><tr><th></th><th>Tek işlemci</th><th>Çok işlemci</th></tr></thead><tbody><tr><td><strong>Windows</strong></td><td>Kesme maskesi (interrupt mask)</td><td>Spinlock</td></tr><tr><td><strong>Linux</strong></td><td>Çekirdeğin kesilebilirliğini (preemption) kapatıp açar</td><td>Spinlock</td></tr></tbody></table></div></div><ul><li><strong>Tek işlemcide spinlock neden olmaz?</strong> Kilit için dönen thread CPU'yu kaplar, kilidi tutan çalışıp bırakamaz.</li><li><strong>Çok işlemcide kesmeyi kapatmak neden yetmez?</strong> Yalnız o işlemciyi etkiler, öteki işlemci aynı veriye girebilir.</li><li><strong>Windows spinlock tutan thread'i neden hiç kesmez?</strong> Kesilse öteki işlemciler boşuna dönerdi.</li></ul><p><strong>Windows dispatcher nesneleri (dispatcher objects):</strong> kullanıcı programları için dört şey gibi davranabilir: <strong>mutex</strong>, <strong>semafor</strong>, <strong>olay (event)</strong> (koşul değişkeni gibidir, beklenen koşul gerçekleşince haber verir) ve <strong>zamanlayıcı (timer)</strong> (süre dolunca bir ya da daha çok thread'e haber verir). Her nesne iki durumdan birindedir:</p><ul><li><strong>Sinyalli (signaled):</strong> müsait. İsteyen thread beklemeden alır.</li><li><strong>Sinyalsiz (nonsignaled):</strong> müsait değil. İsteyen thread <strong>bloke olur</strong>.</li></ul><p><strong>Linux:</strong> 2.6'dan önce kısa kritik bölümlerde kesmeleri kapatırdı. 2.6'dan beri çekirdek <strong>tamamen kesilebilirdir (fully preemptive)</strong>: çekirdek modunda çalışan görev de kesilebilir. Araçları semafor, spinlock, bunların okuyucu–yazar sürümleri ve <strong>atomik tamsayılardır (atomic integers)</strong>.</p><p><code>atomic_t</code> üzerindeki işlemler bölünmez, sayaç için ayrıca kilit gerekmez:</p><pre><code>atomic_set(&amp;counter, 5);   // 5\natomic_add(10, &amp;counter);  // 15\natomic_sub(4, &amp;counter);   // 11\natomic_inc(&amp;counter);      // 12</code></pre><p><strong>Cevapladığı sorular:</strong> Bölüm 7 duyurusu, Windows ve Linux.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "POSIX senkronizasyonu (mutex, semaphore, condition variable)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>POSIX senkronizasyonu (mutex, semaphore, condition variable)</h3><p>POSIX, uygulama programcısına üç araç verir. (Hocanın sınırı 28. slayttaki Java senkronizasyonu; burası son kısımdır.)</p><p><strong>1. Mutex:</strong></p><pre><code>pthread_mutex_t mutex;\npthread_mutex_init(&amp;mutex, NULL);\n\npthread_mutex_lock(&amp;mutex);\n/* kritik bölüm */\npthread_mutex_unlock(&amp;mutex);</code></pre><p><strong>2. Semafor.</strong> <code>wait</code> → <code>sem_wait</code>, <code>signal</code> → <strong><code>sem_post</code></strong>. İki türü vardır:</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Adlandırılmış (named)</th><th>Adsız (unnamed)</th></tr></thead><tbody><tr><td>Oluşturma</td><td><code>sem_open(\"SEM\", O_CREAT, 0666, 1)</code></td><td><code>sem_init(&amp;sem, 0, 1)</code></td></tr><tr><td>Kim kullanır?</td><td>İlgisiz süreçler de, <strong>adıyla</strong> bulur</td><td>Aynı sürecin thread'leri (2. parametre 0 iken)</td></tr></tbody></table></div><p>İkisinde de <strong>son</strong> parametre başlangıç değeridir. <code>sem_init</code>'teki 0, \"yalnız bu sürecin thread'leri paylaşır\" demektir. 0'dan farklı verilip semafor ortak belleğe konursa başka süreçler de kullanabilir (ek); slayt ise kısaca \"ilgisiz süreçler kullanamaz\" der.</p><p><strong>3. Koşul değişkeni.</strong> C'de monitör olmadığı için bir <strong>mutex ile birlikte</strong> kullanılır:</p><div class=\"rd-yaz\" data-ad=\"POSIX koşul değişkeni kodu (condition variable)\"><pre><code>// Hazırlık\npthread_mutex_t mutex;\npthread_cond_t cond_var;\npthread_mutex_init(&amp;mutex, NULL);\npthread_cond_init(&amp;cond_var, NULL);</code></pre><pre><code>// Bekleyen\npthread_mutex_lock(&amp;mutex);\nwhile (a != b)\n  pthread_cond_wait(&amp;cond_var,\n                    &amp;mutex);\npthread_mutex_unlock(&amp;mutex);</code></pre><pre><code>// Haber veren\npthread_mutex_lock(&amp;mutex);\na = b;\npthread_cond_signal(&amp;cond_var);\npthread_mutex_unlock(&amp;mutex);</code></pre></div><p>Üç kural birlikte sorulur:</p><ul><li><code>pthread_cond_wait</code> uyurken mutex'i <strong>bırakır</strong>, uyanınca geri alır. Bırakmasaydı öteki thread <code>a</code>'yı hiç değiştiremezdi.</li><li><code>pthread_cond_signal</code> mutex'i <strong>bırakmaz</strong>. Bekleyen, ancak <code>unlock</code>'tan sonra ilerler.</li><li>Koşul <code>if</code> ile değil <strong><code>while</code></strong> ile sorulur. Uyandığı an ile mutex'i aldığı an arasında başka bir thread koşulu bozmuş olabilir.</li></ul><p><strong>Cevapladığı sorular:</strong> Bölüm 7 duyurusu, POSIX.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "4. Adres nasıl çevrilir? (Bölüm 9 ödevi)"
+    ],
+    [
+     3,
+     "Ön bilgi: çeviri, TLB ve üç tablo türü (page tables)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>4. Adres nasıl çevrilir? (Bölüm 9 ödevi)</h2><h3>Ön bilgi: çeviri, TLB ve üç tablo türü (page tables)</h3><p>Program <strong>sanal</strong> adres kullanır. Donanım adresi <strong>sayfa numarası + ofset</strong> diye böler, sayfanın hangi <strong>çerçevede (frame)</strong> olduğunu <strong>sayfa tablosundan</strong> bulur, ofseti ekler. Tablo bellektedir ve ona bakmak pahalıdır. Bu yüzden son çeviriler işlemcideki küçük önbellekte, <strong>TLB</strong>'de tutulur. Aranan orada yoksa <strong>TLB ıskası (miss)</strong> olur.</p><p>64 bitlik sanal uzay devasa ama neredeyse tamamı <strong>boştur (sparse)</strong>. Tek ve düz bir tablo bu yüzden olmaz. Üç yaklaşım vardır:</p><div class=\"rd-table\"><table><thead><tr><th></th><th>Çok seviyeli (hierarchical)</th><th>Hash'li (hashed)</th><th>Ters (inverted)</th></tr></thead><tbody><tr><td>Fikir</td><td>Tabloyu da sayfalara böl</td><td>Sayfa numarasını hash'le, zincirde ara</td><td>Her <strong>çerçeve</strong> için bir satır</td></tr><tr><td>Boyutu neye bağlı?</td><td>Kullanılan bölgelere ve düzey sayısına</td><td>Kullanılan sayfa sayısına</td><td><strong>Fiziksel belleğe</strong></td></tr><tr><td>Zayıf yanı</td><td>64 bitte düzey sayısı artar, her düzey bir bellek erişimi</td><td>Çakışma ve uzun zincir</td><td>Arama yavaş, <strong>paylaşım</strong> zor</td></tr></tbody></table></div><p>Solaris hash'li yolu seçip iki yerinden geliştirir. Sonraki iki sayfa bunlar.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Solaris 1: bir girdiyle bir bölge (base address + span)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Solaris 1: bir girdiyle bir bölge (base address + span)</h3><p>Klasik hash'li tabloda <strong>her sayfa</strong> için ayrı girdi vardır. Solaris'te bir girdi, bitişik bir <strong>bölgeyi</strong> anlatır:</p><ul><li><strong>Taban (base address):</strong> bölge nereden başlıyor?</li><li><strong>Span:</strong> kaç sayfa sürüyor?</li></ul><p>1.000 ardışık sayfa için 1.000 girdi yerine <strong>1 girdi</strong> yeter.</p><p><strong>Etkileri:</strong></p><ul><li><strong>Bellek:</strong> tablo küçülür.</li><li><strong>Çakışma (collision):</strong> girdi azalınca aynı satıra düşenler de azalır, zincir kısalır (ek).</li><li><strong>Süre:</strong> kısa zincir daha çabuk aranır. Karşılığında karşılaştırma biraz karmaşıklaşır: \"Numara eşit mi?\" yerine \"adres, taban ile taban + span arasında mı?\" (ek).</li></ul><p><strong>Neden avantajlı?</strong></p><ul><li><strong>Seyrek adres uzayında (sparse address space):</strong> aradaki dev boşluklar için hiç girdi tutulmaz.</li><li><strong>Bitişik bölgelerde (contiguous regions):</strong> kod, büyük dizi ya da belleğe eşlenmiş dosya tek girdiye sığar.</li></ul><p><strong>Ne zaman dezavantajlı? (ek)</strong></p><ul><li>Sayfalar tek tek ve dağınıksa her span <strong>1</strong> olur. Kazanç kalmaz, span alanı boşuna yer kaplar.</li><li>Bölgenin ortasındaki tek sayfanın izni değişirse girdiyi <strong>bölmek</strong> gerekir.</li><li>Bölge uzunlukları değişken olduğu için, bir adresin hangi girdiye ait olduğunu hash ile bulmak daha karmaşıktır.</li></ul><p><strong>Cevapladığı sorular:</strong> Bölüm 9 ödevi 1.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Solaris 2: TLB, TSB ve çekirdek (hardware–software co-design)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Solaris 2: TLB, TSB ve çekirdek (hardware–software co-design)</h3><p>Her TLB ıskasında hash tablosunu aramak yavaş olurdu. Araya bir basamak konur:</p><ul><li><strong>TTE (translation table entry):</strong> tek bir çevirinin kaydı.</li><li><strong>TSB (translation storage buffer):</strong> son kullanılan TTE'lerin <strong>bellekteki</strong> önbelleği.</li></ul><div class=\"rd-yaz\" data-ad=\"Solaris&#x27;te adres çevirme (TLB → TSB → kernel)\"><div class=\"rd-table\"><table><thead><tr><th>Adım</th><th>Kim yapar?</th><th>Ne yapar?</th></tr></thead><tbody><tr><td>1</td><td><strong>Donanım</strong></td><td>TLB'ye bakar. Varsa biter</td></tr><tr><td>2</td><td><strong>Donanım</strong></td><td>TSB'yi tarar. Bulursa TTE'yi TLB'ye kopyalar, biter</td></tr><tr><td>3</td><td>Donanım</td><td>Çekirdeğe <strong>kesme</strong> gönderir</td></tr><tr><td>4</td><td><strong>Çekirdek</strong></td><td>Uygun hash tablosunu arar (çekirdek ya da kullanıcı tablosu)</td></tr><tr><td>5</td><td><strong>Çekirdek</strong></td><td>TTE oluşturup <strong>TSB'ye</strong> yazar</td></tr><tr><td>6</td><td>Donanım (MMU)</td><td>Kontrolü geri alır, TTE'yi TSB'den TLB'ye alır (ek), çeviriyi tamamlar</td></tr></tbody></table></div></div><p><strong>Benzetme:</strong> bilgiyi önce masandaki notta (TLB), sonra çekmecede (TSB) ararsın. İkisinde de yoksa arşivciyi (çekirdek) çağırırsın. O da bir dahaki sefere çekmeceye kopya bırakır.</p><p><strong>TTE'yi TSB'ye ve TLB'ye koymak neden kritik?</strong> Programlar kısa sürede aynı sayfalara tekrar döner (yerellik, ek). TTE TLB'deyse çeviri için belleğe hiç gidilmez. TLB'den atılsa bile TSB'dedir; donanım onu <strong>çekirdeği rahatsız etmeden</strong> geri alır. Kesme ve hash araması bedeli bir kez ödenir.</p><p><strong>Donanım–yazılım iş birliği:</strong> iş, sıklığına göre bölünür. <strong>Sık ve basit</strong> arama (TLB, TSB) hızlı olan donanımda, <strong>seyrek ve karmaşık</strong> arama (hash) esnek olan çekirdektedir. TSB ikisinin buluştuğu yerdir: çekirdek yazar, donanım okur.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 9 ödevi 2.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "Solaris ile öteki tabloların karşılaştırması (scalability, TLB, kernel)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>Solaris ile öteki tabloların karşılaştırması (scalability, TLB, kernel)</h3><p>Hoca üç ölçüt istiyor. Tabloyu soldan sağa değil, <strong>ölçüt ölçüt</strong> çalış:</p><div class=\"rd-yaz\" data-ad=\"Solaris ve üç sayfa tablosu (karşılaştırma)\"><div class=\"rd-table\"><table><thead><tr><th>Ölçüt</th><th>Çok seviyeli</th><th>Hash'li</th><th>Ters</th><th>Solaris</th></tr></thead><tbody><tr><td><strong>Ölçeklenebilirlik</strong></td><td>64 bitte zayıf, düzey artar</td><td>İyi, ama her sayfaya bir girdi</td><td>Boyut fiziksel belleğe bağlı, paylaşım zor</td><td>Yüksek: bölge başına bir girdi</td></tr><tr><td><strong>TLB bağımlılığı</strong></td><td>Yüksek: ıska = düzey sayısı kadar erişim</td><td>Yüksek: ıska = zinciri gezmek</td><td>Çok yüksek: arama pahalı</td><td>Yüksek, ama <strong>TSB</strong> ıskayı ucuzlatır</td></tr><tr><td><strong>Çekirdek müdahalesi (ek)</strong></td><td>Donanım geziyorsa seyrek</td><td>Aramayı kimin yaptığına bağlı</td><td>Aramayı kimin yaptığına bağlı</td><td>Yalnız TLB <strong>ve</strong> TSB ıskalanınca</td></tr></tbody></table></div></div><p><strong>Neden 64 bit için uygun?</strong> Boşluğu hiç temsil etmez, büyük bölgeyi tek girdiye sığdırır.</p><p><strong>Neden sıkı bütünleşik donanım (tightly integrated hardware) için uygun?</strong> İşlemci ve işletim sistemi birlikte tasarlandığı için donanım TSB'nin biçimini <strong>bilir</strong> ve onu kendisi tarar (ek). Bu uyum olmasaydı her TLB ıskası çekirdeğe giderdi.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 9 ödevi 3.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "IA-32: mantıksal adresten fiziksel adrese (segmentation + paging)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>IA-32: mantıksal adresten fiziksel adrese (segmentation + paging)</h3><p>IA-32'de çeviri <strong>iki durakta</strong> yapılır:</p><div class=\"rd-tree\"><p>IA-32 ADRES ÇEVİRME</p><ul><li>mantıksal adres (logical) <span class=\"rd-note\">· seçici (selector) + ofset</span></li><li>1. durak: segmentasyon birimi <span class=\"rd-note\">· taban + ofset</span></li><li>doğrusal adres (linear) <span class=\"rd-note\">· 32 bit</span></li><li>2. durak: sayfalama birimi <span class=\"rd-note\">· dizin → tablo → ofset</span></li><li>fiziksel adres (physical)</li></ul></div><p><strong>1. durak: selector + offset → linear adres</strong></p><ol><li>Seçici, LDT ya da GDT'deki bir <strong>segment tanımlayıcısını (descriptor)</strong> gösterir. 13 biti kaçıncı satır, 1 biti hangi tablo olduğunu söyler; kalan 2 bit koruma düzeyidir.</li><li>Tanımlayıcıda segmentin <strong>tabanı, limiti ve izinleri</strong> yazar.</li><li>Donanım ofsetin limiti aşıp aşmadığına bakar.</li><li><strong>Taban + ofset</strong> toplanır. Sonuç 32 bitlik doğrusal adrestir.</li></ol><p><strong>LDT ve GDT neden iki tablo?</strong></p><ul><li><strong>LDT (local):</strong> sürece <strong>özel</strong> segmentler, en çok 8K. Başka süreç göremez: <strong>yalıtım</strong>.</li><li><strong>GDT (global):</strong> bütün süreçlerin <strong>ortak</strong> segmentleri, en çok 8K. Her sürece kopyalanmaz, bir kez yazılır: <strong>paylaşım</strong>.</li></ul><p><strong>2. durak: iki seviyeli sayfalama.</strong> 4 KB sayfada doğrusal adres <strong>10 | 10 | 12</strong> bölünür:</p><ol><li><strong>CR3</strong> yazmacı sayfa dizininin yerini gösterir.</li><li>Üst 10 bit <strong>dizinde</strong> satır seçer, oradan sayfa tablosu bulunur.</li><li>Orta 10 bit <strong>tabloda</strong> satır seçer, oradan çerçeve bulunur.</li><li>Alt 12 bit ofsettir, çerçeveye eklenir.</li></ol><p>Sayfa 4 MB ise bölünme <strong>10 | 22</strong> olur. Dizindeki satır doğrudan çerçeveyi gösterir, ikinci düzey atlanır.</p><p><strong>Cevapladığı sorular:</strong> Bölüm 9 ödevi 5.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "IA-32'den x86-64'e: segmentasyon neden bırakıldı?"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>IA-32'den x86-64'e: segmentasyon neden bırakıldı?</h3><p><strong>IA-32'de ikisi neden birlikteydi?</strong> Farklı işler görürler:</p><ul><li><strong>Segmentasyon:</strong> programı kod, veri, yığın gibi <strong>anlamlı</strong> parçalara ayırır, her birine ayrı koruma verir, paylaşımı kolaylaştırır.</li><li><strong>Sayfalama:</strong> segmentin bellekte bitişik durma zorunluluğunu kaldırır, <strong>dış parçalanmayı</strong> önler.</li></ul><p><strong>Neden 64 bite ölçeklenemedi? (çoğu ek)</strong></p><ul><li>Ofset 32 bittir, segment en çok 2<sup>32</sup> bayt = <strong>4 GB</strong> olur. Segment sayısı da 16K ile sınırlıdır.</li><li>Her erişimde tanımlayıcı bulma, limit denetimi ve toplama, üstüne sayfa tablosu: donanım karmaşıklaşır.</li><li>Değişken boylu segmentleri yönetmek, uzay büyüdükçe zorlaşır.</li><li>İşletim sistemleri zaten <strong>düz (flat)</strong> model kullanıyordu: bütün tabanlar 0, segmentasyon fiilen kapalı.</li></ul><p><strong>x86-64'te neden çok seviyeli sayfalama öne çıktı? (ek)</strong></p><ul><li>Koruma, yalıtım ve paylaşım <strong>sayfa tablosundaki bitlerle</strong> zaten yapılıyor. İki ayrı mekanizma gereksizdir.</li><li>Segment tabanları 0 sayılır (yalnız FS ve GS'nin tabanı farklı olabilir) ve limitler denetlenmez.</li><li>Kullanılan <strong>48 bitlik</strong> adres <strong>4 düzeyde</strong> çözülür: 9 | 9 | 9 | 9 | 12. Kullanılmayan bölgelere tablo ayrılmaz.</li><li>2 MB ve 1 GB'lık sayfalar düzey sayısını ve TLB ıskasını azaltır.</li></ul><p><strong>Cevapladığı sorular:</strong> Bölüm 9 ödevi 4.</p></section>"
+  },
+  {
+   "toc": [
+    [
+     3,
+     "ARM: section ve iki seviyeli TLB (section, micro / main TLB)"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h3>ARM: section ve iki seviyeli TLB (section, micro / main TLB)</h3><p><strong>Section neden var?</strong> Section, 1 MB ya da 16 MB'lık büyük eşleme birimidir. Üç yararı vardır:</p><ul><li><strong>Tek düzeyle</strong> çevrilir, bir tablo erişimi eksilir.</li><li>İç tablo gerekmez, bellekten kazanılır.</li><li>Tek TLB girdisi büyük bir alanı kapsar, ıska azalır.</li></ul><p><strong>Ne zaman tercih edilir?</strong> Büyük, bitişik ve bütünüyle kullanılan alanlarda: çekirdek kodu, ekran tamponu (ek). Küçük ve dağınık veride <strong>iç parçalanma</strong> büyür; orada 4 KB'lık sayfa uygundur.</p><p><strong>İki seviyeli TLB:</strong></p><ul><li><strong>Micro TLB</strong> iki tanedir, biri komut biri veri için. Küçük oldukları için çok hızlıdır; komut ve veri birbirini beklemez (ek).</li><li><strong>Main TLB</strong> tektir. Micro TLB'de kaçanı yakalar, sayfa tablosunun gezilmesini seyrekleştirir.</li></ul><p>Sıra: micro TLB → main TLB → sayfa tablosu. Slayt 9.73 önce main TLB diyor; ders kitabındaki sıra budur.</p><p><strong>Intel ve ARM:</strong></p><div class=\"rd-yaz\" data-ad=\"Intel ve ARM karşılaştırması (page sizes, levels, TLB)\"><div class=\"rd-table\"><table><thead><tr><th></th><th>Intel x86</th><th>ARM (slayttaki 32 bit)</th></tr></thead><tbody><tr><td><strong>Sayfa boyutları</strong></td><td>IA-32: 4 KB, 4 MB (PAE ile 2 MB). x86-64: 4 KB, 2 MB, 1 GB</td><td>4 KB, 16 KB; section 1 MB, 16 MB</td></tr><tr><td><strong>Paging seviyeleri</strong></td><td>IA-32: 2 (4 MB'ta 1, PAE ile 3). x86-64: 4 (2 MB'ta 3, 1 GB'ta 2, ek)</td><td>Küçük sayfada 2, section'da 1</td></tr><tr><td><strong>TLB</strong></td><td>Slaytta ayrıntı yok. Günümüzde ayrı L1 komut ve veri TLB'si + ortak L2 (ek)</td><td>2 micro (komut, veri) + 1 main</td></tr></tbody></table></div></div><p><strong>Cevapladığı sorular:</strong> Bölüm 9 ödevi 6.</p><hr></section>"
+  },
+  {
+   "toc": [
+    [
+     2,
+     "5. Teste geçmeden önce"
+    ]
+   ],
+   "html": "<section class=\"rd-u\"><h2>5. Teste geçmeden önce</h2><p>Aşağıdakileri bakmadan yapabiliyorsan teste geç. Yapamadığının sayfasına dön.</p><ol><li><code>topla(5,3)</code> çağrısının altı adımını say.</li><li><code>shm_open</code>'dan <code>shm_unlink</code>'e beş çağrının sırasını ve sıranın nedenini söyle.</li><li>CFS'in neden en küçük <code>vruntime</code>'ı seçtiğini tek cümleyle anlat.</li><li>Deterministik model, kuyruk modeli, simülasyon ve gerçekleştirmeyi birer artı ve birer sınırla sırala.</li><li>Üretici, tüketici, okuyucu ve filozof kodlarını kâğıda <strong>ezberden</strong> yaz.</li><li>Monitördeki <code>pickup</code>, <code>putdown</code> ve <code>test</code>'i ezberden yaz.</li><li>Solaris'te bir TLB ıskasından sonraki adımları \"donanım\" ve \"çekirdek\" diye etiketleyerek anlat.</li><li>IA-32'de seçici + ofsetten fiziksel adrese giden yolu çiz.</li></ol><p>Sonra dersin sayfasındaki <strong>Hocanın soruları</strong> testini aç. Testte hocanın her sorusu kendi metniyle görünür; önce kâğıda cevabını yaz, sonra altındaki soruları çöz.</p></section>"
+  }
+ ]
+}

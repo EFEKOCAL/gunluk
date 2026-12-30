@@ -1,6 +1,8 @@
 /*
  * test.js — Sınav testleri (vize, final): konu konu çoktan seçmeli mantık soruları ve adım adım çözülen algoritmalar.
  *
+ * "Hocanın soruları" testinde her soru, hocanın açık uçlu sorusuyla (x.h → T.hoca) birlikte görünür; örnek cevap o sorunun son maddesinden sonra açılır.
+ *
  * Adres: #/<ders>/test/<id>. İçerik: content/<ders>/test.json (scripts/test-uret.py üretir); algoritma soruları algo.js'ten.
  * Her cevap hemen değerlendirilir ve saklanır; yarıda bırakılan test kaldığı sorudan sürer.
  * Durum: store.maps['<ders>/test'].nodes[soru id] = { ok, last }, son cevap geçerlidir. Cevaplar store.log'a da yazılır (çalışma süresi).
@@ -25,13 +27,18 @@
     /** Ders sayfasındaki satırlar. */
     function liste(c) {
       if (!c.testler) return '';
-      return `<h2>Testler</h2><ul class="courses readings">${c.testler.map((t) => `<li><a class="course" href="#/${c.id}/test/${t.id}">
-        <span><span class="chip">Test</span></span><span class="c-t">${esc(t.ad)}</span><span class="small muted">${esc(t.not)}</span></a></li>`).join('')}</ul>`;
+      const satir = (yol, etiket, ad, not) => `<li><a class="course" href="#/${c.id}/${yol}">
+        <span><span class="chip">${etiket}</span></span><span class="c-t">${esc(ad)}</span><span class="small muted">${esc(not)}</span></a></li>`;
+      const test = (t) => satir('test/' + t.id, t.oku ? '2. Çöz' : 'Test', t.ad, t.not);
+      return `${c.testler.filter((t) => t.oku).map((t) => `<h2>${esc(t.baslik)}</h2><ul class="courses readings">
+          ${satir(`okuma/${t.oku}/1`, '1. Oku', t.okuAd, t.okuNot)}${test(t)}</ul>`).join('')}
+        <h2>Testler</h2><ul class="courses readings">${c.testler.filter((t) => !t.oku).map(test).join('')}</ul>`;
     }
 
     function home(c, id, d) {
       C = c; S = null; T = d.testler.find((x) => x.id === id);
       const l = hepsi(), n = cozulen(l).length, y = yanlis(l).length, algo = l.filter((x) => x.alg), algoKalan = kalan(algo).length;
+      const oku = c.testler.find((x) => x.id === id).oku;
       window.scrollTo(0, 0);
       app.innerHTML = `<div class="narrow tk"><header class="top">
           <a class="back small" href="#/${c.id}">← ${esc(c.title)}</a><h1>${esc(T.ad)}</h1>
@@ -41,7 +48,8 @@
         <div class="tk-cta">
           ${n < l.length ? `<button class="btn primary big" data-b="kalan">${n ? `Devam · ${l.length - n} soru kaldı` : `Başla · ${l.length} soru`}</button>` : ''}
           ${y ? `<button class="btn big${n < l.length ? '' : ' primary'}" data-b="yanlis">Yanlışlarımı yeniden çöz · ${y}</button>` : ''}
-          <button class="btn big" data-b="algo">Yalnız algoritmalar · ${algoKalan ? `${algoKalan} soru` : 'yeni sayılarla'}</button>
+          ${algo.length ? `<button class="btn big" data-b="algo">Yalnız algoritmalar · ${algoKalan ? `${algoKalan} soru` : 'yeni sayılarla'}</button>` : ''}
+          ${oku ? `<a class="btn big" href="#/${c.id}/okuma/${oku}/1">Önce anlatımı oku</a>` : ''}
         </div>
         <h2>Konular</h2>
         <ul class="courses">${T.konular.map((k, i) => {
@@ -78,7 +86,7 @@
       app.innerHTML = `<div class="sess tk"><div class="bar"><button class="x" data-quit aria-label="Testi bırak">✕</button>
         <div class="prog"><i style="width:${Math.round((S.i / S.list.length) * 100)}%"></i></div>
         <span class="small muted">${S.i + 1}/${S.list.length}</span></div>
-        <article class="card"><div class="ctx small"><span class="chip">${x.alg ? 'Algoritma' : 'Test'}</span><span class="muted">Bölüm ${k.no} · ${esc(k.ad)}</span></div>
+        <article class="card"><div class="ctx small"><span class="chip">${x.alg ? 'Algoritma' : x.h ? 'Hocanın sorusu' : 'Test'}</span><span class="muted">Bölüm ${k.no} · ${esc(k.ad)}</span></div>
         <div data-soru></div></article></div>`;
       bind('[data-quit]', () => (S.n ? end() : home.yenile()));
       if (x.alg) algoritma(x, p || (S.yeni ? L.algo[x.alg.alg].uret(x.alg) : x.alg), !!p);
@@ -107,7 +115,10 @@
     }
 
     function secmeli(x) {
-      app.querySelector('[data-soru]').innerHTML = `<div class="q rd-u">${x.q}</div>
+      const h = x.h && T.hoca[x.h], ayni = (y) => y && y.h === x.h;
+      const kutu = h ? `<details class="ts-h"${ayni(S.list[S.i - 1]) ? '' : ' open'}><summary>${esc(h.ad)}</summary><div class="rd-u">${h.q}</div></details>` : '';
+      const cevap = h && !ayni(S.list[S.i + 1]) ? `<details class="ts-h"><summary>Hocanın sorusuna örnek cevap</summary><div class="rd-u">${h.a}</div></details>` : '';
+      app.querySelector('[data-soru]').innerHTML = `${kutu}<div class="q rd-u">${x.q}</div>
         <div class="opts" data-choice>${shuffle(x.o.map((_, i) => i)).map((i) => `<button class="opt" data-k="${i}">${x.o[i][0]}</button>`).join('')}</div><div data-a></div>`;
       const opts = app.querySelectorAll('[data-k]');
       opts.forEach((b) => {
@@ -116,7 +127,7 @@
           opts.forEach((y) => { y.disabled = true; if (x.o[+y.dataset.k][1]) y.classList.add('right'); });
           if (!ok) b.classList.add('wrong');
           kaydet(x, ok);
-          sonuc(x, ok, ok ? 'Doğru' : 'Yanlış', x.n);
+          sonuc(x, ok, ok ? 'Doğru' : 'Yanlış', x.n + cevap);
         };
       });
     }
@@ -199,7 +210,7 @@
       S = null;
       const rows = Object.keys(s.zor).sort((a, b) => s.zor[b] - s.zor[a]).map((no) => {
         const k = T.konular.find((y) => y.no === +no);
-        return `<li><span class="dot-s fading"></span><span><b>${esc(k.ad)}</b><br><span class="small muted">${s.zor[no]} yanlış · <a href="#/${C.id}/okuma/${k.okuma}/1">anlatımı aç</a></span></span></li>`;
+        return `<li><span class="dot-s fading"></span><span><b>${esc(k.ad)}</b><br><span class="small muted">${s.zor[no]} yanlış · <a href="#/${C.id}/okuma/${k.okuma}/${k.sayfa || 1}">anlatımı aç</a></span></span></li>`;
       });
       window.scrollTo(0, 0);
       app.innerHTML = `<div class="sess tk"><article class="card"><h2>${esc(s.title)}</h2>

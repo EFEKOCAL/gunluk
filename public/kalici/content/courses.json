@@ -5,9 +5,10 @@
       "title": "İşletim Sistemleri",
       "code": "BLM3003",
       "maps": ["ch01/harita-1", "ch07/harita-1", "ch07/harita-2"],
-      "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14"],
+      "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15"],
       "tekrar": true,
       "testler": [
+        { "id": "hoca", "ad": "Hocanın soruları testi", "not": "Bölüm 3, 5 ve 9 ödevleri, Bölüm 7 duyurusu", "baslik": "Hocanın soruları", "oku": "ch15", "okuAd": "Bu soruları cevaplatan anlatım", "okuNot": "Yalnız hocanın sorduğu konular, sırayla" },
         { "id": "vize", "ad": "Vize testi", "not": "Bölüm 1–6" },
         { "id": "final", "ad": "Final testi", "not": "Bütün ders, ağırlık Bölüm 7–12" }
       ]
