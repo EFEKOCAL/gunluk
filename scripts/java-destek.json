@@ -1,0 +1,342 @@
+{
+ "51ae5c63": {
+  "ek": "class Circle {\n  double radius;\n  Circle() { this(1); }\n  Circle(double radius) { this.radius = radius; }\n  double getRadius() { return radius; }\n  void setRadius(double r) { radius = r; }\n}",
+  "son": "System.out.println(\"yarıçap: \" + c1.radius);"
+ },
+ "2096038a": {
+  "ek": "class Circle {\n  double radius;\n  Circle() { this(1); }\n  Circle(double radius) { this.radius = radius; }\n  double getRadius() { return radius; }\n  void setRadius(double r) { radius = r; }\n}"
+ },
+ "b468b19e": {
+  "ek": "class Circle {\n  double radius;\n  Circle() { this(1); }\n  Circle(double radius) { this.radius = radius; }\n  double getRadius() { return radius; }\n  void setRadius(double r) { radius = r; }\n}",
+  "on": "int n = 5;\nCircle daire = new Circle(1);",
+  "son": "System.out.println(\"n = \" + n + \", yarıçap = \" + daire.getRadius());"
+ },
+ "b602bf20": {
+  "ek": "class Circle {\n  double radius;\n  Circle() { this(1); }\n  Circle(double radius) { this.radius = radius; }\n  double getRadius() { return radius; }\n  void setRadius(double r) { radius = r; }\n}",
+  "on": "Circle[] d = new Circle[3];",
+  "son": "System.out.println(\"d[0].radius = \" + d[0].radius);   // döngüyü silersen NullPointerException"
+ },
+ "44748898": {
+  "ek": "class Circle {\n  double radius;\n  Circle() { this(1); }\n  Circle(double radius) { this.radius = radius; }\n  double getRadius() { return radius; }\n  void setRadius(double r) { radius = r; }\n}"
+ },
+ "77ae31ec": {
+  "ek": "abstract class GeometricObject {\n  private String color = \"beyaz\";\n  public String getColor() { return color; }\n  public abstract double getArea();\n  @Override\n  public String toString() { return \"renk \" + color; }\n}",
+  "son": "System.out.println(new Circle().getArea());   // radius özel ve 0: alan 0.0"
+ },
+ "ce1dadef": {
+  "beklenen": "derlenmedi"
+ },
+ "a992ff4f": {
+  "kod": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Circle(5));\n  }\n}\n\nclass Circle extends GeometricObject {\n  private double radius;\n  Circle(double radius) { this.radius = radius; }\n\n{KUTU}\n}\n\nclass GeometricObject {\n  private String color = \"beyaz\";\n  public String getColor() { return color; }\n  @Override\n  public String toString() { return \"renk \" + color; }\n}"
+ },
+ "82665d37": {
+  "kod": "public class Main {\n  public static void main(String[] args) {\n    Circle a = new Circle(5), b = new Circle(5);\n    System.out.println(a == b);        // false: iki ayrı nesne\n    System.out.println(a.equals(b));   // true: yarıçaplar eşit\n  }\n}\n\nclass Circle {\n  private double radius;\n  Circle(double radius) { this.radius = radius; }\n\n{KUTU}\n}"
+ },
+ "4a3e883c": {
+  "ek": "abstract class GeometricObject {\n  private String color = \"beyaz\";\n  public String getColor() { return color; }\n  public abstract double getArea();\n  @Override\n  public String toString() { return \"renk \" + color; }\n}\nclass Circle extends GeometricObject {\n  private double radius;\n  Circle(double radius) { this.radius = radius; }\n  public double getRadius() { return radius; }\n  public double getDiameter() { return 2 * radius; }\n  @Override\n  public double getArea() { return radius * radius * Math.PI; }\n}",
+  "son": "System.out.println(g.getArea());\n// g.getDiameter();   // başındaki // işaretini sil: derlenmez, GeometricObject'te yok"
+ },
+ "ac378373": {
+  "ek": "abstract class GeometricObject {\n  private String color = \"beyaz\";\n  public String getColor() { return color; }\n  public abstract double getArea();\n  @Override\n  public String toString() { return \"renk \" + color; }\n}\nclass Circle extends GeometricObject {\n  private double radius;\n  Circle(double radius) { this.radius = radius; }\n  public double getRadius() { return radius; }\n  public double getDiameter() { return 2 * radius; }\n  @Override\n  public double getArea() { return radius * radius * Math.PI; }\n}",
+  "on": "Object o = new Circle(5);"
+ },
+ "59b08c7c": {
+  "ek": "abstract class GeometricObject {\n  private String color = \"beyaz\";\n  public String getColor() { return color; }\n  public abstract double getArea();\n  @Override\n  public String toString() { return \"renk \" + color; }\n}\nclass Circle extends GeometricObject {\n  private double radius;\n  Circle(double radius) { this.radius = radius; }\n  public double getRadius() { return radius; }\n  public double getDiameter() { return 2 * radius; }\n  @Override\n  public double getArea() { return radius * radius * Math.PI; }\n}\nclass Rectangle extends GeometricObject {\n  private double en, boy;\n  Rectangle(double en, double boy) { this.en = en; this.boy = boy; }\n  @Override\n  public double getArea() { return en * boy; }\n}",
+  "beklenen": "derlenmedi"
+ },
+ "1305a28": {
+  "on": "Scanner input = new Scanner(\"abc\\n42\\n\");   // klavye yerine hazır girdi: önce abc, sonra 42",
+  "son": "System.out.println(\"Döngü bitti.\");"
+ },
+ "c26830d8": {
+  "kod": "public class Main {\n  public static void main(String[] args) {\n    Circle c = new Circle();\n    try {                                        // yakala\n      c.setRadius(-5);\n      System.out.println(\"bu satır çalışmaz\");\n    } catch (IllegalArgumentException ex) {\n      System.out.println(ex.getMessage());\n    }\n  }\n}\n\nclass Circle {\n  private double radius = 1;\n\n  public void setRadius(double r)\n      throws IllegalArgumentException {          // bildir\n    if (r < 0)\n      throw new IllegalArgumentException(        // at\n          \"Yarıçap negatif olamaz\");\n    radius = r;\n  }\n}"
+ },
+ "f4bc28b0": {
+  "beklenen": "derlenmedi"
+ },
+ "e0caffe6": {
+  "atla": true
+ },
+ "5821dd36": {
+  "on": "Ogrenci o = new Ogrenci();"
+ },
+ "1a2c0246": {
+  "on": "String[] s = {\"12\", \"1g\", \"7\", \"d\"};"
+ },
+ "5d538b88": {
+  "ek": "class InvalidAmountException extends Exception {\n  InvalidAmountException(String m) { super(m); }\n}\nclass InsufficientBalanceException extends Exception {\n  InsufficientBalanceException(String m) { super(m); }\n}\nclass DailyLimitExceededException extends Exception {\n  DailyLimitExceededException(String m) { super(m); }\n}",
+  "son": "Hesap h = new Hesap(5000);\nfor (double t : new double[]{-5, 20000, 6000, 1000}) {\n  try {\n    h.cek(t);\n    System.out.println(t + \" çekildi\");\n  } catch (InvalidAmountException | InsufficientBalanceException | DailyLimitExceededException e) {\n    System.out.println(t + \" -> \" + e.getMessage());\n  }\n}"
+ },
+ "de35dd2e": {
+  "on": "Scanner input = new Scanner(\"abc\\n150\\n80\\n\");   // klavye yerine hazır girdi\nDers ders = new Ders();",
+  "son": "System.out.println(\"Not kaydedildi: \" + ders.not);",
+  "ek": "class Ders {\n  double not;\n  void setNot(double n) { not = n; }\n}\nclass InvalidGradeException extends Exception {\n  InvalidGradeException(double n) { super(\"Geçersiz not: \" + n); }\n}"
+ },
+ "a2f5c0dd": {
+  "on": "int k = 1;   // 0, 1 ve 2 ile dene",
+  "ic": "static void print(String s) { System.out.print(s); }"
+ },
+ "926059e9": {
+  "kod": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Calendar t = new GregorianCalendar(2026, Calendar.NOVEMBER, 11);\n    System.out.println(t.get(Calendar.YEAR));           // 2026\n    System.out.println(t.get(Calendar.MONTH) + 1);      // 11\n    System.out.println(t.get(Calendar.DAY_OF_MONTH));   // 11\n    t.add(Calendar.DAY_OF_MONTH, 14);                   // 25/11/2026\n    System.out.println(t.get(Calendar.DAY_OF_MONTH) + \"/\" + (t.get(Calendar.MONTH) + 1) + \"/\" + t.get(Calendar.YEAR));\n  }\n}"
+ },
+ "b0785408": {
+  "ek": "abstract class Animal {\n  public abstract String sound();\n}",
+  "son": "Chicken c = new Chicken();\nSystem.out.println(c.howToEat() + \", \" + c.sound());"
+ },
+ "ec5f00ce": {
+  "beklenen": "derlenmedi"
+ },
+ "6059874d": {
+  "kod": "public class Main {\n  public static void main(String[] args) {\n    new TestCount().countUp();\n  }\n}\n\ninterface Count {\n  short counter = 0;\n  void countUp();\n}\n\nclass TestCount implements Count {\n{KUTU}\n}"
+ },
+ "42ed650a": {
+  "on": "House h1 = new House();",
+  "son": "System.out.println(h1 == h2);   // false: ayrı nesne"
+ },
+ "22b0e123": {
+  "kod": "public class Main {\n  public static void main(String[] args) throws Exception {\n    House h1 = new House();\n    House h2 = (House) h1.clone();\n    System.out.println(h1.whenBuilt == h2.whenBuilt);   // false: tarih de kopyalandı (derin kopya)\n  }\n}\n\nclass House implements Cloneable {\n  java.util.Date whenBuilt = new java.util.Date();\n\n{KUTU}\n}"
+ },
+ "9b61b71b": {
+  "ek": "class Thermostat extends Device implements Controllable {\n  private double temperature;\n  public Thermostat(String name, double temperature) {\n    super(name);\n    this.temperature = temperature;\n  }\n  @Override\n  public String getStatus() { return \"Sıcaklık: \" + temperature + \" C\"; }\n  @Override\n  public void display() { System.out.println(getName() + \" -> \" + getStatus()); }\n}"
+ },
+ "1889fac6": {
+  "kod": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) throws Exception {\n    Program a = new Program();\n    a.dersler.add(\"NYP\");\n    Program b = (Program) a.clone();\n    b.dersler.add(\"Sinyaller\");\n    System.out.println(a.dersler + \" \" + b.dersler);   // asıl liste değişmez\n  }\n}\n\nclass Program implements Cloneable {\n  ArrayList<String> dersler = new ArrayList<>();\n\n{KUTU}\n}"
+ },
+ "2bf21c7c": {
+  "atla": true
+ },
+ "88f569c6": {
+  "atla": true
+ },
+ "e1a600f7": {
+  "atla": true
+ },
+ "ce072e3b": {
+  "atla": true
+ },
+ "8c79b482": {
+  "atla": true
+ },
+ "94936dc0": {
+  "ic": "static Hucre[][] c = new Hucre[3][3];",
+  "on": "String tahta = \"XO XO X  \";   // satır satır 9 kutu\nfor (int i = 0; i < 9; i++) c[i / 3][i % 3] = new Hucre(tahta.charAt(i));",
+  "son": "System.out.println(\"X kazandı mı? \" + isWon('X'));\nSystem.out.println(\"O kazandı mı? \" + isWon('O'));",
+  "ek": "class Hucre {\n  private char token;\n  Hucre(char t) { token = t; }\n  char getToken() { return token; }\n}"
+ },
+ "2ddfbe56": {
+  "kod": "public class Main {\n  static long fib(int n) {\n{KUTU}\n  }\n\n  public static void main(String[] args) {\n    for (int i = 0; i <= 10; i++) System.out.print(fib(i) + \" \");\n  }\n}"
+ },
+ "8f48a98c": {
+  "kod": "public class Main {\n  // kuyruk DEĞİL: dönünce n ile çarpma bekliyor\n  static long factorial(int n) {\n    if (n == 0) return 1;\n    return n * factorial(n - 1);\n  }\n\n  // kuyruk: sonuç parametrede birikiyor\n  static long f(int n, long sonuc) {\n    if (n == 0) return sonuc;\n    return f(n - 1, n * sonuc);\n  }\n\n  public static void main(String[] args) {\n    System.out.println(factorial(4));\n    System.out.println(f(4, 1));\n  }\n}"
+ },
+ "3f10de50": {
+  "beklenen": "calisma-hatasi"
+ },
+ "8aa23702": {
+  "beklenen": "derlenmedi"
+ },
+ "35ba3b85": {
+  "beklenen": "derlenmedi"
+ },
+ "85a48434": {
+  "kod": "public class Main {\n  static <E extends GeometricObject> boolean\n      equalArea(E a, E b) {\n    return a.getArea() == b.getArea();\n  }\n\n  public static void main(String[] args) {\n    System.out.println(equalArea(new Rectangle(2, 2), new Circle(2)));   // false: 4 ile 12,57\n    // equalArea(\"a\", \"b\");   // başındaki // işaretini sil: sınır yüzünden derlenmez\n  }\n}\n\nabstract class GeometricObject {\n  private String color = \"beyaz\";\n  public String getColor() { return color; }\n  public abstract double getArea();\n  @Override\n  public String toString() { return \"renk \" + color; }\n}\nclass Circle extends GeometricObject {\n  private double radius;\n  Circle(double radius) { this.radius = radius; }\n  public double getRadius() { return radius; }\n  public double getDiameter() { return 2 * radius; }\n  @Override\n  public double getArea() { return radius * radius * Math.PI; }\n}\nclass Rectangle extends GeometricObject {\n  private double en, boy;\n  Rectangle(double en, double boy) { this.en = en; this.boy = boy; }\n  @Override\n  public double getArea() { return en * boy; }\n}"
+ },
+ "9107658f": {
+  "on": "ArrayList records = new ArrayList();\nrecords.add(\"Sipariş hazır\");\nrecords.add(100);",
+  "son": "System.out.println(\"toplam = \" + toplam);"
+ },
+ "9bb481e0": {
+  "beklenen": "derlenmedi"
+ },
+ "65f33c71": {
+  "on": "int kisiNo = 42;\nBiletGisesi gise;",
+  "son": "System.out.println(\"Aynı gişe mi? \" + (gise == BiletGisesi.getInstance()));   // false: ikinci gişe açıldı"
+ },
+ "2a15ab3f": {
+  "kod": "import java.math.BigDecimal;\n\npublic class Main {\n  public static void main(String[] args) {\n    OdemeSaglayici s = new PayTrAdapter(new PayTrSdk());\n    System.out.println(\"Ödendi mi? \" + s.ode(new Siparis(\"S-1\", new BigDecimal(\"150.00\"))));\n  }\n}\n\ninterface OdemeSaglayici {\n  boolean ode(Siparis s);\n  boolean iadeEt(Siparis s);\n}\nclass PayTrAdapter implements OdemeSaglayici {\n  private final PayTrSdk sdk;\n  PayTrAdapter(PayTrSdk sdk) { this.sdk = sdk; }\n  @Override\n  public boolean ode(Siparis s) {\n    return sdk.odemeBaslat(s.no(), kurus(s.tutar())) == 0;\n  }\n  @Override\n  public boolean iadeEt(Siparis s) {\n    return sdk.iadeBaslat(s.no(), kurus(s.tutar())) == 0;\n  }\n  private int kurus(BigDecimal tl) { return tl.movePointRight(2).intValueExact(); }\n}\n\n// --- Yardımcı kod: üstteki parça tek başına çalışsın diye eklendi ---\nrecord Siparis(String no, BigDecimal tutar) { }\nclass PayTrSdk {\n  int odemeBaslat(String no, int kurus) { System.out.println(no + \": \" + kurus + \" kuruş çekildi\"); return 0; }\n  int iadeBaslat(String no, int kurus) { return 0; }\n}"
+ },
+ "25e972ba": {
+  "imp": "import java.time.*;\nimport java.time.format.*;",
+  "ek": "record Gonderi(String firma, String takipNo) { }\nclass HizliKargoApi {\n  int durumKodu(String no) { return no.equals(\"HK1\") ? 2 : -1; }\n  long sonIslemZamani(String no) { return 1765000000000L; }\n}",
+  "son": "Map<String, KargoTakip> firmalar = new HashMap<>();\nfirmalar.put(\"Hızlı\", new HizliKargoAdapter(new HizliKargoApi()));\nnew TakipEkrani(firmalar).goster(List.of(new Gonderi(\"Hızlı\", \"HK1\"), new Gonderi(\"Hızlı\", \"YOK\")));"
+ },
+ "137a903d": {
+  "ic": "static Servis ucak = new Servis(\"uçak\", false), otel = new Servis(\"otel\", false),\n    arac = new Servis(\"araç\", true);   // araç kiralama patlar; false yapıp dene",
+  "son": "System.out.println(calistir(\"Ayşe\"));",
+  "ek": "enum SagaSonucu { TAMAMLANDI, IPTAL_EDILDI, TELAFI_HATASI }\nclass ServisHatasi extends RuntimeException {\n  ServisHatasi(String m) { super(m); }\n}\nclass Servis {\n  private final String ad;\n  private final boolean bozuk;\n  Servis(String ad, boolean bozuk) { this.ad = ad; this.bozuk = bozuk; }\n  String rezerveEt(String musteri) {\n    if (bozuk) { System.out.println(ad + \": HATA\"); throw new ServisHatasi(ad); }\n    System.out.println(ad + \": \" + musteri + \" için rezerve edildi\");\n    return ad + \"-1\";\n  }\n  void iptalEt(String no) { System.out.println(ad + \": \" + no + \" iptal edildi\"); }\n}"
+ },
+ "2ee74431": {
+  "kod": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    BiletServisi b = new BiletServisi();\n    System.out.println(b.mesajIsle(\"m1\", \"Ayşe\"));   // true\n    System.out.println(b.mesajIsle(\"m1\", \"Ayşe\"));   // false: aynı mesaj ikinci kez işlenmez\n  }\n}\n\nclass BiletServisi {\n{KUTU}\n\n  private void biletKes(String musteri) { System.out.println(musteri + \" için bilet kesildi\"); }\n}"
+ },
+ "77529dd": {
+  "ek": "class EskiServis {\n  double getFahrenheit(String sehir) { return 68; }\n}",
+  "son": "System.out.println(new EskiServisAdapter(new EskiServis()).sicaklikC(\"İstanbul\"));   // 20.0"
+ },
+ "182d3f4a": {
+  "ek": "class SmsClient {\n  int gonder(String mesaj, long numara) { System.out.println(numara + \": \" + mesaj); return 1; }\n}",
+  "son": "System.out.println(new SmsAdapter(new SmsClient()).gonder(\"5551112233\", \"Merhaba\"));"
+ },
+ "3b9a45e2": {
+  "ek": "class Namer {\n  protected String last, first;\n  public String getFirst() { return first; }\n  public String getLast() { return last; }\n}\nclass First extends Namer {\n  public First(String s) {\n    int i = s.lastIndexOf(\" \");\n    if (i > 0) { first = s.substring(0, i).trim(); last = s.substring(i + 1).trim(); }\n    else { first = \"\"; last = s; }\n  }\n}\nclass LastFirst extends Namer {\n  public LastFirst(String s) {\n    int i = s.indexOf(\",\");\n    if (i > 0) { last = s.substring(0, i).trim(); first = s.substring(i + 1).trim(); }\n    else { last = s; first = \"\"; }\n  }\n}",
+  "son": "Namer n = new NameFactory().getNamer(\"Kaya, Ayşe\");\nSystem.out.println(n.getClass().getSimpleName() + \": \" + n.getFirst());"
+ },
+ "eaca6e47": {
+  "ek": "class NameFactory {\n  public Namer getNamer(String entry) {\n    return entry.indexOf(\",\") > 0 ? new LastFirst(entry) : new First(entry);\n  }\n}"
+ },
+ "b5daa7be": {
+  "ek": "class Plant {\n  private String name;\n  Plant(String name) { this.name = name; }\n  public String getName() { return name; }\n}\nclass PerennialGarden extends Garden {\n  public Plant getCenter() { return new Plant(\"Astilbe\"); }\n  public Plant getBorder() { return new Plant(\"Dicentrum\"); }\n  public Plant getShade() { return new Plant(\"Sedum\"); }\n}\nclass AnnualGarden extends Garden {\n  public Plant getCenter() { return new Plant(\"Datura\"); }\n  public Plant getBorder() { return new Plant(\"Alyssum\"); }\n  public Plant getShade() { return new Plant(\"Coleus\"); }\n}"
+ },
+ "a8ccd789": {
+  "kod": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    SwimData sdata = new SwimData();       // ada göre sıralı\n    sdata.swimmers.add(new Swimmer(\"Ayşe\", 32.5));\n    sdata.swimmers.add(new Swimmer(\"Mehmet\", 29.1));\n    SwimData sxdata = sdata.cloneMe();     // kopya\n    sxdata.sortByTime();                   // süreye göre sırala\n    System.out.println(\"asıl:  \" + sdata.swimmers);\n    System.out.println(\"kopya: \" + sxdata.swimmers);   // ikisi de değişti: yüzeysel kopya\n  }\n}\n\nclass SwimData implements Cloneable {\n  ArrayList<Swimmer> swimmers = new ArrayList<>();\n\n  public SwimData cloneMe() {\n    try {\n      return (SwimData) super.clone();\n    } catch (CloneNotSupportedException e) {\n      return null;\n    }\n  }\n  void sortByTime() { swimmers.sort(Comparator.comparingDouble(Swimmer::sure)); }\n}\n\nrecord Swimmer(String ad, double sure) { }"
+ },
+ "6b85e97": {
+  "ek": "interface Gozlemci { void guncelle(int deger); }\nclass Konu {\n  private final List<Gozlemci> gozlemciler = new ArrayList<>();\n  void ekle(Gozlemci g) { gozlemciler.add(g); }\n  void setDeger(int d) { for (Gozlemci g : gozlemciler) g.guncelle(d); }\n}"
+ },
+ "a0739dea": {
+  "ek": "interface Okuyucu { }\nclass CsvOkuyucu implements Okuyucu { }\nclass JsonOkuyucu implements Okuyucu { }",
+  "son": "OkuyucuFactory f = new OkuyucuFactory();\nSystem.out.println(f.getOkuyucu(\"notlar.csv\").getClass().getSimpleName());\nf.getOkuyucu(\"resim.png\");   // Tür yok: istisna atar",
+  "beklenen": "calisma-hatasi"
+ },
+ "227fc8d5": {
+  "son": "Circle c1 = new Circle();\nCircle c2 = new Circle(5);\nSystem.out.println(c1.getArea() + \"   \" + c2.getArea());"
+ },
+ "55c93bb3": {
+  "son": "new Circle();\nnew Circle();\nSystem.out.println(Circle.numberOfObjects);   // 2: sayaç sınıfta tek"
+ },
+ "561cf9ed": {
+  "son": "Circle c = new Circle();\nc.setRadius(-5);\nSystem.out.println(c.getRadius());   // 0.0\n// c.radius = 7;   // başındaki // işaretini sil: private olduğu için derlenmez"
+ },
+ "e5b70c6d": {
+  "son": "Circle a = new Circle(), b = new Circle(7);\nSystem.out.println(\"İki yapıcı da çalıştı.\");\n// System.out.println(a.radius);   // başındaki // işaretini sil: private olduğu için derlenmez"
+ },
+ "cb89cfea": {
+  "son": "System.out.println(\"tek = \" + tek + \", çift = \" + cift);"
+ },
+ "a6101f1c": {
+  "son": "System.out.println(\"7 var mı? \" + var);"
+ },
+ "fc3f0e68": {
+  "son": "TV tv = new TV();\ntv.setChannel(30);   // televizyon kapalı: etkisiz\ntv.turnOn();\ntv.setChannel(30);\nSystem.out.println(\"Çalıştı. channel private olduğu için buradan okunamaz.\");\n// System.out.println(tv.channel);   // başındaki // işaretini sil: derlenmez"
+ },
+ "bf3d7553": {
+  "son": "new Faculty();"
+ },
+ "ea74abd3": {
+  "son": "new C();"
+ },
+ "b3044da1": {
+  "son": "m(new GraduateStudent());\nm(new Student());\nm(new Person());\nm(new Object());"
+ },
+ "e19de97c": {
+  "son": "ArrayList<Hesap> l = new ArrayList<>();\nl.add(new Hesap(1000));\nl.add(new VadeliHesap(1000, 0.5));\nSystem.out.println(toplam(l));   // 500.0"
+ },
+ "7b7c36f": {
+  "son": "try {\n  System.out.println(quotient(10, 2));\n  System.out.println(quotient(10, 0));\n} catch (ArithmeticException e) {\n  System.out.println(\"Yakalandı: \" + e.getMessage());\n}"
+ },
+ "a92393c2": {
+  "son": "try {\n  throw new InvalidRadiusException(-5);\n} catch (InvalidRadiusException e) {\n  System.out.println(e.getMessage() + \" / \" + e.getRadius());\n}\n// throw new InvalidRadiusException(-1);   // main'deki throws Exception'ı silersen derlenmez: checked"
+ },
+ "1ed9708b": {
+  "son": "System.out.println(new Scanner(new File(\"notlar.txt\")).nextLine());   // dosyayı geri oku"
+ },
+ "6f41110d": {
+  "son": "Kisi k = new Kisi();\ntry {\n  k.setYas(20);\n  k.setYas(150);\n} catch (GecersizYasException e) {\n  System.out.println(e.getMessage());\n}"
+ },
+ "681400ce": {
+  "son": "Sekil s = new Daire(\"kırmızı\", 2);\ns.bilgiGoster();\nSystem.out.println(s.alanHesapla());\n// Sekil x = new Sekil(\"mavi\");   // başındaki // işaretini sil: soyut sınıftan nesne olmaz, derlenmez"
+ },
+ "5735af7f": {
+  "son": "ArrayList<Number> l = new ArrayList<>(List.of(45, 3445.53, 12));\nSystem.out.println(enBuyuk(l));"
+ },
+ "53c65d4b": {
+  "son": "System.out.println(\"elma\".compareTo(\"kiraz\") < 0);   // true: String, java.lang.Comparable'ı uygular"
+ },
+ "c8307efb": {
+  "son": "ArrayList<Ogrenci> l = new ArrayList<>(List.of(new Ogrenci(\"Can\", 60), new Ogrenci(\"Ayşe\", 90)));\nCollections.sort(l);   // yüksek not başa\nSystem.out.println(new Ogrenci(\"a\", 90).compareTo(new Ogrenci(\"b\", 60)));   // -1: yüksek not önce"
+ },
+ "780850bf": {
+  "son": "System.out.println(factorial(4));\n// factorial(-1);   // başındaki // işaretini sil: temel duruma ulaşmaz, StackOverflowError"
+ },
+ "49de5bd6": {
+  "son": "g(3);"
+ },
+ "f1a008a0": {
+  "son": "System.out.println(fib(10));   // 55"
+ },
+ "aeace5df": {
+  "son": "System.out.println(isPalindrome(\"kabak\") + \" \" + isPalindrome(\"java\"));"
+ },
+ "b32e76cb": {
+  "son": "System.out.println(isPalindrome(\"kabak\") + \" \" + isPalindrome(\"java\"));"
+ },
+ "2f946d53": {
+  "son": "int[] a = {64, 34, 25, 12, 22, 11, 90};\nsort(a, 0);\nSystem.out.println(Arrays.toString(a));"
+ },
+ "c1d58809": {
+  "son": "int[] l = {2, 4, 6, 8, 10, 12, 14, 16, 18};\nSystem.out.println(ara(l, 8, 0, l.length - 1));   // 3\nSystem.out.println(ara(l, 5, 0, l.length - 1));   // eksi: yok"
+ },
+ "629f9951": {
+  "son": "try (PrintWriter out = new PrintWriter(\"deneme.txt\")) { out.print(\"12345\"); }\nSystem.out.println(getSize(new File(\"deneme.txt\")) + \" bayt\");"
+ },
+ "cb1eb7fb": {
+  "son": "moveDisks(3, 'A', 'B', 'C');"
+ },
+ "1ac69431": {
+  "son": "System.out.println(gcd(205, 301) + \" \" + gcd(24, 16));   // 1 8"
+ },
+ "50d02d74": {
+  "son": "System.out.println(not.getDeger() + \", \" + a);"
+ },
+ "be39f022": {
+  "son": "GenericStack<String> s = new GenericStack<>();\ns.push(\"İstanbul\");\ns.push(\"Ankara\");\nSystem.out.println(s.pop() + \", kalan \" + s.getSize());\n// s.push(5);   // başındaki // işaretini sil: derlenmez, yığın String için"
+ },
+ "5ffb0320": {
+  "son": "System.out.println(a + \" \" + b);"
+ },
+ "209a8279": {
+  "son": "System.out.println(\"Sipariş kargolandı.\");\no.kargola();   // ikinci kez: IllegalStateException atar",
+  "beklenen": "calisma-hatasi"
+ },
+ "c5bf8902": {
+  "son": "Cift<String, Integer> c = new Cift<>(\"Ayşe\", 90);\nSystem.out.println(c.getAnahtar() + \": \" + c.getDeger());"
+ },
+ "b36e6a61": {
+  "son": "System.out.println(SiparisNoUretici.getInstance() == SiparisNoUretici.getInstance());   // true: tek nesne\n// new SiparisNoUretici();   // başındaki // işaretini sil: yapıcı private, derlenmez"
+ },
+ "fe83717c": {
+  "son": "System.out.println(SiparisNoUretici.getInstance() == SiparisNoUretici.getInstance());   // true: tek nesne\n// new SiparisNoUretici();   // başındaki // işaretini sil: yapıcı private, derlenmez"
+ },
+ "3877b892": {
+  "son": "System.out.println(Ayarlar.getInstance().getTema());\nSystem.out.println(Ayarlar.getInstance() == Ayarlar.getInstance());"
+ },
+ "b2a65da4": {
+  "son": "new Y();"
+ },
+ "852ff75b": {
+  "son": "System.out.println(s(5));"
+ },
+ "f1f4f996": {
+  "son": "SiraliListe<Integer> s = new SiraliListe<>();\ns.ekle(5);\ns.ekle(9);\ns.ekle(2);\nSystem.out.println(s.enBuyuk());   // 9"
+ },
+ "80a870ca": {
+  "son": "System.out.println(ClassicSingleton.getInstance() == ClassicSingleton.getInstance());\nSystem.out.println(new ClassicSingleton() == ClassicSingleton.getInstance());   // false: protected açığı, aynı paketten new yapılabiliyor"
+ },
+ "1ce9de8b": {
+  "son": "Konu k = new Konu();\nk.ekle(d -> System.out.println(\"Ekran: \" + d));\nk.ekle(d -> System.out.println(\"Kayıt: \" + d));\nk.setDeger(42);"
+ },
+ "82abd7a3": {
+  "kod": "public class Main {\n  public static void main(String[] args) {\n    Kitap a = new Kitap(\"Suç ve Ceza\", 700), b = new Kitap(\"Dönüşüm\", 100);\n    System.out.println(a.compareTo(b));   // 1: a'nın sayfası çok\n  }\n}\n\nclass Kitap implements Comparable<Kitap> {\n  private String ad;\n  private int sayfa;\n  Kitap(String ad, int sayfa) { this.ad = ad; this.sayfa = sayfa; }\n  @Override\n  public int compareTo(Kitap diger) {\n    return Integer.compare(this.sayfa, diger.sayfa);\n  }\n}"
+ },
+ "d1b26ab1": {
+  "kod": "public class Main {\n  public static void main(String[] args) {\n    OuterClass dis = new OuterClass();\n    OuterClass.InnerClass ic = dis.new InnerClass();   // önce dış nesne gerekir\n    ic.mi();\n    ic.mi();\n    System.out.println(dis);   // data = 2\n  }\n}\n\nclass OuterClass {\n  private int data;\n  public void m() { }\n  class InnerClass {\n    public void mi() {\n      data++;       // dış sınıfın private alanı\n      m();          // dış sınıfın metodu\n    }\n  }\n  public String toString() { return \"data = \" + data; }\n}"
+ },
+ "6a357e17": {
+  "son": "System.out.println(enBuyuk(new Integer[]{3, 9, 4}) + \" \" + enBuyuk(new String[]{\"elma\", \"armut\", \"kiraz\"}));"
+ },
+ "c16ab9a3": {
+  "son": "System.out.println(topla(List.of(1, 2.5, 3)));"
+ },
+ "8d0b636f": {
+  "son": "System.out.println(Arrays.deepToString(new IntegerMatrix().addMatrix(a, b)));"
+ }
+}

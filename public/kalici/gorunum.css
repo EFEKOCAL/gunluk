@@ -128,3 +128,13 @@ html:has(.rd-pencere[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .rd-resim p { margin: 6px 0 0; font-size: .88em; text-align: center; color: var(--muted); }
 /* Üç ve daha çok küçük şekil telefonda ikişer ikişer dursun. */
 .rd-resimler:has(> :nth-child(3)) .rd-resim { flex-basis: 140px; max-width: calc(50% - 7px); }
+
+/* Java kutularında "Çalıştır" (java.js) */
+.rd-kod button[data-calistir] { right: auto; left: 4px; width: auto; padding: 0 8px; font: inherit; font-size: 13px; color: var(--accent); opacity: 1; }
+.rd-kod button[data-calistir]::after { content: '▶ Çalıştır'; }
+.rd-java { width: min(1200px, calc(100vw - 16px)); height: 92vh; height: 92dvh; max-height: none; }
+.rd-java iframe { flex: 1; width: 100%; min-height: 0; border: 0; }
+.rd-java .btn { min-height: 0; padding: 6px 12px; font-size: 14px; }
+.rd-java-not { margin: 0; padding: 10px 14px; }
+.rd-java-cikti { flex: none; min-height: 96px; max-height: 38%; margin: 0; padding: 10px 14px; overflow: auto; border-top: 1px solid var(--line); font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rd-java-cikti.hata { color: var(--no); }
