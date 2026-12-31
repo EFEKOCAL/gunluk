@@ -220,6 +220,22 @@ function init() {
     } catch (e) { /* bağlantı yok: cihazdaki kopya geçerli */ }
   }
 
+  /* --- hocanın PDF'leri: özel depodaki dosyalara süreli adres (pdf.js kullanır) --- */
+  const PDF_SURE = 12 * 3600; // saniye; yarısı dolunca yenilenir
+  let pdfAni = 0;
+  async function pdfCek() {
+    if (!sb || !user || Date.now() - pdfAni < PDF_SURE * 500) return;
+    const uid = user.id;
+    pdfAni = Date.now();
+    try {
+      const { courses } = await (await fetch('content/courses.json')).json();
+      const yollar = courses.flatMap((c) => Object.values(c.pdf || {}).map((f) => `${c.id}/${f}`));
+      const { data, error } = await sb.storage.from('ders-pdf').createSignedUrls(yollar.map((y) => `${uid}/${y}`), PDF_SURE);
+      if (error) throw error;
+      if (user?.id === uid) window.L.pdf.yukle(Object.fromEntries(data.flatMap((x, i) => (x.signedUrl ? [[yollar[i], x.signedUrl]] : []))));
+    } catch (e) { pdfAni = 0; /* bağlantı yok: etiketler düz yazı kalır, sonra yeniden denenir */ }
+  }
+
   /* --- başlat --- */
   import('https://esm.sh/@supabase/supabase-js@2').then(async ({ createClient }) => {
     sb = createClient(SB_URL, SB_KEY);
@@ -230,14 +246,16 @@ function init() {
       const was = user;
       user = session?.user || null;
       if (user?.id !== was?.id) status = '';
-      if (user && user.id !== was?.id) setTimeout(() => { sync(false); ozelCek(); }, 0);
-      if (!user && was) { localStorage.removeItem('ozel.v1'); window.dispatchEvent(new Event('ozel-icerik')); }
+      if (user && user.id !== was?.id) setTimeout(() => { sync(false); ozelCek(); pdfCek(); }, 0);
+      if (user?.id !== was?.id) pdfAni = 0;
+      if (!user && was) { window.L.pdf.yukle({}); localStorage.removeItem('ozel.v1'); window.dispatchEvent(new Event('ozel-icerik')); }
       render();
     });
     sync(false);
     ozelCek();
-    setInterval(() => sync(false), 5 * 60 * 1000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(false); });
+    pdfCek();
+    setInterval(() => { sync(false); pdfCek(); }, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { sync(false); pdfCek(); } });
   }).catch(() => { status = 'Günlük bağlantısı yüklenemedi.'; render(); });
 
   render();

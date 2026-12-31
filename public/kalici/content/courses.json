@@ -6,6 +6,7 @@
       "code": "BLM3003",
       "maps": ["ch01/harita-1", "ch07/harita-1", "ch07/harita-2"],
       "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15"],
+      "vizeSonu": "ch06",
       "tekrar": true,
       "testler": [
         { "id": "hoca", "ad": "Hocanın soruları testi", "not": "Bölüm 3, 5 ve 9 ödevleri, Bölüm 7 duyurusu", "baslik": "Hocanın soruları", "oku": "ch15", "okuAd": "Bu soruları cevaplatan anlatım", "okuNot": "Yalnız hocanın sorduğu konular, sırayla" },
@@ -18,7 +19,28 @@
       "title": "Nesneye Yönelik Programlama (Java)",
       "maps": [],
       "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11"],
-      "tekrar": true
+      "vizeSonu": "ch03",
+      "tekrar": true,
+      "pdf": {
+        "Slide01_BPII.pdf": "Slide01_BPII.pdf",
+        "Slide02_BPII.pdf": "Slide02_BPII.pdf",
+        "Slide03_BPII.pdf": "Slide03_BPII.pdf",
+        "Slide04_BPII.pdf": "Slide04_BPII.pdf",
+        "Slide05_BPII.pdf": "Slide05_BPII.pdf",
+        "16slide.pdf": "16slide.pdf",
+        "18slide_Recursive.pdf": "18slide_Recursive.pdf",
+        "19slide_Generic": "19slide_Generic.pdf",
+        "Design_patterns": "Design_patterns.pdf",
+        "Sunum.html (seminer)": "Sunum.pdf",
+        "NYP-hafta1.pptx": "NYP-hafta1.pdf",
+        "NYP_Hafta3.pptx": "NYP_Hafta3.pdf",
+        "NYP_Hafta3.1.pptx": "NYP_Hafta3.1.pdf",
+        "NYP_4.pptx": "NYP_4.pdf",
+        "JavaInterface.pptx": "JavaInterface.pdf",
+        "NYP.pptx (özyineleme labı)": "NYP.pdf",
+        "NYP_JavaFx.pptx": "NYP_JavaFx.pdf",
+        "NYP_AraSinavTaslak_2025_2026.docx": "NYP_AraSinavTaslak.pdf"
+      }
     },
     {
       "id": "sinyaller-ve-sistemler",
@@ -37,6 +59,7 @@
       "title": "Atatürk İlkeleri ve İnkılap Tarihi",
       "maps": [],
       "readings": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14"],
+      "vizeSonu": "ch07",
       "tekrar": true
     },
     {

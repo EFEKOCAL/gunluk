@@ -677,6 +677,8 @@
       }).join('')}</ul></div>`;
   }
 
+  let pdfler = null;   // ekrandaki bölüm listesinin PDF bağlantılarını yazar; adresler sonradan gelince yeniden çağrılır
+  window.addEventListener('ders-pdf', () => { if (pdfler) pdfler(); });
   /** bolum: hocanın bölüm numarası; verilirse yalnızca o bölümün anlatımları (2.1, 2.2 …) listelenir. */
   async function renderCourse(c, bolum) {
     const keys = c.maps.map((m) => c.id + '/' + m);
@@ -694,7 +696,7 @@
       return `<li><a class="course" href="#/${c.id}/okuma/${key}/${at || 1}">
           <span><span class="chip">Anlatım</span></span>
           <span class="c-t">${bl ? `${bl.no} ${esc(ad)}` : c.bolumler ? esc(ad) : esc(r.title)}</span>
-          <span class="small muted">${c.bolumler ? '' : esc(ad) + ' · '}${at ? `<b>kaldığın yer: sayfa ${at} / ${r.pages.length}</b>` : r.pages.length + ' sayfa'}${yaz && L.yol.var(r) ? ` · ${L.yol.kutu(r) ? L.yol.kutu(r) + ' kutu yazılacak' : 'vakit kalırsa'}` : ''}${hoca(r)}</span></a></li>`;
+          <span class="small muted">${c.bolumler ? '' : esc(ad) + ' · '}${at ? `<b>kaldığın yer: sayfa ${at} / ${r.pages.length}</b>` : r.pages.length + ' sayfa'}${yaz && L.yol.var(r) ? ` · ${L.yol.kutu(r) ? L.yol.kutu(r) + ' kutu yazılacak' : 'vakit kalırsa'}` : ''}${hoca(r)}</span></a><div class="pdfler small" data-pdf="${key}" role="group" aria-label="Hocanın PDF'leri"></div></li>${key === c.vizeSonu ? '<li class="ayrac small"><span>Vize buraya kadar · sonrası final konuları</span></li>' : ''}`;
     }).join('')}</ul>`;
     const secim = yolVar ? `<div class="courses rd-yol" role="group" aria-label="Çalışma seçeneği">
         ${yolDugme('tum', 'Tüm kaynaklar', 'Her şey açık, ayrıntılarıyla oku')}
@@ -707,6 +709,8 @@
           app.querySelector(`[data-yol="${b.dataset.yol}"]`).focus({ preventScroll: true });
         };
       });
+      pdfler = () => app.querySelectorAll('[data-pdf]').forEach((x) => L.pdf.liste(c, x, texts[readings.indexOf(x.dataset.pdf)]));
+      pdfler();
       if (texts.length) ARA.bagla(c, readings, texts, app.querySelector('[data-gerisi]'));
     };
     if (bolum) {

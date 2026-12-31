@@ -132,6 +132,7 @@
         w.appendChild(pre);
       });
       article.querySelectorAll('[data-gorsel]').forEach(L.gorsel);
+      L.pdf.bagla(d.c, article);
       article.querySelectorAll('.rd-sonra').forEach((x) => {
         const ad = x.dataset.ad;
         x.insertAdjacentHTML('afterbegin', `<button type="button" data-sonra data-ad="${esc(ad)}" aria-label="Vakit kalırsa: ${esc(ad)}" aria-expanded="false"></button>`);
@@ -220,6 +221,7 @@
       ac(ilk);
     }
     window.addEventListener('hashchange', () => { if (pencere) pencere.kapat(); });
+    window.addEventListener('ders-pdf', () => { if (aktif()) document.querySelectorAll('.reading .card').forEach((a) => L.pdf.bagla(d.c, a)); });
 
     /* ---------- yerleşim ---------- */
     function bosluk() {
