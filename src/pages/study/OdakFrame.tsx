@@ -5,6 +5,8 @@ import { KENDINE_GEL_URL } from '../../study'
 import { miniAyarla, odakPenceresiniTanit, useBlokDurumu, useMini } from '../../data/blokDurumu'
 import Ikon from '../../components/Ikon'
 import { altBosluk, useKalinanYer } from './iframeYeri'
+import { useGenis } from '../../genis'
+import BlokGecmisi from './BlokGecmisi'
 
 const EKRANLAR = ['pano', 'odak', 'blok', 'acil', 'program', 'hazirlik', 'rehber', 'gecmis'] // Odak'ın hash rotaları (kendine-gel app.js); pano = ana ekranı, odak = süren blok
 
@@ -33,7 +35,11 @@ export default function OdakFrame() {
 function Cerceve({ acik, mini }: { acik: boolean; mini: string | null }) {
   const { pathname, search, key: anahtar } = useLocation()
   const key = anahtar + pathname + search // elle değişen adreste anahtar hep aynıdır
-  const blokta = useBlokDurumu()?.tur === 'blok'
+  const tur = useBlokDurumu()?.tur
+  const blokta = tur === 'blok'
+  const genis = useGenis()
+  const [sekme, setSekme] = useState<'blok' | 'gecmis'>('blok')
+  const [blokEkrani, setBlokEkrani] = useState(false) // iframe blok formunda ya da süren blokta: geçmiş yalnızca bunların yanında durur
   const kutu = useRef<HTMLDivElement>(null)
   const [boy, setBoy] = useState(320) // mini pencerede içeriğin yüksekliği
   const ref = useRef<HTMLIFrameElement>(null)
@@ -75,6 +81,29 @@ function Cerceve({ acik, mini }: { acik: boolean; mini: string | null }) {
   }, [key])
 
   const miniAcik = mini != null
+  // Pencere ya da sayfa değişince ve süre dolunca yine blok görünür.
+  useEffect(() => setSekme('blok'), [key, miniAcik])
+  useEffect(() => { if (tur === 'alarm') setSekme('blok') }, [tur])
+
+  useEffect(() => {
+    const w = ref.current?.contentWindow
+    if (!w) return
+    const bak = () => setBlokEkrani(/^#\/(blok|odak)/.test(w.location.hash))
+    bak()
+    w.addEventListener('hashchange', bak)
+    return () => w.removeEventListener('hashchange', bak)
+  }, [yuklendi])
+
+  const yanda = acik && genis && blokEkrani // geniş ekranda ikisi yan yana
+  const sekmeli = miniAcik || (acik && !genis && blokEkrani)
+  const gecmiste = sekmeli && sekme === 'gecmis'
+  const sekmeler = (
+    <div className="sekmeler kucuk" role="group" aria-label="Blok ve geçmiş">
+      <button type="button" aria-pressed={!gecmiste} onClick={() => setSekme('blok')}>Blok</button>
+      <button type="button" aria-pressed={gecmiste} onClick={() => setSekme('gecmis')}>Geçmiş</button>
+    </div>
+  )
+
   useLayoutEffect(() => {
     const w = ref.current?.contentWindow
     const d = ref.current?.contentDocument
@@ -130,15 +159,18 @@ function Cerceve({ acik, mini }: { acik: boolean; mini: string | null }) {
   }, [acik, miniAcik])
 
   return (
-    <div ref={kutu} className={miniAcik ? 'kalici blok-mini' : 'kalici'} role={miniAcik ? 'dialog' : undefined} aria-label={miniAcik ? 'Blok' : undefined}
-      style={miniAcik ? { top: box.top, height: boy + 46, maxHeight: `calc(100dvh - ${box.top + box.bottom + 8}px)` } : { top: box.top, bottom: box.bottom, visibility: acik ? 'visible' : 'hidden' }}>
+    <div ref={kutu} className={['kalici', miniAcik && 'blok-mini', yanda && 'blok-yanda', gecmiste && 'gecmiste'].filter(Boolean).join(' ')} role={miniAcik ? 'dialog' : undefined} aria-label={miniAcik ? 'Blok' : undefined}
+      style={miniAcik ? { top: box.top, height: gecmiste ? 560 : boy + 46, maxHeight: `calc(100dvh - ${box.top + box.bottom + 8}px)` } : { top: box.top, bottom: box.bottom, visibility: acik ? 'visible' : 'hidden' }}>
       {miniAcik && (
         <div className="blok-mini-bas">
-          <Link to={`/calisma/odak?ekran=${mini === '#/odak' ? 'odak' : 'blok'}`}>Tam ekran</Link>
+          {sekmeler}
+          <Link to={`/calisma/odak?ekran=${gecmiste ? 'gecmis' : mini === '#/odak' ? 'odak' : 'blok'}`}>Tam ekran</Link>
           <button type="button" onClick={() => miniAyarla(null)} aria-label="Kapat"><Ikon ad="sil" boy={18} /></button>
         </div>
       )}
+      {sekmeli && !miniAcik && <div className="blok-sekme">{sekmeler}</div>}
       <iframe ref={ref} src={src} title="Odak" onLoad={onLoad} />
+      {(yanda || gecmiste) && <aside className="blok-gecmis" aria-label="Çalışma geçmişi"><BlokGecmisi /></aside>}
     </div>
   )
 }

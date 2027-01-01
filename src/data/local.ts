@@ -49,7 +49,7 @@ export const useOrnek = () => useSyncExternalStore(abone, () => ornek)
 export const LOCAL_TABLES = [
   'profiles', 'weights', 'measurements', 'day_flags', 'foods', 'meal_entries',
   'meal_templates', 'meal_template_items', 'books', 'reading_logs', 'book_notes',
-  'reminders', 'habits', 'habit_logs', 'water_logs', 'sleep_logs', 'course_plans', 'day_checkins', 'gym_workouts',
+  'reminders', 'habits', 'habit_logs', 'water_logs', 'sleep_logs', 'course_plans', 'day_checkins', 'gym_workouts', 'calendar_events',
 ] as const
 
 // Depo: misafir verisi ya da giriş yapmış kullanıcının çevrimdışı aynası (offline.ts). user = yeni satırların user_id'si.
@@ -143,7 +143,8 @@ export const SPEC: Record<string, Spec> = {
   water_logs: { def: own, pk: ['id'] },
   sleep_logs: { def: own, pk: ['id'], unique: [['user_id', 'date']] },
   course_plans: { def: own, pk: ['id'], unique: [['user_id', 'course_key']] },
-  day_checkins: { def: (u) => ({ ...own(u), soreness: null, sharp: false }), pk: ['id'], unique: [['user_id', 'date']] },
+  day_checkins: { def: (u) => ({ ...own(u), soreness: null, sharp: false, sleep_quality: null, energy: null, stress: null, mood: null }), pk: ['id'], unique: [['user_id', 'date']] },
+  calendar_events: { def: (u) => ({ ...own(u), start_time: null, end_time: null, kind: 'kisisel', place: null, note: null, off: false }), pk: ['id'] },
   gym_workouts: { def: (u) => ({ ...own(u), started_at: new Date().toISOString(), exercises: [] }), pk: ['id'] },
 }
 

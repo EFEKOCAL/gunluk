@@ -770,7 +770,7 @@ create table if not exists public.day_checkins (
   created_at timestamptz default now(),
   unique (user_id, date)
 );
--- Kas yorgunluğu (2026-12-24): energy, mood, pain, mode artık kullanılmıyor.
+-- Kas yorgunluğu (2026-12-24): pain, mode artık kullanılmıyor.
 alter table public.day_checkins add column if not exists soreness smallint null check (soreness between 1 and 5);
 alter table public.day_checkins add column if not exists sharp boolean not null default false;
 
@@ -785,6 +785,12 @@ begin
     execute format('alter table public.day_checkins alter column %I drop not null', c);
   end loop;
 end $$;
+-- Sabah soruları (2027-01-01): uyku kalitesi, kas ağrısı (soreness), dinçlik (energy), stres, ruh hali ve antrenman isteği (mood).
+-- soreness ve stress: yüksek = kötü. sleep_quality, energy, mood: yüksek = iyi. Ekran hepsini 5 = en iyi olarak gösterir.
+alter table public.day_checkins add column if not exists energy smallint null check (energy between 1 and 5);
+alter table public.day_checkins add column if not exists mood smallint null check (mood between 1 and 5);
+alter table public.day_checkins add column if not exists sleep_quality smallint null check (sleep_quality between 1 and 5);
+alter table public.day_checkins add column if not exists stress smallint null check (stress between 1 and 5);
 grant select, insert, update, delete on public.day_checkins to authenticated;
 alter table public.day_checkins enable row level security;
 drop policy if exists "day_checkins_kendi_satirlari" on public.day_checkins;
@@ -836,3 +842,32 @@ drop policy if exists "ders_pdf_kendi_klasoru" on storage.objects;
 create policy "ders_pdf_kendi_klasoru" on storage.objects
   for select to authenticated
   using (bucket_id = 'ders-pdf' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Takvim: saatli ya da saatsiz etkinlikler (Takvim sayfası).
+
+-- calendar_events: etkinlik başına bir satır. Saat yoksa bütün gün sayılır.
+--   kind  uygulamadaki tür anahtarı (sinav, butunleme, kisisel); yeni tür eklemek şema değişikliği istemez
+--   off   girilmeyecek / iptal: takvimde soluk ve kesik çizgili durur
+create table if not exists public.calendar_events (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  date date not null,
+  start_time time,
+  end_time time,
+  title text not null check (length(btrim(title)) between 1 and 200),
+  kind text not null default 'kisisel' check (length(kind) between 1 and 40),
+  place text check (length(place) <= 200),
+  note text check (length(note) <= 2000),
+  off boolean not null default false,
+  created_at timestamptz default now(),
+  check (end_time is null or (start_time is not null and end_time > start_time))
+);
+create index if not exists calendar_events_user_date on public.calendar_events (user_id, date);
+revoke all on public.calendar_events from anon;
+grant select, insert, update, delete on public.calendar_events to authenticated;
+alter table public.calendar_events enable row level security;
+drop policy if exists "calendar_events_kendi_satirlari" on public.calendar_events;
+create policy "calendar_events_kendi_satirlari" on public.calendar_events
+  for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());

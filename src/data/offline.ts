@@ -52,6 +52,7 @@ const WHOLE: { table: string; order: string; optional?: boolean }[] = [
   { table: 'reminders', order: 'id' },
   { table: 'habits', order: 'id' },
   { table: 'course_plans', order: 'id' },
+  { table: 'calendar_events', order: 'id', optional: true },
   { table: 'gym_workouts', order: 'id', optional: true }, // salonda çekmeyebilir: "geçen sefer" için geçmişin tamamı
 ]
 
@@ -448,7 +449,7 @@ const TABLE_TR: Record<string, string> = {
   weights: 'Kilo', measurements: 'Ölçü', day_flags: 'Gün işareti', foods: 'Besin', meal_entries: 'Yemek',
   meal_templates: 'Şablon', meal_template_items: 'Şablon kalemi', books: 'Kitap', reading_logs: 'Okuma',
   book_notes: 'Kitap notu', reminders: 'Hatırlatma', habits: 'Hedef', habit_logs: 'Hedef kaydı',
-  water_logs: 'Su', sleep_logs: 'Uyku', course_plans: 'Ders planı', day_checkins: 'Kas yorgunluğu', gym_workouts: 'Gym defteri', profiles: 'Profil',
+  water_logs: 'Su', sleep_logs: 'Uyku', course_plans: 'Ders planı', day_checkins: 'Sabah soruları', gym_workouts: 'Gym defteri', calendar_events: 'Takvim', profiles: 'Profil',
 }
 const OP_TR: Record<string, string> = { insert: 'ekleme', update: 'düzenleme', upsert: 'kayıt', delete: 'silme' }
 export function describe(it: Item): string {

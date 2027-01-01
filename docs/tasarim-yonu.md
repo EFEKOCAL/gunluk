@@ -82,6 +82,7 @@ Kartlar enine uzatılmaz; birlikte okunması gereken veriler yan yana gelir. Eş
 - Telefonda altta ikon ve ad; 900 px üstünde aynı gezinme üst çubuğun ortasına geçer.
 - Ders kaynakları ayrı sekmedir (Dersler, misafirde yok). Süren blok arkada yaşar; üst çubuktaki düğme (`BlokCipi`) bloğu mini pencerede açar, sayfadan çıkılmaz (`OdakFrame`, stili `gunluk-theme.css` `data-mini`). Kalan süre dakikayla yazılır, saniye saymaz.
 - Çalışma'nın girişi yereldir. Araçlar oradan tek tek açılır; gömülü Odak kendi menüsünü gizler (`data-gomulu`).
+- Takvim üst çubuktaki ikondan açılır; alt gezinmede yer yok. Izgara FullCalendar 7 (MIT), renkleri `src/pages/takvim.css`'te token'lara bağlı; araç çubuğu ve form bizim. Yeni tür: `src/data/takvim.ts` `TURLER` + `.tur-…` rengi.
 - İkonlar `src/components/Ikon.tsx`: 24'lük ızgara, tek çizgi kalınlığı.
 
 ## Hareket

@@ -1,24 +1,64 @@
-// Kas yorgunluğu, yatış ve kalkış kuralları (saf mantık; çalışma zamanı importu yok, node ile doğrudan test edilir).
+// Sabah soruları, yatış ve kalkış kuralları (saf mantık; çalışma zamanı importu yok, node ile doğrudan test edilir).
 // Eşikler kanıtlanmış sınırlar değil, temkinli varsayımlardır (docs/literatur/SISTEM.md).
 import type { SleepLog } from './sleep'
 
 export type Soreness = 1 | 2 | 3 | 4 | 5
-export type Checkin = { id: string; date: string; soreness: Soreness | null; sharp: boolean }
+export type Checkin = {
+  id: string; date: string; soreness: Soreness | null; sharp: boolean
+  sleep_quality: number | null; energy: number | null; stress: number | null; mood: number | null
+}
 
-export const SORENESS: { level: Soreness; label: string; hint: string }[] = [
-  { level: 1, label: 'Dinlenmiş', hint: 'ağrı yok, bacaklar hafif' },
-  { level: 2, label: 'Hafif', hint: 'kolay gün sonrası, dokununca belli' },
-  { level: 3, label: 'Orta', hint: 'normal gym ya da tempo sonrası, merdivende belli' },
-  { level: 4, label: 'Ağır', hint: 'uzun antrenman sonrası, hareketler tutuk' },
-  { level: 5, label: 'Çok ağır', hint: 'yarış ya da ağır gym sonrası, merdiven inmek zor' },
+// Sabah soruları. Ekranda hepsinde 5 en iyisidir; soreness ve stress sütunları adları gibi saklanır (yüksek = kötü), burada çevrilir.
+export type SoruKey = 'sleep_quality' | 'soreness' | 'energy' | 'stress' | 'mood'
+export const SORULAR: { key: SoruKey; ad: string; kisa: string; secenek: [string, string, string, string, string]; ters?: true }[] = [
+  { key: 'sleep_quality', ad: 'Uyku kalitem nasıldı?', kisa: 'Uyku', secenek: ['çok kötü', 'kötü', 'orta', 'iyi', 'çok iyi'] },
+  { key: 'soreness', ad: 'Kas ağrım ve bacaklarım nasıl?', kisa: 'Kaslar', ters: true, secenek: ['çok ağrılı', 'ağrılı, tutuk', 'merdivende belli', 'hafif', 'dinlenmiş'] },
+  { key: 'energy', ad: 'Yorgunluk düzeyim ne?', kisa: 'Dinçlik', secenek: ['çok yorgun', 'yorgun', 'orta', 'dinç', 'çok dinç'] },
+  { key: 'stress', ad: 'Genel stres düzeyim ne?', kisa: 'Rahatlık', ters: true, secenek: ['çok stresli', 'stresli', 'orta', 'rahat', 'çok rahat'] },
+  { key: 'mood', ad: 'Ruh halim ve antrenman isteğim nasıl?', kisa: 'Ruh hali ve istek', secenek: ['çok düşük', 'düşük', 'orta', 'iyi', 'çok iyi'] },
 ]
+const TERS = new Set<SoruKey>(SORULAR.filter((s) => s.ters).map((s) => s.key))
+export const cevir = (key: SoruKey, v: number) => (TERS.has(key) ? 6 - v : v) // ekran puanı <-> sütun değeri
+export const puan = (c: Checkin, key: SoruKey): number | null => (c[key] == null ? null : cevir(key, c[key]))
+export const yanitli = (c: Checkin | null | undefined): c is Checkin => c != null && SORULAR.every((s) => c[s.key] != null)
+
+// Kişinin normali: son 7 günden önceki 3 haftanın ortalaması. Son 7 gün buna karışmaz ki sapma kendi kendini örtmesin.
+export const NORMAL_GUN = 28
+export const NORMAL_EN_AZ = 14
+const SON_EN_AZ = 4
+const ort = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
+export type Normal = { normal: number; son: number | null; durum: 'altında' | 'normalinde' | 'üstünde' | null }
+
+// rows: son 28 günün kayıtları. Yeterli sabah yoksa null.
+export function normalHesapla(rows: Checkin[], today: string, key: SoruKey): Normal | null {
+  const once: number[] = []
+  const son: number[] = []
+  for (const c of rows) {
+    if (!yanitli(c)) continue
+    const fark = Math.round((Date.parse(today) - Date.parse(c.date)) / 86_400_000)
+    if (fark >= 0 && fark < 7) son.push(puan(c, key)!)
+    else if (fark >= 7 && fark < NORMAL_GUN) once.push(puan(c, key)!)
+  }
+  if (once.length < NORMAL_EN_AZ) return null
+  const normal = ort(once)
+  if (son.length < SON_EN_AZ) return { normal, son: null, durum: null }
+  // Yedi günlük ortalamanın olağan oynaması günlük sapmanın ~0,75'i kadardır (2 standart hata); yarım puandan küçük fark sayılmaz.
+  const sapma = Math.sqrt(once.reduce((a, x) => a + (x - normal) ** 2, 0) / (once.length - 1))
+  const d = ort(son) - normal
+  const esik = Math.max(0.5, 0.75 * sapma)
+  return { normal, son: ort(son), durum: d <= -esik ? 'altında' : d >= esik ? 'üstünde' : 'normalinde' }
+}
+
+// Sabah ekranının kendiliğinden geldiği saatler: 05:00'ten önce hâlâ önceki gecedir, 15:00'ten sonra sabah sayılmaz.
+export const sabahMi = (h: number) => h >= 5 && h < 15
 
 // Yalnızca koşu önerisini etkiler. Kademe eşikleri kanıtlanmış sınır değil, temkinli varsayımdır.
-export function runAdvice(c: Pick<Checkin, 'soreness' | 'sharp'> | null): 'normal' | 'easy' | 'easyOrRest' | 'rest' | 'stop' {
+// normal: kas puanının kişisel normali (5 = dinlenmiş). Orta kademe zaten normaliyse koşuyu kısıtlamaz.
+export function runAdvice(c: Pick<Checkin, 'soreness' | 'sharp'> | null, normal: number | null = null): 'normal' | 'easy' | 'easyOrRest' | 'rest' | 'stop' {
   if (c?.sharp) return 'stop'
   if (c?.soreness === 5) return 'rest'
   if (c?.soreness === 4) return 'easyOrRest'
-  return c?.soreness === 3 ? 'easy' : 'normal'
+  return c?.soreness === 3 && (normal == null || normal - 3 >= 0.5) ? 'easy' : 'normal'
 }
 
 export function medianOf(values: number[]): number | null {

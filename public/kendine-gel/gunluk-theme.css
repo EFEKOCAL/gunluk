@@ -19,6 +19,7 @@
 /* Günlük içinde gömülüyken (src/theme.ts data-gomulu yazar): kart ve düğmeler Günlük'le aynı; menünün yerini
    Çalışma'nın girişi tutar. Doğrudan açılınca Odak'ın kendi menüsü durur. */
 [data-gomulu] .top { display: none; }
+[data-gomulu] { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 /* Ana ekranda Çalışma girişiyle yinelenenler (blok başlat, bugün, süreler) gizlenir; yoklama, haftalık değerlendirme, yedek kalır. */
 [data-gomulu] #app:has(> .today.card) > :is(.actions, .today, .work) { display: none; }
 [data-gomulu] main { max-width: 672px; padding-top: 8px; }

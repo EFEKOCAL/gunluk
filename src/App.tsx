@@ -11,6 +11,7 @@ import { clearMirror, setOfflineUser, storedSession } from './data/offline'
 import { kimlikKur } from './data/ornek'
 import Karsilama from './pages/Karsilama'
 import OrnekBandi from './components/OrnekBandi'
+import SabahKapisi from './components/SabahEkrani'
 import OfflineBar from './components/OfflineBar'
 import Dersler, { KaynakFrame } from './pages/study/KaynakFrame'
 import OdakFrame from './pages/study/OdakFrame'
@@ -26,6 +27,7 @@ const FoodPage = lazy(() => import('./pages/food/FoodPage'))
 const MyFoods = lazy(() => import('./pages/food/MyFoods'))
 const Hedefler = lazy(() => import('./pages/Hedefler'))
 const Hafta = lazy(() => import('./pages/Hafta'))
+const Takvim = lazy(() => import('./pages/Takvim'))
 const Spor = lazy(() => import('./pages/Spor'))
 const GymDefteri = lazy(() => import('./pages/GymDefteri'))
 const Calisma = lazy(() => import('./pages/Calisma'))
@@ -56,7 +58,7 @@ function baslik(pathname: string, search: string): { ad: string; geri?: string }
   return ({
     '/vucut': { ad: 'Vücut' }, '/yemek': { ad: 'Yemek' }, '/spor': { ad: 'Spor' }, '/spor/gym': { ad: 'Gym defteri', geri: '/spor?sekme=bugun' }, '/calisma': { ad: 'Çalışma' }, '/dersler': { ad: 'Dersler' }, '/okuma': { ad: 'Okuma' },
     '/yemek/besinler': { ad: 'Yemek', geri: '/yemek' }, '/hafta': { ad: 'Haftalık özet', geri: '/' }, '/hedefler': { ad: 'Hedefler', geri: '/' },
-    '/profil': { ad: 'Profil' }, '/profil/nasil-calisiyor': { ad: 'Profil', geri: '/profil' },
+    '/takvim': { ad: 'Takvim' }, '/profil': { ad: 'Profil' }, '/profil/nasil-calisiyor': { ad: 'Profil', geri: '/profil' },
   } as Record<string, { ad: string; geri?: string }>)[pathname] ?? { ad: 'Günlük' }
 }
 
@@ -121,6 +123,7 @@ export default function App() {
           <BlokCipi yol={pathname} misafir={guest} />
           {pathname === '/calisma/odak' && <a href={KENDINE_GEL_URL} target="_blank" rel="noopener noreferrer" aria-label="Odak'ı yeni sekmede aç" title="Yeni sekmede aç"><Ikon ad="disari" /></a>}
           {guest && <NavLink to="/profil" className="guest-chip">{ornek ? 'Örnek' : 'Misafir'}</NavLink>}
+          <NavLink to="/takvim" aria-label="Takvim" title="Takvim"><Ikon ad="program" /></NavLink>
           <NavLink to="/profil" aria-label="Profil" title="Profil"><Ikon ad="profil" /></NavLink>
         </span>
       </header>
@@ -144,6 +147,7 @@ export default function App() {
             <Route path="/okuma" element={<Okuma />} />
             <Route path="/okuma/kitap/:id" element={<BookDetail />} />
             <Route path="/hafta" element={<Hafta />} />
+            <Route path="/takvim" element={<Takvim />} />
             <Route path="/hedefler" element={<Hedefler />} />
             <Route path="/profil" element={<Profil />} />
             <Route path="/profil/nasil-calisiyor" element={<NasilCalisir />} />
@@ -164,6 +168,7 @@ export default function App() {
         {!guest && <NavLink to="/dersler"><Ikon ad="calisma" />Dersler</NavLink>}
         <NavLink to="/okuma"><Ikon ad="kitap" />Okuma</NavLink>
       </nav>
+      <SabahKapisi key={'sabah' + (session?.user.id ?? 'misafir')} />
       {loggedIn && <GuestTransfer />}
     </div>
   )

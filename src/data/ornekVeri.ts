@@ -115,7 +115,7 @@ export function ornekVeri(simdi: Date): { tablolar: Record<string, Row[]>; odak:
   const meal_templates = sablonlar.map(([name], i) => satir(D(50), { id: `ornek-sablon-${i}`, name }))
   const meal_template_items = sablonlar.flatMap(([, tabak], i) => tabak.map(([k, g], position) => ({ id: `ornek-kalem-${i}-${position}`, template_id: `ornek-sablon-${i}`, position, ...kalem(k, g) })))
 
-  // Uyku ve kas yorgunluğu
+  // Uyku ve sabah soruları
   const saatYaz = (dk: number) => { const m = ((Math.round(dk / 5) * 5) % 1440 + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` }
   const sleep_logs: Row[] = []
   for (let i = 45; i >= 0; i--) {
@@ -124,7 +124,11 @@ export function ornekVeri(simdi: Date): { tablolar: Record<string, Row[]>; odak:
     const kisa = r() < 0.12
     sleep_logs.push(satir(D(i), { date: D(i), bed_time: saatYaz(23 * 60 + 15 + (haftaSonu ? 40 : 0) + (kisa ? 80 : 0) + dal(25)), wake_time: saatYaz(7 * 60 + (haftaSonu ? 50 : 0) + dal(15)), quality: kisa ? 2 : sec([3, 4, 4, 5]) }))
   }
-  const day_checkins = [12, 9, 7, 5, 3, 2, 1].map((i) => satir(D(i), { date: D(i), soreness: sec([1, 2, 2, 3]), sharp: false }))
+  const z = zar(7)
+  const biri = (xs: number[]) => xs[Math.floor(z() * xs.length)]
+  const day_checkins = Array.from({ length: 28 }, (_, i) => i).filter((i) => i !== 11 && i !== 19).map((i) => satir(D(i), {
+    date: D(i), sharp: false, sleep_quality: biri([3, 4, 4, 5]), soreness: biri([1, 2, 2, 3]), energy: biri([3, 3, 4, 4]), stress: biri(i < 7 ? [3, 3, 4] : [2, 2, 3]), mood: biri([3, 4, 4, 5]),
+  }))
 
   // Spor: haftada 3 koşu, 3 gym; bugün boş bırakılır ki öneri görünsün
   const activities: Row[] = []
@@ -231,6 +235,14 @@ export function ornekVeri(simdi: Date): { tablolar: Record<string, Row[]>; odak:
     satir(D(2), { date: D(-4), text: 'Diş hekimi, 14.30', done_at: null }),
   ]
 
+  const etkinlik = (gun: number, title: string, kind: string, bas: string | null, bit: string | null, x: Row = {}) =>
+    satir(D(7), { date: D(-gun), title, kind, start_time: bas, end_time: bit, place: null, note: null, off: false, ...x })
+  const calendar_events = [
+    etkinlik(1, 'Proje toplantısı', 'kisisel', '14:00', '15:00'), etkinlik(3, 'Halı saha', 'kisisel', '20:00', '21:00'),
+    etkinlik(6, 'Fizik', 'sinav', '10:30', '11:50', { place: 'B-204' }), etkinlik(6, 'Lineer Cebir', 'sinav', '15:00', '16:20', { off: true }),
+    etkinlik(9, 'Olasılık', 'sinav', '13:00', '14:20'), etkinlik(20, 'Lineer Cebir', 'butunleme', '15:00', '16:20'),
+  ]
+
   // Odak blokları (public/kendine-gel'in kayıt biçimi)
   const entries: Row[] = []
   const adlar = Object.keys(DERSLER)
@@ -257,7 +269,7 @@ export function ornekVeri(simdi: Date): { tablolar: Record<string, Row[]>; odak:
     tablolar: {
       profiles: [{ user_id: U, height_cm: 178, birth_date: '1997-05-14', sex: 'erkek', goal_kg: 75, measure_weekday: isoWeekday(D(5)), activity_level: null, pace_pct: null, kcal_target: null, protein_target: null, break_until: null, updated_at: an(D(GUN), 9).toISOString() }],
       weights, measurements, day_flags: [], foods, meal_entries, meal_templates, meal_template_items, water_logs, sleep_logs, day_checkins,
-      activities, gym_workouts, books, reading_logs, book_notes, habits, habit_logs, reminders, course_plans: [],
+      activities, gym_workouts, books, reading_logs, book_notes, habits, habit_logs, reminders, calendar_events, course_plans: [],
     },
     odak: { v: 2, entries, active: null, break: null, prefs: { courses: adlar, goalMin: 120, minutes: 25, introSeen: true, notifAsked: false, wakeLock: true, plans: [] } },
   }

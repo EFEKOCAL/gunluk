@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { parseWakePlan, type WakePlan } from '../checkin'
-import KasYorgunlugu from './KasYorgunlugu'
+import SabahOzeti from './SabahOzeti'
 import KalkisPlani from './KalkisPlani'
 import { fmtClock } from '../sleep'
 import { usePusula } from '../data/checkin'
@@ -56,9 +56,9 @@ export default function PusulaCard({ today }: { today: string }) {
   )
 }
 
-// Kalkış planı, akşam yatış hedefi, isteğe bağlı kas yorgunluğu. Akşam "Şimdi"nin altında, gündüz Uyku'nun altında durur (Day).
+// Kalkış planı, akşam yatış hedefi, sabah soruları ve kişisel normal. Akşam "Şimdi"nin altında, gündüz Uyku'nun altında durur (Day).
 export function DinlenmeCard({ today }: { today: string }) {
-  const { checkin, bed, lastWake, loggedToday, pending, error, sleepError } = usePusula(today)
+  const { checkin, son28, bed, lastWake, loggedToday, pending, error, sleepError } = usePusula(today)
   const [block, setBlock] = useState(() => localStorage.getItem(BLOCK_KEY) ?? '')
   const [wakePlan, setWakePlan] = useState(() => parseWakePlan(localStorage.getItem(WAKE_KEY)))
   function saveWakePlan(p: WakePlan | null) {
@@ -94,7 +94,7 @@ export function DinlenmeCard({ today }: { today: string }) {
           </details>
         </>
       )}
-      <KasYorgunlugu today={today} checkin={checkin} pending={pending} error={error} />
+      <SabahOzeti today={today} checkin={checkin} son28={son28} pending={pending} error={error} />
     </section>
   )
 }

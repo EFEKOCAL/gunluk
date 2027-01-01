@@ -1,0 +1,53 @@
+/* Takvim sayfası. Izgara FullCalendar'dır (MIT); renkleri buradaki değişkenlerle Günlük temasına bağlanır. */
+.takvim-fc {
+  --fc-classic-primary: var(--accent); --fc-classic-primary-foreground: var(--accent-ink);
+  --fc-classic-event: var(--raised); --fc-classic-event-contrast: var(--text);
+  --fc-classic-background-event: var(--accent); --fc-classic-background-event-opacity: 15%; --fc-classic-background-event-foreground-opacity: 50%;
+  --fc-classic-highlight: var(--accent-soft); --fc-classic-today: var(--accent-soft); --fc-classic-now: var(--accent);
+  --fc-classic-background: var(--card); --fc-classic-faint: var(--raised); --fc-classic-muted: var(--raised); --fc-classic-strong: var(--track);
+  --fc-classic-foreground: var(--text); --fc-classic-faint-foreground: var(--muted); --fc-classic-muted-foreground: var(--muted);
+  --fc-classic-border: var(--border); --fc-classic-strong-border: var(--field);
+  font: .8rem/1.35 var(--sans);
+}
+.tur-sinav { --tur: var(--cat-4); }
+.tur-butunleme { --tur: var(--cat-2); }
+.tur-kisisel { --tur: var(--cat-5); }
+.tur-not { --tur: var(--chart-daily); }
+
+main:has(> .takvim) { max-width: none; }
+.takvim-bas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; margin-bottom: .75rem; }
+.takvim-bas .ranges { width: 18rem; max-width: 100%; margin: 0; }
+.takvim-gez { display: flex; align-items: center; gap: .25rem; min-width: 0; }
+.takvim-gez h2 { margin: 0; }
+.takvim-gez .sessiz { display: grid; flex: none; place-items: center; width: 44px; padding: 0; }
+.takvim-gez .small { flex: none; margin-left: .5rem; }
+.takvim-duzen { display: grid; gap: .75rem; align-items: start; }
+.takvim-duzen > * { min-width: 0; }
+.takvim-yan { scroll-margin-block: 1rem calc(5.5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 1000px) {
+  .takvim-duzen { grid-template-columns: minmax(0, 1fr) 20rem; }
+  .takvim-yan { display: flex; flex-direction: column; gap: .75rem; }
+  .takvim-yan .card { margin: 0; }
+}
+@media (max-width: 639px) {
+  .takvim-bas .ranges { width: 100%; }
+  .takvim-gez { width: 100%; }
+  .takvim-gez h2 { flex: 1; font-size: 1.1rem; text-align: center; }
+}
+
+.takvim .gun-secili { box-shadow: inset 0 0 0 2px var(--accent); }
+.takvim-fc .olay, .olay.takvim-fc { border-color: transparent; border-radius: 6px; background: color-mix(in srgb, var(--tur) 24%, var(--card)); cursor: pointer; }
+.olay-ic { display: block; min-width: 0; padding: .2rem .3rem; color: var(--text); font-size: .8rem; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+.olay-ic b { display: block; font-weight: 600; }
+.takvim-fc .olay.soluk { border: 1px dashed var(--field); background: transparent; }
+:is(.olay.soluk, .olay.gecti) .olay-ic { color: var(--muted); }
+@media (max-width: 639px) {
+  .olay-ic { padding: .15rem .1rem .15rem .2rem; font-size: .75rem; line-height: 1.2; }
+  .olay-ic > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}
+
+.takvim-liste .linkrow { width: 100%; }
+.takvim-liste .linkrow > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.takvim-liste .linkrow > .soluk { color: var(--muted); }
+.takvim-liste i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tur); }
+.takvim-ekle { width: 100%; margin-top: .75rem; }
