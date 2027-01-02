@@ -1,6 +1,7 @@
 """Bölüm anlatımlarını (markdown) Kalıcı'nın okuma sayfalarına (JSON + HTML) çevirir.
 
-Kullanım:  python scripts/okuma-uret.py "<anlatimlar klasörü>" [ders kimliği]
+Kullanım:  python scripts/okuma-uret.py "<anlatimlar klasörü>" [ders kimliği] [bölüm no ...]
+Bölüm numarası verilmezse dersin bütün bölümleri üretilir.
 Metne dokunmaz: yalnızca biçimi HTML'e çevirir ve kavram sayfalarına böler.
 Yalnızca bu anlatımlarda geçen markdown yapıları desteklenir.
 """
@@ -64,6 +65,18 @@ SRC = re.compile(rf' \(({BIR}(?:, {BIR})*)\)$') if KAYNAK else None
 # Başlık sonundaki slayt yeri: (9.30), (9.30–9.32), (6.59, 6.61), (R.5) RAID dosyası, (11.39, R.15–R.17)
 SLIDES = re.compile(r' \(((?:\d+|R)\.\d+(?:(?:–|, )(?:\d+|R)\.\d+)*)\)$')
 
+# Tanım kaynağı olarak canlı bağlantı verilebilen siteler
+SITELER = '|'.join(re.escape(x) for x in (
+    'docs.oracle.com', 'openjfx.io', 'refactoring.guru', 'microservices.io',
+    'pages.cs.wisc.edu', 'www.os-book.com', 'man7.org', 'pubs.opengroup.org', 'docs.kernel.org', 'learn.microsoft.com',
+    'algs4.cs.princeton.edu', 'xlinux.nist.gov', 'ocw.mit.edu', 'cp-algorithms.com', 'mitpress.mit.edu',
+    'ccrma.stanford.edu', 'www.dspguide.com', 'mathworld.wolfram.com', 'lpsa.swarthmore.edu',
+    'www.deeplearningbook.org', 'neuralnetworksanddeeplearning.com', 'cs231n.github.io', 'd2l.ai', 'keras.io', 'developers.google.com',
+    'ww1.microchip.com', 'onlinedocs.microchip.com', 'www.microchip.com', 'developerhelp.microchip.com',
+    'ataturkansiklopedisi.gov.tr', 'islamansiklopedisi.org.tr', 'www.ttk.gov.tr', 'ttk.gov.tr', 'www.atam.gov.tr', 'atam.gov.tr',
+    'www.tbmm.gov.tr', 'www.mfa.gov.tr', 'www.britannica.com',
+))
+
 ALLOWED = r'</?(?:b|code|br|sub|sup|summary|details)>'
 ITEM = re.compile(r'^([-*]|(\d+)\.) +(.*)$')
 
@@ -77,7 +90,7 @@ def inline(text):
 
     text = re.sub(r'`([^`]+)`', lambda m: keep(f'<code>{html.escape(m[1].replace(chr(92) + "|", "|"), quote=False)}</code>'), text)
     text = re.sub(ALLOWED, lambda m: keep(m[0]), text)
-    text = re.sub(r'\[([^\]]+)\]\((https://(?:www\.youtube\.com/watch\?v=[\w-]+|(?:docs\.oracle\.com|openjfx\.io|refactoring\.guru|microservices\.io)/[\w./-]+))\)',  # yalnız izleme önerisi ve tanım kaynağı canlı bağlantı olur
+    text = re.sub(r'\[([^\]]+)\]\((https://(?:www\.youtube\.com/watch\?v=[\w-]+|(?:' + SITELER + r')/[\w./~#%?=-]*))\)',  # yalnız izleme önerisi ve tanım kaynağı canlı bağlantı olur
                   lambda m: keep(f'<a href="{m[2]}" target="_blank" rel="noopener">') + m[1] + keep('</a>'), text)
     text = re.sub(r'\[([^\]]+)\]\([^)\s]+\)', r'\1', text)  # yerel dosya bağlantısı: yalnız yazısı
     text = html.escape(text.replace('\\|', '|'), quote=False)
@@ -313,7 +326,7 @@ def build(path, ch):
 if __name__ == '__main__':
     src = Path(sys.argv[1])
     OUT.mkdir(parents=True, exist_ok=True)
-    for ch in range(1, 21):
+    for ch in map(int, sys.argv[3:]) if len(sys.argv) > 3 else range(1, 21):
         path = src / f'ch{ch:02}.md'
         if path.exists():
             print(ch, len(build(path, ch)['pages']), 'sayfa')
