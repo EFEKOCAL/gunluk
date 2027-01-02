@@ -77,7 +77,7 @@ def inline(text):
 
     text = re.sub(r'`([^`]+)`', lambda m: keep(f'<code>{html.escape(m[1].replace(chr(92) + "|", "|"), quote=False)}</code>'), text)
     text = re.sub(ALLOWED, lambda m: keep(m[0]), text)
-    text = re.sub(r'\[([^\]]+)\]\((https://www\.youtube\.com/watch\?v=[\w-]+)\)',  # izleme önerisi: tek canlı bağlantı türü
+    text = re.sub(r'\[([^\]]+)\]\((https://(?:www\.youtube\.com/watch\?v=[\w-]+|(?:docs\.oracle\.com|openjfx\.io|refactoring\.guru|microservices\.io)/[\w./-]+))\)',  # yalnız izleme önerisi ve tanım kaynağı canlı bağlantı olur
                   lambda m: keep(f'<a href="{m[2]}" target="_blank" rel="noopener">') + m[1] + keep('</a>'), text)
     text = re.sub(r'\[([^\]]+)\]\([^)\s]+\)', r'\1', text)  # yerel dosya bağlantısı: yalnız yazısı
     text = html.escape(text.replace('\\|', '|'), quote=False)
