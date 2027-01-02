@@ -138,3 +138,26 @@ html:has(.rd-pencere[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .rd-java-not { margin: 0; padding: 10px 14px; }
 .rd-java-cikti { flex: none; min-height: 96px; max-height: 38%; margin: 0; padding: 10px 14px; overflow: auto; border-top: 1px solid var(--line); font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .rd-java-cikti.hata { color: var(--no); }
+
+/* Satır numaraları ve "Satır satır" penceresi (satir.js) */
+pre code[data-no] { display: block; position: relative; padding-left: calc(var(--nb) * 1ch + 1.6ch); }
+pre code[data-no]::before { content: attr(data-no); position: absolute; top: 0; left: 0; width: calc(var(--nb) * 1ch); white-space: pre; text-align: right; color: var(--muted); opacity: .75; pointer-events: none; }
+.rd-kod button[data-satir] { right: auto; left: 4px; width: auto; padding: 0 8px; font: inherit; font-size: 13px; color: var(--accent); }
+.rd-kod button[data-satir]::after { content: '☰ Satır satır'; }
+.rd-kod button[data-calistir] ~ button[data-satir] { left: 92px; }
+.rd-satir .rd-p-ic { padding: 14px 16px 20px; }
+.rd-satir ol { list-style: none; margin: 0; padding: 0; }
+.rd-satir li { padding: 10px 0; border-top: 1px solid var(--line); }
+.rd-satir p { margin: 0; line-height: 1.5; }
+.rd-satir .st-ozet { margin-bottom: 12px; font-weight: 600; }
+.st-kod { display: grid; grid-template-columns: 2ch minmax(0, 1fr); gap: 0 1.4ch; align-items: baseline; margin-bottom: 6px; font: 13.5px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.st-kod i { font-style: normal; text-align: right; color: var(--muted); }
+.st-kod code { padding: 0 0 0 calc(var(--g) * 1ch); background: none; font: inherit; color: var(--accent); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rd-satir li > p { padding-left: 3.4ch; }
+.rd-satir p code { padding: 1px 5px; border-radius: 5px; background: var(--bg); font: .9em ui-monospace, "Cascadia Mono", Consolas, monospace; }
+@media (min-width: 800px) {
+  .rd-satir { width: min(1100px, calc(100vw - 24px)); }
+  .rd-satir li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  .st-kod { margin: 0; }
+  .rd-satir li > p { padding: 0; }
+}

@@ -91,5 +91,5 @@
     dlg.showModal();
   }
 
-  L.java = { bagla, ac };
+  L.java = { bagla, ac, karma };
 })(window.L = window.L || {});
