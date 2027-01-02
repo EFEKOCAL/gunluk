@@ -344,3 +344,29 @@ button.course { font: inherit; width: 100%; text-align: left; cursor: pointer; }
 .ts-h pre { overflow-x: auto; }
 .fb .ts-h { margin: 12px 0; background: var(--card); color: var(--ink); }
 .tk-cta a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* Kod bulmacaları: her satır dokunulur; uzun satır kendi girintisinin altına sarılır */
+.bm-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bm-kod { margin: 10px 0 14px; padding: 6px 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg); }
+.bm-s { display: flex; align-items: baseline; width: 100%; min-height: 30px; margin: 0; padding: 4px 10px 4px 0; border: 0; border-left: 3px solid transparent; background: none; color: var(--ink);
+  text-align: left; font: 14px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.bm-s i { flex: none; width: 34px; padding-right: 10px; text-align: right; font-style: normal; color: var(--muted); user-select: none; }
+.bm-s code { flex: 1; min-width: 0; font: inherit; padding: 0 0 0 calc((var(--g) + 2) * 1ch); text-indent: -2ch; background: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+button.bm-s:not(:disabled) { cursor: pointer; }
+button.bm-s:hover:not(:disabled) { background: var(--accent-soft); }
+.bm-s[aria-pressed="true"] { background: var(--warn-soft); border-left-color: var(--warn-mid); }
+.bm-s:focus-visible { outline-offset: -2px; }
+.bm-s.bulundu { background: var(--ok-soft); border-left-color: var(--ok); }
+.bm-s.kacti { background: var(--no-soft); border-left-color: var(--no); }
+.bm-s.fazla { background: none; border-left-color: var(--no); }
+.bm-s.fazla::after { content: 'doğruydu'; flex: none; font-size: 12px; color: var(--no); }
+.bm-n { margin: 0 0 4px; padding: 8px 14px 10px 37px; border-left: 3px solid var(--ok); background: var(--card); font-size: 15px; }
+.bm-n.no { border-left-color: var(--no); }
+.bm-n p { margin: 0; }
+.bm-n .bm-fix { margin-top: 6px; overflow-wrap: anywhere; }
+.bm-s input { max-width: 100%; height: 30px; margin: 1px 2px; padding: 0 1ch; font: inherit; text-indent: 0; border: 1px solid var(--muted); border-radius: 6px; background: var(--card); color: var(--ink); }
+.bm-s input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.bm-s input.right { background: var(--ok-soft); border-color: var(--ok); }
+.bm-s input.wrong { background: var(--no-soft); border-color: var(--no); text-decoration: line-through; }
+.bm-cikti { margin: 0 0 4px; padding: 8px 12px; border-radius: 8px; background: var(--card); color: var(--ink); white-space: pre-wrap; }
+[data-alt] .center { margin-top: 14px; }

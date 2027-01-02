@@ -1,0 +1,3412 @@
+{
+ "imp": "import java.util.*;\nimport java.io.*;\n",
+ "konular": [
+  {
+   "no": 1,
+   "ad": "Nesneler ve sınıflar",
+   "okuma": "ch01",
+   "sorular": [
+    {
+     "id": "75097a4c",
+     "t": "h",
+     "ad": "Daire sınıfı",
+     "kod": [
+      "class Daire {",
+      "  private double r;",
+      "  public void Daire(double r) {",
+      "    this.r = r;",
+      "  }",
+      "  public double alan() { return Math.PI * r * r; }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Daire d = new Daire(5);",
+      "    System.out.println(d.alan() > 78);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 2,
+       "tur": "d",
+       "neden": "Dönüş türü (<code>void</code>) yazılınca yapıcı olmaktan çıkar, sıradan metot olur. Sınıfta yapıcı kalmadığı için <code>new Daire(5)</code> derlenmez.",
+       "es": [
+        9
+       ],
+       "fix": "public Daire(double r) {"
+      }
+     ],
+     "cikti": "true",
+     "kos": 1
+    },
+    {
+     "id": "37da11a0",
+     "t": "h",
+     "ad": "Sayaç ve static",
+     "kod": [
+      "class Sayac {",
+      "  static int toplam = 0;",
+      "  int id;",
+      "  Sayac() { toplam++; id = toplam; }",
+      "  static void yaz() {",
+      "    System.out.println(\"Toplam \" + toplam);",
+      "    System.out.println(\"Ben \" + id);",
+      "    System.out.println(this.toplam);",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    new Sayac();",
+      "    new Sayac();",
+      "    Sayac.yaz();",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 6,
+       "tur": "d",
+       "neden": "static metot nesne olmadan çağrılır, \"hangi nesnenin <code>id</code>'si?\" sorusunun cevabı yok. Satır silinir ya da metot static olmaktan çıkar.",
+       "fix": ""
+      },
+      {
+       "s": 7,
+       "tur": "d",
+       "neden": "static metodun içinde <code>this</code> yoktur.",
+       "fix": "System.out.println(Sayac.toplam);"
+      }
+     ],
+     "cikti": "Toplam 2\n2",
+     "kos": 1
+    },
+    {
+     "id": "634d72bc",
+     "t": "h",
+     "ad": "Banka hesabı",
+     "kod": [
+      "class Hesap {",
+      "  private double bakiye;",
+      "  public Hesap(double bakiye) {",
+      "    bakiye = bakiye;",
+      "  }",
+      "  public double getBakiye() { return bakiye; }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Hesap h = new Hesap(500);",
+      "    h.bakiye = 1000;",
+      "    System.out.println(h.getBakiye());",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 3,
+       "tur": "m",
+       "neden": "<code>this</code> yok: parametre kendine atanır, alan 0 kalır. Derleyici uyarmaz, sonuç sessizce yanlış çıkar.",
+       "fix": "this.bakiye = bakiye;"
+      },
+      {
+       "s": 10,
+       "tur": "d",
+       "neden": "<code>bakiye</code> private, sınıfın dışından ulaşılamaz. Değişecekse bunu yapan bir metot yazılır.",
+       "fix": ""
+      }
+     ],
+     "cikti": "500.0",
+     "kos": 1
+    },
+    {
+     "id": "0d1acdd2",
+     "t": "h",
+     "ad": "Yapıcılar",
+     "kod": [
+      "class Nokta {",
+      "  int x, y;",
+      "  Nokta(int x, int y) {",
+      "    this.x = x;",
+      "    this.y = y;",
+      "  }",
+      "  Nokta(int x) {",
+      "    this(x, 0);",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Nokta a = new Nokta(3, 4);",
+      "    Nokta b = new Nokta(7);",
+      "    Nokta c = new Nokta();",
+      "    System.out.println(a.y + b.y + c.y);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 14,
+       "tur": "d",
+       "neden": "Bir yapıcı yazınca Java parametresiz varsayılan yapıcıyı artık koymaz.",
+       "fix": "Nokta c = new Nokta(0, 0);"
+      }
+     ],
+     "cikti": "4",
+     "kos": 1
+    },
+    {
+     "id": "3f655bca",
+     "t": "h",
+     "ad": "Daire dizisi",
+     "kod": [
+      "class Daire {",
+      "  double r = 1;",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Daire[] d = new Daire[3];",
+      "    d[0] = new Daire();",
+      "    d[1] = new Daire();",
+      "    double toplam = 0;",
+      "    for (int i = 0; i < d.length; i++)",
+      "      toplam += d[i].r;",
+      "    System.out.println(toplam);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 10,
+       "tur": "c",
+       "neden": "<code>new Daire[3]</code> üç boş kutu açar. <code>d[2]</code> doldurulmadı, <code>null</code> kaldı: <code>NullPointerException</code>. Ya kutuyu doldur ya da null mı diye bak.",
+       "es": [
+        5
+       ],
+       "fix": "if (d[i] != null) toplam += d[i].r;"
+      }
+     ],
+     "cikti": "2.0",
+     "kos": 1
+    },
+    {
+     "id": "4c6333d7",
+     "t": "h",
+     "ad": "Yerel değişkenler",
+     "kod": [
+      "class Main {",
+      "  static int alan;",
+      "  public static void main(String[] args) {",
+      "    int yerel;",
+      "    System.out.println(alan);",
+      "    System.out.println(yerel);",
+      "    final int SINIR = 10;",
+      "    SINIR = 20;",
+      "    System.out.println(SINIR);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 5,
+       "tur": "d",
+       "neden": "Yerel değişkene varsayılan değer verilmez, okumadan önce sen değer vermelisin. Sınıfın alanı olan <code>alan</code> ise kendiliğinden 0'dır.",
+       "fix": "yerel = 0; System.out.println(yerel);"
+      },
+      {
+       "s": 7,
+       "tur": "d",
+       "neden": "<code>final</code> değişkene ikinci kez değer verilemez.",
+       "fix": ""
+      }
+     ],
+     "cikti": "0\n0\n10",
+     "kos": 1
+    },
+    {
+     "id": "a4f38371",
+     "t": "h",
+     "ad": "Öğrenci listesi",
+     "kod": [
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    ArrayList<String> ad = new ArrayList<>();",
+      "    ad.add(\"Ayşe\");",
+      "    ad.add(\"Can\");",
+      "    for (int i = 0; i <= ad.size(); i++)",
+      "      System.out.println(ad.get(i));",
+      "    System.out.println(ad.length);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 5,
+       "tur": "c",
+       "neden": "Son indis <code>size() - 1</code>. <code>&lt;=</code> bir fazla döner, <code>get(2)</code> sınır dışıdır: <code>IndexOutOfBoundsException</code>.",
+       "es": [
+        6
+       ],
+       "fix": "for (int i = 0; i < ad.size(); i++)"
+      },
+      {
+       "s": 7,
+       "tur": "d",
+       "neden": "<code>length</code> dizinindir. ArrayList'te <code>size()</code> metodu vardır.",
+       "fix": "System.out.println(ad.size());"
+      }
+     ],
+     "cikti": "Ayşe\nCan\n2",
+     "kos": 1
+    },
+    {
+     "id": "6eebc6b9",
+     "t": "h",
+     "ad": "Değişmez sınıf (immutable)",
+     "kod": [
+      "final class Ogrenci {",
+      "  private final int no;",
+      "  private final Date kayit;",
+      "  Ogrenci(int no, Date kayit) {",
+      "    this.no = no;",
+      "    this.kayit = new Date(kayit.getTime());",
+      "  }",
+      "  int getNo() { return no; }",
+      "  Date getKayit() {",
+      "    return kayit;",
+      "  }",
+      "}"
+     ],
+     "i": "Bu sınıfın nesnesi dışarıdan değiştirilememeli.",
+     "h": [
+      {
+       "s": 9,
+       "tur": "m",
+       "neden": "İçteki <code>Date</code> nesnesinin adresi dışarı veriliyor; alan kişi <code>setTime</code> ile öğrencinin tarihini değiştirir. Kopyası döndürülmeli.",
+       "fix": "return new Date(kayit.getTime());"
+      }
+     ],
+     "cikti": "1000",
+     "kos": 1,
+     "y": "class Main {\n  public static void main(String[] args) {\n    Ogrenci o = new Ogrenci(1, new Date(1000));\n    o.getKayit().setTime(0);\n    System.out.println(o.getKayit().getTime());\n  }\n}"
+    },
+    {
+     "id": "40920cbc",
+     "t": "h",
+     "ad": "Koordinat",
+     "kod": [
+      "class Nokta {",
+      "  private int x;",
+      "  Nokta(int x) { this.x = x; }",
+      "  boolean ayniMi(Nokta o) {",
+      "    return x == o.x;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Nokta a = new Nokta(3);",
+      "    Nokta b = new Nokta(3);",
+      "    System.out.println(a.ayniMi(b));",
+      "  }",
+      "}"
+     ],
+     "i": "Dikkat, hata olmayabilir.",
+     "h": [],
+     "n": "<code>private</code>, <strong>sınıf</strong> düzeyindedir: <code>Nokta</code>'nın içindeki kod başka bir <code>Nokta</code>'nın private alanına da ulaşır. <code>o.x</code> bu yüzden doğrudur.",
+     "cikti": "true",
+     "kos": 1
+    },
+    {
+     "id": "e8bf92cf",
+     "t": "e",
+     "ad": "Kaç nesne oluştu?",
+     "kod": [
+      "class Araba {",
+      "  private ⟦static⟧ int adet = 0;",
+      "  private String renk;",
+      "  Araba(String renk) {",
+      "    ⟦this⟧.renk = renk;",
+      "    ⟦adet++|adet += 1|adet = adet + 1|++adet|Araba.adet++⟧;",
+      "  }",
+      "  Araba() {",
+      "    ⟦this⟧(\"beyaz\");",
+      "  }",
+      "  static int getAdet() { return adet; }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    new Araba();",
+      "    new Araba(\"mavi\");",
+      "    System.out.println(Araba.getAdet());",
+      "  }",
+      "}"
+     ],
+     "i": "Her yeni araba sayılsın, sayaç bütün arabalar için ortak olsun.",
+     "n": "<code>static</code> sayacı sınıfta tek yapar. <code>this.renk</code> alanı, <code>this(...)</code> aynı sınıfın öteki yapıcısını gösterir. Sayaç iki yapıcıda birden artırılsaydı ilk araba iki kez sayılırdı.",
+     "cikti": "2",
+     "kos": 1
+    },
+    {
+     "id": "09eee51d",
+     "t": "e",
+     "ad": "Denetimli setter",
+     "kod": [
+      "class Daire {",
+      "  ⟦private⟧ double r = 1;",
+      "  public ⟦double⟧ getR() {",
+      "    ⟦return⟧ r;",
+      "  }",
+      "  public ⟦void⟧ setR(double yeni) {",
+      "    r = (⟦yeni >= 0|yeni > 0|0 <= yeni⟧) ? yeni : 0;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Daire d = new Daire();",
+      "    d.setR(-4);",
+      "    System.out.println(d.getR());",
+      "  }",
+      "}"
+     ],
+     "i": "Negatif yarıçap verilirse yarıçap 0 olsun.",
+     "n": "Kapsülleme: alan <code>private</code>, erişim getter ve setter'dan. Kural setter'ın içine yazılır.",
+     "cikti": "0.0",
+     "kos": 1
+    },
+    {
+     "id": "64baf747",
+     "t": "e",
+     "ad": "7 rakamı var mı?",
+     "kod": [
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    int sayi = 12745;",
+      "    boolean var = false;",
+      "    while (sayi ⟦> 0|!= 0|>= 1⟧) {",
+      "      if (sayi ⟦% 10⟧ == 7) var = true;",
+      "      sayi ⟦/= 10|= sayi / 10⟧;",
+      "    }",
+      "    System.out.println(var);",
+      "  }",
+      "}"
+     ],
+     "n": "<code>% 10</code> son basamağı verir, <code>/ 10</code> son basamağı atar.",
+     "cikti": "true",
+     "kos": 1
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "ad": "Kalıtım ve çok biçimlilik",
+   "okuma": "ch02",
+   "sorular": [
+    {
+     "id": "e5bea018",
+     "t": "h",
+     "ad": "Meyve ve elma",
+     "kod": [
+      "class Meyve {",
+      "  private String ad;",
+      "  Meyve(String ad) { this.ad = ad; }",
+      "  String getAd() { return ad; }",
+      "}",
+      "class Elma extends Meyve {",
+      "  Elma() { }",
+      "  void yaz() {",
+      "    System.out.println(ad);",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    new Elma().yaz();",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 6,
+       "tur": "d",
+       "neden": "İlk satırda <code>super(...)</code> yoksa derleyici gizli <code>super()</code> koyar. <code>Meyve</code>'de parametresiz yapıcı yok.",
+       "fix": "Elma() { super(\"elma\"); }"
+      },
+      {
+       "s": 8,
+       "tur": "d",
+       "neden": "<code>private</code> alan alt sınıftan da görünmez. Getter kullanılır.",
+       "fix": "System.out.println(getAd());"
+      }
+     ],
+     "cikti": "elma",
+     "kos": 1
+    },
+    {
+     "id": "0ab792d1",
+     "t": "h",
+     "ad": "super'in yeri",
+     "kod": [
+      "class Kisi {",
+      "  String ad;",
+      "  Kisi(String ad) { this.ad = ad; }",
+      "}",
+      "class Calisan extends Kisi {",
+      "  double maas;",
+      "  Calisan(String ad, double maas) {",
+      "    this.maas = maas;",
+      "    super(ad);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 8,
+       "tur": "d",
+       "neden": "<code>super(...)</code> yapıcının <strong>ilk satırı</strong> olmalı. Burada <code>this.maas = maas;</code> ondan önce geliyor; iki satırın yeri değişmeli.",
+       "es": [
+        7
+       ]
+      }
+     ],
+     "z": [
+      "class Kisi {",
+      "  String ad;",
+      "  Kisi(String ad) { this.ad = ad; }",
+      "}",
+      "class Calisan extends Kisi {",
+      "  double maas;",
+      "  Calisan(String ad, double maas) {",
+      "    super(ad);",
+      "    this.maas = maas;",
+      "  }",
+      "}"
+     ],
+     "cikti": "Ece",
+     "kos": 1,
+     "y": "class Main { public static void main(String[] args) { System.out.println(new Calisan(\"Ece\", 5).ad); } }"
+    },
+    {
+     "id": "5192bb85",
+     "t": "h",
+     "ad": "Daireyi karşılaştırma",
+     "kod": [
+      "class Daire {",
+      "  private double r;",
+      "  Daire(double r) { this.r = r; }",
+      "  @Override",
+      "  public boolean equals(Daire o) {",
+      "    return r == o.r;",
+      "  }",
+      "  String toString() {",
+      "    return \"r=\" + r;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    System.out.println(new Daire(2).equals(new Daire(2)));",
+      "    System.out.println(new Daire(2));",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "Parametre <code>Object</code> olmalı. <code>Daire</code> yazınca override değil <strong>overload</strong> olur, <code>@Override</code> bu yüzden hata verir.",
+       "es": [
+        3
+       ],
+       "fix": "public boolean equals(Object x) { Daire o = (Daire) x;"
+      },
+      {
+       "s": 7,
+       "tur": "d",
+       "neden": "<code>Object</code>'teki <code>toString</code> public. Override ederken erişim daraltılamaz.",
+       "fix": "public String toString() {"
+      }
+     ],
+     "cikti": "true\nr=2.0",
+     "kos": 1
+    },
+    {
+     "id": "ac1aa2ee",
+     "t": "h",
+     "ad": "Object değişkeni",
+     "kod": [
+      "class Daire {",
+      "  double alan() { return 3.14; }",
+      "}",
+      "class Kare {",
+      "  double alan() { return 4; }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Object o = new Daire();",
+      "    System.out.println(o.alan());",
+      "    Daire d = o;",
+      "    Kare k = (Kare) o;",
+      "    System.out.println(k.alan());",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 9,
+       "tur": "d",
+       "neden": "Derleyici değişkenin tipine bakar. <code>Object</code>'te <code>alan()</code> yok.",
+       "fix": "System.out.println(((Daire) o).alan());"
+      },
+      {
+       "s": 10,
+       "tur": "d",
+       "neden": "Üst tipten alt tipe geçiş kendiliğinden olmaz, açık cast gerekir.",
+       "fix": "Daire d = (Daire) o;"
+      },
+      {
+       "s": 11,
+       "tur": "c",
+       "neden": "Derlenir ama nesne gerçekte <code>Daire</code>: çalışırken <code>ClassCastException</code>.",
+       "fix": "Kare k = new Kare();"
+      }
+     ],
+     "cikti": "3.14\n4.0",
+     "kos": 1
+    },
+    {
+     "id": "006a8167",
+     "t": "h",
+     "ad": "final kısıtları",
+     "kod": [
+      "final class Sifre {",
+      "  String deger = \"1234\";",
+      "}",
+      "class UzunSifre extends Sifre { }",
+      "class Hesap {",
+      "  final double faiz() { return 0.1; }",
+      "}",
+      "class VadeliHesap extends Hesap {",
+      "  double faiz() { return 0.2; }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 3,
+       "tur": "d",
+       "neden": "<code>final</code> sınıf genişletilemez.",
+       "fix": "class UzunSifre { }"
+      },
+      {
+       "s": 8,
+       "tur": "d",
+       "neden": "<code>final</code> metot alt sınıfta override edilemez.",
+       "fix": ""
+      }
+     ],
+     "cikti": "0.1",
+     "kos": 1,
+     "y": "class Main { public static void main(String[] args) { System.out.println(new VadeliHesap().faiz()); } }"
+    },
+    {
+     "id": "c054c53e",
+     "t": "h",
+     "ad": "Yazı karşılaştırma",
+     "kod": [
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    String a = new String(\"java\");",
+      "    String b = new String(\"java\");",
+      "    if (a == b)",
+      "      System.out.println(\"aynı\");",
+      "    else",
+      "      System.out.println(\"farklı\");",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 4,
+       "tur": "m",
+       "neden": "<code>==</code> adresleri karşılaştırır, iki ayrı nesne olduğu için false. İçerik için <code>equals</code>.",
+       "fix": "if (a.equals(b))"
+      }
+     ],
+     "cikti": "aynı",
+     "kos": 1
+    },
+    {
+     "id": "62d31252",
+     "t": "h",
+     "ad": "Hayvanlar",
+     "kod": [
+      "class Hayvan {",
+      "  void ses() { System.out.println(\"...\"); }",
+      "}",
+      "class Kedi extends Hayvan {",
+      "  void sess() { System.out.println(\"miyav\"); }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Hayvan h = new Kedi();",
+      "    h.ses();",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 4,
+       "tur": "m",
+       "neden": "Ad yanlış yazıldığı için override olmadı, <code>Hayvan</code>'ınki çalışır. <code>@Override</code> yazılsaydı derleyici yakalardı.",
+       "fix": "void ses() { System.out.println(\"miyav\"); }"
+      }
+     ],
+     "cikti": "miyav",
+     "kos": 1
+    },
+    {
+     "id": "d6863dea",
+     "t": "h",
+     "ad": "Çoklu kalıtım",
+     "kod": [
+      "class Motorlu { }",
+      "class Yuzen { }",
+      "class AmfibiArac extends Motorlu, Yuzen {",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Motorlu m = new AmfibiArac();",
+      "    AmfibiArac a = new Motorlu();",
+      "    System.out.println(m instanceof Motorlu);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 2,
+       "tur": "d",
+       "neden": "Java'da bir sınıfın tek üst sınıfı olur. İkincisi arayüz yapılıp <code>implements</code> ile eklenir.",
+       "fix": "class AmfibiArac extends Motorlu {"
+      },
+      {
+       "s": 7,
+       "tur": "d",
+       "neden": "Her amfibi motorludur ama her motorlu amfibi değildir. Alt tip değişkene üst tip nesne konmaz.",
+       "fix": "AmfibiArac a = new AmfibiArac();"
+      }
+     ],
+     "cikti": "true",
+     "kos": 1
+    },
+    {
+     "id": "9db0e87d",
+     "t": "h",
+     "ad": "Dönüş tipi",
+     "kod": [
+      "class Sekil {",
+      "  double alan() { return 0; }",
+      "}",
+      "class Kare extends Sekil {",
+      "  int k = 3;",
+      "  int alan() { return k * k; }",
+      "  int alan(int kat) { return k * k * kat; }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    System.out.println(new Kare().alan());",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 5,
+       "tur": "d",
+       "neden": "Aynı imzalı metodun dönüş tipi uyumsuz olamaz: <code>double</code> yerine <code>int</code> yazılamaz.",
+       "fix": "double alan() { return k * k; }"
+      }
+     ],
+     "n": "<code>alan(int kat)</code> hatalı değil: parametresi farklı, bu bir overload.",
+     "cikti": "9.0",
+     "kos": 1
+    },
+    {
+     "id": "92952ed0",
+     "t": "h",
+     "ad": "Mini Spotify",
+     "kod": [
+      "class Icerik {",
+      "  void oynat() { System.out.println(\"içerik\"); }",
+      "}",
+      "class Sarki extends Icerik {",
+      "  @Override",
+      "  void oynat() { System.out.println(\"şarkı\"); }",
+      "  String getSanatci() { return \"Sezen\"; }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Icerik i = new Sarki();",
+      "    i.oynat();",
+      "    if (i instanceof Sarki)",
+      "      System.out.println(((Sarki) i).getSanatci());",
+      "  }",
+      "}"
+     ],
+     "i": "Dikkat, hata olmayabilir.",
+     "h": [],
+     "n": "Alt tip nesne üst tip değişkende durabilir, <code>oynat()</code> gerçek tipe göre seçilir. <code>getSanatci()</code> için önce sorulmuş, sonra cast edilmiş. Cast'in dış parantezi de yerinde.",
+     "cikti": "şarkı\nSezen",
+     "kos": 1
+    },
+    {
+     "id": "567baf2c",
+     "t": "e",
+     "ad": "equals yaz",
+     "kod": [
+      "class Daire {",
+      "  private double r;",
+      "  Daire(double r) { this.r = r; }",
+      "  @Override",
+      "  public ⟦boolean⟧ equals(⟦Object⟧ o) {",
+      "    if (!(o ⟦instanceof⟧ Daire)) return false;",
+      "    Daire d = ⟦(Daire)⟧ o;",
+      "    return r == d.r;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    System.out.println(new Daire(2).equals(new Daire(2)));",
+      "  }",
+      "}"
+     ],
+     "i": "Yarıçapı aynı olan iki daire eşit sayılsın.",
+     "n": "Sıra hep aynı: <code>instanceof</code> → cast → alanları karşılaştır. Parametre <code>Object</code> olmalı.",
+     "cikti": "true",
+     "kos": 1
+    },
+    {
+     "id": "bba8b337",
+     "t": "e",
+     "ad": "Vadeli hesap",
+     "kod": [
+      "class Hesap {",
+      "  private double bakiye;",
+      "  Hesap(double b) { bakiye = b; }",
+      "  double getBakiye() { return bakiye; }",
+      "  double faiz() { return 0; }",
+      "}",
+      "class VadeliHesap ⟦extends⟧ Hesap {",
+      "  private double oran;",
+      "  VadeliHesap(double b, double oran) {",
+      "    ⟦super(b)⟧;",
+      "    this.oran = oran;",
+      "  }",
+      "  ⟦@Override⟧",
+      "  double faiz() { return ⟦getBakiye()|this.getBakiye()|super.getBakiye()⟧ * oran; }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Hesap h = new VadeliHesap(1000, 0.5);",
+      "    System.out.println(h.faiz());",
+      "  }",
+      "}"
+     ],
+     "n": "<code>bakiye</code> private olduğu için üst sınıfın yapıcısı ve getter'ı kullanılır. Değişken <code>Hesap</code> tipinde ama çalışan <code>faiz()</code>, nesnenin gerçek tipinden gelir.",
+     "cikti": "500.0",
+     "kos": 1
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "ad": "İstisna yönetimi",
+   "okuma": "ch03",
+   "sorular": [
+    {
+     "id": "107a14f6",
+     "t": "h",
+     "ad": "Catch sırası",
+     "kod": [
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    try {",
+      "      int x = 0;",
+      "      int y = 5 / x;",
+      "    } catch (Exception e) {",
+      "      System.out.println(\"genel\");",
+      "    } catch (ArithmeticException e) {",
+      "      System.out.println(\"aritmetik\");",
+      "    }",
+      "    System.out.println(\"bitti\");",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 7,
+       "tur": "d",
+       "neden": "Üstteki <code>Exception</code> zaten hepsini yakalıyor, buraya sıra gelmez. Önce <strong>özel</strong>, sonra genel yazılır.",
+       "es": [
+        5
+       ]
+      }
+     ],
+     "z": [
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    try {",
+      "      int x = 0;",
+      "      int y = 5 / x;",
+      "    } catch (ArithmeticException e) {",
+      "      System.out.println(\"aritmetik\");",
+      "    } catch (Exception e) {",
+      "      System.out.println(\"genel\");",
+      "    }",
+      "    System.out.println(\"bitti\");",
+      "  }",
+      "}"
+     ],
+     "cikti": "aritmetik\nbitti",
+     "kos": 1
+    },
+    {
+     "id": "27527d92",
+     "t": "h",
+     "ad": "Kendi istisnan",
+     "kod": [
+      "class GecersizYas extends Exception {",
+      "  GecersizYas(int y) { super(\"Geçersiz yaş: \" + y); }",
+      "}",
+      "class Kisi {",
+      "  private int yas;",
+      "  void setYas(int y) {",
+      "    if (y < 0) throw new GecersizYas(y);",
+      "    yas = y;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    try {",
+      "      new Kisi().setYas(-3);",
+      "    } catch (GecersizYas e) {",
+      "      System.out.println(e.getMessage());",
+      "    }",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 5,
+       "tur": "d",
+       "neden": "<code>Exception</code>'dan türeyen istisna denetimlidir. Metot onu yakalamıyorsa başlıkta <code>throws</code> ile bildirmeli.",
+       "es": [
+        6
+       ],
+       "fix": "void setYas(int y) throws GecersizYas {"
+      }
+     ],
+     "cikti": "Geçersiz yaş: -3",
+     "kos": 1
+    },
+    {
+     "id": "26919cf2",
+     "t": "h",
+     "ad": "throw ve throws",
+     "kod": [
+      "class Hesap {",
+      "  double bakiye = 100;",
+      "  void cek(double t) throw IllegalArgumentException {",
+      "    if (t > bakiye)",
+      "      throws new IllegalArgumentException(\"Yetersiz\");",
+      "    bakiye -= t;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    try { new Hesap().cek(500); }",
+      "    catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 2,
+       "tur": "d",
+       "neden": "Başlıkta bildirmek <code>throws</code>, gövdede fırlatmak <code>throw</code>.",
+       "fix": "void cek(double t) throws IllegalArgumentException {"
+      },
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "Gövdede istisna nesnesini fırlatan kelime <code>throw</code>.",
+       "fix": "throw new IllegalArgumentException(\"Yetersiz\");"
+      }
+     ],
+     "cikti": "Yetersiz",
+     "kos": 1
+    },
+    {
+     "id": "8a72910e",
+     "t": "h",
+     "ad": "new unutulursa",
+     "kod": [
+      "class Main {",
+      "  static int bol(int a, int b) {",
+      "    if (b == 0)",
+      "      throw ArithmeticException(\"Bölen sıfır\");",
+      "    return a / b;",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    try {",
+      "      System.out.println(bol(8, 2));",
+      "      System.out.println(bol(8, 0));",
+      "    }",
+      "    System.out.println(\"son\");",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 3,
+       "tur": "d",
+       "neden": "<code>throw</code> bir <strong>nesne</strong> fırlatır, <code>new</code> ile oluşturulmalı.",
+       "fix": "throw new ArithmeticException(\"Bölen sıfır\");"
+      },
+      {
+       "s": 11,
+       "tur": "d",
+       "neden": "<code>try</code> tek başına duramaz; ardından <code>catch</code> ya da <code>finally</code> gelmeli.",
+       "es": [
+        7,
+        10
+       ],
+       "fix": "catch (ArithmeticException e) { System.out.println(\"son\"); }"
+      }
+     ],
+     "cikti": "4\nson",
+     "kos": 1
+    },
+    {
+     "id": "feee3e5e",
+     "t": "h",
+     "ad": "Başarısız çekimde bakiye",
+     "kod": [
+      "class Hesap {",
+      "  double bakiye = 100;",
+      "  void cek(double t) {",
+      "    bakiye -= t;",
+      "    if (bakiye < 0)",
+      "      throw new IllegalArgumentException(\"Yetersiz\");",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Hesap h = new Hesap();",
+      "    try { h.cek(500); } catch (IllegalArgumentException e) { }",
+      "    System.out.println(h.bakiye);",
+      "  }",
+      "}"
+     ],
+     "i": "Çekim reddedilirse bakiye değişmemeli.",
+     "h": [
+      {
+       "s": 3,
+       "tur": "m",
+       "neden": "Para, denetimden <strong>önce</strong> düşülüyor. İstisna atılsa da bakiye azalmış kalır. Önce bütün kontroller, en sonda değişiklik.",
+       "es": [
+        4
+       ]
+      }
+     ],
+     "z": [
+      "class Hesap {",
+      "  double bakiye = 100;",
+      "  void cek(double t) {",
+      "    if (t > bakiye)",
+      "      throw new IllegalArgumentException(\"Yetersiz\");",
+      "    bakiye -= t;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Hesap h = new Hesap();",
+      "    try { h.cek(500); } catch (IllegalArgumentException e) { }",
+      "    System.out.println(h.bakiye);",
+      "  }",
+      "}"
+     ],
+     "cikti": "100.0",
+     "kos": 1
+    },
+    {
+     "id": "149d01fa",
+     "t": "h",
+     "ad": "Kapsam ve yakalama",
+     "kod": [
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    try {",
+      "      int sayi = Integer.parseInt(\"12a\");",
+      "      System.out.println(\"okundu\");",
+      "    } catch (NumberFormatException e) {",
+      "      System.out.println(\"sayı değil: \" + sayi);",
+      "    } finally {",
+      "      System.out.println(\"bitti\");",
+      "    }",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 6,
+       "tur": "d",
+       "neden": "<code>sayi</code> try bloğunun içinde tanımlı, <code>catch</code>'te görünmez. Gerekiyorsa try'dan önce tanımlanır.",
+       "es": [
+        3
+       ],
+       "fix": "System.out.println(\"sayı değil\");"
+      }
+     ],
+     "cikti": "sayı değil\nbitti",
+     "kos": 1
+    },
+    {
+     "id": "770cb80a",
+     "t": "h",
+     "ad": "Erişilemeyen satır",
+     "kod": [
+      "class Main {",
+      "  static void denetle(int not) {",
+      "    if (not > 100) {",
+      "      throw new IllegalArgumentException(\"100'den büyük\");",
+      "      System.out.println(\"hatalı not\");",
+      "    }",
+      "    System.out.println(\"uygun\");",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    denetle(90);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "<code>throw</code>'dan sonraki satıra asla gelinmez, derleyici \"unreachable statement\" der.",
+       "fix": ""
+      }
+     ],
+     "cikti": "uygun",
+     "kos": 1
+    },
+    {
+     "id": "4e901ba3",
+     "t": "h",
+     "ad": "Hiç atılmayan istisna",
+     "kod": [
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    try {",
+      "      System.out.println(\"merhaba\");",
+      "    } catch (IOException e) {",
+      "      System.out.println(\"dosya hatası\");",
+      "    }",
+      "    try {",
+      "      System.out.println(10 / 2);",
+      "    } catch (ArithmeticException e) {",
+      "      System.out.println(\"bölme hatası\");",
+      "    }",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "<code>IOException</code> denetimlidir ve try içinde onu atabilecek hiçbir şey yok; derleyici böyle bir catch'i kabul etmez.",
+       "fix": "} catch (RuntimeException e) {"
+      }
+     ],
+     "n": "İkinci <code>catch</code> hatasız: <code>ArithmeticException</code> denetimsizdir, derleyici try'ın içinde onu aramaz.",
+     "cikti": "merhaba\n5",
+     "kos": 1
+    },
+    {
+     "id": "0b144f22",
+     "t": "h",
+     "ad": "Yakalandı mı?",
+     "kod": [
+      "class Main {",
+      "  static int oku(String s) {",
+      "    try {",
+      "      return Integer.parseInt(s);",
+      "    } catch (IllegalArgumentException e) {",
+      "      return -1;",
+      "    } finally {",
+      "      System.out.println(\"bakıldı\");",
+      "    }",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    System.out.println(oku(\"x\"));",
+      "  }",
+      "}"
+     ],
+     "i": "Dikkat, hata olmayabilir.",
+     "h": [],
+     "n": "<code>NumberFormatException</code>, <code>IllegalArgumentException</code>'ın alt sınıfıdır, yakalanır. <code>return</code> olsa bile <code>finally</code> önce çalışır.",
+     "cikti": "bakıldı\n-1",
+     "kos": 1
+    },
+    {
+     "id": "c5ee6957",
+     "t": "e",
+     "ad": "Not ekleme",
+     "kod": [
+      "class KucukDeger ⟦extends⟧ Exception {",
+      "  KucukDeger(int n) {",
+      "    ⟦super⟧(n + \" eklenemez\");",
+      "  }",
+      "}",
+      "class Ogrenci {",
+      "  ArrayList<Integer> notlar = new ArrayList<>();",
+      "  void ekle(int n) ⟦throws⟧ KucukDeger {",
+      "    if (n < 0) ⟦throw new⟧ KucukDeger(n);",
+      "    notlar.add(n);",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    try {",
+      "      new Ogrenci().ekle(-5);",
+      "    } ⟦catch⟧ (KucukDeger e) {",
+      "      System.out.println(e.⟦getMessage()⟧);",
+      "    }",
+      "  }",
+      "}"
+     ],
+     "i": "0'dan küçük not eklenince kendi istisnan atılsın.",
+     "n": "Mesaj <code>super(...)</code> ile üst sınıfa verilir, <code>getMessage()</code> onu geri okur. Başlıkta <code>throws</code>, gövdede <code>throw new</code>.",
+     "cikti": "-5 eklenemez",
+     "kos": 1
+    },
+    {
+     "id": "bc588936",
+     "t": "e",
+     "ad": "Hatalı numaraları bul",
+     "kod": [
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    String[] s = {\"1\", \"6\", \"1g\", \"10\", \"d\"};",
+      "    for (String x : s) {",
+      "      ⟦try⟧ {",
+      "        Integer.⟦parseInt⟧(x);",
+      "      } catch (⟦NumberFormatException|IllegalArgumentException|RuntimeException|Exception⟧ e) {",
+      "        System.out.println(\"Hatalı: \" + x);",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+     ],
+     "i": "Hatalı olanı yazsın ama döngü durmasın.",
+     "n": "<code>try</code> döngünün <strong>içinde</strong>: bir hatadan sonra öteki elemanlara devam edilir.",
+     "cikti": "Hatalı: 1g\nHatalı: d",
+     "kos": 1
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "ad": "Soyut sınıf ve arayüz",
+   "okuma": "ch04",
+   "sorular": [
+    {
+     "id": "57bbea22",
+     "t": "h",
+     "ad": "Soyut şekil",
+     "kod": [
+      "abstract class Sekil {",
+      "  abstract double alan() { return 0; }",
+      "}",
+      "class Kare extends Sekil {",
+      "  double k = 2;",
+      "  double alan() { return k * k; }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Sekil s = new Sekil();",
+      "    Sekil[] dizi = new Sekil[5];",
+      "    System.out.println(s.alan() + \" \" + dizi.length);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 1,
+       "tur": "d",
+       "neden": "Soyut metodun gövdesi olmaz, noktalı virgülle biter.",
+       "fix": "abstract double alan();"
+      },
+      {
+       "s": 9,
+       "tur": "d",
+       "neden": "Soyut sınıftan <code>new</code> ile nesne oluşturulamaz.",
+       "fix": "Sekil s = new Kare();"
+      }
+     ],
+     "n": "<code>new Sekil[5]</code> hatalı değil: orada nesne değil, beş boş referans oluşur.",
+     "cikti": "4.0 5",
+     "kos": 1
+    },
+    {
+     "id": "64e1b7db",
+     "t": "h",
+     "ad": "Eksik metot",
+     "kod": [
+      "interface Calar {",
+      "  void cal();",
+      "  void dur();",
+      "}",
+      "class Radyo implements Calar {",
+      "  public void cal() { System.out.println(\"müzik\"); }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "<code>dur()</code> yazılmamış. Bir arayüzü uygulayan sınıf bütün metotlarını yazmalı, yoksa kendisi <code>abstract</code> olmalı.",
+       "fix": "abstract class Radyo implements Calar {"
+      }
+     ],
+     "cikti": "müzik",
+     "kos": 1,
+     "y": "class Main { public static void main(String[] args) { new Radyo() { public void dur() { } }.cal(); } }"
+    },
+    {
+     "id": "a24ea8a9",
+     "t": "h",
+     "ad": "Erişimi daraltmak",
+     "kod": [
+      "interface Cizilebilir {",
+      "  void ciz();",
+      "}",
+      "class Kare implements Cizilebilir {",
+      "  void ciz() {",
+      "    System.out.println(\"kare\");",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Cizilebilir c = new Kare();",
+      "    c.ciz();",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "Arayüz metodu yazmasan da <code>public</code>'tir. Uygularken <code>public</code> yazmazsan erişimi daraltmış olursun.",
+       "fix": "public void ciz() {"
+      }
+     ],
+     "cikti": "kare",
+     "kos": 1
+    },
+    {
+     "id": "0cad1cfb",
+     "t": "h",
+     "ad": "Arayüz sabiti",
+     "kod": [
+      "interface Count {",
+      "  short counter = 0;",
+      "  void countUp();",
+      "}",
+      "class TestCount implements Count {",
+      "  public void countUp() {",
+      "    int c = counter;",
+      "    for (int x = 6; x > c; x--, ++c)",
+      "      System.out.println(c);",
+      "    counter = 5;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    new TestCount().countUp();",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 9,
+       "tur": "d",
+       "neden": "Arayüz alanı <code>public static final</code>'dır, yani sabittir. Değeri değiştirilemez.",
+       "fix": ""
+      }
+     ],
+     "cikti": "0\n1\n2",
+     "kos": 1
+    },
+    {
+     "id": "0807a9db",
+     "t": "h",
+     "ad": "extends ve implements",
+     "kod": [
+      "interface Ucar { void uc(); }",
+      "interface Yuzer { void yuz(); }",
+      "interface Hareketli implements Ucar, Yuzer { }",
+      "class Hayvan { }",
+      "class Ordek extends Hayvan, Hareketli {",
+      "  public void uc() { System.out.println(\"uçtu\"); }",
+      "  public void yuz() { }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    new Ordek().uc();",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 2,
+       "tur": "d",
+       "neden": "Arayüz arayüzü <strong>genişletir</strong>: <code>extends</code>. Üstelik birden çoğunu genişletebilir.",
+       "fix": "interface Hareketli extends Ucar, Yuzer { }"
+      },
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "Arayüz, sınıfa <code>implements</code> ile eklenir. <code>extends</code>'ten sonra tek sınıf gelir.",
+       "fix": "class Ordek extends Hayvan implements Hareketli {"
+      }
+     ],
+     "cikti": "uçtu",
+     "kos": 1
+    },
+    {
+     "id": "57ee5c76",
+     "t": "h",
+     "ad": "Arayüz değişkeni",
+     "kod": [
+      "abstract class Sekil {",
+      "  abstract double alan();",
+      "}",
+      "interface Cizilebilir { void ciz(); }",
+      "class Ucgen extends Sekil implements Cizilebilir {",
+      "  double alan() { return 6; }",
+      "  public void ciz() { System.out.println(\"üçgen\"); }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Sekil s = new Ucgen();",
+      "    System.out.println(s.alan());",
+      "    s.ciz();",
+      "    Cizilebilir c = new Cizilebilir();",
+      "    c.ciz();",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 12,
+       "tur": "d",
+       "neden": "<code>s</code>'nin tipi <code>Sekil</code>, orada <code>ciz()</code> yok. Derleyici değişkenin tipine bakar; cast gerekir.",
+       "fix": "((Cizilebilir) s).ciz();"
+      },
+      {
+       "s": 13,
+       "tur": "d",
+       "neden": "Arayüzden nesne oluşturulamaz.",
+       "fix": "Cizilebilir c = new Ucgen();"
+      }
+     ],
+     "cikti": "6.0\nüçgen\nüçgen",
+     "kos": 1
+    },
+    {
+     "id": "ba13a46e",
+     "t": "h",
+     "ad": "Karşılaştırılabilir kitap",
+     "kod": [
+      "class Kitap implements Comparable<Kitap> {",
+      "  int sayfa;",
+      "  Kitap(int s) { sayfa = s; }",
+      "  public boolean compareTo(Kitap o) {",
+      "    return Integer.compare(sayfa, o.sayfa);",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Kitap a = new Kitap(100), b = new Kitap(300);",
+      "    if (a > b)",
+      "      System.out.println(\"a kalın\");",
+      "    else",
+      "      System.out.println(\"b kalın\");",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 3,
+       "tur": "d",
+       "neden": "<code>compareTo</code> <code>int</code> döndürür: eksi, 0 ya da artı.",
+       "es": [
+        0,
+        4
+       ],
+       "fix": "public int compareTo(Kitap o) {"
+      },
+      {
+       "s": 10,
+       "tur": "d",
+       "neden": "<code>&gt;</code> yalnız sayılarla çalışır. Nesneler <code>compareTo</code> ile karşılaştırılır.",
+       "fix": "if (a.compareTo(b) > 0)"
+      }
+     ],
+     "cikti": "b kalın",
+     "kos": 1
+    },
+    {
+     "id": "ad2e43e8",
+     "t": "h",
+     "ad": "Ev kopyalama",
+     "kod": [
+      "class Ev implements Cloneable {",
+      "  int no = 1;",
+      "  Date yapim = new Date(1000);",
+      "  public Ev kopyala() throws CloneNotSupportedException {",
+      "    Ev e = (Ev) super.clone();",
+      "    return e;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) throws Exception {",
+      "    Ev h1 = new Ev();",
+      "    Ev h2 = h1.kopyala();",
+      "    h2.yapim.setTime(0);",
+      "    System.out.println(h1.yapim.getTime());",
+      "  }",
+      "}"
+     ],
+     "i": "<code>h2</code>, <code>h1</code>'den tam bağımsız olmalı.",
+     "h": [
+      {
+       "s": 5,
+       "tur": "m",
+       "neden": "Yüzeysel kopya: iki evin tarih nesnesi ortak. Derin kopya için iç nesne de kopyalanır.",
+       "fix": "e.yapim = (Date) yapim.clone(); return e;"
+      }
+     ],
+     "cikti": "1000",
+     "kos": 1
+    },
+    {
+     "id": "fee4e2f1",
+     "t": "h",
+     "ad": "Cloneable unutulursa",
+     "kod": [
+      "class Program {",
+      "  int saat = 3;",
+      "  Program kopya() throws CloneNotSupportedException {",
+      "    return (Program) super.clone();",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) throws Exception {",
+      "    System.out.println(new Program().kopya().saat);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 0,
+       "tur": "c",
+       "neden": "<code>super.clone()</code>, sınıf <code>Cloneable</code> işaretini taşımıyorsa çalışırken <code>CloneNotSupportedException</code> atar.",
+       "es": [
+        3
+       ],
+       "fix": "class Program implements Cloneable {"
+      }
+     ],
+     "cikti": "3",
+     "kos": 1
+    },
+    {
+     "id": "2402358a",
+     "t": "h",
+     "ad": "Çalışanlar",
+     "kod": [
+      "interface Odenebilir { double maas(); }",
+      "abstract class Calisan implements Odenebilir {",
+      "  String ad;",
+      "  Calisan(String ad) { this.ad = ad; }",
+      "  void yaz() { System.out.println(ad + \" \" + maas()); }",
+      "}",
+      "class TamZamanli extends Calisan {",
+      "  TamZamanli(String ad) { super(ad); }",
+      "  public double maas() { return 50000; }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Calisan c = new TamZamanli(\"Ayşe\");",
+      "    c.yaz();",
+      "  }",
+      "}"
+     ],
+     "i": "Dikkat, hata olmayabilir.",
+     "h": [],
+     "n": "<code>Calisan</code>, <code>maas()</code>'ı yazmadı ama soyut olduğu için sorun yok; görev alt sınıfa kaldı. Soyut sınıfın yapıcısı da olabilir.",
+     "cikti": "Ayşe 50000.0",
+     "kos": 1
+    },
+    {
+     "id": "9ebdeb0b",
+     "t": "e",
+     "ad": "Akıllı ev lambası",
+     "kod": [
+      "abstract class Device {",
+      "  private String name;",
+      "  public Device(String name) { this.name = name; }",
+      "  public String getName() { return name; }",
+      "  public ⟦abstract⟧ String getStatus();",
+      "}",
+      "interface Controllable { void display(); }",
+      "class Light ⟦extends⟧ Device ⟦implements⟧ Controllable {",
+      "  private int brightness;",
+      "  public Light(String name, int brightness) {",
+      "    ⟦super(name)⟧;",
+      "    this.brightness = brightness;",
+      "  }",
+      "  public String getStatus() { return \"%\" + brightness; }",
+      "  ⟦public⟧ void display() {",
+      "    System.out.println(getName() + \" \" + getStatus());",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    new Light(\"Salon\", 75).display();",
+      "  }",
+      "}"
+     ],
+     "i": "Geçen yılın 40 puanlık sorusundan bir parça.",
+     "n": "Önce <code>extends</code>, sonra <code>implements</code>. Soyut metodun gövdesi yok, arayüz metodu <code>public</code> yazılır.",
+     "cikti": "Salon %75",
+     "kos": 1
+    },
+    {
+     "id": "73601c40",
+     "t": "e",
+     "ad": "Cihazları göster",
+     "kod": [
+      "abstract class Device { }",
+      "interface Controllable { void display(); }",
+      "class Light extends Device implements Controllable {",
+      "  public void display() { System.out.println(\"lamba\"); }",
+      "}",
+      "class Sensor extends Device { }",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    ArrayList<⟦Device⟧> l = new ArrayList<>();",
+      "    l.add(new Light());",
+      "    l.add(new Sensor());",
+      "    for (Device d : ⟦l⟧)",
+      "      if (d ⟦instanceof⟧ Controllable)",
+      "        (⟦(Controllable)|(Light)⟧ d).display();",
+      "  }",
+      "}"
+     ],
+     "n": "<code>display()</code> <code>Device</code>'ta yok. Önce sor, sonra cast et; sormasaydın <code>Sensor</code>'da <code>ClassCastException</code> çıkardı.",
+     "cikti": "lamba",
+     "kos": 1
+    },
+    {
+     "id": "4b4856ba",
+     "t": "e",
+     "ad": "Nota göre sırala",
+     "kod": [
+      "class Ogrenci implements ⟦Comparable<Ogrenci>⟧ {",
+      "  String ad; double not;",
+      "  Ogrenci(String a, double n) { ad = a; not = n; }",
+      "  public ⟦int⟧ ⟦compareTo⟧(Ogrenci o) {",
+      "    return Double.compare(⟦o.not⟧, ⟦this.not|not⟧);",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Ogrenci[] d = { new Ogrenci(\"Ali\", 60), new Ogrenci(\"Ece\", 90) };",
+      "    Arrays.sort(d);",
+      "    System.out.println(d[0].ad);",
+      "  }",
+      "}"
+     ],
+     "i": "Büyük not önce gelsin.",
+     "n": "Büyükten küçüğe için önce <code>o</code>, sonra <code>this</code>. Yerlerini değiştirirsen küçükten büyüğe olur.",
+     "cikti": "Ece",
+     "kos": 1
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "ad": "Olaya dayalı programlama",
+   "okuma": "ch05",
+   "sorular": [
+    {
+     "id": "c6a98cf5",
+     "t": "h",
+     "ad": "Basılmayan buton",
+     "kod": [
+      "class Pencere extends JFrame {",
+      "  JButton b = new JButton(\"Artır\");",
+      "  JLabel l = new JLabel(\"0\");",
+      "  int sayac = 0;",
+      "  Pencere() {",
+      "    setLayout(new FlowLayout());",
+      "    add(b);",
+      "    add(l);",
+      "    b.addActionListener(new ActionListener() {",
+      "      public void actionPerformed(ActionEvent e) {",
+      "        sayac++;",
+      "      }",
+      "    });",
+      "    setVisible(true);",
+      "  }",
+      "}"
+     ],
+     "i": "Butona basınca sayı artmalı ve ekranda görünmeli.",
+     "h": [
+      {
+       "s": 10,
+       "tur": "m",
+       "neden": "Değer artıyor ama ekran yenilenmiyor. <code>l.setText(...)</code> çağrılmalı.",
+       "fix": "sayac++; l.setText(\"\" + sayac);"
+      }
+     ]
+    },
+    {
+     "id": "635793ab",
+     "t": "h",
+     "ad": "Dinleyici arayüzü",
+     "kod": [
+      "class Pencere extends JFrame implements ActionListener {",
+      "  JButton b = new JButton(\"Tamam\");",
+      "  Pencere() {",
+      "    add(b);",
+      "    b.setActionListener(this);",
+      "  }",
+      "  void actionPerformed(ActionEvent e) {",
+      "    setTitle(\"basıldı\");",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "Kayıt metodu <code>add</code> ile başlar: <code>addActionListener</code>. Bir butonun birden çok dinleyicisi olabilir.",
+       "fix": "b.addActionListener(this);"
+      },
+      {
+       "s": 6,
+       "tur": "d",
+       "neden": "Arayüz metodunu uyguluyorsun, <code>public</code> şart.",
+       "fix": "public void actionPerformed(ActionEvent e) {"
+      }
+     ]
+    },
+    {
+     "id": "51a45dfb",
+     "t": "h",
+     "ad": "Lambda ve yerel değişken",
+     "kod": [
+      "class Pencere extends JFrame {",
+      "  Pencere() {",
+      "    JButton b = new JButton(\"Artır\");",
+      "    JLabel l = new JLabel(\"0\");",
+      "    int sayac = 0;",
+      "    b.addActionListener(e -> {",
+      "      sayac++;",
+      "      l.setText(\"basıldı\");",
+      "    });",
+      "    add(b);",
+      "    add(l);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 6,
+       "tur": "d",
+       "neden": "Lambda'nın içinde <strong>değişen</strong> yerel değişken kullanılamaz. <code>sayac</code> sınıfın alanı olmalı.",
+       "es": [
+        4
+       ]
+      }
+     ],
+     "z": [
+      "class Pencere extends JFrame {",
+      "  int sayac = 0;",
+      "  Pencere() {",
+      "    JButton b = new JButton(\"Artır\");",
+      "    JLabel l = new JLabel(\"0\");",
+      "    b.addActionListener(e -> {",
+      "      sayac++;",
+      "      l.setText(\"basıldı\");",
+      "    });",
+      "    add(b);",
+      "    add(l);",
+      "  }",
+      "}"
+     ]
+    },
+    {
+     "id": "ef25f322",
+     "t": "h",
+     "ad": "Fare dinleyicisi",
+     "kod": [
+      "class Tuval extends JPanel {",
+      "  Tuval() {",
+      "    addMouseListener(new MouseListener() {",
+      "      public void mouseClicked(MouseEvent e) {",
+      "        System.out.println(e.getX());",
+      "      }",
+      "    });",
+      "    setFocusable(true);",
+      "    addKeyListener(new KeyAdapter() {",
+      "      public void keyPressed(KeyEvent e) {",
+      "        if (e.getKeyCode() == KeyEvent.VK_UP)",
+      "          System.out.println(\"yukarı\");",
+      "      }",
+      "    });",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 2,
+       "tur": "d",
+       "neden": "<code>MouseListener</code>'ın beş metodu var, hepsi yazılmalı. Yalnız birini yazacaksan <code>MouseAdapter</code> kullan.",
+       "fix": "addMouseListener(new MouseAdapter() {"
+      }
+     ]
+    },
+    {
+     "id": "7e8c5d0e",
+     "t": "h",
+     "ad": "İki sayıyı topla",
+     "kod": [
+      "class Toplama extends JFrame {",
+      "  JTextField a = new JTextField(\"5\"), b = new JTextField(\"12\");",
+      "  JLabel sonuc = new JLabel();",
+      "  JButton topla = new JButton(\"Topla\");",
+      "  Toplama() {",
+      "    topla.addActionListener(e -> {",
+      "      sonuc.setText(a.getText() + b.getText());",
+      "    });",
+      "    add(topla);",
+      "  }",
+      "}"
+     ],
+     "i": "5 ve 12 yazılınca 17 çıkmalı.",
+     "h": [
+      {
+       "s": 6,
+       "tur": "m",
+       "neden": "<code>getText()</code> String verir, <code>+</code> yazıları birleştirir: 512. Önce <code>Double.parseDouble(...)</code>.",
+       "fix": "sonuc.setText(\"\" + (Double.parseDouble(a.getText()) + Double.parseDouble(b.getText())));"
+      }
+     ]
+    },
+    {
+     "id": "b867858e",
+     "t": "e",
+     "ad": "Tıkla butonu",
+     "kod": [
+      "class Pencere extends JFrame {",
+      "  JButton buton = new JButton(\"Tıkla\");",
+      "  JLabel mesaj = new JLabel(\"Bekliyor\");",
+      "  Pencere() {",
+      "    buton.⟦addActionListener⟧(new ⟦ActionListener⟧() {",
+      "      @Override",
+      "      public void ⟦actionPerformed⟧(⟦ActionEvent⟧ e) {",
+      "        mesaj.⟦setText⟧(\"Basıldı\");",
+      "      }",
+      "    });",
+      "    add(buton);",
+      "  }",
+      "}"
+     ],
+     "n": "Ad kalıbı hep aynı: <code>XEvent</code> → <code>XListener</code> → <code>addXListener</code>."
+    },
+    {
+     "id": "936b6db7",
+     "t": "e",
+     "ad": "Üç buton, tek dinleyici",
+     "kod": [
+      "class Sayac extends JFrame {",
+      "  JButton artir = new JButton(\"+\"), azalt = new JButton(\"-\");",
+      "  JLabel sonuc = new JLabel(\"0\");",
+      "  int sayac = 0;",
+      "  Sayac() {",
+      "    ActionListener d = e -> {",
+      "      if (e.⟦getSource()⟧ == artir) sayac++;",
+      "      else if (e.getSource() == ⟦azalt⟧) sayac--;",
+      "      sonuc.setText(\"Sayaç: \" + ⟦sayac⟧);",
+      "    };",
+      "    artir.addActionListener(⟦d⟧);",
+      "    azalt.addActionListener(d);",
+      "  }",
+      "}"
+     ],
+     "n": "<code>getSource()</code> olayı çıkaran nesneyi verir. Burada <code>==</code> doğru: \"aynı nesne mi?\" diye soruluyor."
+    },
+    {
+     "id": "303b6149",
+     "t": "e",
+     "ad": "Her saniye",
+     "kod": [
+      "class Saat extends JPanel {",
+      "  int saniye = 0;",
+      "  Saat() {",
+      "    Timer t = new ⟦Timer⟧(⟦1000⟧, e -> {",
+      "      saniye++;",
+      "      ⟦repaint()|this.repaint()|Saat.this.repaint()⟧;",
+      "    });",
+      "    t.⟦start()⟧;",
+      "  }",
+      "}"
+     ],
+     "i": "Saat her saniye yeniden çizilsin.",
+     "n": "Süre milisaniyedir. <code>start()</code> unutulursa olay hiç gelmez, <code>repaint()</code> unutulursa ekran değişmez."
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "ad": "JavaFX arayüz kontrolleri",
+   "okuma": "ch06",
+   "sorular": [
+    {
+     "id": "b58c328b",
+     "t": "h",
+     "ad": "JavaFX iskeleti",
+     "kod": [
+      "class Merhaba extends Application {",
+      "  public void start(Scene sahne) {",
+      "    Button bt = new Button(\"Tıkla\");",
+      "    Label lbl = new Label(\"Bekliyor\");",
+      "    bt.setOnAction(e -> lbl.setText(\"Tıklandı\"));",
+      "    stage.setScene(new Scene(new VBox(10, bt, lbl), 300, 200));",
+      "    stage.show();",
+      "  }",
+      "  public static void main(String[] args) { launch(); }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 1,
+       "tur": "d",
+       "neden": "<code>start</code> metodu pencereyi alır: parametresi <code>Stage</code>. <code>Scene</code> pencerenin içeriğidir.",
+       "es": [
+        0,
+        5,
+        6
+       ],
+       "fix": "public void start(Stage stage) {"
+      }
+     ]
+    },
+    {
+     "id": "2c028c98",
+     "t": "h",
+     "ad": "Tek seçim",
+     "kod": [
+      "class Renk extends Application {",
+      "  public void start(Stage stage) {",
+      "    RadioButton k = new RadioButton(\"Kırmızı\");",
+      "    RadioButton y = new RadioButton(\"Yeşil\");",
+      "    ToggleGroup grup = new ToggleGroup();",
+      "    k.setToggleGroup(grup);",
+      "    y.setToggleGroup(new ToggleGroup());",
+      "    stage.setScene(new Scene(new VBox(10, k, y), 200, 100));",
+      "    stage.show();",
+      "  }",
+      "}"
+     ],
+     "i": "Kullanıcı yalnız birini seçebilmeli.",
+     "h": [
+      {
+       "s": 6,
+       "tur": "m",
+       "neden": "İkisi ayrı gruplarda, aynı anda seçilebilirler. Aynı <code>ToggleGroup</code> verilmeli.",
+       "fix": "y.setToggleGroup(grup);"
+      }
+     ]
+    },
+    {
+     "id": "c0ad86e6",
+     "t": "h",
+     "ad": "Açılmayan pencere",
+     "kod": [
+      "class Uygulama extends Application {",
+      "  public void start(Stage stage) {",
+      "    Button bt = new Button(\"Tamam\");",
+      "    bt.setOnAction(e -> stage.setTitle(5));",
+      "    stage.setScene(bt);",
+      "    stage.show();",
+      "  }",
+      "}"
+     ],
+     "i": "Pencere ekrana gelmeli, içinde buton görünmeli.",
+     "h": [
+      {
+       "s": 3,
+       "tur": "d",
+       "neden": "<code>setTitle</code> String ister, <code>int</code> verilmiş.",
+       "fix": "bt.setOnAction(e -> stage.setTitle(\"5\"));"
+      },
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "Pencereye doğrudan kontrol konmaz. Zincir: <code>Stage</code> → <code>Scene</code> → düzen (<code>VBox</code>) → kontrol.",
+       "fix": "stage.setScene(new Scene(new VBox(10, bt), 200, 100));"
+      }
+     ]
+    },
+    {
+     "id": "76e9a889",
+     "t": "h",
+     "ad": "Giriş ekranı",
+     "kod": [
+      "class Denetci {",
+      "  TextField ad = new TextField();",
+      "  Label sonuc = new Label();",
+      "  void giris() {",
+      "    if (ad.getText() == \"ayse\")",
+      "      sonuc.setText(\"hoş geldin\");",
+      "    else",
+      "      sonuc.setText(\"hatalı\");",
+      "  }",
+      "}"
+     ],
+     "i": "Kullanıcı <code>ayse</code> yazınca \"hoş geldin\" çıkmalı.",
+     "h": [
+      {
+       "s": 4,
+       "tur": "m",
+       "neden": "<code>==</code> adres karşılaştırır. Yazının içeriği <code>equals</code> ile karşılaştırılır.",
+       "fix": "if (ad.getText().equals(\"ayse\"))"
+      }
+     ]
+    },
+    {
+     "id": "a3b0c450",
+     "t": "e",
+     "ad": "JavaFX iskeletini tamamla",
+     "kod": [
+      "class Merhaba extends ⟦Application⟧ {",
+      "  @Override",
+      "  public void ⟦start⟧(⟦Stage⟧ stage) {",
+      "    Button bt = new Button(\"Tıkla\");",
+      "    Label lbl = new Label(\"Bekliyor\");",
+      "    bt.⟦setOnAction⟧(e -> lbl.setText(\"Tıklandı\"));",
+      "    VBox kok = new VBox(10, bt, lbl);",
+      "    stage.setScene(new ⟦Scene⟧(kok, 300, 200));",
+      "    stage.⟦show()⟧;",
+      "  }",
+      "  public static void main(String[] args) { ⟦launch()|launch(args)⟧; }",
+      "}"
+     ],
+     "n": "Sıra: <code>launch()</code> → <code>init()</code> → <code>start(Stage)</code>. Dinleyici kaydı Swing'de <code>addActionListener</code>, JavaFX'te <code>setOnAction</code>."
+    },
+    {
+     "id": "9eec791d",
+     "t": "e",
+     "ad": "Ses kaydırıcısı",
+     "kod": [
+      "class Oynatici extends Application {",
+      "  public void start(Stage stage) {",
+      "    Media m = new Media(\"sarki.mp3\");",
+      "    MediaPlayer mp = new ⟦MediaPlayer⟧(⟦m⟧);",
+      "    Slider ses = new Slider(0, 100, 50);",
+      "    mp.volumeProperty().⟦bind⟧(ses.valueProperty().divide(⟦100|100.0⟧));",
+      "    mp.⟦play()⟧;",
+      "  }",
+      "}"
+     ],
+     "i": "Kaydırıcı 0–100, ses düzeyi 0–1 arasında.",
+     "n": "<code>bind</code> soldaki değeri sağdakine sürekli bağlar. Yalnız ses çalınacaksa <code>MediaView</code> gerekmez."
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "ad": "Özyineleme",
+   "okuma": "ch07",
+   "sorular": [
+    {
+     "id": "5d888746",
+     "t": "h",
+     "ad": "Toplam",
+     "kod": [
+      "class Main {",
+      "  static int topla(int n) {",
+      "    return n + topla(n - 1);",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    System.out.println(topla(4));",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 2,
+       "tur": "c",
+       "neden": "Temel durum yok, çağrılar hiç durmaz: <code>StackOverflowError</code>.",
+       "fix": "if (n == 0) return 0; return n + topla(n - 1);"
+      }
+     ],
+     "cikti": "10",
+     "kos": 1
+    },
+    {
+     "id": "e6f35b07",
+     "t": "h",
+     "ad": "Küçülme",
+     "kod": [
+      "class Main {",
+      "  static long fakt(int n) {",
+      "    if (n == 0) return 1;",
+      "    return n * fakt(n);",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    System.out.println(fakt(5));",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 3,
+       "tur": "c",
+       "neden": "Her çağrı aynı <code>n</code> ile yapılıyor, temel duruma yaklaşmıyor: <code>StackOverflowError</code>.",
+       "fix": "return n * fakt(n - 1);"
+      }
+     ],
+     "cikti": "120",
+     "kos": 1
+    },
+    {
+     "id": "065283cd",
+     "t": "h",
+     "ad": "Faktöriyelin temeli",
+     "kod": [
+      "class Main {",
+      "  static long fakt(int n) {",
+      "    if (n == 0) return 0;",
+      "    return n * fakt(n - 1);",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    System.out.println(fakt(4));",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 2,
+       "tur": "m",
+       "neden": "0! = 1. Sıfır dönünce bütün çarpım sıfır olur.",
+       "fix": "if (n == 0) return 1;"
+      }
+     ],
+     "cikti": "24",
+     "kos": 1
+    },
+    {
+     "id": "1aff4ce2",
+     "t": "h",
+     "ad": "Fibonacci",
+     "kod": [
+      "class Main {",
+      "  static int fib(int i) {",
+      "    if (i == 0) return 0;",
+      "    return fib(i - 1) + fib(i - 2);",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    System.out.println(fib(6));",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 2,
+       "tur": "c",
+       "neden": "Tek temel durum yetmez: <code>fib(1)</code>, <code>fib(-1)</code>'i çağırır ve 0'ı atlayıp sonsuza gider. 1 için de durmalı.",
+       "es": [
+        3
+       ],
+       "fix": "if (i <= 1) return i;"
+      }
+     ],
+     "cikti": "8",
+     "kos": 1
+    },
+    {
+     "id": "f8e9b14a",
+     "t": "h",
+     "ad": "Palindrom",
+     "kod": [
+      "class Main {",
+      "  static boolean pal(String s) {",
+      "    if (s.length() <= 1) return true;",
+      "    if (s.charAt(0) != s.charAt(s.length()))",
+      "      return false;",
+      "    pal(s.substring(1, s.length() - 1));",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    System.out.println(pal(\"kayak\"));",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 3,
+       "tur": "c",
+       "neden": "Son harfin indisi <code>length() - 1</code>. Bu satır <code>StringIndexOutOfBoundsException</code> atar.",
+       "fix": "if (s.charAt(0) != s.charAt(s.length() - 1))"
+      },
+      {
+       "s": 5,
+       "tur": "d",
+       "neden": "<code>return</code> unutulmuş: çağrının sonucu kimseye verilmiyor, metot değer döndürmeden bitiyor.",
+       "es": [
+        6
+       ],
+       "fix": "return pal(s.substring(1, s.length() - 1));"
+      }
+     ],
+     "cikti": "true",
+     "kos": 1
+    },
+    {
+     "id": "58bf9dde",
+     "t": "h",
+     "ad": "İkili arama",
+     "kod": [
+      "class Main {",
+      "  static int ara(int[] l, int key, int low, int high) {",
+      "    if (low > high) return -low - 1;",
+      "    int mid = (low + high) / 2;",
+      "    if (key < l[mid]) return ara(l, key, low, mid - 1);",
+      "    else if (key == l[mid]) return mid;",
+      "    else return ara(l, key, mid, high);",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    int[] l = {2, 4, 6, 8, 10, 12, 14, 16, 18};",
+      "    System.out.println(ara(l, 18, 0, 8));",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 6,
+       "tur": "c",
+       "neden": "Aralık küçülmüyor: <code>low</code> 7, <code>high</code> 8 iken <code>mid</code> hep 7 kalır ve çağrı sonsuza gider. <code>mid + 1</code> olmalı.",
+       "fix": "else return ara(l, key, mid + 1, high);"
+      }
+     ],
+     "cikti": "8",
+     "kos": 1
+    },
+    {
+     "id": "696b7272",
+     "t": "h",
+     "ad": "Hanoi",
+     "kod": [
+      "class Main {",
+      "  static int hamle = 0;",
+      "  static void tasi(int n, char a, char b, char c) {",
+      "    if (n == 1) { hamle++; return; }",
+      "    tasi(n - 1, a, c, b);",
+      "    hamle++;",
+      "    tasi(n - 1, c, b, a);",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    tasi(3, 'A', 'B');",
+      "    System.out.println(hamle);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 9,
+       "tur": "d",
+       "neden": "Metot dört parametre ister, yardımcı çubuk (<code>C</code>) verilmemiş.",
+       "fix": "tasi(3, 'A', 'B', 'C');"
+      }
+     ],
+     "n": "Metodun gövdesi doğru: n−1 disk kenara, büyük disk hedefe, n−1 disk hedefe. 3 diskte 2<sup>3</sup> − 1 = 7 hamle.",
+     "cikti": "7",
+     "kos": 1
+    },
+    {
+     "id": "39e24f22",
+     "t": "e",
+     "ad": "Ters çevir",
+     "kod": [
+      "class Main {",
+      "  static String ters(String s) {",
+      "    if (s.⟦isEmpty()|length() == 0|length() < 1⟧) return ⟦\"\"|s⟧;",
+      "    return ⟦ters⟧(s.substring(⟦1⟧)) + s.charAt(⟦0⟧);",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    System.out.println(ters(\"java\"));",
+      "  }",
+      "}"
+     ],
+     "n": "İlk harf sona gider, kalanı aynı metot ters çevirir. Temel durum boş yazı.",
+     "cikti": "avaj",
+     "kos": 1
+    },
+    {
+     "id": "3896c855",
+     "t": "e",
+     "ad": "EBOB (Öklid)",
+     "kod": [
+      "class Main {",
+      "  static int gcd(int m, int n) {",
+      "    if (⟦m % n⟧ == 0) return ⟦n⟧;",
+      "    return gcd(⟦n⟧, ⟦m % n⟧);",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    System.out.println(gcd(25, 35));",
+      "  }",
+      "}"
+     ],
+     "n": "gcd(25, 35) → gcd(35, 25) → gcd(25, 10) → gcd(10, 5) → 5.",
+     "cikti": "5",
+     "kos": 1
+    },
+    {
+     "id": "0cf0f75f",
+     "t": "e",
+     "ad": "Seçmeli sıralama",
+     "kod": [
+      "class Main {",
+      "  static void sirala(int[] a, int start) {",
+      "    if (start >= a.length - 1) ⟦return⟧;",
+      "    int min = ⟦start⟧;",
+      "    for (int i = start + 1; i < a.length; i++)",
+      "      if (a[i] ⟦<|<=⟧ a[min]) min = i;",
+      "    int t = a[start]; a[start] = a[min]; a[min] = t;",
+      "    sirala(a, ⟦start + 1|start+1|1 + start⟧);",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    int[] a = {5, 2, 9, 1};",
+      "    sirala(a, 0);",
+      "    System.out.println(Arrays.toString(a));",
+      "  }",
+      "}"
+     ],
+     "n": "En küçüğü bul, başa al, kalan kısmı aynı metoda ver.",
+     "cikti": "[1, 2, 5, 9]",
+     "kos": 1
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "ad": "Generic sınıflar",
+   "okuma": "ch08",
+   "sorular": [
+    {
+     "id": "bf4c877b",
+     "t": "h",
+     "ad": "Generic'in dört yasağı",
+     "kod": [
+      "class Kutu<E> {",
+      "  E deger;",
+      "  E yeni = new E();",
+      "  E[] dizi = new E[100];",
+      "  static E ortak;",
+      "  ArrayList<E> liste = new ArrayList<E>();",
+      "  static <T> void yaz(T t) { System.out.println(t); }",
+      "}",
+      "class Hata<T> extends Exception { }"
+     ],
+     "h": [
+      {
+       "s": 2,
+       "tur": "d",
+       "neden": "Çalışırken <code>E</code>'nin ne olduğu bilinmiyor, nesnesi oluşturulamaz.",
+       "fix": "E yeni;"
+      },
+      {
+       "s": 3,
+       "tur": "d",
+       "neden": "Aynı neden: <code>E</code> dizisi oluşturulamaz. <code>Object</code> dizisi açılıp cast edilir.",
+       "fix": "E[] dizi = (E[]) new Object[100];"
+      },
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "static tektir, bütün <code>Kutu</code>'lar paylaşır. <code>E</code> ise her kullanımda değişir.",
+       "fix": "static Object ortak;"
+      },
+      {
+       "s": 8,
+       "tur": "d",
+       "neden": "Generic istisna sınıfı olmaz: <code>catch</code> çalışırken tipe bakar, tip ise silinmiştir.",
+       "fix": "class Hata extends Exception { }"
+      }
+     ],
+     "n": "<code>new ArrayList&lt;E&gt;()</code> ve <code>static &lt;T&gt; void yaz</code> serbesttir; ikincisinde <code>T</code>'yi metodun kendisi tanımlar.",
+     "cikti": "tamam",
+     "kos": 1,
+     "y": "class Main { public static void main(String[] args) { Kutu.yaz(\"tamam\"); } }"
+    },
+    {
+     "id": "bff5b920",
+     "t": "h",
+     "ad": "Listeler",
+     "kod": [
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    ArrayList<int> a = new ArrayList<>();",
+      "    a.add(5);",
+      "    ArrayList<Number> b = new ArrayList<Integer>();",
+      "    ArrayList<String> c = new ArrayList<>();",
+      "    c.add(100);",
+      "    ArrayList<Object> d = new ArrayList<>();",
+      "    d.add(\"x\");",
+      "    d.add(5);",
+      "    System.out.println(a.size() + b.size() + c.size() + d.size());",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 2,
+       "tur": "d",
+       "neden": "Tip parametresi ilkel tip olamaz, sarmalayıcısı yazılır: <code>Integer</code>.",
+       "fix": "ArrayList<Integer> a = new ArrayList<>();"
+      },
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "<code>Integer</code> bir <code>Number</code>'dır ama <code>ArrayList&lt;Integer&gt;</code> bir <code>ArrayList&lt;Number&gt;</code> değildir.",
+       "fix": "List<? extends Number> b = new ArrayList<Integer>();"
+      },
+      {
+       "s": 6,
+       "tur": "d",
+       "neden": "Liste yalnız <code>String</code> alır; generic bu hatayı derlerken yakalar.",
+       "fix": "c.add(\"100\");"
+      }
+     ],
+     "n": "<code>ArrayList&lt;Object&gt;</code>'e hem yazı hem sayı konabilir: ikisi de <code>Object</code>'tir.",
+     "cikti": "4",
+     "kos": 1
+    },
+    {
+     "id": "871b9285",
+     "t": "h",
+     "ad": "Ham tip",
+     "kod": [
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    ArrayList kayit = new ArrayList();",
+      "    kayit.add(\"Sipariş hazır\");",
+      "    kayit.add(100);",
+      "    String not = (String) kayit.get(1);",
+      "    System.out.println(not);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 5,
+       "tur": "c",
+       "neden": "Ham tip her şeyi kabul eder; 1. indiste sayı var. Derlenir ama çalışırken <code>ClassCastException</code>. <code>ArrayList&lt;String&gt;</code> olsaydı derleyici <code>add(100)</code>'de dururdu.",
+       "es": [
+        2,
+        4
+       ],
+       "fix": "String not = (String) kayit.get(0);"
+      }
+     ],
+     "cikti": "Sipariş hazır",
+     "kos": 1
+    },
+    {
+     "id": "ec4cdf23",
+     "t": "h",
+     "ad": "En büyüğü bul",
+     "kod": [
+      "class Main {",
+      "  static <E> E enBuyuk(E[] d) {",
+      "    E m = d[0];",
+      "    for (E e : d)",
+      "      if (e.compareTo(m) > 0) m = e;",
+      "    return m;",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    System.out.println(enBuyuk(new Integer[]{3, 9, 4}));",
+      "    System.out.println(enBuyuk(new int[]{3, 9, 4}));",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 1,
+       "tur": "d",
+       "neden": "Derleyici <code>E</code>'de <code>compareTo</code> olduğunu bilmiyor. Sınır koymak gerekir: <code>&lt;E extends Comparable&lt;E&gt;&gt;</code>.",
+       "es": [
+        4
+       ],
+       "fix": "static <E extends Comparable<E>> E enBuyuk(E[] d) {"
+      },
+      {
+       "s": 9,
+       "tur": "d",
+       "neden": "<code>E[]</code> yerine <code>int[]</code> verilemez, ilkel tip <code>E</code> olamaz. <code>Integer[]</code> gerekir.",
+       "fix": "System.out.println(enBuyuk(new String[]{\"a\", \"b\"}));"
+      }
+     ],
+     "cikti": "9\nb",
+     "kos": 1
+    },
+    {
+     "id": "625e47d4",
+     "t": "h",
+     "ad": "Generic metodun yazımı",
+     "kod": [
+      "class Main {",
+      "  static void <E> yaz(E[] dizi) {",
+      "    for (E e : dizi) System.out.print(e + \" \");",
+      "  }",
+      "  static <E implements Comparable<E>> int kiyas(E a, E b) {",
+      "    return a.compareTo(b);",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    yaz(new String[]{\"a\", \"b\"});",
+      "    System.out.println(kiyas(5, 5));",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 1,
+       "tur": "d",
+       "neden": "<code>&lt;E&gt;</code> dönüş türünden <strong>önce</strong> yazılır.",
+       "fix": "static <E> void yaz(E[] dizi) {"
+      },
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "Sınırda arayüz için bile hep <code>extends</code> yazılır.",
+       "fix": "static <E extends Comparable<E>> int kiyas(E a, E b) {"
+      }
+     ],
+     "cikti": "a b 0",
+     "kos": 1
+    },
+    {
+     "id": "0d2719aa",
+     "t": "h",
+     "ad": "Kutu ve kargo",
+     "kod": [
+      "class Box<T> {",
+      "  private final T value;",
+      "  Box(T value) { this.value = value; }",
+      "  T getValue() { return value; }",
+      "  void setValue(T v) { value = v; }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Box<String> b = new Box<>(\"Kargo yolda\");",
+      "    Integer i = b.getValue();",
+      "    Box<Integer> c = new Box<>(\"3\");",
+      "    System.out.println(i + \" \" + c.getValue());",
+      "  }",
+      "}"
+     ],
+     "i": "Kutunun içindeki değer dışarıdan değiştirilememeli.",
+     "h": [
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "<code>final</code> alan yapıcıdan sonra değişmez; zaten kural setter olmamasını istiyor.",
+       "fix": ""
+      },
+      {
+       "s": 9,
+       "tur": "d",
+       "neden": "<code>Box&lt;String&gt;</code>'in <code>getValue()</code>'su <code>String</code> döndürür, <code>Integer</code>'a konmaz.",
+       "fix": "String i = b.getValue();"
+      },
+      {
+       "s": 10,
+       "tur": "d",
+       "neden": "<code>Box&lt;Integer&gt;</code> yapıcısı <code>Integer</code> ister, yazı verilmiş.",
+       "fix": "Box<Integer> c = new Box<>(3);"
+      }
+     ],
+     "cikti": "Kargo yolda 3",
+     "kos": 1
+    },
+    {
+     "id": "ea0ee984",
+     "t": "h",
+     "ad": "Joker (wildcard)",
+     "kod": [
+      "class Main {",
+      "  static double topla(List<? extends Number> l) {",
+      "    double t = 0;",
+      "    for (Number n : l) t += n.doubleValue();",
+      "    l.add(5);",
+      "    return t;",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    List<Integer> a = new ArrayList<>(List.of(1, 2, 3));",
+      "    System.out.println(topla(a));",
+      "    List<String> s = new ArrayList<>();",
+      "    topla(s);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "<code>? extends</code> listesi yalnız <strong>okunur</strong>: içi <code>Integer</code> mı <code>Double</code> mı bilinmediği için eklenemez. Ekleyeceksen <code>? super Integer</code>.",
+       "fix": ""
+      },
+      {
+       "s": 11,
+       "tur": "d",
+       "neden": "<code>String</code>, <code>Number</code> ailesinden değil; sınıra uymuyor.",
+       "fix": ""
+      }
+     ],
+     "cikti": "6.0",
+     "kos": 1
+    },
+    {
+     "id": "da44bcdc",
+     "t": "h",
+     "ad": "Aynı imza",
+     "kod": [
+      "class Yazici {",
+      "  void yaz(ArrayList<String> l) { System.out.println(\"yazı\"); }",
+      "  void yaz(ArrayList<Integer> l) { System.out.println(\"sayı\"); }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Object o = new ArrayList<String>();",
+      "    if (o instanceof ArrayList<String>)",
+      "      new Yazici().yaz(new ArrayList<String>());",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 2,
+       "tur": "d",
+       "neden": "Tip silinince iki metot da <code>yaz(ArrayList)</code> olur, imzaları çakışır. Adları farklı olmalı.",
+       "es": [
+        1
+       ],
+       "fix": "void yazSayi(ArrayList<Integer> l) { System.out.println(\"sayı\"); }"
+      },
+      {
+       "s": 7,
+       "tur": "d",
+       "neden": "Çalışırken <code>&lt;String&gt;</code> bilgisi yok, <code>Object</code> için sorulamaz. Yalnız <code>ArrayList</code> ya da <code>ArrayList&lt;?&gt;</code> sorulur.",
+       "fix": "if (o instanceof ArrayList)"
+      }
+     ],
+     "cikti": "yazı",
+     "kos": 1
+    },
+    {
+     "id": "3e612c28",
+     "t": "h",
+     "ad": "Generic yığın",
+     "kod": [
+      "class Yigin<E> {",
+      "  private ArrayList<E> l = new ArrayList<>();",
+      "  void push(E o) { l.add(o); }",
+      "  E pop() { return l.remove(l.size() - 1); }",
+      "  boolean bosMu() { return l.isEmpty(); }",
+      "  static <T> Yigin<T> bos() { return new Yigin<T>(); }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Yigin<Integer> y = Yigin.bos();",
+      "    y.push(5);",
+      "    int a = y.pop() + 1;",
+      "    System.out.println(a);",
+      "  }",
+      "}"
+     ],
+     "i": "Dikkat, hata olmayabilir.",
+     "h": [],
+     "n": "<code>E</code> tip olarak kullanılıyor, <code>new E</code> yok. static metot kendi <code>&lt;T&gt;</code>'sini tanımlıyor. <code>push(5)</code>'te <code>int</code> kendiliğinden <code>Integer</code> olur, <code>pop()</code>'ta geri açılır.",
+     "cikti": "6",
+     "kos": 1
+    },
+    {
+     "id": "ba6501fc",
+     "t": "e",
+     "ad": "Generic kutu",
+     "kod": [
+      "class Kutu⟦<T>⟧ {",
+      "  private final ⟦T⟧ deger;",
+      "  Kutu(T deger) { this.deger = deger; }",
+      "  ⟦T⟧ getDeger() { return deger; }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Kutu<⟦Integer⟧> k = new Kutu<>(3);",
+      "    int a = k.getDeger() + 1;",
+      "    System.out.println(a);",
+      "  }",
+      "}"
+     ],
+     "n": "Tip parametresi sınıf adının yanında bir kez tanıtılır, sonra sıradan tip gibi kullanılır. <code>Kutu&lt;int&gt;</code> olmaz.",
+     "cikti": "4",
+     "kos": 1
+    },
+    {
+     "id": "c1706357",
+     "t": "e",
+     "ad": "Anahtar ve değer",
+     "kod": [
+      "class Cift<⟦K, V⟧> {",
+      "  private final K anahtar;",
+      "  private final ⟦V⟧ deger;",
+      "  Cift(⟦K⟧ k, V v) { anahtar = k; deger = v; }",
+      "  K getAnahtar() { return anahtar; }",
+      "  V getDeger() { return deger; }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Cift<String, ⟦Integer⟧> c = new Cift<>(\"yaş\", 21);",
+      "    System.out.println(c.getAnahtar() + \" \" + (c.getDeger() + 1));",
+      "  }",
+      "}"
+     ],
+     "n": "İki tip parametresi virgülle ayrılır.",
+     "cikti": "yaş 22",
+     "kos": 1
+    },
+    {
+     "id": "39c23479",
+     "t": "e",
+     "ad": "Sıralı liste",
+     "kod": [
+      "class SiraliListe<E ⟦extends Comparable<E>⟧> {",
+      "  private final ArrayList<⟦E⟧> l = new ArrayList<>();",
+      "  void ekle(E e) {",
+      "    int i = 0;",
+      "    while (i < l.⟦size()⟧ && l.get(i).⟦compareTo⟧(e) < 0) i++;",
+      "    l.⟦add⟧(i, e);",
+      "  }",
+      "  public String toString() { return l.toString(); }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    SiraliListe<Integer> s = new SiraliListe<>();",
+      "    s.ekle(5); s.ekle(1); s.ekle(3);",
+      "    System.out.println(s);",
+      "  }",
+      "}"
+     ],
+     "i": "Eleman doğru yerine girsin.",
+     "n": "<code>compareTo</code> çağırabilmek için sınır şart. <code>add(i, e)</code> araya sokar, sağdakiler kayar.",
+     "cikti": "[1, 3, 5]",
+     "kos": 1
+    },
+    {
+     "id": "ca496d1b",
+     "t": "e",
+     "ad": "Generic metotlar",
+     "kod": [
+      "class Main {",
+      "  static ⟦<T>⟧ void yaz(String etiket, T deger) {",
+      "    System.out.println(etiket + \": \" + deger);",
+      "  }",
+      "  static double topla(List<⟦? extends Number⟧> l) {",
+      "    double t = 0;",
+      "    for (⟦Number⟧ n : l) t += n.doubleValue();",
+      "    return t;",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    List<Integer> a = List.of(1, 2);",
+      "    List<Double> b = List.of(0.5);",
+      "    yaz(\"toplam\", topla(a) + topla(b));",
+      "  }",
+      "}"
+     ],
+     "n": "<code>&lt;T&gt;</code> dönüş türünden önce. <code>List&lt;Number&gt;</code> yazsaydın ne <code>List&lt;Integer&gt;</code> ne <code>List&lt;Double&gt;</code> verilebilirdi.",
+     "cikti": "toplam: 3.5",
+     "kos": 1
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "ad": "Tasarım kalıpları",
+   "okuma": "ch09",
+   "sorular": [
+    {
+     "id": "9b104817",
+     "t": "h",
+     "ad": "Singleton",
+     "kod": [
+      "class Ayarlar {",
+      "  private static Ayarlar instance;",
+      "  public Ayarlar() { }",
+      "  public static Ayarlar getInstance() {",
+      "    instance = new Ayarlar();",
+      "    return instance;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Ayarlar a = Ayarlar.getInstance();",
+      "    Ayarlar b = Ayarlar.getInstance();",
+      "    System.out.println(a == b);",
+      "  }",
+      "}"
+     ],
+     "i": "Uygulamada tek bir ayar nesnesi olmalı.",
+     "h": [
+      {
+       "s": 2,
+       "tur": "m",
+       "neden": "Yapıcı <code>public</code> olunca herkes <code>new Ayarlar()</code> diyebilir. <code>private</code> olmalı.",
+       "fix": "private Ayarlar() { }"
+      },
+      {
+       "s": 4,
+       "tur": "m",
+       "neden": "Her çağrıda yeni nesne oluşuyor. Önce <code>instance == null</code> mı diye bakılmalı.",
+       "fix": "if (instance == null) instance = new Ayarlar();"
+      }
+     ],
+     "cikti": "true",
+     "kos": 1
+    },
+    {
+     "id": "e747ec1e",
+     "t": "h",
+     "ad": "static olmayan getInstance",
+     "kod": [
+      "class Kayit {",
+      "  private static Kayit instance;",
+      "  private Kayit() { }",
+      "  public Kayit getInstance() {",
+      "    if (instance == null) instance = new Kayit();",
+      "    return instance;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Kayit a = Kayit.getInstance();",
+      "    Kayit b = new Kayit();",
+      "    System.out.println(a == b);",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 3,
+       "tur": "d",
+       "neden": "<code>static</code> yok. Metodu çağırmak için önce nesne gerekir, nesne ise ancak bu metotla alınır.",
+       "es": [
+        10
+       ],
+       "fix": "public static Kayit getInstance() {"
+      },
+      {
+       "s": 11,
+       "tur": "d",
+       "neden": "Yapıcı <code>private</code>, dışarıdan <code>new</code> yazılamaz.",
+       "fix": "Kayit b = Kayit.getInstance();"
+      }
+     ],
+     "cikti": "true",
+     "kos": 1
+    },
+    {
+     "id": "738f6181",
+     "t": "h",
+     "ad": "Sinema gişesi",
+     "kod": [
+      "class BiletGisesi {",
+      "  private static BiletGisesi instance;",
+      "  private int satilan = 0;",
+      "  public BiletGisesi() { }",
+      "  public static BiletGisesi getInstance() {",
+      "    if (instance == null) instance = new BiletGisesi();",
+      "    return instance;",
+      "  }",
+      "  public Integer biletAl() {",
+      "    if (satilan < 100) {",
+      "      satilan++;",
+      "      return satilan;",
+      "    }",
+      "    return null;",
+      "  }",
+      "}"
+     ],
+     "i": "Hocanın sorusu. Aynı anda birçok kişi geliyor; tek gişe olmalı, koltuk iki kez satılmamalı.",
+     "h": [
+      {
+       "s": 3,
+       "tur": "m",
+       "neden": "Yapıcı <code>private</code> olmalı, yoksa ikinci gişe açılabilir.",
+       "fix": "private BiletGisesi() { }"
+      },
+      {
+       "s": 4,
+       "tur": "m",
+       "neden": "Korumasız: aynı anda gelen iki kişi ikisi de <code>null</code> görüp iki gişe oluşturabilir. <code>synchronized</code> ya da <strong>Holder</strong>.",
+       "es": [
+        5
+       ],
+       "fix": "public static synchronized BiletGisesi getInstance() {"
+      },
+      {
+       "s": 8,
+       "tur": "m",
+       "neden": "Koltuk sayacı da korumasız, aynı koltuk iki kişiye gidebilir. <code>synchronized</code> olmalı.",
+       "es": [
+        10
+       ],
+       "fix": "public synchronized Integer biletAl() {"
+      }
+     ],
+     "cikti": "1",
+     "kos": 1,
+     "y": "class Main { public static void main(String[] args) { System.out.println(BiletGisesi.getInstance().biletAl()); } }"
+    },
+    {
+     "id": "6c512e2a",
+     "t": "h",
+     "ad": "SMS adaptörü",
+     "kod": [
+      "interface Bildirim { boolean gonder(String alici, String mesaj); }",
+      "class SmsClient {",
+      "  int gonder(String metin, long numara) { return 1; }",
+      "}",
+      "class SmsAdapter implements Bildirim {",
+      "  private final SmsClient c;",
+      "  SmsAdapter(SmsClient c) { this.c = c; }",
+      "  public boolean gonder(String alici, String mesaj) {",
+      "    return c.gonder(mesaj, Long.parseLong(alici));",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Bildirim b = new SmsClient();",
+      "    System.out.println(b.gonder(\"555\", \"selam\"));",
+      "  }",
+      "}"
+     ],
+     "i": "<code>SmsClient.gonder</code> başarılıysa 1 döndürüyor.",
+     "h": [
+      {
+       "s": 8,
+       "tur": "d",
+       "neden": "<code>gonder</code> <code>int</code> döndürüyor, bizim arayüz <code>boolean</code> istiyor. Bu çeviriyi de adaptör yapar: <code>== 1</code>.",
+       "fix": "return c.gonder(mesaj, Long.parseLong(alici)) == 1;"
+      },
+      {
+       "s": 13,
+       "tur": "d",
+       "neden": "<code>SmsClient</code>, <code>Bildirim</code>'i uygulamıyor. Zaten adaptör bu yüzden var.",
+       "fix": "Bildirim b = new SmsAdapter(new SmsClient());"
+      }
+     ],
+     "cikti": "true",
+     "kos": 1
+    },
+    {
+     "id": "c4c921e7",
+     "t": "h",
+     "ad": "Saga telafisi",
+     "kod": [
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Deque<String> telafi = new ArrayDeque<>();",
+      "    telafi.add(\"uçak\");",
+      "    telafi.add(\"otel\");",
+      "    System.out.println(\"araç hata verdi\");",
+      "    while (!telafi.isEmpty())",
+      "      System.out.println(telafi.removeFirst() + \" iptal\");",
+      "  }",
+      "}"
+     ],
+     "i": "Araç kiralama patlayınca yapılan rezervasyonlar <strong>ters sırayla</strong> iptal edilmeli.",
+     "h": [
+      {
+       "s": 7,
+       "tur": "m",
+       "neden": "İlk giren ilk çıkıyor (kuyruk). Ters sıra için <strong>yığın</strong> gibi davranmalı: son giren ilk çıkar.",
+       "fix": "System.out.println(telafi.removeLast() + \" iptal\");"
+      }
+     ],
+     "cikti": "araç hata verdi\notel iptal\nuçak iptal",
+     "kos": 1
+    },
+    {
+     "id": "949b8f24",
+     "t": "h",
+     "ad": "Aynı mesaj iki kez",
+     "kod": [
+      "class Main {",
+      "  static Set<String> islenen = new HashSet<>();",
+      "  static void biletKes(String id) { System.out.println(\"bilet \" + id); }",
+      "  static void mesajIsle(String id) {",
+      "    if (islenen.contains(id)) return;",
+      "    islenen.add(id);",
+      "    biletKes(id);",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    mesajIsle(\"m1\");",
+      "    mesajIsle(\"m1\");",
+      "  }",
+      "}"
+     ],
+     "i": "Inbox: işlenen mesaj ikinci kez işlenmesin; işlenemeyen mesaj yeniden denenebilsin.",
+     "h": [
+      {
+       "s": 5,
+       "tur": "m",
+       "neden": "Kimlik işten <strong>önce</strong> kaydediliyor. Bilet kesme hata verirse mesaj \"işlendi\" sayılır ve bir daha denenmez. Önce iş, başarılı olunca kayıt.",
+       "es": [
+        6
+       ]
+      }
+     ],
+     "z": [
+      "class Main {",
+      "  static Set<String> islenen = new HashSet<>();",
+      "  static void biletKes(String id) { System.out.println(\"bilet \" + id); }",
+      "  static void mesajIsle(String id) {",
+      "    if (islenen.contains(id)) return;",
+      "    biletKes(id);",
+      "    islenen.add(id);",
+      "  }",
+      "  public static void main(String[] args) {",
+      "    mesajIsle(\"m1\");",
+      "    mesajIsle(\"m1\");",
+      "  }",
+      "}"
+     ],
+     "cikti": "bilet m1",
+     "kos": 1
+    },
+    {
+     "id": "024fec8b",
+     "t": "e",
+     "ad": "Holder ile Singleton",
+     "kod": [
+      "class Ayarlar {",
+      "  ⟦private⟧ Ayarlar() { }",
+      "  private ⟦static⟧ class Holder {",
+      "    static final Ayarlar INSTANCE = ⟦new Ayarlar()⟧;",
+      "  }",
+      "  public ⟦static⟧ Ayarlar getInstance() {",
+      "    return ⟦Holder.INSTANCE⟧;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    System.out.println(Ayarlar.getInstance() == Ayarlar.getInstance());",
+      "  }",
+      "}"
+     ],
+     "n": "<code>Holder</code> ilk <code>getInstance()</code>'ta yüklenir ve JVM sınıfı bir kez yükler; kilit yazmadan güvenlidir.",
+     "cikti": "true",
+     "kos": 1
+    },
+    {
+     "id": "168bbe4b",
+     "t": "e",
+     "ad": "Sıcaklık adaptörü",
+     "kod": [
+      "interface Sicaklik { double celsius(); }",
+      "class EskiServis {",
+      "  double fahrenheit() { return 212; }",
+      "}",
+      "class SicaklikAdapter ⟦implements⟧ ⟦Sicaklik⟧ {",
+      "  private final ⟦EskiServis⟧ s;",
+      "  SicaklikAdapter(EskiServis s) { this.s = s; }",
+      "  public double celsius() {",
+      "    return (⟦s.fahrenheit()|this.s.fahrenheit()⟧ - 32) * 5 / 9;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Sicaklik x = new ⟦SicaklikAdapter⟧(new EskiServis());",
+      "    System.out.println(x.celsius());",
+      "  }",
+      "}"
+     ],
+     "i": "Servis Fahrenheit veriyor, biz Celsius istiyoruz.",
+     "n": "Adaptör beklenen arayüzü uygular, eski nesneyi içinde tutar ve çeviriyi yapar.",
+     "cikti": "100.0",
+     "kos": 1
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "ad": "Java tasarım kalıpları",
+   "okuma": "ch11",
+   "sorular": [
+    {
+     "id": "a4e9d7a7",
+     "t": "h",
+     "ad": "Fabrika",
+     "kod": [
+      "abstract class Okuyucu { abstract String tur(); }",
+      "class Csv extends Okuyucu { String tur() { return \"csv\"; } }",
+      "class Json extends Okuyucu { String tur() { return \"json\"; } }",
+      "class OkuyucuFactory {",
+      "  Csv getOkuyucu(String dosya) {",
+      "    if (dosya.endsWith(\".csv\")) return new Csv();",
+      "    if (dosya.endsWith(\".json\")) return new Json();",
+      "    return new Okuyucu();",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    System.out.println(new OkuyucuFactory().getOkuyucu(\"a.json\").tur());",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 4,
+       "tur": "d",
+       "neden": "Dönüş tipi <code>Csv</code> olursa <code>Json</code> döndürülemez. Fabrika üst sınıfı döndürür.",
+       "es": [
+        6
+       ],
+       "fix": "Okuyucu getOkuyucu(String dosya) {"
+      },
+      {
+       "s": 7,
+       "tur": "d",
+       "neden": "<code>Okuyucu</code> soyut, nesnesi oluşturulamaz. Bilinmeyen türde istisna atmak doğrudur.",
+       "fix": "throw new IllegalArgumentException(\"Tür yok\");"
+      }
+     ],
+     "cikti": "json",
+     "kos": 1
+    },
+    {
+     "id": "18bc1265",
+     "t": "h",
+     "ad": "Pizza ustası",
+     "kod": [
+      "class Pizza {",
+      "  String hamur, sos;",
+      "  public String toString() { return hamur + \", \" + sos; }",
+      "}",
+      "abstract class PizzaBuilder {",
+      "  protected Pizza pizza;",
+      "  void yeni() { pizza = new Pizza(); }",
+      "  abstract void hamur();",
+      "  abstract void sos();",
+      "}",
+      "class Acili extends PizzaBuilder {",
+      "  void hamur() { pizza.hamur = \"ince\"; }",
+      "  void sos() { pizza.sos = \"acı\"; }",
+      "}",
+      "class Garson {",
+      "  Pizza hazirla(PizzaBuilder pb) {",
+      "    pb.hamur();",
+      "    pb.sos();",
+      "    return pb.pizza;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    System.out.println(new Garson().hazirla(new Acili()));",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 16,
+       "tur": "c",
+       "neden": "<code>pb.yeni()</code> çağrılmadı, <code>pizza</code> hâlâ <code>null</code>: <code>NullPointerException</code>. Önce boş ürün oluşturulur.",
+       "fix": "pb.yeni(); pb.hamur();"
+      }
+     ],
+     "cikti": "ince, acı",
+     "kos": 1
+    },
+    {
+     "id": "4f7b12fd",
+     "t": "h",
+     "ad": "Prototype kopyası",
+     "kod": [
+      "class Yarisma implements Cloneable {",
+      "  ArrayList<Integer> sure = new ArrayList<>(List.of(50, 40));",
+      "  Yarisma kopya() {",
+      "    try {",
+      "      Yarisma y = (Yarisma) super.clone();",
+      "      y.sure = sure;",
+      "      return y;",
+      "    } catch (CloneNotSupportedException e) {",
+      "      return null;",
+      "    }",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Yarisma a = new Yarisma();",
+      "    Collections.sort(a.kopya().sure);",
+      "    System.out.println(a.sure);",
+      "  }",
+      "}"
+     ],
+     "i": "Kopyayı sıralamak aslını bozmamalı.",
+     "h": [
+      {
+       "s": 5,
+       "tur": "m",
+       "neden": "Yalnız adres kopyalandı: iki yarışma aynı listeyi paylaşıyor. Listenin kendisi kopyalanmalı.",
+       "fix": "y.sure = new ArrayList<>(sure);"
+      }
+     ],
+     "cikti": "[50, 40]",
+     "kos": 1
+    },
+    {
+     "id": "94a81bf2",
+     "t": "h",
+     "ad": "Kare kazık, yuvarlak kazık",
+     "kod": [
+      "class RoundPeg {",
+      "  void insertIntoHole(String m) { System.out.println(\"yuvarlak \" + m); }",
+      "}",
+      "class SquarePeg {",
+      "  void insert(String s) { System.out.println(\"kare \" + s); }",
+      "}",
+      "class Adapter extends SquarePeg {",
+      "  private RoundPeg peg;",
+      "  Adapter(RoundPeg p) { peg = p; }",
+      "  @Override",
+      "  void insert(String s) { peg.insert(s); }",
+      "}",
+      "class SinifAdapter extends RoundPeg, SquarePeg { }",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    SquarePeg p = new Adapter(new RoundPeg());",
+      "    p.insert(\"merhaba\");",
+      "  }",
+      "}"
+     ],
+     "h": [
+      {
+       "s": 10,
+       "tur": "d",
+       "neden": "<code>RoundPeg</code>'de <code>insert</code> yok. Adaptörün işi, beklenen adı eldeki ada (<code>insertIntoHole</code>) çevirmek.",
+       "fix": "void insert(String s) { peg.insertIntoHole(s); }"
+      },
+      {
+       "s": 12,
+       "tur": "d",
+       "neden": "Java'da iki sınıftan türenmez. Sınıf adaptöründe hedef arayüz olmalı: <code>extends RoundPeg implements ISquarePeg</code>.",
+       "fix": "class SinifAdapter extends RoundPeg { }"
+      }
+     ],
+     "cikti": "yuvarlak merhaba",
+     "kos": 1
+    },
+    {
+     "id": "c7302724",
+     "t": "h",
+     "ad": "Klasör ve dosya (Composite)",
+     "kod": [
+      "interface Bilesen { int boyut(); }",
+      "class Dosya implements Bilesen {",
+      "  int kb;",
+      "  Dosya(int kb) { this.kb = kb; }",
+      "  public int boyut() { return kb; }",
+      "}",
+      "class Klasor implements Bilesen {",
+      "  List<Dosya> icerik = new ArrayList<>();",
+      "  void ekle(Bilesen b) { icerik.add(b); }",
+      "  public int boyut() {",
+      "    int t = 0;",
+      "    for (Bilesen b : icerik) t += b.boyut();",
+      "    return t;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Klasor alt = new Klasor(), ana = new Klasor();",
+      "    alt.ekle(new Dosya(15));",
+      "    ana.ekle(alt);",
+      "    ana.ekle(new Dosya(20));",
+      "    System.out.println(ana.boyut());",
+      "  }",
+      "}"
+     ],
+     "i": "Klasörün içinde klasör de olabilmeli.",
+     "h": [
+      {
+       "s": 7,
+       "tur": "d",
+       "neden": "Liste yalnız <code>Dosya</code> tutarsa klasör içine klasör konmaz. Ortak tip <code>Bilesen</code> olmalı.",
+       "es": [
+        8
+       ],
+       "fix": "List<Bilesen> icerik = new ArrayList<>();"
+      }
+     ],
+     "cikti": "35",
+     "kos": 1
+    },
+    {
+     "id": "cd67b775",
+     "t": "h",
+     "ad": "Gözlemci",
+     "kod": [
+      "interface Gozlemci { void update(int d); }",
+      "class Konu {",
+      "  private List<Gozlemci> liste;",
+      "  private int deger;",
+      "  void ekle(Gozlemci g) { liste.add(g); }",
+      "  void setDeger(int d) {",
+      "    deger = d;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Konu k = new Konu();",
+      "    k.ekle(d -> System.out.println(\"A\" + d));",
+      "    k.ekle(d -> System.out.println(\"B\" + d));",
+      "    k.setDeger(7);",
+      "  }",
+      "}"
+     ],
+     "i": "<code>setDeger</code> çağrılınca bütün gözlemciler haber almalı.",
+     "h": [
+      {
+       "s": 2,
+       "tur": "c",
+       "neden": "Liste oluşturulmamış, <code>null</code>. İlk <code>ekle</code> <code>NullPointerException</code> atar.",
+       "es": [
+        4
+       ],
+       "fix": "private List<Gozlemci> liste = new ArrayList<>();"
+      },
+      {
+       "s": 6,
+       "tur": "m",
+       "neden": "Değer değişti ama kimseye haber verilmedi. Listedeki herkesin <code>update</code>'i çağrılmalı.",
+       "fix": "deger = d; for (Gozlemci g : liste) g.update(d);"
+      }
+     ],
+     "cikti": "A7\nB7",
+     "kos": 1
+    },
+    {
+     "id": "a6332554",
+     "t": "e",
+     "ad": "İsim fabrikası",
+     "kod": [
+      "class Namer { String ad; }",
+      "class First extends Namer {",
+      "  First(String s) { ad = s.split(\" \")[0]; }",
+      "}",
+      "class LastFirst extends Namer {",
+      "  LastFirst(String s) { ad = s.split(\", \")[1]; }",
+      "}",
+      "class NameFactory {",
+      "  public ⟦Namer⟧ getNamer(String s) {",
+      "    if (s.contains(⟦\",\"|\", \"⟧))",
+      "      return ⟦new LastFirst(s)⟧;",
+      "    else",
+      "      return ⟦new First(s)⟧;",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Namer n = new ⟦NameFactory()⟧.getNamer(\"Kaya, Ayşe\");",
+      "    System.out.println(n.ad);",
+      "  }",
+      "}"
+     ],
+     "i": "\"Kaya, Ayşe\" virgüllü, \"Ayşe Kaya\" virgülsüz yazım.",
+     "n": "Karar fabrikada verilir, çağıran yalnız üst sınıfı (<code>Namer</code>) bilir.",
+     "cikti": "Ayşe",
+     "kos": 1
+    },
+    {
+     "id": "d4d19a86",
+     "t": "e",
+     "ad": "Gözlemciye haber ver",
+     "kod": [
+      "interface Gozlemci { void ⟦update⟧(int d); }",
+      "class Konu {",
+      "  private List<⟦Gozlemci⟧> liste = new ArrayList<>();",
+      "  void ekle(Gozlemci g) { liste.⟦add(g)⟧; }",
+      "  void setDeger(int d) {",
+      "    for (Gozlemci g : ⟦liste⟧) ⟦g⟧.update(d);",
+      "  }",
+      "}",
+      "class Ekran implements Gozlemci {",
+      "  public void update(int d) { System.out.println(\"ekran \" + d); }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Konu k = new Konu();",
+      "    k.ekle(new Ekran());",
+      "    k.setDeger(3);",
+      "  }",
+      "}"
+     ],
+     "n": "Kaydol → durum değişsin → konu, listedeki herkesin <code>update</code>'ini çağırsın.",
+     "cikti": "ekran 3",
+     "kos": 1
+    },
+    {
+     "id": "a6e97183",
+     "t": "e",
+     "ad": "Bahçe ailesi (Abstract Factory)",
+     "kod": [
+      "⟦abstract⟧ class Bahce {",
+      "  public abstract String orta();",
+      "  public abstract String kenar();",
+      "}",
+      "class SebzeBahcesi ⟦extends⟧ Bahce {",
+      "  public String orta() { return \"mısır\"; }",
+      "  public String kenar() { return \"bezelye\"; }",
+      "}",
+      "class CicekBahcesi extends Bahce {",
+      "  public String orta() { return \"gül\"; }",
+      "  public String kenar() { return \"papatya\"; }",
+      "}",
+      "class BahceMaker {",
+      "  public ⟦Bahce⟧ getBahce(String tur) {",
+      "    if (tur.⟦equals⟧(\"çiçek\")) return new ⟦CicekBahcesi⟧();",
+      "    return new SebzeBahcesi();",
+      "  }",
+      "}",
+      "class Main {",
+      "  public static void main(String[] args) {",
+      "    Bahce b = new BahceMaker().getBahce(\"çiçek\");",
+      "    System.out.println(b.orta() + \", \" + b.kenar());",
+      "  }",
+      "}"
+     ],
+     "n": "Bir kez aileyi seçersin, bütün parçalar o aileden gelir. String <code>equals</code> ile karşılaştırılır.",
+     "cikti": "gül, papatya",
+     "kos": 1
+    }
+   ]
+  }
+ ]
+}
