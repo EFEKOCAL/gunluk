@@ -93,13 +93,24 @@
 1 `i`, 0'dan başlar, dizinin son indisine kadar gider. `d.length` kutu sayısıdır (10), son indis 9'dur.
 2 Her kutuya yeni bir daire koyar. Bu yapılmazsa kutular `null` kalır, kullanınca `NullPointerException` gelir.
 
-@cb89cfea ch01 12
+@703c0593 ch01 12
+= Boyu kendi büyüyen bir ad listesi: ekle, oku, sil, sırayla gez.
+1 `String` tutan boş bir liste kurar. Sağdaki `<>` türü soldan alır.
+2 Sona ekler: Ali 0. indiste.
+3 Sona ekler: Ece 1. indiste.
+4 1. indise Can'ı koyar. Ece bir sağa kayar, 2. indise geçer.
+5 0. indisteki elemanı okur ve yazar. Listeden çıkarmaz.
+6 0. indisteki Ali'yi siler. Can 0'a, Ece 1'e kayar.
+7 For-each: listedeki her elemanı sırayla `ad` değişkenine koyar. Liste iki elemanlı, gövde iki kez çalışır.
+8 Sıradaki adı yazar.
+
+@cb89cfea ch01 13
 = 1'den 50'ye tek ve çiftleri ayrı topla.
 1 İki toplam kutusu, ikisi de 0'dan başlar.
 2 `i` sırayla 1, 2, … 50 olur.
 3 `i % 2`, 2'ye bölümden kalan. 0 ise sayı çift, `cift`'e eklenir; değilse `tek`'e eklenir.
 
-@a6101f1c ch01 13
+@a6101f1c ch01 14
 = Sayının basamaklarını sondan başlayıp tek tek bakmak.
 1 İncelenecek sayı.
 2 "7 bulundu mu?" bayrağı. Başta hayır. (`var`, değişken adı olarak burada serbest.)
@@ -108,7 +119,7 @@
 5 10'a tam bölme son basamağı atar: 12345 → 1234. Döngü bir sonraki basamağa geçer.
 7 12345'te 7 yok, bayrak hiç değişmedi.
 
-@44748898 ch01 14
+@44748898 ch01 15
 = Okları çizerek çöz: kim hangi daireyi gösteriyor?
 1 Yarıçapı 3 olan daire oluşur, `a` onu gösterir.
 2 Yeni daire oluşmaz (`new` yok). `b`, `a`'nın gösterdiği dairenin adresini alır.
@@ -116,7 +127,7 @@
 4 Yeni bir daire oluşur, yalnız `a` ona geçer. `b` olduğu yerde kalır.
 5 `b`'nin gösterdiği dairenin yarıçapını yazar. Cevap altta.
 
-@fc3f0e68 ch01 15
+@fc3f0e68 ch01 16
 = Kurallı televizyon: kapalıyken ya da aralık dışındayken ayar değişmez.
 1 `TV` sınıfı başlıyor. `public`: her yerden kullanılabilir.
 2 Kanal ve ses, ikisi de 1'den başlar. `private`: dışarıdan doğrudan değiştirilemez.
@@ -218,12 +229,28 @@
 7 İçi boş. Kendi `toString`'i yok, devraldığını kullanır.
 9 Parametre `Object`, yani her nesneyi alır. Java gerçek sınıftan başlayıp yukarı doğru arar: `GraduateStudent` gönderirsen ilk bulunan `Student`'taki metottur.
 
-@ac378373 ch02 11
+@74e596a9 ch02 11
+= Aynı adlar iki sınıfta da var. Hangisi değişkenin, hangisi nesnenin tipine bakar?
+1 Üst sınıf başlıyor.
+2 Üst sınıfın `ad` alanı.
+3 static metot: sınıfa aittir, nesneye bakmaz.
+4 Örnek metodu: alt sınıf override edebilir.
+6 `Alt`, `Ust`'ten türer.
+7 Aynı adla yeni bir alan. Üstteki alan silinmez, gizlenir.
+8 Aynı adla static metot. Override değil, gizleme.
+9 Alttaki metodun üsttekinin yerine geçtiğini derleyiciye söyler.
+10 Gerçek override: `Alt` nesnesinde hep bu çalışır.
+13 Değişkenin tipi `Ust`, gösterdiği nesne `Alt`.
+14 Örnek metodu: nesnenin tipine bakılır, `Alt`'ınki çalışır.
+15 Alan: değişkenin tipine bakılır, `Ust`'teki okunur.
+16 static metot: değişkenin tipine bakılır. Nesneyle çağırmak derlenir ama doğrusu `Ust.s()` yazmaktır.
+
+@ac378373 ch02 12
 = Önce sor, sonra dönüştür.
 1 `o`'nun gösterdiği nesne gerçekten daire mi? `true` ya da `false` verir.
 2 `(Circle) o` ile daire olarak görülür, çünkü `getDiameter()` `Object`'te yok. Dıştaki parantez şart: önce cast, sonra metot.
 
-@918dfb01 ch02 12
+@918dfb01 ch02 13
 = Şarkı ve podcast aynı listede duruyor.
 1 Listedeki her şeyi çalan metot.
 2 `icerikler` listesini baştan sona gezer. Her turda `i` sıradaki içerik olur.
@@ -234,7 +261,7 @@
 9 Şarkı olarak görür. Çünkü `getSanatci()` yalnız `Sarki`'de var.
 10-11 Şarkının başlığını, tireyi ve sanatçının adını yan yana yazar. Komut iki satıra bölünmüş. Zincir: şarkıdan sanatçıya, sanatçıdan adına.
 
-@59b08c7c ch02 13
+@59b08c7c ch02 14
 = Her satırda iki soru sor: derleyici değişkenin tipine bakınca izin verir mi? Gerçek nesne uyuyor mu?
 1 Değişken `Object`, gerçek nesne `Circle`. Yukarı doğru atama serbest.
 2 `Object` tipinde `getArea()` diye bir metot var mı?
@@ -242,7 +269,7 @@
 4 Cast var, derleyici kabul eder. Peki gerçek nesne dikdörtgen mi?
 5 `println`, `toString()` çağırır; o her nesnede vardır.
 
-@e19de97c ch02 14
+@e19de97c ch02 15
 = Vadeli hesap, hesabın faiz getiren türü.
 1 Üst sınıf: normal hesap.
 2 Bakiye gizli, alt sınıf bile doğrudan göremez.
@@ -293,7 +320,20 @@
 12 Türü uyan istisnayı yakalar.
 13 `getMessage()` mesajı verir: "Yarıçap negatif olamaz".
 
-@f4bc28b0 ch03 4
+@a4456066 ch03 4
+= Denetimli istisnayı ya yakala ya bildir: `p1a` yakalıyor, `p1b` bildiriyor.
+1 `IOException` denetimli. İçeride atıldığı için başlıkta `throws` ile bildirmek zorunlu.
+2 İstisna nesnesini oluşturur ve fırlatır. Metot burada biter.
+4 Başlıkta `throws` yok, çünkü sorunu kendisi çözüyor.
+5 Denenecek satırlar başlıyor.
+6 `p2` istisna atar, akış doğrudan `catch`'e atlar.
+7 Gelen istisna `ex` adıyla karşılanır.
+8 İstisnanın taşıdığı mesajı yazar.
+11 Yakalamıyor, kendisini çağırana paslıyor.
+12 İstisna buradan geçip `p1b`'yi çağırana gider.
+15 İstisna içeride çözüldüğü için program durmaz, mesaj yazılır.
+
+@f4bc28b0 ch03 5
 = Çıktıyı düşünmeden önce `catch`'lerin sırasına bak: hangisi daha genel?
 1 Denenecek bölüm.
 2 `x` sıfır.
@@ -304,7 +344,7 @@
 9 İkinci `catch`'in yazısı.
 11 `try-catch`'ten sonraki normal satır.
 
-@e0caffe6 ch03 5
+@e0caffe6 ch03 6
 = `s`, `h`, `f` gerçek kod değil, "birkaç komut" yerine geçen harfler.
 1 Sırayla s1, s2, s3. Birinde istisna çıkarsa kalanı atlanır.
 2 `Exception1` geldiyse h1 çalışır, sorun çözülmüş sayılır.
@@ -312,7 +352,7 @@
 4 Her durumda çalışır: hatasızda da, yakalanınca da, yeniden atılınca da.
 5 Hata yoksa ya da h1 ile çözüldüyse çalışır. İstisna yeniden atıldıysa çalışmaz.
 
-@c443a134 ch03 6
+@c443a134 ch03 7
 = İç içe iki `try`. İstisnayı önce en içteki uygun `catch` yakalar.
 1 `a` 0, `b` 5.
 2 Üç elemanlı dizi. İndisler 0, 1, 2.
@@ -327,13 +367,13 @@
 13-14 Dış `catch` yalnız dışarı kaçan istisnada çalışır. İçeride yakalanan buraya gelmez.
 15-16 Dış `finally`, her durumda G yazar.
 
-@f20cc82f ch03 7
+@f20cc82f ch03 8
 = Harfler nereden geldi?
 1 A: `c[0]`. B ve C: iç döngü. D: `i` 3 olunca dizi sınırı aşıldı, iç `catch` çalıştı.
 2 İç `finally`.
 3 Dış `finally`. F yok, çünkü istisna içeride çözüldü.
 
-@a92393c2 ch03 8
+@a92393c2 ch03 9
 = Kendi istisna sınıfın: hazır `Exception`'ın üstüne bir bilgi ekler.
 1 `extends Exception`: denetimli istisna. Atan metot `throws` yazmak, çağıran yakalamak ya da bildirmek zorunda.
 2 Hataya sebep olan değeri saklar.
@@ -342,7 +382,7 @@
 5 Değeri alana koyar.
 7 Yakalayan, hatalı değeri buradan okuyabilir.
 
-@5821dd36 ch03 9
+@5821dd36 ch03 10
 = İki ayrı hata türü, iki ayrı istisna sınıfı.
 1 Negatif not için istisna sınıfı.
 2 Yapıcı notu alır, mesajı kurup üst sınıfa verir.
@@ -360,7 +400,7 @@
 20-21 Negatif not hatasını yakalar, adını ve mesajını yazar.
 22-23 Büyük not hatasını yakalar, adını ve mesajını yazar.
 
-@1a2c0246 ch03 10
+@1a2c0246 ch03 11
 = Yazıyı sayıya çevirmeyi dene, çevrilemiyorsa hatalıdır.
 1 Dizideki her yazıyı sırayla `x`'e alır.
 2 `try` döngünün içinde, böylece hatalıdan sonra da devam eder.
@@ -369,7 +409,7 @@
 5 Hatalı yazıyı ekrana basar.
 8-9 "1g" ve "d" sayı değil, ikisi yakalandı.
 
-@5d538b88 ch03 11
+@5d538b88 ch03 12
 = Kural: önce bütün denetimler, en son para hareketi.
 1 `Hesap` sınıfı başlıyor.
 2 `static final`: değişmeyen ortak sabit, günlük sınır.
@@ -382,7 +422,7 @@
 14 Hiçbiri atılmadıysa bakiyeden düşer. Denetimler önce olduğu için başarısız işlemde bakiye bozulmaz.
 15 Günlük toplama ekler.
 
-@de35dd2e ch03 12
+@de35dd2e ch03 13
 = Not doğru olana kadar yalnız notu sor.
 1 Sonsuz döngü. Çıkış 7. satırdaki `break`.
 2 Denenecek bölüm.
@@ -393,12 +433,12 @@
 8-9 Sayı yazılmadıysa uyarır, döngü yeniden sorar.
 10-11 Aralık dışıysa istisnanın mesajını yazar, döngü yeniden sorar.
 
-@1ed9708b ch03 13
+@1ed9708b ch03 14
 = Dosyayı aç, yaz, kendiliğinden kapansın.
 1 Parantez içinde açılan dosya, blok bitince ya da hata çıkınca kendiliğinden kapanır. `PrintWriter` dosyaya yazar; dosya yoksa oluşturur, varsa eski içeriği siler.
 2 Dosyaya bir satır yazar. Ekrandaki `println` gibi, ama hedef dosya.
 
-@a2f5c0dd ch03 14
+@a2f5c0dd ch03 15
 = `k`'yı 0, 1, 2 koyup üç kez izle. `print`, `System.out.print`'in kısaltması.
 1 Denenecek bölüm.
 2 Her durumda önce bu yazılır.
@@ -410,7 +450,7 @@
 8 Her durumda çalışır.
 9 İstisna yakalandığı için program buradan devam eder.
 
-@6f41110d ch03 15
+@6f41110d ch03 16
 = Geçersiz yaşta kendi istisnasını atan sınıf.
 4 İstisnayı kullanan sınıf.
 1 Denetimli istisna sınıfı.
@@ -461,7 +501,19 @@
 5-6 Arayüzün istediği metot. `public` yazmak zorunlu, yoksa derlenmez.
 7-8 `Animal` sınıfından gelen `sound()` metodunu yazar.
 
-@ec5f00ce ch04 5
+@e93f80a7 ch04 5
+= Uygulayan sınıf yalnız soyut metodu yazdı, `selam()` hazır geldi.
+1 Arayüz başlıyor.
+2 Gövdesi yok: uygulayan sınıf yazmak zorunda.
+3 `default`: gövdesi arayüzde yazılı, sınıfın yazması şart değil.
+4 `ad()` burada yazılı değil, çağrılınca nesnenin kendi `ad()`'ı çalışır.
+6 static metot arayüzün kendisine aittir.
+8 `Ogr`, arayüzün metotlarını yazmaya söz veriyor.
+9 Tek soyut metodu yazdı. `public` şart.
+12 Yeni bir `Ogr` oluşturur ve arayüzden hazır gelen `selam()`'ı çağırır.
+13 Nesne yok, arayüzün adıyla çağrılır.
+
+@ec5f00ce ch04 6
 = Baştaki numaralar sorunun satır numaraları. Arayüzdeki değişkenin gizli özelliklerini düşün.
 4 Arayüz burada biter.
 9 `main` metodu burada biter.
@@ -477,19 +529,19 @@
 12 Değeri yazar.
 13 Üç kapanış: döngü, metot, sınıf.
 
-@6059874d ch04 6
+@6059874d ch04 7
 = Sabiti değiştirmek yerine kopyasını değiştir.
 1 Aynı metot.
 2 Sabitin değeri (0) yerel değişkene kopyalanır. Kopya serbestçe değişebilir.
 3 `x` azalır, `c` artar; `x`, `c`'den büyük oldukça döner: (6,0), (5,1), (4,2). (3,3)'te durur.
 4 `c`'yi yazar: 0, 1, 2.
 
-@53c65d4b ch04 7
+@53c65d4b ch04 8
 = Java'nın hazır arayüzü: "beni bir başkasıyla karşılaştırabilirsin."
 1 `<E>`: neyle karşılaştırılacağının tipi, kullanırken verilir.
 2 Küçükse negatif, eşitse 0, büyükse pozitif sayı döndürür.
 
-@82abd7a3 ch04 8
+@82abd7a3 ch04 9
 = Kitapları sayfa sayısına göre sıralanabilir yapmak.
 1 "Kitap, kitapla karşılaştırılabilir."
 2-3 Kitabın adı ve sayfa sayısı.
@@ -497,7 +549,7 @@
 5 `this` bu kitap, `diger` karşılaştırılan kitap.
 6 İki sayıyı karşılaştırıp negatif, 0 ya da pozitif verir. `this` önde: küçükten büyüğe sıralanır.
 
-@42ed650a ch04 9
+@42ed650a ch04 10
 = Yüzeysel kopya: alanlar aynen kopyalanır.
 1 `Cloneable` boş bir arayüz, "kopyalanabilir" işareti.
 2-3 İlkel alanlar, değerleri kopyalanır.
@@ -506,14 +558,14 @@
 7 Alan alan kopyalama işini `Object`'in metodu yapar.
 10 `clone()` geriye `Object` verir, o yüzden `(House)` cast gerekir. `h1` ve `h2` iki ayrı ev, ama tarih nesnesi ortak.
 
-@22b0e123 ch04 10
+@22b0e123 ch04 11
 = Derin kopya: içteki nesneyi de kopyala.
 1 Aynı metot.
 2 Önce yüzeysel kopya alınır. Şu anda tarih ortak.
 3 Tarihin de kopyası çıkarılır ve yeni eve konur. Artık birinin tarihi değişince öteki etkilenmez.
 4 Hazır kopyayı döndürür.
 
-@28c84da2 ch04 11
+@28c84da2 ch04 12
 = Ortak veri ve hesap soyut sınıfta, ek yetenek arayüzde.
 1 "Çizilebilir" yeteneği, tek metot ister.
 3 Bütün şekillerin yarım kalıbı.
@@ -532,7 +584,7 @@
 24 Üçgenin alan hesabı çalışır.
 25 `Sekil` tipinde `ciz()` yok. Önce `Cizilebilir` olarak görülür, sonra çağrılır.
 
-@6d00fa00 ch04 12
+@6d00fa00 ch04 13
 = Üç çalışan türü, tek dizide, herkes kendi maaşını hesaplar.
 1 "Ödenebilir" yeteneği: maaşı hesaplanabilir.
 3 Soyut olduğu için `maasHesapla`'yı yazmadan bırakabilir, alt sınıflar yazar.
@@ -561,7 +613,7 @@
 39 Bilgisini yazar.
 40 Maaşını toplama ekler. `if` ile tür sormaya gerek kalmaz.
 
-@9b61b71b ch04 13
+@9b61b71b ch04 14
 = B1–B21, sorudaki boşluk numaraları.
 1 Bütün cihazların soyut kalıbı.
 2 Cihaz adı gizli.
@@ -592,12 +644,12 @@
 40 Termostat oluşturulup eklenir.
 41 Hepsi ekrana yazılır.
 
-@a61dbb53 ch04 14
+@a61dbb53 ch04 15
 = Her satırı bir cihazın `display()` metodu yazdı.
 1 Lamba: `getName()`, sonra " -> ", sonra `getStatus()`.
 2 Termostat aynı kalıbı kullanır, durum yazısı kendisine özgü.
 
-@c8307efb ch04 15
+@c8307efb ch04 16
 = Öğrencileri nota göre büyükten küçüğe sıralamak.
 1 Öğrenci, öğrenciyle karşılaştırılabilir.
 2 Ad ve not.
@@ -605,7 +657,7 @@
 4-5 Karşılaştırma metodu. `o` öteki öğrenci.
 6 Öteki önde, `this` arkada: sıra ters döner, en yüksek not başa gelir. Yerleri değişseydi küçükten büyüğe olurdu.
 
-@1889fac6 ch04 16
+@1889fac6 ch04 17
 = Programın derin kopyası: ders listesi de ayrılıyor.
 1-2 `clone`'u `public` yaparak yeniden yazar.
 3 Önce yüzeysel kopya; şimdilik iki program aynı listeyi gösterir.
@@ -613,13 +665,20 @@
 5 Kopyayı döndürür.
 # ch05
 
-@6dae0660 ch05 1
+@309f3286 ch05 1
+= Dinleyici sınıfı: butona basılınca ne yapılacağını taşır.
+1 `ActionListener` arayüzünü uygular, yani `actionPerformed`'ı yazmaya söz verir.
+2 Arayüzdeki metodu yazdığını derleyiciye söyler.
+3 Butona basılınca çalışır. Bunu sen değil buton çağırır. `e`, olayın bilgisini taşır.
+4 Yapılacak iş: ekrana bir satır yazmak.
+
+@6dae0660 ch05 2
 = Üç adım: kaynağı yarat, dinleyiciyi yarat, birini ötekine bağla.
 1 Olayın kaynağı: üstünde OK yazan buton.
 2 Dinleyici: butona basılınca ne yapılacağını bilen nesne. `OKListener` bizim yazdığımız sınıf, `ActionListener` uyduğu arayüz.
 3 Kayıt: "basılınca bu dinleyiciye haber ver". Yazılmazsa buton görünür ama hiçbir şey olmaz.
 
-@87e838e3 ch05 2
+@87e838e3 ch05 3
 = Pencerede bir buton ve bir yazı. Basınca yazı değişir.
 1 Swing: `JFrame`, `JButton`, `JLabel` buradan gelir.
 2 `FlowLayout` gibi yerleşim sınıfları.
@@ -642,7 +701,7 @@
 25 Program buradan başlar.
 26 Pencereyi Swing'in kendi iş parçacığında oluşturur; önerilen güvenli yol.
 
-@d1b26ab1 ch05 3
+@d1b26ab1 ch05 4
 = Sınıf içinde sınıf: içteki, dıştakinin gizli alanlarını bile görür.
 1 Dış sınıf.
 2 Gizli alan.
@@ -652,18 +711,18 @@
 6 Dışarıdaki `private` alanı doğrudan değiştirir. Dinleyiciler bu yüzden iç sınıf yazılır.
 7 Dış sınıfın metodunu doğrudan çağırır.
 
-@24b03b20 ch05 4
+@24b03b20 ch05 5
 = Anonim iç sınıf: ada gerek yok, yazıldığı yerde kullanılıyor.
 1 Parantezin içinde hem sınıf yazılıyor hem nesnesi oluşuyor. `new ActionListener()`, arayüzün nesnesi değil, onu uygulayan adsız sınıfın nesnesi.
 2-3 Arayüzün istediği tek metot.
 4 Basılınca sayaç 1 artar.
 6 Sınıf `}`, metot çağrısı `)`, komut `;` ile kapanır.
 
-@8a0772ab ch05 5
+@8a0772ab ch05 6
 = Üstteki altı satırın lambda ile kısası.
 1 `e` olay parametresi, `->` "gelince şunu yap", `sayac++` yapılacak iş. `ActionListener`'da tek soyut metot olduğu için Java hangisini yazdığını anlar.
 
-@1dd37476 ch05 6
+@1dd37476 ch05 7
 = Üç buton, tek dinleyici: "kim bastı?" diye sorar.
 1 Dinleyici bir değişkene konuyor, çünkü üç yerde kullanılacak.
 2-3 Hangi butona basılırsa basılsın bu çalışır.
@@ -673,13 +732,13 @@
 7 Hangisi olursa olsun ekrandaki yazıyı güncelle.
 10-12 Aynı dinleyici üç butona da kaydedilir.
 
-@1f9e10e2 ch05 7
+@1f9e10e2 ch05 8
 = Ayrı dinleyici yok, pencere kendi dinleyicisi.
 1 Hem pencere (`extends JFrame`) hem dinleyici (`implements ActionListener`).
 2 `this`, bu pencere demek: "basılınca bana haber ver".
 3 Haber gelince çalışan metot. `...` yerine yapılacak iş gelir.
 
-@b9a690d8 ch05 8
+@b9a690d8 ch05 9
 = Oku → çevir → hesapla → yaz.
 1 Butona basılınca çalışacak lambda. Birden çok satır olduğu için `{ }` var.
 2 Kutudaki yazıyı okur, ondalıklı sayıya çevirir. `getText()` her zaman yazı verir.
@@ -690,26 +749,41 @@
 10 `"%.2f"`: virgülden sonra iki basamak. Sonuç etikete yazılır.
 11 Toplam = aylık × ay sayısı.
 
-@fd665a90 ch05 9
+@fd665a90 ch05 10
 = Büyüt butonunun dinleyicisi, adı olan bir iç sınıf olarak.
 1 Dinleyici olduğunu `implements` ile söyler.
 2-3 Butona basılınca çalışır.
 4 `canvas` dairenin çizildiği alan. İç sınıf olduğu için dıştaki `canvas`'ı görür.
 
-@2bf21c7c ch05 10
+@2bf21c7c ch05 11
 = Yalnız ilgilendiğin olayı yaz, gerisi boş kalsın.
 1 `WindowListener` arayüzünde 7 metot var, hepsini yazman gerekirdi. `WindowAdapter` hepsini boş yazmış, sen birini değiştirirsin.
 2-3 Pencere kapatılmak istenince çalışır.
 4 Konsola yazar.
 
-@518a3abd ch05 11
+@13b0b656 ch05 12
+= İki kayıt: biri fareyi sürüklemeyi, öteki ok tuşunu dinliyor.
+1 Panele fare hareketi dinleyicisi ekler. `MouseAdapter` bütün metotları boş verir, yalnız gerekeni yazarız.
+2 Boş metodun yerine geçtiğimizi söyler.
+3 Fare düğmesi basılıyken hareket ettikçe çalışır.
+4 Farenin panel içindeki yatay yerini alır.
+5 Dikey yerini alır.
+6 Paneli yeni yerle yeniden çizdirir.
+9 Panele klavye dinleyicisi ekler. `KeyAdapter` da boş metotlu hazır sınıftır.
+10 Boş metodun yerine geçtiğimizi söyler.
+11 Bir tuşa basılınca çalışır.
+12 Basılan tuş yukarı ok mu? Öyleyse y 10 azalır, yani yazı yukarı çıkar.
+13 Paneli yeniden çizdirir.
+16 Panelin klavye odağı alabilmesini sağlar. Yazılmazsa tuşlar ona hiç gelmeyebilir.
+
+@518a3abd ch05 13
 = Kimse basmadan kendiliğinden gelen olay.
 1 1000 milisaniyede (1 saniyede) bir lambda çalışır.
 2 Saate şimdiki zamanı verir.
 3 Ekranda yeniden çizdirir, yoksa yeni değer görünmez.
 5 Zamanlayıcıyı başlatır. Yazılmazsa hiç çalışmaz.
 
-@f77d1f4a ch05 12
+@f77d1f4a ch05 14
 = İki kutudaki sayıyı topla, sayı değilse uyar.
 1 Topla butonuna basılınca çalışır.
 2 Çevirme hata verebilir, o yüzden `try`.
@@ -717,7 +791,7 @@
 5 Toplamı yazar. `(a + b)` parantez içinde olmalı, yoksa iki sayı yazı gibi yan yana eklenir.
 6-7 Kutuya sayı yazılmadıysa uyarı gösterir, program çökmez.
 
-@770294a8 ch05 13
+@770294a8 ch05 15
 = Üç butona üç kısa lambda.
 1 Artır ve ekranı yenile.
 2 Azalt ve ekranı yenile.
@@ -754,32 +828,43 @@
 4 Kırmızı düğmeye tıklanınca çalışır.
 5 Gerçekten seçiliyse yazıyı kırmızı yapar.
 
-@fb953bd7 ch06 4
+@6c592dd3 ch06 4
+= İki kutu aynı işleyiciye bağlı; işleyici her seferinde ikisine birden bakıyor.
+1 "Kalın" yazılı onay kutusu.
+2 "İtalik" yazılı onay kutusu.
+3 İşleyiciyi bir değişkende saklar, iki yere birden bağlayabilelim diye. Okun sağı yapılacak iş.
+4-5 "Kalın" işaretliyse kalın yazı, değilse normal. `koşul ? a : b` kısa if'tir.
+6-7 "İtalik" işaretliyse eğik yazı, değilse düz.
+8 Yazı tipini baştan kurar: Arial, seçilen kalınlık, seçilen eğiklik, 20 punto.
+10 Birinci kutu tıklanınca bu iş çalışsın.
+11 İkinci kutu tıklanınca da aynı iş çalışsın.
+
+@fb953bd7 ch06 5
 = Açılır liste.
 1 `<String>`: içindekiler yazı.
 2 `getItems()` listenin içeriğini verir, `addAll` hepsini bir kerede ekler.
 3 Başta seçili görünen değer.
 4 Seçim değişince `getValue()` seçileni verir, `goster` metoduna gönderilir.
 
-@7c30bbbd ch06 5
+@7c30bbbd ch06 6
 = Hep açık duran, çoklu seçilebilen liste.
 1-2 `ulkeler`'i JavaFX'in izleyebildiği listeye çevirip `ListView`'a verir.
 3-4 Seçim ayarı: aynı anda birden çok satır seçilebilsin.
 5 Seçili satırların listesine "değişince haber ver" diye dinleyici ekler.
 6 Seçim değişince `yenile()` çalışır. Baştaki parantez, lambdanın hangi dinleyici türü olduğunu söyler.
 
-@e1a600f7 ch06 6
+@e1a600f7 ch06 7
 = Sürgü oynadıkça yazı yatayda kayar.
 1 Sürgünün değerini dinler, her değişmede çalışır.
 2 Oran hesabı: değer × panel genişliği / en büyük değer. Sürgü yarıdaysa yazı da panelin ortasında.
 
-@22b79104 ch06 7
+@22b79104 ch06 8
 = Kaynak → oynatıcı → ekran.
 1 Dosyanın adresi. Tek başına ne çalar ne görünür.
 2 Oynat, duraklat, ses gibi komutlar burada.
 3 Görüntüyü pencerede gösteren düğüm.
 
-@ce072e3b ch06 8
+@ce072e3b ch06 9
 = Tek buton hem oynatır hem duraklatır.
 1 Butona basılınca çalışır.
 2 Butonun üstünde ">" mu yazıyor? Yazıda `==` değil `equals` kullanılır.
@@ -787,7 +872,7 @@
 4-5 Değilse duraklatır, yazıyı yeniden ">" yapar.
 8 Ses düzeyini sürgüye bağlar (`bind`): sürgü oynayınca ses kendiliğinden değişir. Sürgü 0–100, ses 0–1 olduğu için 100'e bölünür.
 
-@94936dc0 ch06 9
+@94936dc0 ch06 10
 = `t` işareti (X ya da O) kazandı mı?
 1 Kazandıysa `true` döner.
 2 3 satır ve 3 sütunu tek döngüde denetler.
@@ -797,12 +882,31 @@
 9 Sol üst ile sağ alt `t` mi?
 10 Ya da sağ üst ile sol alt `t` mi?
 
-@a2101310 ch06 10
+@4e1e004d ch06 11
+= Ekranın görünümü: alt alta bir yazı kutusu, bir buton, bir etiket.
+1 En dıştaki düzen: içindekileri alt alta dizer. `xmlns:fx`, `fx:` ile başlayan adların tanınmasını sağlar.
+2 Bu ekranı yönetecek sınıfın tam adı (birinci bağ).
+3 Yazı kutusu. Controller'da aynı adlı alana bağlanır (ikinci bağ).
+4 Buton. Basılınca Controller'daki `kareAl` metodu çalışır; baştaki `#` "metot adı" demek (üçüncü bağ).
+5 Sonucun yazılacağı etiket.
+6 1. satırda açılan `VBox` burada kapanır.
+
+@9a9ebfdc ch06 12
+= Aynı ekranın davranışı: yazılanı oku, karesini al, etikete yaz.
+1 FXML'deki `fx:controller` bu sınıfı gösteriyor.
+2 Yazı kutusu. Adı `fx:id` ile birebir aynı; nesneyi FXML yükleyicisi koyar.
+3 Sonuç etiketi, aynı şekilde bağlı.
+5 Alttaki metodu FXML'e açar.
+6 FXML'deki `#kareAl` bunu çağırır.
+7 Kutudaki yazıyı tam sayıya çevirir.
+8 Kareyi hesaplar ve etikete yazar. Parantez şart, yoksa yazı birleştirme önce olur.
+
+@a2101310 ch06 13
 = Ekranı koddan değil, FXML dosyasından kur.
 1-2 Dosyayı bulup yükleyiciye verir. `getResource`, projedeki dosyanın yolunu bulur.
 3 `l.load()` dosyayı okuyup ekranı oluşturur. Sahneye konur (520 × 540), sahne pencereye konur.
 
-@3fe15585 ch06 11
+@3fe15585 ch06 14
 = FXML'deki butonun çağırdığı metot.
 1 "Bu metot FXML dosyasından kullanılacak" işareti.
 2 FXML'deki `onAction="#girisYap"` buraya gelir. Adlar aynı olmalı.
@@ -810,7 +914,7 @@
 5 Doğruysa giriş mesajı.
 6-7 Değilse hata mesajı.
 
-@27fa3ef6 ch06 12
+@27fa3ef6 ch06 15
 = Toplama butonu: oku, çevir, topla, yaz.
 1-2 FXML'deki butona bağlı metot. `private` olsa da `@FXML` sayesinde çalışır.
 3 Çevirme hata verebilir.
@@ -818,7 +922,7 @@
 6 Toplamı etikete yazar.
 7-8 Sayı girilmediyse uyarır.
 
-@3805540 ch06 13
+@3805540 ch06 16
 = Sayaç ekranının bütünü.
 1 JavaFX programı.
 2 Sayaç alan olarak yazıldı. `start` içinde yerel olsaydı lambda onu değiştiremezdi.
@@ -836,7 +940,7 @@
 19 Pencereyi gösterir.
 21 Programı başlatır.
 
-@bad50e5b ch06 14
+@bad50e5b ch06 17
 = Sürgüyle yazı boyutu ayarlamak.
 1 En az 10, en çok 40, başlangıç 16.
 2 Sürgünün altında sayılar görünsün.
@@ -1034,12 +1138,20 @@
 4 Toplamı döndürür.
 6 1 + 2.5 + 3 = 6.5.
 
-@fc5b7636 ch08 11
+@d291eeca ch08 11
+= `super` ile yazma: `Integer` koyabileceğimiz her listeyi kabul eden metot.
+1 Parametre, `Integer` ya da üstündeki bir tipin listesi olabilir: `List<Integer>`, `List<Number>`, `List<Object>`.
+2 1, 2 ve 3'ü listeye ekler. Liste hangisi olursa olsun `Integer` alabilir.
+4 `Number` tutan boş bir liste.
+5 `List<Number>` kabul edilir, çünkü `Number`, `Integer`'ın üstünde.
+6 Listeyi köşeli parantez içinde yazar.
+
+@fc5b7636 ch08 12
 = `<String>` ve `<Integer>` bilgisi çalışırken yoktur.
 1 Yazı listesinin çalışırkenki sınıfı.
 2 Sayı listesininkiyle aynı: ikisi de yalnızca `ArrayList`. Tip bilgisi derleyince silindi, sonuç `true`.
 
-@8d0b636f ch08 12
+@8d0b636f ch08 13
 = Matris toplamanın döngüsü ortak; iki elemanın nasıl toplanacağını alt sınıf söyler.
 1 Eleman tipi bir sayı olmalı.
 2 İki elemanı topla. Soyut: her tür kendi yazar.
@@ -1058,7 +1170,7 @@
 20-21 İki matris.
 22 Eleman eleman toplanır: 1+1, 2+1, 3+1, 4+1.
 
-@9107658f ch08 13
+@9107658f ch08 14
 = Ödevin dört parçası: generic kutu, generic metot, yakalanan hata, kutusuz toplam.
 1 Her türden değer tutan kutu.
 2 Değer bir kez atanır, değişmez.
@@ -1078,7 +1190,7 @@
 27 Diziyi 0, 1, 2… ile doldurur.
 28 Hepsini toplar.
 
-@209a8279 ch08 14
+@209a8279 ch08 15
 = Sipariş kendi kurallarını kendi içinde korur: Taslak → Ödendi → Kargolandı.
 3 Sipariş sınıfı.
 1 `enum`: yalnız bu üç değerden biri olabilir. Yazım hatası yapılamaz.
@@ -1104,14 +1216,14 @@
 36 Kargolanır: PAID → SHIPPED. 35. satır olmasa istisna atardı.
 37 Depo `Order` istediği için yazı eklemek derlenmez.
 
-@9bb481e0 ch08 15
+@9bb481e0 ch08 16
 = Her satırda sor: `< >` içinde ilkel tip var mı? İki taraftaki tip birebir aynı mı, yoksa joker mi var?
 1 `< >` içine `int` yazılmış. İlkel tip yazılabilir mi?
 2 `Integer`, `Number`'ın altında. Peki `ArrayList<Integer>`, `ArrayList<Number>`'ın altında mı?
 3 Bu kez `? extends` var: "Number ya da altı".
 4 `Object` listesi. Yazı da sayı da birer `Object`.
 
-@c5bf8902 ch08 16
+@c5bf8902 ch08 17
 = İki farklı tipte değeri birlikte tutan çift.
 1 İki tip parametresi: K anahtar, V değer.
 2 İki değer, değişmez.
@@ -1445,7 +1557,25 @@
 15 Liste görünümü.
 16 Aynı veri, tablo görünümü. Yalnız sabit değişti.
 
-@9c26c11d ch11 9
+@3b9be243 ch11 9
+= İki ayrı aile: görünen yüz (`Liste`) ve gösterim (`Gosterim`). Aradaki köprü `g` alanı.
+1 Uygulama ailesinin ortak tipi: bir ürünü ekrana çizebilen şey.
+2 Birinci gösterim: liste biçimi.
+3 Ürünün önüne tire koyup yazar.
+5 İkinci gösterim: tablo biçimi.
+6 Ürünü iki dik çizginin arasına yazar.
+9 Görünen yüz ailesinin temel sınıfı.
+10 Köprü: görünen yüz, işi yapacak gösterimi içinde tutar. Tipi arayüz olduğu için hangisi olduğunu bilmez.
+11 Gösterim dışarıdan verilir.
+12 Çizme işini kendisi yapmaz, gösterime devreder.
+14 Görünen yüzün ikinci çeşidi.
+15 Gösterimi üst sınıfın yapıcısına iletir.
+16 Üstteki metodun yerine geçtiğini söyler.
+17 Ürünün yanına "(indirimli)" ekleyip yine gösterime devreder.
+20 Sade liste + liste gösterimi.
+21 İndirimli liste + tablo gösterimi. Aynı parçalar başka biçimde eşleşti, yeni sınıf yazılmadı.
+
+@9c26c11d ch11 10
 = Dosya da klasör de `boyut()` bilir; kullanan farkı sormaz.
 1 Ortak arayüz: boyutu olan her şey.
 3 Yaprak: içinde başka bir şey olmayan parça.
@@ -1465,7 +1595,7 @@
 23 Yanına 20 KB'lık dosya.
 24 (10 + 5) + 20 = 35.
 
-@1ce9de8b ch11 10
+@1ce9de8b ch11 11
 = Konu değişince listedeki herkese haber verir.
 1 Gözlemcinin sözü: haber gelince `update` çalışır.
 3 İzlenen nesne.
@@ -1474,7 +1604,7 @@
 6 Değer değişince çağrılır.
 7 Kayıtlı herkesin `update` metodunu yeni değerle çağırır, kayıt sırasıyla. Kim olduklarını bilmez.
 
-@75469ddc ch11 11
+@75469ddc ch11 12
 = Aynı kalıp, Java'nın hazır `Observable` ve `Observer`'ı ile.
 1 İzlenen saat. Kayıt ve haber verme işini `Observable`'dan devralır.
 2 Saniye gizli, 0'dan başlar.
@@ -1491,7 +1621,7 @@
 19 Saniye 1 olur, haber gider, 1 yazılır.
 20 Saniye 2 olur, 2 yazılır.
 
-@6b85e97 ch11 12
+@6b85e97 ch11 13
 = Her `setDeger` anında listede kimler var, onu izle.
 1 İzlenen nesne, listesi boş.
 2 Birinci gözlemci, lambda ile: haber gelince A ve değeri yazar. `Gozlemci`'de tek metot olduğu için lambda olur.
@@ -1499,7 +1629,7 @@
 4 İkinci gözlemci kaydolur: B ve değeri yazar.
 5 2 değeri duyurulur. Şimdi kimler kayıtlı, hangi sırayla?
 
-@a0739dea ch11 13
+@a0739dea ch11 14
 = Dosya uzantısına göre doğru okuyucuyu veren fabrika.
 1 Fabrika.
 2 Dosya adını alır, ortak tip `Okuyucu` döndürür.
